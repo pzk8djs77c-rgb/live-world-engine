@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {seeded} from './paint.js';
+import {inLot} from './live-layout.js';
 
 const clamp=(t)=>Math.max(0,Math.min(1,t));
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
@@ -19,9 +20,9 @@ const lanes=[
   [[-1.25,4.7],[-2.0,2],[-2.25,-.6],[-2.1,-3.1],[-3.0,-5.9]],
   [[8.9,6.60],[11,7.0],[13,9.0],[16,12.5],[21,13.2]]
 ];
-function pathDistance(x,z) {
+function pathDistance(x,z,live=false) {
   let nearest=100;
-  for(const path of lanes)for(let i=1;i<path.length;i++){
+  for(const path of live?lanes.concat([[[-12,5],[-14,4],[-14,-3],[-13.8,-11],[-14.5,-18],[-12,-23],[-7,-23],[-3,-19]]]):lanes)for(let i=1;i<path.length;i++){
     const [ax,az]=path[i-1],[bx,bz]=path[i],dx=bx-ax,dz=bz-az;
     const t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz));
     nearest=Math.min(nearest,Math.hypot(x-ax-t*dx,z-az-t*dz));
@@ -29,7 +30,7 @@ function pathDistance(x,z) {
   return nearest;
 }
 
-export function landscape(scene,batch,materials,look,homes){
+export function landscape(scene,batch,materials,look,homes,live=false){
   const rnd=seeded(1609),nx=128,nz=142,positions=[],colors=[],indices=[],uv=[];
   const base=new T.Color(),light=new T.Color(look.grass[0]), shade=new T.Color(look.grass[1]), sunny=new T.Color(look.grass[2]),sand=new T.Color(look.sand), path=new T.Color('#d2b88b');
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
@@ -47,7 +48,7 @@ export function landscape(scene,batch,materials,look,homes){
       const dist=Math.hypot(Math.max(0,Math.abs(hx-x)-w*.45),Math.max(0,Math.abs(hz-z)-d*.43));
       contact=Math.min(contact,.61+.39*smooth(dist/1.53));
     }
-    const road=1-smooth((pathDistance(x,z)-.35)/.48);base.lerp(path,road);
+    const road=1-smooth((pathDistance(x,z,live)-.35)/.48);base.lerp(path,road);
     base.multiplyScalar(contact*(.97+rnd()*.055));
     colors.push(base.r,base.g,base.b);
     if(i<nx&&j<nz){const v=j*(nx+1)+i;indices.push(v,v+1,v+nx+1,v+1,v+nx+2,v+nx+1)}
@@ -71,6 +72,7 @@ export function landscape(scene,batch,materials,look,homes){
   }
 
   function tree(x,z,s,poplar=false){
+    if(live&&homes.some(h=>inLot(x,z,h,s*1.35)))return;
     const y=ground(x,z),canopy=look.canopy[Math.floor(rnd()*look.canopy.length)];
     const bend=(rnd()-.5)*.57*s;
     batch.beam([x,y-.08,z],[x+bend,y+s*2.4,z+.08],s*.18,s*.15,'#86674b',null,true);
@@ -117,7 +119,7 @@ export function landscape(scene,batch,materials,look,homes){
   }
   for(let i=0;i<1770;i++){
     const x=rnd()*43-19,z=rnd()*35-17,y=ground(x,z);
-    if(y<.32||pathDistance(x,z)<.71||homes.some(([hx,hz,w,,d])=>Math.abs(x-hx)<w*.52&&Math.abs(z-hz)<d*.55))continue;
+    if(y<.32||pathDistance(x,z,live)<.71||homes.some(([hx,hz,w,,d])=>Math.abs(x-hx)<w*.52&&Math.abs(z-hz)<d*.55))continue;
     tuft(x,z,.15+rnd()*.25,i%3?'#8aa750':'#bac264');
     if(i%5===0){
       const c=look.flower[i%look.flower.length],h=.18+rnd()*.18;
