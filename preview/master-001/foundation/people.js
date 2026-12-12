@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {shapes} from './geometry.js';
-import {ground} from './land.js';
+import {ground,river,halfWidth} from './land.js';
+import {navGrid,targetFor,advance} from './live-layout.js';
 
 const limit=12,coats=['#88739b','#be704e','#82955c','#51888a','#cb954b','#797ea1'];
 // The district has its own street layout. Project live route coordinates onto a
@@ -10,10 +11,11 @@ function street(p){
   return [x,4.52+.42*Math.sin(x*.72)+T.MathUtils.clamp((p.y-240)/260,-.45,.45)];
 }
 
-export function residentLayer(scene,materials){
+export function residentLayer(scene,materials,live=false,lots=[]){
+  const capacity=live?64:limit,nav=live?navGrid(lots,ground,river,halfWidth):null;let prevTime=null;
   const previous=new Map(),tmp=new T.Object3D(),frame=new T.Object3D(),colour=new T.Color(),groups={};
   for(const [shape,maxParts] of [['log',2],['rock',5],['box',4]]){
-    const mesh=new T.InstancedMesh(shapes[shape],materials.solid,limit*maxParts);
+    const mesh=new T.InstancedMesh(shapes[shape],materials.solid,capacity*maxParts);
     mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;
     mesh.receiveShadow=true;scene.add(mesh);groups[shape]=mesh;
   }
@@ -23,17 +25,17 @@ export function residentLayer(scene,materials){
     const mesh=groups[shape],index=mesh.count++;
     mesh.setMatrixAt(index,tmp.matrix);mesh.setColorAt(index,colour.set(c));
   }
-  return (people,t)=>{
+  return (people,t,phase='day',count=lots.length)=>{
     Object.values(groups).forEach(m=>m.count=0);
     const ids=new Set();
-    for(const p of people.slice(0,limit)){
-      ids.add(p.id);const [x,z]=street(p),old=previous.get(p.id);
-      const moving=old&&Math.hypot(old.x-x,old.z-z)>.00028;
-      const yaw=moving?Math.atan2(x-old.x,z-old.z):old?.yaw??0;
-      previous.set(p.id,{x,z,yaw});if(p.inside)continue;
+    const dt=prevTime===null?0:Math.min(.4,Math.max(0,t-prevTime));prevTime=t;let drawn=0;
+    for(const p of people.slice(0,capacity)){
+      ids.add(p.id);let x,z,yaw,moving;
+      if(live){let target=targetFor(p,lots.slice(0,count),phase),key=target.join(':')+':'+phase,old=previous.get(p.id);if(!old){let start=nav.pts[nav.closest(...target)];old={x:start.x,z:start.z,yaw:0,key:'',path:[],i:0}}if(old.key!==key){old.key=key;old.path=nav.route([old.x,old.z],target);old.i=0}moving=advance(old,dt)>1e-5;x=old.x;z=old.z;yaw=old.yaw;previous.set(p.id,old);if(p.inside){continue}}
+      else{[x,z]=street(p);let old=previous.get(p.id);moving=old&&Math.hypot(old.x-x,old.z-z)>.00028;yaw=moving?Math.atan2(x-old.x,z-old.z):old?.yaw??0;previous.set(p.id,{x,z,yaw});if(p.inside)continue}drawn++;
       const step=moving?Math.sin(t*7.4+p.id):0,coat=coats[Math.abs(p.id)%coats.length];
       frame.position.set(x,ground(x,z)+.035+Math.abs(step)*.018,z);
-      frame.rotation.y=yaw;frame.scale.setScalar(.85);frame.updateMatrix();
+      frame.rotation.y=yaw;frame.scale.setScalar(live&&p.age<18?.62:.85);frame.updateMatrix();
       part('log',coat,0,.49,0,.146,.36,.13);
       part('rock','#e3ad84',0,.78,0,.124,.153,.115);
       part('rock','#715242',0,.87,-.008,.131,.086,.124);
@@ -50,5 +52,6 @@ export function residentLayer(scene,materials){
       mesh.instanceMatrix.needsUpdate=true;
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
     }
+    return drawn;
   };
 }
