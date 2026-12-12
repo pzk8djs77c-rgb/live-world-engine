@@ -280,7 +280,7 @@ export function settlement(scene,batch,materials,live=false){
   }
   wb.flush();
   const rnd=seeded(700);
-  for(let i=0;i<21;i++){
+  if(!live)for(let i=0;i<21;i++){
     const xx=-12+i*.72,zz=-6.1+.44*Math.sin(i*.27),yy=ground(xx,zz);
     batch.put('box','solid',beam,xx,yy+.40,zz,.10,.81,.14,[0,0,(rnd()-.5)*.1]);
     if(i>0)for(const lift of [.27,.56])batch.beam([xx-.72,ground(xx-.72,zz)+lift,zz],[xx,yy+lift,zz],.07,.10,trim);
