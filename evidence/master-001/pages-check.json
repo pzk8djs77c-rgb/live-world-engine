@@ -1,0 +1,16 @@
+{
+  "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-001/",
+  "release_commit": "563f52ddefb5be7afde7a1b54c0f624a48d79d6c",
+  "http_status": 200,
+  "html_git_blob": "6b3cfe523e3515dcd276ae00c45b512204292658",
+  "browser": "138.0.7204.0",
+  "viewport_css": [
+    390,
+    844
+  ],
+  "camera_switch": true,
+  "returned_to": "https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093",
+  "resources_loaded": 21,
+  "console_errors": [],
+  "failed_responses": []
+}
