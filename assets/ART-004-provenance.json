@@ -1,0 +1,58 @@
+{
+  "stage": "ART-004",
+  "model": "Worker_Male",
+  "author": "Quaternius",
+  "official": "https://quaternius.com/packs/ultimatedanimatedcharacter",
+  "license": "CC0-1.0",
+  "source": "https://github.com/razibr246/Agros/blob/main/public/models/people/Worker_Male.glb",
+  "source_blob": "8e5ffa2a27e986ddbb4b2952843a0eed5bc4334a",
+  "conversion": "Original weighted mesh and 23-bone inverse-bind skin matrices sampled at approximately 12 Hz, linear matrix-frame vertex interpolation, normalized to 18 world units, per-role shirt and skin palette. One overview / three near camera, remaining procedural; no full glTF runtime.",
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 4.166666507720947,
+      "frames": 51
+    },
+    {
+      "name": "Walk",
+      "duration": 1.25,
+      "frames": 16
+    },
+    {
+      "name": "Run",
+      "duration": 0.875,
+      "frames": 12
+    },
+    {
+      "name": "PickUp",
+      "duration": 1.25,
+      "frames": 16
+    },
+    {
+      "name": "SitDown",
+      "duration": 0.9583333134651184,
+      "frames": 13
+    }
+  ],
+  "tests": [
+    "23 bones",
+    "finite Idle",
+    "distinct poses Idle",
+    "finite Walk",
+    "distinct poses Walk",
+    "finite Run",
+    "distinct poses Run",
+    "finite PickUp",
+    "distinct poses PickUp",
+    "finite SitDown",
+    "distinct poses SitDown",
+    "normalized height",
+    "closeup 3 artist residents",
+    "animation updates mesh",
+    "simulation untouched",
+    "dynamic vertex budget",
+    "procedural fallback",
+    "core identical"
+  ],
+  "gpu_verified": false
+}
