@@ -1,0 +1,75 @@
+{
+  "stage": "ART-002",
+  "version": "0.9.1",
+  "source_pack": "Medieval Village Pack",
+  "official_source": "https://quaternius.com/packs/medievalvillage.html",
+  "mirror": "https://github.com/trebeljahr/quaternius-showcase",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "conversion": "glTF node rotation and scale applied; centered and uniformly fitted; indexed positions quantized to 1/10000 of horizontal span, original material base colors converted from linear to sRGB; procedural shader; no original textures or animations in these files.",
+  "assets": [
+    {
+      "model": "House_1",
+      "source_blob": "b2733641f276a98615436b998d8f0d1c5e68a441",
+      "triangles": 5758,
+      "original_bytes": 410268,
+      "packed_bytes": 137040,
+      "dimensions": [
+        2.144,
+        3.39,
+        2.659
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_1.glb",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "House_2",
+      "source_blob": "daaa54f0be323aa63a3d1b54843a2327130c3e8c",
+      "triangles": 7162,
+      "original_bytes": 509876,
+      "packed_bytes": 171072,
+      "dimensions": [
+        2.22,
+        3.25,
+        3.42
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_2.glb",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "Well",
+      "source_blob": "80996c09cdb0680e5f62b62535cdb8bbebba700b",
+      "triangles": 1870,
+      "original_bytes": 110340,
+      "packed_bytes": 38032,
+      "dimensions": [
+        0.666,
+        1.25,
+        1.004
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Well.glb",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    }
+  ],
+  "scope": "first two houses and well when present; procedural rest; A/B toggle",
+  "tests": [
+    "three real imported assets decoded and validated",
+    "imported window materials",
+    "camera targets new houses",
+    "switch to old",
+    "actual different geometry",
+    "switch back",
+    "deterministic imported geometry",
+    "static cache, state untouched",
+    "season 1 retains asset materials",
+    "season 91 retains asset materials",
+    "season 181 retains asset materials",
+    "season 271 retains asset materials",
+    "static vertex budget",
+    "simulation and routes unchanged",
+    "JS syntax and mesh attribute consistency"
+  ],
+  "gpu_verified": false
+}
