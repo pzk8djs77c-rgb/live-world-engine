@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {seeded} from './paint.js';
-import {inLot} from './live-layout.js';
+import {inLot,inFarm,yard} from './live-layout.js';
 
 const clamp=(t)=>Math.max(0,Math.min(1,t));
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
@@ -72,7 +72,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
   }
 
   function tree(x,z,s,poplar=false){
-    if(live&&homes.some(h=>inLot(x,z,h,s*1.35)))return;
+    if(live&&(homes.some(h=>inLot(x,z,h,s*1.35))||inFarm(x,z,s*1.35)||Math.hypot(x-yard[0],z-yard[1])<3+s))return;
     const y=ground(x,z),canopy=look.canopy[Math.floor(rnd()*look.canopy.length)];
     const bend=(rnd()-.5)*.57*s;
     batch.beam([x,y-.08,z],[x+bend,y+s*2.4,z+.08],s*.18,s*.15,'#86674b',null,true);
@@ -119,7 +119,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
   }
   for(let i=0;i<1770;i++){
     const x=rnd()*43-19,z=rnd()*35-17,y=ground(x,z);
-    if(y<.32||pathDistance(x,z,live)<.71||homes.some(([hx,hz,w,,d])=>Math.abs(x-hx)<w*.52&&Math.abs(z-hz)<d*.55))continue;
+    if(y<.32||pathDistance(x,z,live)<.71||(live&&(inFarm(x,z,.35)||Math.hypot(x-yard[0],z-yard[1])<2))||homes.some(([hx,hz,w,,d])=>Math.abs(x-hx)<w*.52&&Math.abs(z-hz)<d*.55))continue;
     tuft(x,z,.15+rnd()*.25,i%3?'#8aa750':'#bac264');
     if(i%5===0){
       const c=look.flower[i%look.flower.length],h=.18+rnd()*.18;
@@ -127,7 +127,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
     }
   }
   // A small barley terrace with seed heads and mown rows.
-  for(let row=0;row<15;row++)for(let i=0;i<32;i++){
+  if(!live)for(let row=0;row<15;row++)for(let i=0;i<32;i++){
     const x=-13.6+row*.25+(rnd()-.5)*.14,z=1.2+i*.14+(rnd()-.5)*.12,y=ground(x,z),h=.39+rnd()*.15;
     batch.put('tuft','solid',i%3?look.crop:'#ebc764',x,y+h*.45,z,.13,h,.15,[0,rnd(),-.17]);
     batch.put('rock','solid','#e5bd64',x+h*.11,y+h*.91,z,.059,.13,.06,[0,0,-.24]);
