@@ -27,5 +27,61 @@ Same cohesive world and architecture across seasons. Strong readability on iPhon
 Budget $0; owner uses iPhone; one launch link; no recurring manual transfers. Ordinary chat handles routine changes, planning and reviews. Work / highest reasoning reserved for difficult rendering architecture, light/shadows/atmosphere, seasonal transformation, complex character behavior and real browser visual validation. Do not spend scarce Work resources on small UI or economic tweaks.
 Use one repository. Read this file and inspect actual latest branch/commits before changing anything. If another task has changed main, reconcile rather than overwrite. Experiments on separate branch, preserve v0.9.3 and saves; merge only after justified tests. Update this file at every completed milestone or partial handoff with commit, branch, version, tested vs untested, actual launch link (if deployed), blockers and next action. Do not claim automatic cross-chat synchronization.
 
-## Next milestone
+## Original MASTER-001 brief (implemented below)
 MASTER-001 — Stylized Rendering Foundation. Audit existing renderer and decide whether to retain or replace it (Three.js/Babylon/WebGL2 etc.) based on mobile compatibility, visual quality and performance. Build and actually render one representative beautiful cozy village scene, validate with real screenshots and browser checks, preserve simulation adapter/save schema. Limit scope to rendering architecture and artistic lighting/materials baseline; full seasons, advanced behavior, additional characters are separate tasks. Keep current main playable until candidate is verified. Next ordinary-chat planned stage ART-005 Character Identity may be deferred until render interface stabilizes.
+
+
+## MASTER-001 • Ивовый Брод / Willow Ford
+
+Updated 2026-12-12. Candidate **v0.10.0-preview.1**, one authored summer district. A public preview is deployed alongside the v0.9.3 simulation. Approval of the art direction and physical-device performance is pending.
+
+- [Launch Willow Ford](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-001/)
+- [Launch the stable colony](https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093)
+- [Development branch](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/master-001-stylized-foundation) • [renderer implementation 803a779](https://github.com/pzk8djs77c-rgb/live-world-engine/commit/803a77969c73f3a31175d37f6da6f105dfbfae06)
+- [Additive Pages release 563f52d](https://github.com/pzk8djs77c-rgb/live-world-engine/commit/563f52ddefb5be7afde7a1b54c0f624a48d79d6c) • [browser evidence 92c4e38](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/92c4e38db81f3a1c44e1e93d9c8c9fa002c3ab2b/evidence/master-001)
+
+### Renderer decision
+
+Reviewed VISUAL-001 through VISUAL-007 and ART-001 through ART-004, including the current renderer, routine movement and persistence. The WebGL 1 baseline already implements shadow depth, seasonal tint, a director, CC0 meshes and a working 2D fallback. It builds flat-shaded triangle colors, classifies materials by color, rebuilds dynamic geometry on the CPU and maintains camera, shaders, buffers and lighting together in the application HTML. It remains available at the stable address.
+
+| Option | Decision for this milestone |
+| --- | --- |
+| Extend native WebGL 1 | Retains the broad fallback. Adding a normal/UV pipeline, authored materials and a reflected camera would substantially expand the custom renderer. |
+| Write a new native WebGL 2 renderer | Provides control over instancing and pass scheduling. Requires owning camera transforms, resource lifecycle and shader/material tooling before the art can be assessed. |
+| Babylon.js | Viable for instance-heavy scenes. Its additional scene and asset systems offer little immediate benefit for this single authored district. Benchmarking this alternative remains outside this comparison. |
+| Three.js r179.1 / WebGL 2 | Implemented and rendered. Instancing, color management, camera transforms and shadow targets support the material and water passes directly. Vendored ES modules run from the project origin with no CDN or build requirement. |
+| WebGPU-first | Additional backend and fallback work for an unmeasured mobile benefit. No WebGPU dependency in this milestone. |
+
+[Three.js renderer documentation](https://threejs.org/docs/pages/WebGLRenderer.html) • [Babylon.js scene optimization](https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene/) • [WebGL 2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext)
+
+### Scene and integration
+
+- Authored river valley, stepped grassy banks, an arched stone crossing, watermill with rotating paddle wheel, shingled dormers, market awning, clock tower, orchard, mixed woodland, barley and flower beds. Birds, chimney smoke, surface ripples and residents move in real time. Three camera compositions blend smoothly. Drag or swipe adjusts the camera.
+- Hemispheric fill and warm directional light, cached 1024² filtered shadow map, baked ground contact shade, distance fog and ACES color grading. Water projects a 384² reflection with bank color and animated ripples. The constrained profile lowers pixel ratio and reduces reflection refreshes. The fixed summer sun lets the static shadow map be reused. Wheel shadow remains at its initial angle.
+- Material roles and the summer profile live in `foundation/paint.js`. Land, buildings, water and people are separate modules. Use the same roles for future seasonal palettes. Snow geometry, particles, tree phenology and seasonal economy are future work.
+- The canonical v0.9.3 simulation runs in memory and supplies day, time, resident IDs, actual route coordinates and indoor visibility. The demo projects up to 12 residents onto the authored street. Its fixed buildings, wheel, birds and decorative props describe the art study. Dynamic building placement and one-to-one household geography are pending.
+- The preview reads the existing same-origin `lwe-colony-v1` save and suppresses writes in demo mode, including on pagehide. Returning to the original colony restores its normal save behavior. Main's root HTML still has the original blob `6f5d67d6c2bc7865594dc142265c37e6862fb20b`.
+- All new architecture, models, scenery placement and shaders are project-authored. ImageGen supplied an original mountain-and-sky background plus painted leaf, grass, masonry and shingle textures. All buildings, land, vegetation and water in the screenshots are rendered geometry. The Three.js distribution and adapted Reflector retain their MIT license in `foundation/vendor/three.LICENSE`. The adaptation uses an 8-bit offscreen target; existing Quaternius files retain their original provenance.
+
+### Actual verification
+
+Portrait viewport 390 × 844 CSS px, emulated DPR 2. Captures used real browser WebGL. The baseline image is v0.9.3 in its default overview, with daylight selected. The candidate image shows its authored summer camera. Both phone images use the full viewport.
+
+| Local browser | Observed throughput over 45 rendered frames | Median / P95 gap |
+| --- | --- | --- |
+| Chromium 138.0.7204.0, ANGLE/SwiftShader | 3.35 FPS | 295.6 / 603.1 ms |
+| Playwright WebKit 26.5, Linux, software GL requested | 15.04 FPS | 63 / 82 ms |
+
+These are cloud software-rendering measurements. The WebKit renderer string is privacy-masked. An iPhone Safari frame-time trace, long-session heat and memory usage still require hardware. Each ordinary frame and each reflected frame can submit different amounts of geometry. The recorded ranges include the extra pass.
+
+Both browsers loaded a real day-two v1 test save, rendered the day, propagated a simulation-day step, cycled camera views in both directions, handled portrait-to-landscape resizing and returned to the original 3D colony. The serialized save matched byte-for-byte across actual pagehide. No uncaught errors, console errors or failed HTTP responses in those runs. Forced loss of WebGL and a missing WebGL 2 context both offered the working baseline link in Chromium.
+
+The first capture exposed a cropped wide-frame tower and overly smooth foliage. The next passes reframed the skyline, added painted surfaces, shaped foliage, introduced grouped flowers and connected the bridge approaches. Shadow caching, adaptive reflection cadence and instanced residents were exercised in the final build. The public Pages URL then returned HTTP 200, matched the exported HTML blob, switched cameras, and returned to live v0.9.3 in Chromium. The public check observed 21 successful resource responses and zero console errors.
+
+[Before / after](https://github.com/pzk8djs77c-rgb/live-world-engine/blob/92c4e38db81f3a1c44e1e93d9c8c9fa002c3ab2b/evidence/master-001/comparison.jpg) • [full browser results](https://github.com/pzk8djs77c-rgb/live-world-engine/blob/92c4e38db81f3a1c44e1e93d9c8c9fa002c3ab2b/evidence/master-001/browser-results.json) • [public check](https://github.com/pzk8djs77c-rgb/live-world-engine/blob/92c4e38db81f3a1c44e1e93d9c8c9fa002c3ab2b/evidence/master-001/pages-check.json)
+
+### Exact continuation and rollback
+
+Continue rendering work from `master-001-stylized-foundation`, implementation `803a779`; the branch root runs the study with `?scene=mill`. The next decision is the owner's visual review on iPhone, covering the panorama, mill and bridge. Record device/model, orientation and Safari frame times before promoting the renderer or starting the full seasons milestone. A URL query of `?metrics=1` on the published preview emits a bubbling `lwe-frame` event after each rendered frame with timestamps, draw calls, triangle submissions and visible resident count. Routine simulation development can continue on main against v0.9.3.
+
+`main/preview/master-001/` is a release snapshot. Export from the development branch with `python foundation/export_preview.py /path/to/main/preview/master-001`. For rollback, revert only the Pages release commit `563f52d` or remove that preview directory in a new commit. The root entry point, prior commits and saves remain available.
