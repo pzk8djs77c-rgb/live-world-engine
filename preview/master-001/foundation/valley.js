@@ -5,6 +5,7 @@ import {landscape} from './land.js';
 import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
 import {makeWater} from './water.js';
 import {residentLayer} from './people.js';
+import {economyLayer} from './economy-view.js';
 
 const views=[
   {name:'Панорама',aim:[-.78,3.55,-1.65],angle:.48,pitch:.210,r:30.3},
@@ -46,7 +47,7 @@ function swallows(scene,materials){
 }
 
 export async function startValley(read,live=false){
-  const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29}]):views;
+  const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
   const root=document.querySelector('#valley');
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
   const notice=root.querySelector('.notice');
@@ -66,6 +67,7 @@ export async function startValley(read,live=false){
   const materials=await paintBox(),batch=new Batch(scene,materials);
   landscape(scene,batch,materials,summer,live?liveHomes:homes,live);const wheel=settlement(scene,batch,materials,live),housing=live?housingLayer(scene,materials):null;let houseCount=-1;
   batch.flush();
+  const economy=live?economyLayer(scene,materials,summer):null;
   const water=makeWater(scene,summer),inhabitants=residentLayer(scene,materials,live,liveHomes),steam=smoke(scene),birds=swallows(scene,materials);
   const camera=new T.PerspectiveCamera(42,1,.25,235);
   const target=new T.Vector3(),desired=new T.Vector3(),eye=new T.Vector3();
@@ -98,13 +100,14 @@ export async function startValley(read,live=false){
     }
     const s=read(),t=s.time,config=cameraViews[view],portrait=camera.aspect<.82;
     if(live&&s.houses!==houseCount){houseCount=housing(s.houses);renderer.shadowMap.needsUpdate=true}
+    if(live&&economy(s).changed)renderer.shadowMap.needsUpdate=true;
     desired.fromArray(config.aim);if(portrait)desired.x+=.68;
     const r=config.r*(portrait?1.12:1)*zoom;
     const angle=config.angle+dx+(reduced?0:Math.sin(t*.055)*.015), pitch=config.pitch+dy;
     eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
     const blend=first||reduced?1:1-Math.exp(-dt*3.6);
     camera.position.lerp(eye,blend);target.lerp(desired,blend);camera.lookAt(target);
-    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t);const drawn=inhabitants(s.people,t,s.phase,houseCount);
+    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t);const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms);
     if(live){const el=root.querySelector('.live-stats'),msg='Жители '+s.people.length+' · Дома '+houseCount+' · Поля '+s.farms+'\nЕда '+Math.round(s.food)+' · Дерево '+Math.round(s.wood)+' · '+s.clock+'\nНа улице '+drawn+' · '+s.weather;if(el.textContent!==msg)el.textContent=msg;root.querySelector('.live-pause').textContent=s.paused?'▶':'Ⅱ';root.querySelector('.live-speed').textContent='×'+s.speed;}
     // The sun and settlement are fixed in this summer study. Cache their depth map.
     // The thin rotating wheel uses the initial soft silhouette at this distance.
@@ -114,7 +117,7 @@ export async function startValley(read,live=false){
     frames++;
     if(metrics)canvas.dispatchEvent(new CustomEvent('lwe-frame',{detail:{
       time:performance.now(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-      residents:drawn,houses:live?houseCount:8,frame:frames
+      residents:drawn,houses:live?houseCount:8,farms:live?s.farms:1,frame:frames
     },bubbles:true}));
     if(dt>.071)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
     if(slowFrames>7 && pixelCap>1){
