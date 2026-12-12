@@ -1,0 +1,172 @@
+{
+  "stage": "ART-003",
+  "version": "0.9.2",
+  "previous": "assets/ART-002-provenance.json",
+  "source": "https://github.com/trebeljahr/quaternius-showcase",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "assets": [
+    {
+      "model": "House_3",
+      "source_blob": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec",
+      "triangles": 4668,
+      "original_bytes": 258580,
+      "packed_bytes": 111872,
+      "dimensions": [
+        1.937,
+        2.089,
+        2.124
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_3.glb",
+      "official_pack": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "House_4",
+      "source_blob": "74e71b5fd358ef9933e298b4ae6f89d86963505b",
+      "triangles": 3024,
+      "original_bytes": 205028,
+      "packed_bytes": 69200,
+      "dimensions": [
+        1.937,
+        1.073,
+        2.124
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_4.glb",
+      "official_pack": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "Inn",
+      "source_blob": "773f9184c4c80f20ec37de300b3f7e4106754e83",
+      "triangles": 7756,
+      "original_bytes": 468600,
+      "packed_bytes": 165232,
+      "dimensions": [
+        4.029,
+        3.491,
+        4.021
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Inn.glb",
+      "official_pack": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "Cart",
+      "source_blob": "b69da9a51ecdcdeb8494f178644734459c06555f",
+      "triangles": 2659,
+      "original_bytes": 108660,
+      "packed_bytes": 50208,
+      "dimensions": [
+        0.462,
+        0.796,
+        0.927
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Cart.glb",
+      "official_pack": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "Tree1",
+      "source_blob": "c2fc05410ec6fe0a1470a2972d5fe3fbc4639d01",
+      "triangles": 390,
+      "original_bytes": 26956,
+      "packed_bytes": 10416,
+      "dimensions": [
+        2.067,
+        4.099,
+        2.988
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/simple_nature_pack/Tree1.glb",
+      "official_pack": "https://quaternius.com/packs/simplenature.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "model": "Tree2",
+      "source_blob": "76907fb466c508239e813c67e85c09e6700638da",
+      "triangles": 522,
+      "original_bytes": 33312,
+      "packed_bytes": 13328,
+      "dimensions": [
+        2.895,
+        4.977,
+        6.429
+      ],
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/simple_nature_pack/Tree2.glb",
+      "official_pack": "https://quaternius.com/packs/simplenature.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    }
+  ],
+  "conversion": "Original material colors; centered uniformly fitted quantized indexed geometry. Vertex clustering 12 cells per horizontal extent, per material, for repeated houses and select props and trees. First four homes use full meshes. Seasonal and procedural fallback preserved.",
+  "reductions": [
+    {
+      "n": "House_1",
+      "full": 5758,
+      "low": 1254
+    },
+    {
+      "n": "House_2",
+      "full": 7162,
+      "low": 1462
+    },
+    {
+      "n": "House_3",
+      "full": 4668,
+      "low": 824
+    },
+    {
+      "n": "House_4",
+      "full": 3024,
+      "low": 520
+    },
+    {
+      "n": "Inn",
+      "full": 7756,
+      "low": 1370
+    },
+    {
+      "n": "Cart",
+      "full": 2659,
+      "low": 375
+    },
+    {
+      "n": "Tree1",
+      "full": 390,
+      "low": 249
+    },
+    {
+      "n": "Tree2",
+      "full": 522,
+      "low": 189
+    }
+  ],
+  "checks": [
+    "six validated imported GLBs",
+    "LOD House_1",
+    "LOD House_2",
+    "LOD House_3",
+    "LOD House_4",
+    "LOD Inn",
+    "LOD Cart",
+    "LOD Tree1",
+    "LOD Tree2",
+    "4 house types camera",
+    "A/B procedural",
+    "different geometry",
+    "A/B artist",
+    "deterministic geometry",
+    "state untouched",
+    "season 1",
+    "season 181",
+    "season 271",
+    "static vertex budget",
+    "simulation and routes unchanged",
+    "JS syntax and mesh attribute consistency"
+  ],
+  "gpu_verified": false
+}
