@@ -1,0 +1,21 @@
+html[data-valley],html[data-valley] body{height:100%;margin:0;overflow:hidden;background:#aac9c0;color:#fffbeb}
+html[data-valley] main{display:none}
+#valley{position:fixed;inset:0;overflow:hidden;font:500 14px system-ui,sans-serif;background:#a5c9c6;isolation:isolate}
+#valley canvas{width:100%;height:100%;aspect-ratio:auto;display:block;touch-action:none;cursor:grab}
+#valley canvas:active{cursor:grabbing}
+#valley .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,42,41,.16),transparent 14%,transparent 73%,rgba(23,47,37,.58))}
+#valley nav,#valley footer{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px}
+#valley nav{top:max(18px,env(safe-area-inset-top))}
+#valley footer{bottom:max(23px,env(safe-area-inset-bottom));align-items:flex-end}
+#valley button,#valley a{color:#fff8e4;background:rgba(38,58,47,.70);border:1px solid #fff4d45c;border-radius:22px;text-decoration:none;font:550 13px system-ui,sans-serif;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+#valley a{padding:0 15px;gap:7px}#valley .back{font:23px Georgia,serif;line-height:1}
+#valley .day{font-size:13px;font-weight:650;color:#fff9e8;text-shadow:0 1px 5px #204438;display:flex;align-items:center;gap:8px}
+#valley .day:before{content:'';width:7px;height:7px;background:#ffe4a0;border-radius:100%;box-shadow:0 0 7px #ffe2af}
+#valley h1{font:normal clamp(31px,5vw,53px)/1.07 Georgia,'Times New Roman',serif;color:#fff9e8;letter-spacing:-.04em;margin:4px 0 0;text-shadow:0 1px 10px #30402d5e}
+#valley .view{color:#ffebbe;font-size:12px;letter-spacing:.045em;font-weight:650;text-shadow:0 1px 5px #35503c}
+#valley .controls{display:flex;align-items:center;gap:6px;margin:0}
+#valley .controls button{width:44px;height:44px;padding:0;font:25px Georgia,serif}
+#valley .notice{position:absolute;left:50%;top:48%;max-width:85vw;transform:translate(-50%,-50%);border-radius:16px;background:#364f42;color:#fff6e2;padding:16px 21px;text-align:center}
+#valley .notice[hidden]{display:none}
+#valley a:focus-visible,#valley button:focus-visible{outline:2px solid #ffe4a0;outline-offset:3px}
+@media(min-width:740px){#valley nav,#valley footer{left:4vw;right:4vw}#valley footer{bottom:4.7vh}}
