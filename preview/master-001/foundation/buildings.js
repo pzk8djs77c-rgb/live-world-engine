@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,localFrame} from './geometry.js';
 import {ground,river,halfWidth} from './land.js';
 import {seeded} from './paint.js';
+import {extraHomes} from './live-layout.js';
 
 const dark='#614438', beam='#8c5c40', trim='#b67c50', ochre='#e1bb79', slate='#467b7d';
 const quadUV=[[0,0],[1,0],[1,1],[0,1]];
@@ -261,8 +262,9 @@ function bridge(batch,z){
   }
 }
 
-export function settlement(scene,batch,materials){
-  homes.forEach((h,i)=>cottage(batch,h,i));clockTower(batch);millYard(batch);mooring(batch);bridge(batch,6.25);
+export const liveHomes=homes.concat(extraHomes);
+export function settlement(scene,batch,materials,live=false){
+  if(!live)homes.forEach((h,i)=>cottage(batch,h,i));clockTower(batch);millYard(batch);mooring(batch);bridge(batch,6.25);
   const [x,z,w,h,d,yaw]=homes[0];
   const wheelMount=new T.Group();wheelMount.position.set(x,ground(x,z)-.06,z);wheelMount.rotation.y=yaw;scene.add(wheelMount);
   const wheel=new T.Group();wheel.position.set(w/2+.48,1.14,.02);wheelMount.add(wheel);
@@ -285,3 +287,5 @@ export function settlement(scene,batch,materials){
   }
   return wheel;
 }
+export function housingLayer(scene,materials){const groups=[];return count=>{let n=Math.max(0,Math.min(liveHomes.length,Math.floor(count)));for(let i=0;i<n;i++){if(!groups[i]){let group=new T.Group(),batch=new Batch(group,materials);cottage(batch,liveHomes[i],i);batch.flush();scene.add(group);groups[i]=group}groups[i].visible=true}for(let i=n;i<groups.length;i++)groups[i].visible=false;return n}}
+
