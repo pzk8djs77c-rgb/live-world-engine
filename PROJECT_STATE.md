@@ -1,7 +1,7 @@
 # LIVE WORLD ENGINE — shared project state
 
 Updated: 2026-12-13
-Latest graphics preview under test: v0.11.0-preview.1 (MASTER-002, see final section).
+Latest graphics preview • [MASTER-002 v0.11.0-preview.1](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110) • see final section.
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
 Application commit: ab614d1beff23898100b3d83ac791a5c0171ead7.
 Launch: https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093
@@ -116,3 +116,27 @@ Checkpoint 3 • v0.11.0-dev.3 follows vegetation commit `c5de04a`. One GPU pool
 Checkpoint 4 • v0.11.0-preview.1 follows weather commit `da56a46`. Roof snow spreads over individual tile panels before reaching full thickness. Added snow to the near conifer ridge and adjusted the residential and farm cameras for the first two houses and single plot. A curved painted horizon fixes a visible edge in the winter mill view. Removed the legacy write path from this preview, including for bookmarks with scene=legacy. The same simulation still loads v1 data.
 
 Local WebKit validation on Linux covered 12 interpolated seasonal changes in one scene, interruption and return to auto. The last two cycles held 37 geometries, 9 textures and 31 shader programs at all endpoints in that run. Local copies crossed days 90, 180, 270 and 360 correctly. A fresh v0.9.3 test save retained the same SHA-256 after advancing three days, switching seasons and leaving the page. Next recheck captures and performance after the horizon change, then publish the new preview path and verify it on Pages.
+
+### MASTER-002 release • v0.11.0-preview.1 • 2026-12-13
+
+[Live four-season preview](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110) • [Development branch](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/master-002-four-seasons/preview/master-002) • [Screenshots and measurements](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/master-002-four-seasons/evidence/master-002)
+
+Development branch `master-002-four-seasons` from `99bbf17`. Engine `ee4ad4d`, geometry `c5de04a`, lighting and weather `da56a46`, final implementation `08d56583bca7516198c8f56999abc9966b623901`. Pages release `4d3b3ed36c8a45ab97ac6ddd578d52b06c42f06f` on main has the same source tree. Root v0.9.3 and the full `preview/master-001/` v0.10.2 tree are unchanged. GitHub Pages returned HTTP 200 and byte-identical HTML for all three entry points.
+
+#### How the season system works
+
+- The live adapter is on by default. It reads a v1 colony or creates a fresh in-memory one. All simulation changes stay in this tab. The seasonal preview cannot persist a save. Original route planning, resident logic and economic rules are retained. The renderer raises feet slightly on snowy ground.
+- `foundation/seasons.js` takes the simulation day and fractional time. Four 90-day quarters wrap each 360 days. The last third of each quarter interpolates into the next. The top selector can target any season in 3.2 seconds or return to the calendar, including from an interrupted blend. A manual selection leaves the date intact. Direct diagnostics accept `?season=spring`, `summer`, `autumn` or `winter`. Add `&still=1` for a fixed camera and `&metrics=1` for bubbling `lwe-frame` samples.
+- One Three.js scene. World-independent weights feed the art palette, terrain shader, moisture, haze, sun and ambient light, cached shadows, stable per-instance rest transforms, blossoms, leaf loss, field growth, ground displacement and roof mantle. One bounded particle batch and one window glow batch serve all seasons. Ice grows from the banks and retains open current. Reflection refresh and weather density adapt to rendering load. No new external assets or paid dependencies.
+
+#### Verified results
+
+- WebKit 26.5 and Chromium 138 rendered at 390 × 844 and rotated to 844 × 390 CSS pixels in Playwright on Linux. Sampled WebGL errors were zero and no browser errors were recorded. Public Chromium loaded the live preview, switched to winter and moved to the watermill with 25 successful resource responses. The published screenshot is in `published.jpg`.
+- Four matched WebKit captures on the same paused colony share camera coordinates and simulation time. The comparison sheet only arranges those captures. Extra views show spring cottages, summer grain, autumn bridge and winter mill. See `frames.json`.
+- Three consecutive manual cycles on a paused colony yielded 12 transitions with 35–48 intermediate frames per change. After warm-up every endpoint in cycles two and three held 37 geometries, 9 textures and 31 shader programs. Interrupted targets returned to the calendar. Short-run renderer counters do not measure heap size, battery or thermal stability.
+- A fresh v0.9.3 isolated save (7,570 bytes) kept its SHA-256 after three day steps, a manual winter switch and page exit. The colony advanced from day 1 to 4, food from 80 to 112 and houses from 2 to 3 in memory. Disposable copies at days 76, 90, 180, 270 and 360 verified an intermediate blend and all four calendar boundaries.
+- Software rendering only, adaptive pixel ratio 1 after warm-up. WebKit averaged 16.41 FPS in summer and 15.42 in winter across 45 samples each. Chromium SwiftShader averaged 2.72 and 3.93 FPS across 24 samples each. These short Linux measurements cannot establish performance on iPhone Safari.
+
+#### Exact continuation and rollback
+
+Continue from `08d5658` or the development branch tip in `preview/master-002/foundation/`. Profile the live URL on physical iPhone Safari in portrait and landscape with a populated colony, switching between river and district views for at least 10 minutes. Record frame times, memory, heating and any context loss before tuning pixel ratio, geometry or reflection intervals. Check transitions at days 76, 166, 256 and 346. Seasonal weather and crop changes are visual, with no change to simulation yields. Daytime illumination is art-directed, with a morning mist cycle. The existing adapter limits of 16 housing lots, 10 fields and 64 visible residents remain. Keep both prior versions accessible. To roll back the seasonal preview remove just `preview/master-002/` in a new commit and update this status. No save migration is needed.
