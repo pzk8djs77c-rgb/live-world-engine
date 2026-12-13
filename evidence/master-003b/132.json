@@ -1,0 +1,356 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "world-004.html?metrics=1&still=1&season=summer",
+      "status": 200,
+      "type": "text/html",
+      "bytes": 938868,
+      "sha256": "11de87133f51ba504a21257a2981ec23c92a2de223db3162c4be6d888382ed9c",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "assets/worker-v093.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 432545,
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-004-17e95eaf007d.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 125833,
+      "sha256": "17e95eaf007de28f32fb5354cd9f8de5b9e684b4931f4535045e561451ac49fe",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.module.min.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 338836,
+      "sha256": "06552c54e4071fbc7305117aafe6765d92c5d2a2a83507d4f05b9bf4f3d4d463",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.core.min.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 380374,
+      "sha256": "79f2b4f58d3e99a9948a4d3b7f6d5c2daf705bdefe9fb82ebec715623966551c",
+      "identical": true
+    },
+    {
+      "file": "foundation/horizon.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 56064,
+      "sha256": "0f628b9c866ca4b18f2af30800a77b4a0bd28c20778b2d0519984ff16aba1cb5",
+      "identical": true
+    },
+    {
+      "file": "foundation/foliage.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53004,
+      "sha256": "5e02b46878b2f2addca966c073d6e5f3824265c444e6fbfd2f93f5191b8b6ebb",
+      "identical": true
+    },
+    {
+      "file": "foundation/shingle.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 40220,
+      "sha256": "6d5f79ffc507bbab12f3fb7540ee8c8309444337cee008ffe32df4ff43de14d0",
+      "identical": true
+    },
+    {
+      "file": "foundation/masonry.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53672,
+      "sha256": "da841d46d0d08647f6ef2b4dbc8059da7a9c1ff2309fe15e61fb49b734daf0f7",
+      "identical": true
+    },
+    {
+      "file": "foundation/meadow.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 48946,
+      "sha256": "918583c34013327e0022401f80ce23ef66873b88702864edc4f469b7eb43ba53",
+      "identical": true
+    }
+  ],
+  "url": "http://127.0.0.1:40989/preview/master-002/world-004.html?metrics=1&still=1&season=summer",
+  "startup": {
+    "status": "ready",
+    "notice": "Открываем долину…",
+    "canvas": [
+      585,
+      1266
+    ],
+    "aa": true,
+    "gl": 0,
+    "build": "v0.13.2 · 132"
+  },
+  "village": {
+    "time": 10552,
+    "calls": 72,
+    "triangles": 229896,
+    "season": 1,
+    "mix": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      15.226661925678442,
+      10.624295161177237,
+      27.789766952007344
+    ],
+    "target": [
+      -0.09999999999999998,
+      3.55,
+      -1.65
+    ],
+    "cameraRadius": 33.93600000000001,
+    "cameraMode": "touch",
+    "outerNear": 7,
+    "outerFar": 13,
+    "outerTrees": 173,
+    "landmark": "Панорама",
+    "simulationTime": 7.23,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 44,
+    "textures": 8,
+    "programs": 24,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 92,
+    "off": 0,
+    "perf": {
+      "frames": 36,
+      "fps": 13.08,
+      "p90_ms": 82,
+      "calls": [
+        71,
+        139
+      ],
+      "offscreen_draws": [
+        67
+      ],
+      "triangles": [
+        229894,
+        395257
+      ]
+    },
+    "gl": 0
+  },
+  "overhead": {
+    "time": 16301,
+    "calls": 72,
+    "triangles": 229372,
+    "season": 1,
+    "mix": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      10.541995476453568,
+      65.20880283998045,
+      26.280136569115548
+    ],
+    "target": [
+      -4.319999844180083,
+      3.1157005099828954,
+      -6.9999998024557915
+    ],
+    "cameraRadius": 72,
+    "cameraMode": "touch",
+    "outerNear": 7,
+    "outerFar": 14,
+    "outerTrees": 180,
+    "landmark": "С высоты птичьего полёта",
+    "simulationTime": 12.872,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 47,
+    "textures": 8,
+    "programs": 24,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 163,
+    "off": 0,
+    "perf": {
+      "frames": 36,
+      "fps": 13.02,
+      "p90_ms": 84,
+      "calls": [
+        72,
+        138
+      ],
+      "offscreen_draws": [
+        66,
+        66
+      ],
+      "triangles": [
+        229324,
+        394207
+      ]
+    },
+    "gl": 0
+  },
+  "south": {
+    "time": 22052,
+    "calls": 84,
+    "triangles": 242742,
+    "season": 1,
+    "mix": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      30.130454313570667,
+      35.2329883559708,
+      82.5978593562231
+    ],
+    "target": [
+      14.679999436760568,
+      2.000000033074027,
+      47.999998369570065
+    ],
+    "cameraRadius": 50.400000000000006,
+    "cameraMode": "touch",
+    "outerNear": 7,
+    "outerFar": 8,
+    "outerTrees": 149,
+    "landmark": "Южная долина",
+    "simulationTime": 18.38,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 55,
+    "textures": 8,
+    "programs": 27,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 234,
+    "off": 0,
+    "perf": {
+      "frames": 36,
+      "fps": 12.89,
+      "p90_ms": 84,
+      "calls": [
+        84,
+        176
+      ],
+      "offscreen_draws": [
+        92
+      ],
+      "triangles": [
+        242742,
+        422455
+      ]
+    },
+    "gl": 0
+  },
+  "north": {
+    "time": 26202,
+    "calls": 19,
+    "triangles": 103034,
+    "season": 1,
+    "mix": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      -21.31969872168124,
+      39.74041760899875,
+      -36.649406508689296
+    ],
+    "target": [
+      -35.319637025144615,
+      4.389124827412962,
+      -67.9991578983356
+    ],
+    "cameraRadius": 49.28,
+    "cameraMode": "touch",
+    "outerNear": 4,
+    "outerFar": 22,
+    "outerTrees": 193,
+    "landmark": "Северный лес",
+    "simulationTime": 22.489,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 55,
+    "textures": 8,
+    "programs": 27,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 334,
+    "off": 0,
+    "perf": {
+      "frames": 36,
+      "fps": 29.97,
+      "p90_ms": 36,
+      "calls": [
+        19,
+        19
+      ],
+      "offscreen_draws": [],
+      "triangles": [
+        103034,
+        103034
+      ]
+    },
+    "gl": 0
+  }
+}
