@@ -1,0 +1,232 @@
+import * as T from './vendor/three.module.min.js';
+import {summer,paintBox} from './paint.js';
+import {Batch} from './geometry.js';
+import {landscape} from './land.js';
+import {createCamera} from './world-003-camera.js';
+import {createOuterWorld, terrainHeight as ground, border, surface} from './wilds.js';
+import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
+import {makeWater} from './world-005-water.js';
+import {residentLayer} from './people.js';
+import {economyLayer} from './economy-view.js';
+
+import {weather,lanternLight} from './perf-001-weather.js';
+import {bindCover} from './cover.js';
+import {SeasonEngine} from './seasons.js';
+import {seasonalArt} from './perf-002-seasonal-art.js';
+import {profiles,makeGovernor} from './perf-002-governor.js';
+
+const views=[
+  {name:'Панорама',aim:[-.78,3.55,-1.65],angle:.48,pitch:.210,r:30.3},
+  {name:'Водяная мельница',aim:[.4,2.55,1.30],angle:.76,pitch:.155,r:14.4},
+  {name:'Каменный мост',aim:[3.05,2.10,2.70],angle:.25,pitch:.195,r:19.2}
+];
+const clamp=T.MathUtils.clamp;
+// Apply terrain clearance only to the rendered eye, keeping the touch
+// pose, saved zoom, target limits and the original village camera intact.
+function clearance(eye,aim){
+  if(!border(eye.x,eye.z)&&!border(aim.x,aim.z))return;
+  const dx=eye.x-aim.x,dz=eye.z-aim.z;
+  const length=Math.hypot(dx,dz);
+  eye.y=Math.max(eye.y,surface(eye.x,eye.z)+1.55);
+  if(eye.y-aim.y>length*1.35)return;
+  const steps=Math.max(4,Math.ceil(length/1.6));
+  for(let i=steps-1;i>=steps*.22;i--){
+    const t=i/steps,x=aim.x+dx*t,z=aim.z+dz*t;
+    const floor=surface(x,z)+.37+t*1.43;
+    eye.y=Math.max(eye.y,aim.y+(floor-aim.y)/t);
+  }
+}
+function smoke(scene){
+  const img=document.createElement('canvas');img.width=img.height=64;
+  const g=img.getContext('2d'),grad=g.createRadialGradient(32,32,1,32,32,32);
+  grad.addColorStop(0,'rgba(255,244,218,.75)');grad.addColorStop(.52,'rgba(253,242,219,.52)');grad.addColorStop(1,'rgba(239,231,211,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);
+  const tex=new T.CanvasTexture(img),cloud=[];
+  for(let n=0;n<6;n++){
+    const m=new T.SpriteMaterial({map:tex,color:0xfff0d7,transparent:true,opacity:.22,depthWrite:false,rotation:n*1.7});
+    const p=new T.Sprite(m);scene.add(p);cloud.push(p);
+  }
+  return t=>cloud.forEach((p,i)=>{
+    const u=(t*.15+i/6)%1;
+    p.position.set(-.56+u*1.65,7.23+u*2.15,.35+.23*Math.sin(u*4+i*.06));
+    p.scale.setScalar(.34+u*.87);p.material.opacity=.27*(1-u)*Math.min(u*16,1);
+  });
+}
+function swallows(scene,materials){
+  const birds=[];
+  for(let i=0;i<5;i++){
+    const group=new T.Group(),wings=[];
+    for(const sign of [-1,1]){
+      const wing=new T.Group(),b=new Batch(wing,materials);
+      b.face([[0,0,0],[sign*.26,.13,-.09],[sign*.52,.06,-.18],[sign*.18,.04,.055]],[[0,0],[1,0],[1,1],[0,1]],'flag','#495c61');
+      b.flush({cast:false});group.add(wing);wings.push(wing);
+    }
+    scene.add(group);birds.push({group,wings});
+  }
+  return (t,winter)=>birds.forEach(({group,wings},i)=>{
+    group.scale.setScalar(1-winter);group.visible=winter<.98;
+    const a=t*.072+i*.20;
+    group.position.set(-2+Math.cos(a)*7,9.8+Math.sin(a*2+i)*.37+i*.21,-15+Math.sin(a)*3+i*.60);
+    group.rotation.y=-a;wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*Math.sin(t*4.8+i)*.31);
+  });
+}
+
+export async function startValley(read,live=false){
+  const cottages={name:'Жилой квартал',aim:[-3.1,2.1,1.8],angle:-.38,pitch:.23,r:16};
+  const firstPlot={name:'Поля и мастерская',aim:[-22.8,1.25,3.7],angle:-.82,pitch:.218,r:10.8};
+  const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
+  cameraViews.push({name:'Озеро Лунное',aim:[-36.9,1.97,-70.6],angle:.16,pitch:.396,r:21.7},
+    {name:'Каменные врата',aim:[67,6.6,14],angle:-.22,pitch:.27,r:27},
+    {name:'Зубцы великана',aim:[49,10,-70],angle:-.59,pitch:.255,r:61},
+    {name:'Северный лес',aim:[-36,4,-68],angle:.42,pitch:.8,r:44},{name:'Южная долина',aim:[14,2,48],angle:.42,pitch:.72,r:45},{name:'С высоты птичьего полёта',aim:[-5,1.8,-7],angle:.42,pitch:1.04,r:65});
+  const root=document.querySelector('#valley');
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
+  const notice=root.querySelector('.notice');
+  const params=new URLSearchParams(location.search);
+  const mobile=matchMedia('(pointer: coarse)').matches;
+  const fixed=params.get('quality');
+  const fixedIndex=({min:0,low:1,balanced:2,high:3})[fixed];
+  const governor=makeGovernor(Number.isInteger(fixedIndex)?fixedIndex:mobile?1:3,Number.isInteger(fixedIndex));
+  let profile=profiles[governor.level];
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
+  renderer.info.autoReset=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
+  const scene=new T.Scene();scene.background=new T.Color('#badad9');scene.fog=new T.FogExp2(summer.haze,.0132);
+  const skyTexture=await new T.TextureLoader().loadAsync(new URL('horizon.webp',import.meta.url).href);
+  skyTexture.colorSpace=T.SRGBColorSpace;
+  // Keep the painted skyline behind the mill at wide angles and while orbiting.
+  skyTexture.wrapS=T.MirroredRepeatWrapping;
+  const horizon=new T.CylinderGeometry(92,92,162,64,1,true);
+  const uv=horizon.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,.626+(.5-uv.getX(i))*2.25,.5+(uv.getY(i)-.5)*162/87);
+  }
+  const sky=new T.Mesh(horizon,new T.MeshBasicMaterial({map:skyTexture,fog:false,toneMapped:false,side:T.BackSide}));
+  sky.position.y=21;sky.material.depthWrite=false;sky.renderOrder=-100;scene.add(sky);
+  const hemi=new T.HemisphereLight(summer.skyLight,summer.bounce,1.39),sun=new T.DirectionalLight(summer.sun,2.12);
+  scene.add(hemi,sun,sun.target);
+  for(const node of [hemi,sun,sky])node.layers.enable(2);sun.position.set(-15,24,16);sun.target.position.set(-1,0,-1);
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:21,bottom:-21,near:1,far:78});
+  sun.shadow.normalBias=.023;sun.shadow.bias=-.00022;
+  const materials=await paintBox(),batch=new Batch(scene,materials);
+  const updateCover=bindCover(materials);
+  const lights=lanternLight(scene,materials),wind=weather(scene);
+  landscape(scene,batch,materials,summer,live?liveHomes:homes,live);const wheel=settlement(scene,batch,materials,live),housing=live?housingLayer(scene,materials):null;let houseCount=-1;
+  batch.flush();
+  const inner=scene.children.find(o=>o.isMesh&&o.material===materials.terrain);
+  if(!inner)throw Error('Missing core terrain');
+  const outerWorld=createOuterWorld(scene,materials,summer,inner);
+  const economy=live?economyLayer(scene,materials,summer):null;
+  const water=makeWater(scene,summer,outerWorld.basins),inhabitants=residentLayer(scene,materials,live,liveHomes),steam=smoke(scene),birds=swallows(scene,materials);
+  const engine=new SeasonEngine({mode:params.get('season')});
+  const select=root.querySelector('.season');
+  select.value=engine.mode;
+  select.onchange=()=>{engine.select(select.value);root.dataset.settled='false'};
+  const paintSeason=seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root});
+  const camera=new T.PerspectiveCamera(42,1,.25,320);
+  camera.layers.enable(1);
+  const target=new T.Vector3(),desired=new T.Vector3(),eye=new T.Vector3();
+  let view=0,first=true,last=-Infinity;
+  const navigation=createCamera();
+  let inputPose={radius:30,fov:49,height:844,angle:.48,pitch:.21};
+  let frames=0,w=0,h=0,stopped=false,pixelCap=profile.cap;
+  water.userData.reflectionInterval=profile.reflection;
+  water.userData.shadowInterval=profile.shadow;
+  const hud=document.createElement('output');
+  hud.style.cssText='position:absolute;z-index:5;right:12px;bottom:100px;background:#10221ce0;color:white;padding:7px 10px;border-radius:8px;font:12px/1.5 monospace;white-space:pre-line;pointer-events:none';
+  hud.hidden=!params.has('metrics');root.append(hud);
+  document.addEventListener('visibilitychange',()=>{last=-Infinity;governor.reset()});
+  const metrics=new URLSearchParams(location.search).has('metrics');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const viewLabel=root.querySelector('.view'),dayLabel=root.querySelector('.day');
+  function choose(n){view=(n+cameraViews.length)%cameraViews.length;navigation.reset();viewLabel.textContent=cameraViews[view].name}
+  root.querySelector('.prev').onclick=()=>choose(view-1);root.querySelector('.next').onclick=()=>choose(view+1);const destination={lake:'Озеро Лунное',gate:'Каменные врата',ridge:'Зубцы великана',south:'Южная долина',north:'Северный лес'};
+  choose(Math.max(0,cameraViews.findIndex(v=>v.name===destination[params.get('view')])));
+  const controls=document.createElement('div');controls.style.cssText='position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 55px);display:flex;flex-direction:column;align-items:flex-end;gap:6px';
+  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:0 12px;min-height:44px';b.onclick=fn;controls.append(b);return b};
+  button('Наклон',()=>navigation.tilt());
+  button('Обзор сверху',()=>choose(cameraViews.length-1));
+  button('К поселению',()=>choose(0));
+  root.append(controls);
+  root.style.userSelect='none';root.style.webkitUserSelect='none';root.style.webkitTouchCallout='none';
+  canvas.style.touchAction='none';canvas.style.webkitTouchCallout='none';
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(navigation.down(e.pointerId,e.clientX,e.clientY))canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(e.cancelable)e.preventDefault();navigation.move(e.pointerId,e.clientX,e.clientY,inputPose)};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>navigation.up(e.pointerId);
+  document.addEventListener('visibilitychange',()=>navigation.clear());
+  canvas.addEventListener('wheel',e=>{e.preventDefault();navigation.scale(Math.exp(clamp(e.deltaY,-150,150)*.002))},{passive:false});
+  const fail=()=>{stopped=true;root.dataset.status='lost';notice.hidden=false;notice.textContent='Графический контекст потерян. Откройте колонию или обновите страницу.'};
+  canvas.addEventListener('webglcontextlost',fail);
+  function frame(now){
+    if(stopped)return;
+    requestAnimationFrame(frame);
+    if(document.hidden){last=-Infinity;return}
+    if(now-last<32)return;
+    const dt=Number.isFinite(last)?Math.min((now-last)/1000,.2):1/30;
+    last=now;
+    const sampled=governor.observe(now);
+    if(sampled?.changed){profile=profiles[governor.level];if(pixelCap!==profile.cap){pixelCap=profile.cap;w=0}water.userData.reflectionInterval=profile.reflection;water.userData.shadowInterval=profile.shadow}
+    const width=root.clientWidth,height=root.clientHeight;
+    if(width<=0||height<=0)return;
+    if(w!==width||h!==height){
+      w=width;h=height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap,Math.sqrt(2400000/(w*h))));
+      renderer.setSize(w,h,false);camera.aspect=w/h;
+      camera.fov=camera.aspect<.82?49:camera.aspect<1.4?42:36;camera.updateProjectionMatrix();
+    }
+    const s=read(),t=s.time,portrait=camera.aspect<.82;
+    const config=view===3&&s.houses<6?cottages:view===4&&s.farms<4?firstPlot:cameraViews[view];
+    const season=engine.update(s,now);
+    paintSeason(season);
+    // Keep the focus plane clear on high maps without lifting the distant veil.
+    const altitude=clamp((camera.position.y-14)/41,0,1);
+    scene.fog.density*=1-.39*altitude-.13*season.mist;
+    if(live&&s.houses!==houseCount){houseCount=housing(s.houses);renderer.shadowMap.needsUpdate=true}
+    if(live&&economy(s).changed)renderer.shadowMap.needsUpdate=true;
+    updateCover(season);
+    const pose=navigation.pose(config,portrait);
+    const focusFloor=border(pose.x,pose.z)?surface(pose.x,pose.z):ground(pose.x,pose.z);
+    desired.set(pose.x,Math.max(pose.y,focusFloor+.9),pose.z);
+    const r=pose.radius,angle=pose.angle+(reduced||params.has('still')||navigation.state.manual?0:Math.sin(t*.055)*.015),pitch=pose.pitch;
+    eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
+    if(!border(eye.x,eye.z))eye.y=Math.max(eye.y,ground(eye.x,eye.z)+1.4);
+    clearance(eye,desired);
+    inputPose={radius:r,fov:camera.fov,height:h,angle,pitch};
+    const blend=first||reduced?1:1-Math.exp(-dt*(navigation.active?22:navigation.state.manual?11:3.6));
+    camera.position.lerp(eye,blend);target.lerp(desired,blend);
+    if(blend<1){
+      const {x,z}=camera.position;
+      camera.position.y=Math.max(camera.position.y,(border(x,z)?surface(x,z):ground(x,z))+1.4);
+    }
+    camera.lookAt(target);
+    const skyDistance=Math.hypot(camera.position.x,camera.position.z),shift=skyDistance>30?1-30/skyDistance:0;
+    sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
+    const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);
+    water.userData.focus(target,camera,scene.fog);
+    wind(season,t,target,profile.particles);lights(season,camera);
+    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
+    const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);
+    if(live){
+      const el=root.querySelector('.live-stats'),msg='Жители '+s.people.length+' · Дома '+houseCount+' · Поля '+s.farms+'\nЕда '+Math.round(s.food)+' · Дерево '+Math.round(s.wood)+' · '+s.clock+'\nНа улице '+drawn+' · '+s.weather;
+      if(el.textContent!==msg)el.textContent=msg;
+      const pause=root.querySelector('.live-pause'),speed=root.querySelector('.live-speed');
+      const symbol=s.paused?'▶':'Ⅱ';
+      if(pause.textContent!==symbol)pause.textContent=symbol;
+      if(speed.textContent!=='×'+s.speed)speed.textContent='×'+s.speed;
+    }
+    if(dayLabel.textContent!=='День '+s.day)dayLabel.textContent='День '+s.day;
+    renderer.info.reset();renderer.render(scene,camera);
+    if(first){first=false;notice.hidden=true;root.dataset.status='ready'}
+    frames++;
+    if(sampled&&!hud.hidden)hud.textContent=sampled.fps.toFixed(1)+' FPS · P90 '+sampled.p90.toFixed(0)+' ms\n'+profile.name+' · DPR '+renderer.getPixelRatio().toFixed(2)+' · AA '+(renderer.getContext().getContextAttributes()?.antialias?'on':'off')+'\n'+renderer.info.render.calls+' draws · '+Math.round(renderer.info.render.triangles/1000)+'k tris';
+    if(metrics)canvas.dispatchEvent(new CustomEvent('lwe-frame',{detail:{
+      time:performance.now(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+      season:season.index,mix:season.weights.slice(),ratio:renderer.getPixelRatio(),
+      camera:camera.position.toArray(),target:target.toArray(),cameraRadius:r,cameraMode:navigation.state.mode,outerNear:outer.near,outerFar:outer.far,outerTrees:outer.trees,reflection:water.userData.reflected,reflectDraws:water.userData.draws,landmark:config.name,simulationTime:t,snow:season.snow,ice:season.ice,
+      quality:profile.name,fps:sampled?.fps??null,p90:sampled?.p90??null,day:s.day,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
+      programs:renderer.info.programs.length,residents:drawn,houses:live?houseCount:8,farms:live?s.farms:1,frame:frames
+    },bubbles:true}));
+  }
+  requestAnimationFrame(frame);
+}
