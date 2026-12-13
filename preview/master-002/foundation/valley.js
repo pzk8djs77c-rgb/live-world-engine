@@ -1,0 +1,166 @@
+import * as T from './vendor/three.module.min.js';
+import {summer,paintBox} from './paint.js';
+import {Batch} from './geometry.js';
+import {landscape} from './land.js';
+import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
+import {makeWater} from './water.js';
+import {residentLayer} from './people.js';
+import {economyLayer} from './economy-view.js';
+
+import {weather,lanternLight} from './weather.js';
+import {bindCover} from './cover.js';
+import {SeasonEngine} from './seasons.js';
+import {seasonalArt} from './seasonal-art.js';
+
+const views=[
+  {name:'Панорама',aim:[-.78,3.55,-1.65],angle:.48,pitch:.210,r:30.3},
+  {name:'Водяная мельница',aim:[.4,2.55,1.30],angle:.76,pitch:.155,r:14.4},
+  {name:'Каменный мост',aim:[3.05,2.10,2.70],angle:.25,pitch:.195,r:19.2}
+];
+const clamp=T.MathUtils.clamp;
+function smoke(scene){
+  const img=document.createElement('canvas');img.width=img.height=64;
+  const g=img.getContext('2d'),grad=g.createRadialGradient(32,32,1,32,32,32);
+  grad.addColorStop(0,'rgba(255,244,218,.75)');grad.addColorStop(.52,'rgba(253,242,219,.52)');grad.addColorStop(1,'rgba(239,231,211,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);
+  const tex=new T.CanvasTexture(img),cloud=[];
+  for(let n=0;n<6;n++){
+    const m=new T.SpriteMaterial({map:tex,color:0xfff0d7,transparent:true,opacity:.22,depthWrite:false,rotation:n*1.7});
+    const p=new T.Sprite(m);scene.add(p);cloud.push(p);
+  }
+  return t=>cloud.forEach((p,i)=>{
+    const u=(t*.15+i/6)%1;
+    p.position.set(-.56+u*1.65,7.23+u*2.15,.35+.23*Math.sin(u*4+i*.06));
+    p.scale.setScalar(.34+u*.87);p.material.opacity=.27*(1-u)*Math.min(u*16,1);
+  });
+}
+function swallows(scene,materials){
+  const birds=[];
+  for(let i=0;i<5;i++){
+    const group=new T.Group(),wings=[];
+    for(const sign of [-1,1]){
+      const wing=new T.Group(),b=new Batch(wing,materials);
+      b.face([[0,0,0],[sign*.26,.13,-.09],[sign*.52,.06,-.18],[sign*.18,.04,.055]],[[0,0],[1,0],[1,1],[0,1]],'flag','#495c61');
+      b.flush({cast:false});group.add(wing);wings.push(wing);
+    }
+    scene.add(group);birds.push({group,wings});
+  }
+  return (t,winter)=>birds.forEach(({group,wings},i)=>{
+    group.scale.setScalar(1-winter);group.visible=winter<.98;
+    const a=t*.072+i*.20;
+    group.position.set(-2+Math.cos(a)*7,9.8+Math.sin(a*2+i)*.37+i*.21,-15+Math.sin(a)*3+i*.60);
+    group.rotation.y=-a;wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*Math.sin(t*4.8+i)*.31);
+  });
+}
+
+export async function startValley(read,live=false){
+  const cottages={name:'Жилой квартал',aim:[-3.1,2.1,1.8],angle:-.38,pitch:.23,r:16};
+  const firstPlot={name:'Поля и мастерская',aim:[-22.8,1.25,3.7],angle:-.82,pitch:.218,r:10.8};
+  const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
+  const root=document.querySelector('#valley');
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
+  const notice=root.querySelector('.notice');
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+  renderer.info.autoReset=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
+  const scene=new T.Scene();scene.background=new T.Color('#badad9');scene.fog=new T.FogExp2(summer.haze,.0132);
+  const skyTexture=await new T.TextureLoader().loadAsync(new URL('horizon.webp',import.meta.url).href);
+  skyTexture.colorSpace=T.SRGBColorSpace;
+  // Keep the painted skyline behind the mill at wide angles and while orbiting.
+  skyTexture.wrapS=T.MirroredRepeatWrapping;
+  const horizon=new T.CylinderGeometry(92,92,162,64,1,true);
+  const uv=horizon.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,.626+(.5-uv.getX(i))*2.25,.5+(uv.getY(i)-.5)*162/87);
+  }
+  const sky=new T.Mesh(horizon,new T.MeshBasicMaterial({map:skyTexture,fog:false,toneMapped:false,side:T.BackSide}));
+  sky.position.y=21;scene.add(sky);
+  const hemi=new T.HemisphereLight(summer.skyLight,summer.bounce,1.39),sun=new T.DirectionalLight(summer.sun,2.12);
+  scene.add(hemi,sun,sun.target);sun.position.set(-15,24,16);sun.target.position.set(-1,0,-1);
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:21,bottom:-21,near:1,far:78});
+  sun.shadow.normalBias=.023;sun.shadow.bias=-.00022;
+  const materials=await paintBox(),batch=new Batch(scene,materials);
+  const updateCover=bindCover(materials);
+  const lights=lanternLight(scene,materials),wind=weather(scene);
+  landscape(scene,batch,materials,summer,live?liveHomes:homes,live);const wheel=settlement(scene,batch,materials,live),housing=live?housingLayer(scene,materials):null;let houseCount=-1;
+  batch.flush();
+  const economy=live?economyLayer(scene,materials,summer):null;
+  const water=makeWater(scene,summer),inhabitants=residentLayer(scene,materials,live,liveHomes),steam=smoke(scene),birds=swallows(scene,materials);
+  const params=new URLSearchParams(location.search);
+  const engine=new SeasonEngine({mode:params.get('season')});
+  const select=root.querySelector('.season');
+  select.value=engine.mode;
+  select.onchange=()=>{engine.select(select.value);root.dataset.settled='false'};
+  const paintSeason=seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root});
+  const camera=new T.PerspectiveCamera(42,1,.25,235);
+  camera.layers.enable(1);
+  const target=new T.Vector3(),desired=new T.Vector3(),eye=new T.Vector3();
+  let view=0,dx=0,dy=0,zoom=1,drag=null,first=true,last=-Infinity;
+  let frames=0,w=0,h=0,stopped=false,pixelCap=1.5,slowFrames=0;
+  const metrics=new URLSearchParams(location.search).has('metrics');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const viewLabel=root.querySelector('.view'),dayLabel=root.querySelector('.day');
+  function choose(n){view=(n+cameraViews.length)%cameraViews.length;dx=0;dy=0;zoom=1;viewLabel.textContent=cameraViews[view].name}
+  root.querySelector('.prev').onclick=()=>choose(view-1);root.querySelector('.next').onclick=()=>choose(view+1);choose(0);
+  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!drag)return;dx=clamp(dx-(e.clientX-drag[0])*.003,-.42,.42);dy=clamp(dy+(e.clientY-drag[1])*.0016,-.09,.20);drag=[e.clientX,e.clientY]};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.0007,.76,1.28)},{passive:false});
+  const fail=()=>{stopped=true;root.dataset.status='lost';notice.hidden=false;notice.textContent='Графический контекст потерян. Откройте колонию или обновите страницу.'};
+  canvas.addEventListener('webglcontextlost',fail);
+  function frame(now){
+    if(stopped)return;
+    requestAnimationFrame(frame);
+    if(document.hidden){last=-Infinity;return}
+    if(now-last<32)return;
+    const dt=Number.isFinite(last)?Math.min((now-last)/1000,.2):1/30;
+    last=now;
+    const width=root.clientWidth,height=root.clientHeight;
+    if(w!==width||h!==height){
+      w=width;h=height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap,Math.sqrt(1500000/(w*h))));
+      renderer.setSize(w,h,false);camera.aspect=w/h;
+      camera.fov=camera.aspect<.82?49:camera.aspect<1.4?42:36;camera.updateProjectionMatrix();
+    }
+    const s=read(),t=s.time,portrait=camera.aspect<.82;
+    const config=view===3&&s.houses<6?cottages:view===4&&s.farms<4?firstPlot:cameraViews[view];
+    const season=engine.update(s,now);
+    paintSeason(season);
+    if(live&&s.houses!==houseCount){houseCount=housing(s.houses);renderer.shadowMap.needsUpdate=true}
+    if(live&&economy(s).changed)renderer.shadowMap.needsUpdate=true;
+    updateCover(season);
+    desired.fromArray(config.aim);if(portrait)desired.x+=.68;
+    const r=config.r*(portrait?1.12:1)*zoom;
+    const angle=config.angle+dx+(reduced||params.has('still')?0:Math.sin(t*.055)*.015), pitch=config.pitch+dy;
+    eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
+    const blend=first||reduced?1:1-Math.exp(-dt*3.6);
+    camera.position.lerp(eye,blend);target.lerp(desired,blend);camera.lookAt(target);
+    wind(season,t,target,pixelCap<=1);lights(season,camera);
+    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
+    const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);
+    if(live){
+      const el=root.querySelector('.live-stats'),msg='Жители '+s.people.length+' · Дома '+houseCount+' · Поля '+s.farms+'\nЕда '+Math.round(s.food)+' · Дерево '+Math.round(s.wood)+' · '+s.clock+'\nНа улице '+drawn+' · '+s.weather;
+      if(el.textContent!==msg)el.textContent=msg;
+      const pause=root.querySelector('.live-pause'),speed=root.querySelector('.live-speed');
+      const symbol=s.paused?'▶':'Ⅱ';
+      if(pause.textContent!==symbol)pause.textContent=symbol;
+      if(speed.textContent!=='×'+s.speed)speed.textContent='×'+s.speed;
+    }
+    if(dayLabel.textContent!=='День '+s.day)dayLabel.textContent='День '+s.day;
+    renderer.info.reset();renderer.render(scene,camera);
+    if(first){first=false;notice.hidden=true;root.dataset.status='ready'}
+    frames++;
+    if(metrics)canvas.dispatchEvent(new CustomEvent('lwe-frame',{detail:{
+      time:performance.now(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+      season:season.index,mix:season.weights.slice(),ratio:renderer.getPixelRatio(),
+      camera:camera.position.toArray(),landmark:config.name,simulationTime:t,snow:season.snow,ice:season.ice,
+      day:s.day,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
+      programs:renderer.info.programs.length,residents:drawn,houses:live?houseCount:8,farms:live?s.farms:1,frame:frames
+    },bubbles:true}));
+    if(dt>.071)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
+    if(slowFrames>7 && pixelCap>1){
+      pixelCap=1;water.userData.reflectionInterval=1250;w=0;slowFrames=0;
+    }
+  }
+  requestAnimationFrame(frame);
+}
