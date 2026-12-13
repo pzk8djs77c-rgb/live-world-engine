@@ -11,6 +11,7 @@ import {weather,lanternLight} from './weather.js';
 import {bindCover} from './cover.js';
 import {SeasonEngine} from './seasons.js';
 import {seasonalArt} from './seasonal-art.js';
+import {profiles,makeGovernor} from './performance.js';
 
 const views=[
   {name:'Панорама',aim:[-.78,3.55,-1.65],angle:.48,pitch:.210,r:30.3},
@@ -59,7 +60,13 @@ export async function startValley(read,live=false){
   const root=document.querySelector('#valley');
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
   const notice=root.querySelector('.notice');
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+  const params=new URLSearchParams(location.search);
+  const mobile=matchMedia('(pointer: coarse)').matches;
+  const fixed=params.get('quality');
+  const fixedIndex=({min:0,low:1,balanced:2,high:3})[fixed];
+  const governor=makeGovernor(Number.isInteger(fixedIndex)?fixedIndex:mobile?2:3,Number.isInteger(fixedIndex));
+  let profile=profiles[governor.level];
+  const renderer=new T.WebGLRenderer({canvas,antialias:!mobile||fixed==='high',alpha:false,powerPreference:'default'});
   renderer.info.autoReset=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
@@ -86,7 +93,6 @@ export async function startValley(read,live=false){
   batch.flush();
   const economy=live?economyLayer(scene,materials,summer):null;
   const water=makeWater(scene,summer),inhabitants=residentLayer(scene,materials,live,liveHomes),steam=smoke(scene),birds=swallows(scene,materials);
-  const params=new URLSearchParams(location.search);
   const engine=new SeasonEngine({mode:params.get('season')});
   const select=root.querySelector('.season');
   select.value=engine.mode;
@@ -96,7 +102,12 @@ export async function startValley(read,live=false){
   camera.layers.enable(1);
   const target=new T.Vector3(),desired=new T.Vector3(),eye=new T.Vector3();
   let view=0,dx=0,dy=0,zoom=1,drag=null,first=true,last=-Infinity;
-  let frames=0,w=0,h=0,stopped=false,pixelCap=1.5,slowFrames=0;
+  let frames=0,w=0,h=0,stopped=false,pixelCap=profile.cap;
+  water.userData.reflectionInterval=profile.reflection;
+  const hud=document.createElement('output');
+  hud.style.cssText='position:absolute;z-index:5;right:12px;bottom:100px;background:#10221ce0;color:white;padding:7px 10px;border-radius:8px;font:12px/1.5 monospace;white-space:pre-line;pointer-events:none';
+  hud.hidden=!params.has('metrics');root.append(hud);
+  document.addEventListener('visibilitychange',()=>{last=-Infinity;governor.reset()});
   const metrics=new URLSearchParams(location.search).has('metrics');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const viewLabel=root.querySelector('.view'),dayLabel=root.querySelector('.day');
@@ -115,7 +126,10 @@ export async function startValley(read,live=false){
     if(now-last<32)return;
     const dt=Number.isFinite(last)?Math.min((now-last)/1000,.2):1/30;
     last=now;
+    const sampled=governor.observe(now);
+    if(sampled?.changed){profile=profiles[governor.level];pixelCap=profile.cap;water.userData.reflectionInterval=profile.reflection;w=0}
     const width=root.clientWidth,height=root.clientHeight;
+    if(width<=0||height<=0)return;
     if(w!==width||h!==height){
       w=width;h=height;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap,Math.sqrt(1500000/(w*h))));
@@ -135,7 +149,7 @@ export async function startValley(read,live=false){
     eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
     const blend=first||reduced?1:1-Math.exp(-dt*3.6);
     camera.position.lerp(eye,blend);target.lerp(desired,blend);camera.lookAt(target);
-    wind(season,t,target,pixelCap<=1);lights(season,camera);
+    wind(season,t,target,profile.particles);lights(season,camera);
     wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
     const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);
     if(live){
@@ -150,17 +164,14 @@ export async function startValley(read,live=false){
     renderer.info.reset();renderer.render(scene,camera);
     if(first){first=false;notice.hidden=true;root.dataset.status='ready'}
     frames++;
+    if(sampled&&!hud.hidden)hud.textContent=sampled.fps.toFixed(1)+' FPS · P90 '+sampled.p90.toFixed(0)+' ms\n'+profile.name+' · DPR '+renderer.getPixelRatio().toFixed(2)+'\n'+renderer.info.render.calls+' draws · '+Math.round(renderer.info.render.triangles/1000)+'k tris';
     if(metrics)canvas.dispatchEvent(new CustomEvent('lwe-frame',{detail:{
       time:performance.now(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
       season:season.index,mix:season.weights.slice(),ratio:renderer.getPixelRatio(),
       camera:camera.position.toArray(),landmark:config.name,simulationTime:t,snow:season.snow,ice:season.ice,
-      day:s.day,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
+      quality:profile.name,fps:sampled?.fps??null,p90:sampled?.p90??null,day:s.day,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
       programs:renderer.info.programs.length,residents:drawn,houses:live?houseCount:8,farms:live?s.farms:1,frame:frames
     },bubbles:true}));
-    if(dt>.071)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
-    if(slowFrames>7 && pixelCap>1){
-      pixelCap=1;water.userData.reflectionInterval=1250;w=0;slowFrames=0;
-    }
   }
   requestAnimationFrame(frame);
 }
