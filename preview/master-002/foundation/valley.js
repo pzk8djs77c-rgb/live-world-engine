@@ -7,6 +7,7 @@ import {makeWater} from './water.js';
 import {residentLayer} from './people.js';
 import {economyLayer} from './economy-view.js';
 
+import {bindCover} from './cover.js';
 import {SeasonEngine} from './seasons.js';
 import {seasonalArt} from './seasonal-art.js';
 
@@ -68,6 +69,7 @@ export async function startValley(read,live=false){
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:21,bottom:-21,near:1,far:78});
   sun.shadow.normalBias=.023;sun.shadow.bias=-.00022;
   const materials=await paintBox(),batch=new Batch(scene,materials);
+  const updateCover=bindCover(materials);
   landscape(scene,batch,materials,summer,live?liveHomes:homes,live);const wheel=settlement(scene,batch,materials,live),housing=live?housingLayer(scene,materials):null;let houseCount=-1;
   batch.flush();
   const economy=live?economyLayer(scene,materials,summer):null;
@@ -112,6 +114,7 @@ export async function startValley(read,live=false){
     paintSeason(season);
     if(live&&s.houses!==houseCount){houseCount=housing(s.houses);renderer.shadowMap.needsUpdate=true}
     if(live&&economy(s).changed)renderer.shadowMap.needsUpdate=true;
+    updateCover(season);
     desired.fromArray(config.aim);if(portrait)desired.x+=.68;
     const r=config.r*(portrait?1.12:1)*zoom;
     const angle=config.angle+dx+(reduced?0:Math.sin(t*.055)*.015), pitch=config.pitch+dy;

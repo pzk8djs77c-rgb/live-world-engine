@@ -15,8 +15,13 @@ export function economyLayer(scene,materials,look){
     let Z=z-d/2+j*d/8,xx=X+w/10,zz=Z+d/16;
     b.face([p(X,Z),p(X+w/5,Z),p(X+w/5,Z+d/8),p(X,Z+d/8)],[[0,0],[1,0],[1,1],[0,1]],'flag',row%2?'#9b7954':'#ae895b');
     let h=.27+rnd()*.23,yy=ground(xx,zz);
-    b.put('tuft','solid',j%3?look.crop:'#ebc764',xx,yy+h*.45,zz,.13,h,.15,[0,rnd(),-.17]);
-    b.put('rock','solid','#e5bd64',xx+h*.11,yy+h*.91,zz,.059,.13,.06,[0,0,-.24]);
+    for(let n=0;n<4;n++){
+      const cx=xx+(n%2-.5)*.24,cz=zz+(Math.floor(n/2)-.5)*.20;
+      b.put('tuft','grain',look.crop,cx,yy+h*.53,cz,.17,h*1.4,.15,[0,rnd()*6,-.13]);
+      b.put('rock','grain','#f3cb62',cx+.035,yy+h*1.16,cz,.055,.16,.062,[0,0,-.17]);
+    }
+    b.put('tuft','grain',j%3?look.crop:'#ebc764',xx,yy+h*.45,zz,.13,h,.15,[0,rnd(),-.17]);
+    b.put('rock','grain','#e5bd64',xx+h*.11,yy+h*.91,zz,.059,.13,.06,[0,0,-.24]);
   }}
   b.flush();scene.add(group);return group;
  }

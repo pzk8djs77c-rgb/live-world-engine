@@ -86,6 +86,7 @@ export class Batch {
       const mesh=new T.InstancedMesh(shapes[shape],this.mat[material],instances.length);
       instances.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,tint.set(c))});
       mesh.castShadow=cast;mesh.receiveShadow=receive;this.parent.add(mesh);
+      this.mat.registerSeason?.(mesh,material);
     }
     for(const [key,s] of this.surfaces){
       const geo=new T.BufferGeometry();
@@ -94,6 +95,7 @@ export class Batch {
       geo.setAttribute('color',new T.Float32BufferAttribute(s.c,3));geo.computeVertexNormals();
       const mat=this.mat[key].clone();mat.vertexColors=true;mat.side=T.DoubleSide;
       const mesh=new T.Mesh(geo,mat);mesh.castShadow=cast;mesh.receiveShadow=receive;this.parent.add(mesh);
+      this.mat.registerSeason?.(mesh,key);
     }
     this.buckets.clear();this.surfaces.clear();
   }

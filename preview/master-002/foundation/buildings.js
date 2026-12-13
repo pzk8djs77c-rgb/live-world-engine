@@ -1,3 +1,4 @@
+import {roofSnow} from './cover.js';
 import * as T from './vendor/three.module.min.js';
 import {Batch,localFrame} from './geometry.js';
 import {ground,river,halfWidth} from './land.js';
@@ -24,6 +25,7 @@ function kit(batch,frame) {
     rod:(a,b,w,d,c=beam,round=false)=>batch.beam(a,b,w,d,c,frame,round),
     disk:(x,y,z,rx,depth,rz,c,rot)=>batch.put('log','solid',c,x,y,z,rx,depth,rz,rot,frame),
     face:(pts,mat,c,uv=quadUV)=>batch.face(pts,uv,mat,c,frame),
+    snow:(x,y,z,sx,sy,sz)=>batch.put('crown','drift','#f4f8ff',x,y,z,sx,sy,sz,null,frame),
     blob:(x,y,z,sx,sy,sz,c)=>batch.put('rock','solid',c,x,y,z,sx,sy,sz,null,frame)
   };
 }
@@ -33,6 +35,7 @@ function roof(k,w,d,eave,rise,tint,material='roof') {
   for(const sign of [-1,1]) {
     const cut=[0,.18,.64,1];
     const y=u=>eave+rise*(1-u)**1.24;
+    roofSnow(k,x,z,y,sign,cut);
     for(let i=0;i<cut.length-1;i++){
       const a=cut[i],b=cut[i+1];
       k.face([[sign*x*a,y(a),-z],[sign*x*a,y(a),z],[sign*x*b,y(b),z],[sign*x*b,y(b),-z]],
@@ -53,6 +56,7 @@ function windowBox(k,x,y,z,w,h,shutter,flowers=true) {
     for(let j=0;j<4;j++)k.box(x+side*(w*.69),y+h*(j/4-.42),z+.082,w*.27,.035,.035,j===0?'#9ca184':'#638479');
   }
   k.box(x,y-h*.55,z+.12,w+.27,.12,.25,trim);
+  k.snow(x,y-h*.41,z+.2,w*.68,.17,.22);
   if(flowers){
     k.box(x,y-h*.62,z+.18,w*.93,.17,.22,'#946145');
     for(let n=0;n<6;n++){
@@ -118,10 +122,12 @@ function cottage(batch,data,i) {
   const cy=h+rise*.65;
   k.box(-a*.57,cy,-b*.52,.48,rise*.93,.49,'#faf0da','stone');
   k.box(-a*.57,cy+rise*.465,-b*.52,.59,.17,.60,'#a06c54');
+  k.snow(-a*.57,cy+rise*.465+.1,-b*.52,.42,.14,.41);
   if(i===0){
     // Market awning carved into alternating curved panels.
     for(let n=0;n<8;n++){
       const xl=-a-.2+n*.32,xr=xl+.32;
+      k.snow(xl+.16,1.84,front+.7,.33,.15,.54);
       const c=n%2?'#e6d5aa':'#658f81';
       k.face([[xl,2.00,front],[xr,2.00,front],[xr,1.78,front+.47],[xl,1.78,front+.47]],'flag',c);
       k.face([[xl,1.78,front+.47],[xr,1.78,front+.47],[xr,1.73,front+1.05],[xl,1.73,front+1.05]],'flag',c);
@@ -225,6 +231,13 @@ function clockTower(batch){
       k.rod([a[n][0],y0,a[n][1]],[b[n][0],y1,b[n][1]],.045,.045,'#9eac8a');
     }
   }
+  for(let n=0;n<4;n++){
+    const angle=n*Math.PI/2;
+    const cap=kit(batch,frame.clone().multiply(new T.Matrix4().makeRotationY(angle)));
+    for(let i=0;i<10;i++)cap.snow(-1.36+i*.30,7.035,1.44,.32,.19,.28);
+    cap.face([[-1.53,6.96,1.53],[1.53,6.96,1.53],[.98,7.38,.98],[-.98,7.38,.98]],'blanket','#f3f6ff',[[0,.19],[1,.19],[1,.13],[0,.13]]);
+    cap.face([[-.98,7.38,.98],[.98,7.38,.98],[.43,8.65,.43],[-.43,8.65,.43]],'blanket','#e3edff',[[0,.13],[1,.13],[1,.08],[0,.08]]);
+  }
   k.rod([0,9.52,0],[0,10.43,0],.075,.075,'#aa8048',true);
   k.blob(0,9.79,0,.16,.2,.16,'#e8b363');
   k.face([[0,10.37,0],[.69,10.20,-.16],[.27,10.07,-.10],[0,10.01,0]],'flag','#c65d4a');
@@ -245,6 +258,7 @@ function bridge(batch,z){
       k.face([archPoint(a),archPoint(b),archPoint(c),archPoint(d)],'flag',['#c6b99b','#b2a78c','#dacbad','#bdb19a'][n%4]);
       k.face([pt(d),pt(c),[c[0],top(c[0]),zz],[d[0],top(d[0]),zz]],'stone','#fff2d6');
       k.rod([d[0],top(d[0])+.19,zz],[c[0],top(c[0])+.19,zz],.27,.23,'#aa9f83');
+      k.snow((d[0]+c[0])/2,(top(d[0])+top(c[0]))/2+.42,zz,Math.abs(d[0]-c[0])*.78+.10,.14,.21);
       k.rod([d[0],top(d[0])+.37,zz],[c[0],top(c[0])+.37,zz],.105,.30,'#ddcba4');
     }
     k.face([[a[0],a[1],-.69],[b[0],b[1],-.69],[b[0],b[1],.69],[a[0],a[1],.69]],'flag','#918573');
@@ -258,6 +272,7 @@ function bridge(batch,z){
   }
   for(const s of [-1,1])for(const zz of [-.70,.70]){
     k.box(s*span, .79,zz,.46,1.76,.46,'#fff1d2','stone');
+    k.snow(s*span,1.79,zz,.42,.16,.41);
     k.box(s*span,1.72,zz,.56,.14,.56,'#c5b495');
   }
 }
