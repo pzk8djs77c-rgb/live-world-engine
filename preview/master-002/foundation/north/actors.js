@@ -1,0 +1,145 @@
+import * as T from '../vendor/three.module.min.js';
+import {arrange} from './schedule.js';
+
+const {PI,sin,cos,max,min}=Math;
+const MAX=16,JOINTS=15;
+const coats=[0xc7402e,0x378b8a,0xf0af45,0x4768a1,0x834870,0x568447,0xc7662e,0xe5c197].map(c=>new T.Color(c));
+
+// One float texture holds all poses. Four texels per bone, one row per person.
+// Positions and pivots are in model space after the offline bind-pose bake.
+function skeleton(geometry){
+ const joints=geometry.userData.joints.map(([name,x,y,z])=>new T.Vector3(x,y,z));
+ const data=new Float32Array(16*JOINTS*MAX);
+ const texture=new T.DataTexture(data,4*JOINTS,MAX,T.RGBAFormat,T.FloatType);
+ const matrices=joints.map(()=>new T.Matrix4()),euler=new T.Euler(),local=new T.Matrix4(),v=new T.Vector3();
+ function joint(i,parent,rx,ry,rz){
+   const o=joints[i];
+   local.makeRotationFromEuler(euler.set(rx,ry,rz,'YXZ'));
+   local.setPosition(v.copy(o).applyMatrix4(local).negate().add(o));
+   matrices[i].multiplyMatrices(matrices[parent],local);
+ }
+ function animate(row,phase,walk,job,n,working,play,social){
+   const beat=sin(phase),lift=working?.5+.5*cos(phase):0;
+   const effort=job==='wood'?.77:job==='market'?.18:.48;
+   const jump=play?.17*max(0,beat):0;
+   matrices[0].makeTranslation(walk*.033*beat,jump+.046*walk*Math.abs(beat)+.009*beat-.11*lift*effort,0);
+   joint(1,0,.054+.08*walk+effort*lift,.15*walk*beat+.055*sin(phase*.5),.03*beat);
+   joint(2,1,-.05+.048*beat,social?.46*sin(phase*.67+n):.13*sin(phase*.42+n),.034*sin(phase+n));
+   for(let j=0;j<2;j++){
+     const sign=j?-1:1,k=3+6*j,cycle=sign*beat;
+     const knee=walk*max(0,sign*cos(phase))*.79+.07+lift*.19;
+     joint(k+3,0,-.56*cycle*walk-.48*knee,0,sign*.052);
+     joint(k+4,k+3,knee,0,0);
+     joint(k+5,k+4,.4*cycle*walk-.5*knee,0,0);
+     let swing=.47*walk*cycle-.12;
+     if(working)swing=job==='market'?-.53+.21*cycle:j?-1.59+.96*lift:-.43-.12*beat;
+     if(social&&j)swing=-.5-.39*sin(phase);
+     if(play)swing=-.43+.75*cycle;
+     joint(k,1,swing,0,-sign*(1.34+.055*beat-(play?.37:0)));
+     joint(k+1,k,-.16-(working?.48:0)-(social?.31:0),0,0);
+     matrices[k+2].copy(matrices[k+1]);
+   }
+   for(let j=0;j<JOINTS;j++)matrices[j].toArray(data,(row*JOINTS+j)*16);
+   return v.copy(joints[11]).applyMatrix4(matrices[11]);
+ }
+ return {texture,animate};
+}
+export function actors(root,geometry,floor,low){
+ const rig=skeleton(geometry);
+ const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
+ material.onBeforeCompile=shader=>{
+   shader.uniforms.bones={value:rig.texture};
+   shader.vertexShader=`
+     attribute vec4 detail;
+     uniform highp sampler2D bones;
+     mat4 pose(float i){
+       ivec2 a=ivec2(4*int(i),gl_InstanceID);
+       return mat4(texelFetch(bones,a,0),texelFetch(bones,a+ivec2(1,0),0),
+         texelFetch(bones,a+ivec2(2,0),0),texelFetch(bones,a+ivec2(3,0),0));
+     }
+   `+shader.vertexShader.replace('#include <begin_vertex>',`
+     vec4 p=vec4(position,1.);
+     if(detail.x==2.){
+       p.xyz=vec3(0.,1.54,.04)+(position-vec3(0.,1.54,.04))*vec3(1.34,1.16,1.26);
+       if(detail.w==3.)p.xz*=.91+.25*instanceColor.r;
+     }
+     vec3 transformed=mix(pose(detail.x)*p,pose(detail.y)*p,detail.z/255.).xyz;
+   `).replace('#include <color_vertex>',`
+     vColor=color;
+     if(detail.w==1.)vColor.rgb=position.y<1.02?mix(vec3(.065,.046,.048),instanceColor,.22):instanceColor;
+     if(detail.w==2.)vColor.rgb=mix(color.rgb,instanceColor,.43);
+     if(detail.w==3.)vColor.rgb=mix(vec3(.79,.42,.095),instanceColor,.18+.6*instanceColor.g);
+   `);
+ };
+ const people=new T.InstancedMesh(geometry,material,MAX);
+ const prop=new T.MeshLambertMaterial(),boxes=new T.InstancedMesh(new T.BoxGeometry(),prop,MAX*6);
+ const shade=new T.InstancedMesh(new T.CircleGeometry(1,10),new T.MeshBasicMaterial({transparent:true,opacity:.32,depthWrite:false,color:0x391d22}),MAX);
+ for(const m of [people,boxes,shade]){
+   m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(m);m.count=0;
+ }
+ const o=new T.Object3D(),tool=new T.Object3D(),color=new T.Color(),local=new T.Matrix4();
+ function part(x,y,z,w,h,d,c,rot=0,parent){
+   tool.position.set(x,y,z);tool.rotation.set(rot,0,0);tool.scale.set(w,h,d);tool.updateMatrix();
+   const k=boxes.count++;boxes.setMatrixAt(k,parent?local.multiplyMatrices(parent,tool.matrix):tool.matrix);
+   boxes.setColorAt(k,color.set(c));
+ }
+ let cast=[],last=-1;
+ function bind(roster){cast=arrange(roster);last=-1}
+ function update(s,time,dist,paused,result){
+   const lod=dist<15?'near':dist<32?'mid':dist<40?'far':'distant';
+   people.geometry=lod==='near'?geometry:low;
+   const tick=lod==='near'?time:Math.floor(time*30*(lod==='mid'?15:8));
+   const refresh=last!==tick||s.snow!==update.snow||lod!==update.lod||paused!==update.paused;
+   update.paused=paused;
+   if(refresh){boxes.count=0;last=tick;update.snow=s.snow;update.lod=lod}
+   let count=0;
+   const stats={lod,active:0,walk:0,work:0,idle:0,play:0,indoor:0};
+   for(const a of cast){
+     const {p,n,area,facing,work}=a;
+     if(refresh&&dist<32&&p.age>=18&&area!=='market'){
+       const x=work[0]+.33*sin(facing),z=work[1]+.33*cos(facing),y=floor(x,z)+.18*s.snow;
+       if(area==='wood'){
+         part(x,y+.13,z,.34,.28,.36,0x754028);
+         part(x,y+.282,z,.32,.035,.35,0xdb9a53);
+       }else if(area==='craft'){
+         for(const side of [-.16,.16])part(x,y+.145,z+side,.31,.29,.085,0x794729);
+         part(x,y+.32,z,.44,.078,.49,0xc98b4e);
+         part(x,y+.389,z,.19,.064,.37,n%2?0xa46234:0x83432c);
+       }
+     }
+     const q=a.pose(time);
+     if(q.inside){stats.indoor++;result.indoors++;continue}
+     if(q.activity==='walk'){result.walking++;stats.walk++}
+     else if(q.activity==='work'){result.working++;stats.work++}
+     else if(q.activity==='play'){result.playing++;stats.play++}
+     else {result.social++;stats.idle++}
+     if(!refresh||dist>=40)continue;
+     const size=(p.age<18?.251:.365)*(1+.071*cos(n*17));
+     const walking=q.activity==='walk',working=q.activity==='work',playing=q.activity==='play';
+     const phase=walking?q.stride*2*PI/(size*2.08)+n:time*30*(working?4.8+.43*sin(n):playing?7:2.55)+n*1.71;
+     const rest=working&&sin(phase*.16+n)>.87;
+     const hand=rig.animate(count,phase,walking?1:0,area,n,working&&!rest,playing,q.activity==='social'||rest);
+     const y=floor(q.x,q.z)+s.snow*.204;
+     o.position.set(q.x,y,q.z);o.rotation.set(0,q.yaw+(working?.095*sin(n):0),0);o.scale.set(size*(1.12+.09*sin(n)),size,size*1.08);o.updateMatrix();
+     people.setMatrixAt(count,o.matrix);people.setColorAt(count,coats[(n*5+Math.floor(n/7))%coats.length]);
+     if(working&&lod!=='far'&&!rest){
+       if(area==='market')part(hand.x,hand.y,hand.z,.38,.26,.25,0xf8b94f,0,o.matrix);
+       else {
+         const rot=1.38+cos(phase)*.72;
+         part(hand.x,hand.y+.26*cos(rot),hand.z+.26*sin(rot),.068,.92,.07,0x9a582b,rot,o.matrix);
+         part(hand.x,hand.y+.65*cos(rot),hand.z+.65*sin(rot),.29,.21,.17,area==='crop'?0x777673:0x674331,rot,o.matrix);
+       }
+     }
+     o.rotation.set(-PI/2,0,0);o.position.y+=.027;o.scale.set(.205,.154,1);o.updateMatrix();shade.setMatrixAt(count++,o.matrix);
+   }
+   if(refresh){
+     shade.count=people.count=count;rig.texture.needsUpdate=true;
+     for(const m of [people,boxes,shade]){
+       m.visible=m.count>0;
+       m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
+     }
+   }
+   stats.active=people.count;result.residents+=people.count;return stats;
+ }
+ return {bind,update};
+}
