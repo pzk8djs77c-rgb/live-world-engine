@@ -43,7 +43,9 @@ export function createVillages(scene,ground){
   let houses=0,residents=0;
   for(const a of groups){
    const {site,g,wall,roofs,snow,doors,windows,chimney,heads,bodies}=a;
-   const data=regions?.find(r=>r.region===site.region),plan=visualPlan(data);
+   const data=regions?.find(r=>r.region===site.region);
+   if(a.data!==data||!a.plan){a.data=data;a.plan=visualPlan(data)}
+   const plan=a.plan;
    const distance=Math.hypot(camera.position.x-site.x,camera.position.z-site.z);
    houses+=plan.houses;g.visible=plan.houses>0&&distance<95;
    if(!g.visible)continue;
