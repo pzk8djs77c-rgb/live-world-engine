@@ -1,0 +1,118 @@
+{
+  "browser": "webkit 26.5",
+  "platform": "Linux software GL, 390x844 CSS px, DPR 2, live preview. One warm-up followed by measurements of lwe-frame events. Includes cached reflection refreshes. No physical phone.",
+  "summer": {
+    "samples": 45,
+    "renderer_fps": 16.41,
+    "median_ms": 60.0,
+    "p95_ms": 73,
+    "ratio": 1,
+    "calls": [
+      60,
+      118
+    ],
+    "triangles": [
+      224338,
+      384227
+    ]
+  },
+  "winter": {
+    "samples": 45,
+    "renderer_fps": 15.42,
+    "median_ms": 59.0,
+    "p95_ms": 99,
+    "ratio": 1,
+    "calls": [
+      59,
+      115
+    ],
+    "triangles": [
+      188101,
+      374092
+    ]
+  },
+  "glErrors": [
+    0,
+    0
+  ],
+  "landscape": [
+    844,
+    390,
+    844,
+    390,
+    844
+  ],
+  "v1Save": {
+    "isolatedBaseline": "Fresh v0.9.3 simulation, no user data",
+    "before": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34",
+    "bytes": 7570,
+    "initialStats": "Жители 8 · Дома 2 · Поля 1\nЕда 80 · Дерево 35 · 06:16\nНа улице 8 · Ясно",
+    "advancedStats": "Жители 8 · Дома 3 · Поля 1\nЕда 112 · Дерево 38 · 06:16\nНа улице 8 · Буря",
+    "day": 4,
+    "afterSteppingAndSwitching": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34",
+    "afterPageHide": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34"
+  },
+  "calendar": [
+    {
+      "day": 76,
+      "mix": [
+        0.507109214668017,
+        0.49289078533198305,
+        0,
+        0
+      ],
+      "season": "spring",
+      "afterStep": "spring",
+      "glError": 0
+    },
+    {
+      "day": 90,
+      "mix": [
+        0.0032259272775115866,
+        0.9967740727224884,
+        0,
+        0
+      ],
+      "season": "spring",
+      "afterStep": "summer",
+      "glError": 0
+    },
+    {
+      "day": 180,
+      "mix": [
+        0,
+        0.0032503688171837686,
+        0.9967496311828162,
+        0
+      ],
+      "season": "summer",
+      "afterStep": "autumn",
+      "glError": 0
+    },
+    {
+      "day": 270,
+      "mix": [
+        0,
+        0,
+        0.0032670752779008216,
+        0.9967329247220992
+      ],
+      "season": "autumn",
+      "afterStep": "winter",
+      "glError": 0
+    },
+    {
+      "day": 360,
+      "mix": [
+        0.9967535305577778,
+        0,
+        0,
+        0.0032464694422221774
+      ],
+      "season": "winter",
+      "afterStep": "spring",
+      "glError": 0
+    }
+  ],
+  "errors": []
+}

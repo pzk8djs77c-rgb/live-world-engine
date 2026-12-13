@@ -1,0 +1,207 @@
+{
+  "engine": "Playwright WebKit 26.5 on Linux software GL, 390x844 DPR 2, live preview in a fresh context. Simulation paused for repeated switching.",
+  "cycles": [
+    [
+      {
+        "season": "summer",
+        "intermediateFrames": 48,
+        "glError": 0,
+        "geometries": 33,
+        "textures": 8,
+        "programs": 27,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "autumn",
+        "intermediateFrames": 46,
+        "glError": 0,
+        "geometries": 34,
+        "textures": 9,
+        "programs": 28,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "winter",
+        "intermediateFrames": 39,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 1,
+        "ice": 1,
+        "ratio": 1,
+        "midpoint": [
+          0.49156285595703125,
+          0.4515950854566045,
+          0.2561586108059167
+        ]
+      },
+      {
+        "season": "spring",
+        "intermediateFrames": 39,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      }
+    ],
+    [
+      {
+        "season": "summer",
+        "intermediateFrames": 39,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "autumn",
+        "intermediateFrames": 44,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "winter",
+        "intermediateFrames": 37,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 1,
+        "ice": 1,
+        "ratio": 1,
+        "midpoint": [
+          0.5037499687499999,
+          0.4723136765424869,
+          0.2777167658143892
+        ]
+      },
+      {
+        "season": "spring",
+        "intermediateFrames": 35,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      }
+    ],
+    [
+      {
+        "season": "summer",
+        "intermediateFrames": 41,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "autumn",
+        "intermediateFrames": 47,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      },
+      {
+        "season": "winter",
+        "intermediateFrames": 43,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 1,
+        "ice": 1,
+        "ratio": 1,
+        "midpoint": [
+          0.49812500390625003,
+          0.4627437951740916,
+          0.26770494849340176
+        ]
+      },
+      {
+        "season": "spring",
+        "intermediateFrames": 46,
+        "glError": 0,
+        "geometries": 37,
+        "textures": 9,
+        "programs": 31,
+        "day": 1,
+        "snow": 0,
+        "ice": 0,
+        "ratio": 1
+      }
+    ]
+  ],
+  "interruptedMix": [
+    0.6026967475666173,
+    0,
+    0.20352199999999998,
+    0.1937812524333828
+  ],
+  "returnedToDate": {
+    "time": 49061,
+    "calls": 60,
+    "triangles": 238416,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1,
+    "camera": [
+      15.226661925678442,
+      10.624295161177237,
+      27.789766952007344
+    ],
+    "landmark": "\u041f\u0430\u043d\u043e\u0440\u0430\u043c\u0430",
+    "simulationTime": 0.584,
+    "snow": 0,
+    "ice": 0,
+    "day": 1,
+    "geometries": 37,
+    "textures": 9,
+    "programs": 31,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 639
+  },
+  "errors": []
+}

@@ -1,0 +1,46 @@
+{
+  "browser": "chromium 138.0.7204.0",
+  "platform": "Linux software GL, 390x844 CSS px, DPR 2, live preview. One warm-up followed by measurements of lwe-frame events. Includes cached reflection refreshes. No physical phone.",
+  "summer": {
+    "samples": 24,
+    "renderer_fps": 2.72,
+    "median_ms": 326.3,
+    "p95_ms": 684.5,
+    "ratio": 1,
+    "calls": [
+      60,
+      118
+    ],
+    "triangles": [
+      224338,
+      384895
+    ]
+  },
+  "winter": {
+    "samples": 24,
+    "renderer_fps": 3.93,
+    "median_ms": 277.9,
+    "p95_ms": 414.7,
+    "ratio": 1,
+    "calls": [
+      59,
+      115
+    ],
+    "triangles": [
+      188101,
+      374092
+    ]
+  },
+  "glErrors": [
+    0,
+    0
+  ],
+  "landscape": [
+    844,
+    390,
+    844,
+    390,
+    844
+  ],
+  "errors": []
+}

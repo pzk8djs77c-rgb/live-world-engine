@@ -1,0 +1,158 @@
+{
+  "commit": "4d3b3ed36c8a45ab97ac6ddd578d52b06c42f06f",
+  "pages": [
+    {
+      "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093",
+      "status": 200,
+      "bytes": 936460,
+      "sha256": "5b563e0cde778b631dfb745fa2ccb41a32d73594f07ef3e6e69b77d19c76f71a",
+      "matchesSource": true
+    },
+    {
+      "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-001/?live=1&v=102",
+      "status": 200,
+      "bytes": 937696,
+      "sha256": "31e8e27b206717e943f66b92208280c6302460463403cbbd832b8d29d1445804",
+      "matchesSource": true
+    },
+    {
+      "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110",
+      "status": 200,
+      "bytes": 937656,
+      "sha256": "9b1c05b99e671f9c6ba59083db7a511d47f99d6f82f63b052ce01059b78e2081",
+      "matchesSource": true
+    },
+    {
+      "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/valley.js",
+      "status": 200,
+      "bytes": 10628,
+      "sha256": "d4ba57e13d0272a3e95fa2a1f3e4e8866a76d919e3bdd982e89e437f31595236",
+      "matchesSource": true
+    }
+  ],
+  "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110&metrics=1",
+  "runtime": "Linux Chromium 138.0.7204.0 SwiftShader 390x844 DPR 2",
+  "default": {
+    "time": 11653.90000000014,
+    "calls": 61,
+    "triangles": 239090,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      15.270219710621165,
+      10.624295161177237,
+      27.767049276989994
+    ],
+    "landmark": "Панорама",
+    "simulationTime": 1.8457000000000463,
+    "snow": 0,
+    "ice": 0,
+    "day": 1,
+    "geometries": 33,
+    "textures": 8,
+    "programs": 24,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 2
+  },
+  "linksBack": "../../?v=093",
+  "initialGL": 0,
+  "winter": {
+    "time": 15063.699999999953,
+    "calls": 59,
+    "triangles": 188773,
+    "season": 3,
+    "mix": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "ratio": 1.5,
+    "camera": [
+      15.29860036913144,
+      10.624295161177237,
+      27.75220286887009
+    ],
+    "landmark": "Панорама",
+    "simulationTime": 3.079100000000044,
+    "snow": 1,
+    "ice": 1,
+    "day": 1,
+    "geometries": 37,
+    "textures": 9,
+    "programs": 31,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 22
+  },
+  "winterGL": 0,
+  "next": {
+    "time": 25171.800000000047,
+    "calls": 56,
+    "triangles": 187529,
+    "season": 3,
+    "mix": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "ratio": 1,
+    "camera": [
+      12.114525860875792,
+      5.041439009631251,
+      12.80090681689483
+    ],
+    "landmark": "Водяная мельница",
+    "simulationTime": 6.129300000000045,
+    "snow": 1,
+    "ice": 1,
+    "day": 1,
+    "geometries": 37,
+    "textures": 9,
+    "programs": 31,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 57
+  },
+  "nextGL": 0,
+  "successfulResponses": [
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110&metrics=1",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/style.css",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/assets/worker-v093.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/entry.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/valley.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/people.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/buildings.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/cover.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/economy-view.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/water.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/geometry.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/weather.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/paint.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/seasons.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/seasonal-art.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/land.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/live-layout.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/vendor/Reflector.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/vendor/three.module.min.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/vendor/three.core.min.js",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/horizon.webp",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/foliage.webp",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/masonry.webp",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/meadow.webp",
+    "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/foundation/shingle.webp"
+  ],
+  "errors": [],
+  "noSaveCreated": true
+}

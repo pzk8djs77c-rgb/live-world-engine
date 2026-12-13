@@ -1,0 +1,255 @@
+{
+  "runtime": "Playwright WebKit 26.5, Linux, software GL. Local preview. 390x844 CSS pixels at DPR 2, same scene and camera, paused after startup.",
+  "captures": {
+    "spring": {
+      "time": 4863,
+      "calls": 62,
+      "triangles": 238420,
+      "season": 0,
+      "mix": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        15.226661925678442,
+        10.624295161177237,
+        27.789766952007344
+      ],
+      "landmark": "Панорама",
+      "simulationTime": 2.265,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 33,
+      "textures": 8,
+      "programs": 24,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 34,
+      "glError": 0
+    },
+    "summer": {
+      "time": 9046,
+      "calls": 61,
+      "triangles": 224340,
+      "season": 1,
+      "mix": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        15.226661925678442,
+        10.624295161177237,
+        27.789766952007344
+      ],
+      "landmark": "Панорама",
+      "simulationTime": 2.265,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 33,
+      "textures": 8,
+      "programs": 27,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 84,
+      "glError": 0
+    },
+    "autumn": {
+      "time": 13302,
+      "calls": 63,
+      "triangles": 227030,
+      "season": 2,
+      "mix": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        15.226661925678442,
+        10.624295161177237,
+        27.789766952007344
+      ],
+      "landmark": "Панорама",
+      "simulationTime": 2.265,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 34,
+      "textures": 9,
+      "programs": 28,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 136,
+      "glError": 0
+    },
+    "winter": {
+      "time": 17579,
+      "calls": 59,
+      "triangles": 188101,
+      "season": 3,
+      "mix": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "ratio": 1,
+      "camera": [
+        15.226661925678442,
+        10.624295161177237,
+        27.789766952007344
+      ],
+      "landmark": "Панорама",
+      "simulationTime": 2.265,
+      "snow": 1,
+      "ice": 1,
+      "day": 1,
+      "geometries": 37,
+      "textures": 9,
+      "programs": 31,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 200,
+      "glError": 0
+    },
+    "mill": {
+      "time": 4777,
+      "calls": 54,
+      "triangles": 188091,
+      "season": 3,
+      "mix": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "ratio": 1,
+      "camera": [
+        10.20194272812747,
+        4.773836865532788,
+        11.61445928068815
+      ],
+      "landmark": "Водяная мельница",
+      "simulationTime": 3.578,
+      "snow": 1,
+      "ice": 1,
+      "day": 1,
+      "geometries": 27,
+      "textures": 8,
+      "programs": 25,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 34,
+      "glError": 0
+    },
+    "bridge": {
+      "time": 8994,
+      "calls": 60,
+      "triangles": 227024,
+      "season": 2,
+      "mix": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        7.7103004733102045,
+        5.820245600502498,
+        20.94990519090306
+      ],
+      "landmark": "Каменный мост",
+      "simulationTime": 7.075,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 40,
+      "textures": 9,
+      "programs": 30,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 69,
+      "glError": 0
+    },
+    "cottages": {
+      "time": 13407,
+      "calls": 51,
+      "triangles": 238398,
+      "season": 0,
+      "mix": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        -8.87771883152947,
+        5.747643556872202,
+        16.26755770073407
+      ],
+      "landmark": "Жилой квартал",
+      "simulationTime": 10.575,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 40,
+      "textures": 9,
+      "programs": 30,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 104,
+      "glError": 0
+    },
+    "farm": {
+      "time": 17541,
+      "calls": 53,
+      "triangles": 230300,
+      "season": 1,
+      "mix": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "ratio": 1,
+      "camera": [
+        -30.50855687610982,
+        3.5858884245921256,
+        10.893833281814548
+      ],
+      "landmark": "Поля и мастерская",
+      "simulationTime": 14.203,
+      "snow": 0,
+      "ice": 0,
+      "day": 1,
+      "geometries": 40,
+      "textures": 9,
+      "programs": 31,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 141,
+      "glError": 0
+    }
+  },
+  "matchedErrors": [],
+  "wideErrors": []
+}
