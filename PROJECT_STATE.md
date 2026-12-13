@@ -1,7 +1,7 @@
 # LIVE WORLD ENGINE — shared project state
 
 Updated: 2026-12-13
-Latest graphics preview • [MASTER-002 v0.11.0-preview.1](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/?v=110) • see final section.
+Latest graphics preview • [WORLD-001B v0.13.2, build 132](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-004.html?v=132) • see MASTER-003A at the end.
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
 Application commit: ab614d1beff23898100b3d83ac791a5c0171ead7.
 Launch: https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093
@@ -201,3 +201,27 @@ Local WebKit loaded 11 resources successfully and rendered all seasons, settleme
 ### MASTER-003A • Recovery checkpoint 3 • 2026-12-13
 
 Code commit `405a11f` on the recovery branch, additive Pages commit `52a16ef` on main. Deployment returned the expected build 132 HTML after two initial 404 responses. Reproducible seam test `node evidence/master-003a/check-seams.mjs` on the recovery branch verified all 540 core boundary vertices and 1,260 repeated tile vertices across 48 tiles, including normals, color, UVs and snow. Local fault injection blocked the application module and verified the independent build label, explicit error, and working v122 link. Local results and screenshots are under `evidence/master-003a`. Public end-to-end rendering check follows.
+
+### MASTER-003A • Pages verified • 2026-12-13
+
+[Open build 132](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-004.html?v=132) • [With diagnostics](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-004.html?metrics=1&v=132) • [Previous accepted v122](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-002.html?v=122) • [Browser screenshots, network, frame and gesture results](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/master-003a-recovery/evidence/master-003a)
+
+Status: v0.13.2 is a verified browser recovery candidate. Physical iPhone acceptance is pending. The recovery branch `master-003a-recovery` starts at `54c7a65`. Diagnosis `8b8a000`, build `405a11f`, local tests `ab76833`, Pages release on main `52a16efd9ec7e61b18fb3fed4aff1ef37fbb1709`. All previous release paths are retained. The stable simulation, touch camera, quality tiers and four-season logic are unchanged.
+
+The old generic fallback was reproduced from v130. Clean public v131 also ran on both Linux engines. The exact cause on the owner's phone remains unproven. Build 132 uses a separate HTML URL and one immutable application filename containing the SHA-256 prefix, with Three.js shared locally. The previous application module URLs are absent from its network path. The build identifier is rendered by the HTML shell, even in a deliberate interrupted-download test. Updating the source requires rebuilding the artifact. Never edit the generated bundle directly.
+
+**Public validation.** Chromium 138 opened the normal URL and navigated to overview and the southern valley. WebKit 26.5 opened the metrics URL, rendered the settlement and expanded terrain across all four seasons, and returned to winter at the mill. Both fresh clients loaded 11 of 11 expected responses, HTTP 200, byte-identical to checkout. No console errors, failed requests or sampled WebGL errors. The pre-recovery application used 30 resources. Both reported antialiasing and a 585 × 1266 drawing buffer at 390 × 844 CSS pixels, DPR cap 1.5. Local orientation change to 844 × 390 passed. See `pages-webkit.json`, `pages-chromium.json` and `touch-save.json`. All captures are live browser screenshots. The intentional module-blocking run is labeled separately as `interrupted.json`.
+
+**Measured frame rates.** Short public WebKit samples on Linux, software GL, after each camera/season change. The HUD uses its own one-second sampling window. No inference about iPhone frame rate or thermal behavior.
+
+| View and season | Frames | FPS | P90 gap (ms) | Draw calls |
+|---|---:|---:|---:|---:|
+| Панорама / spring | 32 | 11.63 | 92 | 73–141 |
+| С высоты птичьего полёта / summer | 24 | 10.05 | 162 | 72–138 |
+| Южная долина / summer | 22 | 11.55 | 101 | 85–177 |
+| Северный лес / autumn | 22 | 27.13 | 52 | 17–31 |
+| Панорама / winter | 24 | 11.27 | 108 | 82–162 |
+
+**Visual review and continuation.** No gaps observed on inspected routes. The outer woodland has sparse, faceted crowns, no individual snow caps or ground shadows, and the autumn haze mutes the northern view. The outer height field remains finite. Far edges and arbitrary camera positions were not exhaustively tested. These are visual limits of WORLD-001B. The expansion adds terrain only. Existing village residents and economy still use the read-only preview adapter. The local browser test compared a v0.9.3 test save before and after a day step and page exit with identical SHA-256.
+
+Next verify the visible 132 stamp on physical Safari with the owner's populated save. Compare the settlement, overhead, north and south presets while panning and pinching. Profile the reflection refresh spikes before any optional outer woodland art pass. Preserve the accepted camera and AA/DPR settings. If performance allows, target clustered seasonal foliage, local grounding and smoother LOD changes on a separate branch. No landscape restyling was performed during recovery. Rollback is immediate via v122. To retire 132, remove only the release files added by `52a16ef` and update this status.

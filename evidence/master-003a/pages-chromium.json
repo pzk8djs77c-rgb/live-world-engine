@@ -1,0 +1,116 @@
+{
+  "browser": "chromium 138.0.7204.0",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "world-004.html?v=132",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "bytes": 938868,
+      "sha256": "11de87133f51ba504a21257a2981ec23c92a2de223db3162c4be6d888382ed9c",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "live-world-engine/assets/worker-v093.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 432545,
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-004-17e95eaf007d.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 125833,
+      "sha256": "17e95eaf007de28f32fb5354cd9f8de5b9e684b4931f4535045e561451ac49fe",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.module.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 338836,
+      "sha256": "06552c54e4071fbc7305117aafe6765d92c5d2a2a83507d4f05b9bf4f3d4d463",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.core.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 380374,
+      "sha256": "79f2b4f58d3e99a9948a4d3b7f6d5c2daf705bdefe9fb82ebec715623966551c",
+      "identical": true
+    },
+    {
+      "file": "foundation/horizon.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 56064,
+      "sha256": "0f628b9c866ca4b18f2af30800a77b4a0bd28c20778b2d0519984ff16aba1cb5",
+      "identical": true
+    },
+    {
+      "file": "foundation/shingle.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 40220,
+      "sha256": "6d5f79ffc507bbab12f3fb7540ee8c8309444337cee008ffe32df4ff43de14d0",
+      "identical": true
+    },
+    {
+      "file": "foundation/meadow.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 48946,
+      "sha256": "918583c34013327e0022401f80ce23ef66873b88702864edc4f469b7eb43ba53",
+      "identical": true
+    },
+    {
+      "file": "foundation/foliage.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53004,
+      "sha256": "5e02b46878b2f2addca966c073d6e5f3824265c444e6fbfd2f93f5191b8b6ebb",
+      "identical": true
+    },
+    {
+      "file": "foundation/masonry.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53672,
+      "sha256": "da841d46d0d08647f6ef2b4dbc8059da7a9c1ff2309fe15e61fb49b734daf0f7",
+      "identical": true
+    }
+  ],
+  "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-004.html?v=132",
+  "startup": {
+    "status": "ready",
+    "notice": "Открываем долину…",
+    "canvas": [
+      585,
+      1266
+    ],
+    "aa": true,
+    "gl": 0,
+    "sample": null
+  },
+  "build": "v0.13.2 · 132",
+  "release": "52a16efd9ec7e61b18fb3fed4aff1ef37fbb1709",
+  "overview": "С высоты птичьего полёта"
+}
