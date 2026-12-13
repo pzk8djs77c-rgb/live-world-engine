@@ -30,7 +30,8 @@ function joint(name){
 async function pack(file,names){
  const doc=new Document(),scene=doc.createScene(),buf=doc.createBuffer();
  doc.getRoot().setDefaultScene(scene);
- for(const name of names){
+ for(const key of names){
+  const far=key.endsWith("LOD"),name=key.replace(/LOD$/,"");
   const actor=name==='Farmer',kit=name.startsWith('Prop_');
   const src=kit?'kit/glTF/'+name+'.gltf':name+'.glb';
   await record(src);
@@ -55,13 +56,13 @@ async function pack(file,names){
        const w=weights.getElement(k,[]),j=bone.getElement(k,[]),b=new Float32Array(joints.length);
        j.forEach((v,i)=>b[bones[v]]+=w[i]);
        const [u,t]=Array.from(b.keys()).sort((x,y)=>b[y]-b[x]);
-       extras.push([u,t,Math.round(255*b[t]/(b[u]+b[t]||1)),material==='LightBlue'?1:material==='Brown'&&node.getName()==='Farmer_Body'?2:0]);
+       extras.push([u,t,Math.round(255*b[t]/(b[u]+b[t]||1)),material==='LightBlue'?1:material==='Brown'&&node.getName()==='Farmer_Body'?2:material==='Beige'&&node.getName()==='Farmer_Head'?3:0]);
       }else extras.push([roof?1:material==='Windows'?2:0,0,0,0]);
      }
      ids.push(unique.get(key));
     }
-    const ratio=actor?.22:roof?.84:.40;
-    const [indices]=ids.length>120?simplifier.simplify(new Uint32Array(ids),new Float32Array(vert),3,3*Math.floor(ids.length*ratio/3),actor?.032:.011,[]):[ids];
+    const ratio=far?.055:actor?.22:roof?.84:.40;
+    const [indices]=ids.length>120?simplifier.simplify(new Uint32Array(ids),new Float32Array(vert),3,3*Math.floor(ids.length*ratio/3),far?.12:actor?.032:.011,[]):[ids];
     const remap=new Map();
     for(const i of indices){
      if(!remap.has(i)){
@@ -80,13 +81,13 @@ async function pack(file,names){
   const prim=doc.createPrimitive().setAttribute('POSITION',accessor('VEC3',new Float32Array(pos)))
    .setAttribute('COLOR_0',accessor('VEC4',new Uint8Array(rgb.flatMap((v,i)=>i%3===2?[v,255]:[v]))).setNormalized(true))
    .setAttribute('_INFO',accessor('VEC4',new Uint8Array(info))).setIndices(accessor('SCALAR',new Uint16Array(idx)));
-  const mesh=doc.createMesh(name).addPrimitive(prim);
+  const mesh=doc.createMesh(key).addPrimitive(prim);
   if(actor)mesh.setExtras({joints:joints.map(key=>{const n=root.listNodes().find(n=>n.getName()===key);return [key,...n.getWorldMatrix().slice(12,15)]})});
-  scene.addChild(doc.createNode(name).setMesh(mesh));
+  scene.addChild(doc.createNode(key).setMesh(mesh));
   console.log(name,pos.length/3,idx.length/3);
  }
  await io.write(path.join(out,file+'.glb'),doc);
 }
 await pack('hamlet',['House_1','House_2','Blacksmith','Inn','Well','MarketStand_1','Bench_1','Prop_Wagon','Prop_Crate','Prop_WoodenFence_Single']);
-await pack('farmer',['Farmer']);
+await pack('farmer',['Farmer','FarmerLOD']);
 await fs.writeFile(path.join(out,'inputs.json'),JSON.stringify(manifest,null,2)+'\n');

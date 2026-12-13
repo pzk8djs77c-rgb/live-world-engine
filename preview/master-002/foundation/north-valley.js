@@ -4,7 +4,7 @@ import {Batch} from './geometry.js';
 import {landscape} from './land.js';
 import {createCamera} from './world-003-camera.js';
 import {sites} from './world-art-001a-villages.js';
-import {createPilot} from './north/pilot.js';
+import {createPilot,reservePlot} from './north/pilot.js';
 import {createCaravans,regionNames as caravanNames} from './world-life-004-caravans.js';
 import {createOuterWorld, terrainHeight as ground, border, surface} from './wilds.js';
 import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
@@ -82,8 +82,8 @@ export async function startValley(read,live=false){
     {name:'Зубцы великана',aim:[49,10,-70],angle:-.59,pitch:.255,r:61},
     {name:'Северный лес',aim:[-36,4,-68],angle:.42,pitch:.8,r:44},{name:'Южная долина',aim:[14,2,48],angle:.42,pitch:.72,r:45},{name:'С высоты птичьего полёта',aim:[-5,1.8,-7],angle:.42,pitch:1.04,r:65});
   if(live)cameraViews.splice(cameraViews.length-1,0,...sites.map(site=>({name:site.name+' · поселение',aim:[site.x,ground(site.x,site.z)+1.4,site.z],angle:.42,pitch:.68,r:18})));
-  const extras=[{name:'Лесная площадь',key:'square',aim:[38,4.52,-63.45],angle:.18,pitch:.30,r:9.6},
-    {name:'У мастерской',key:'craft',aim:[42.45,3.98,-62],angle:1.04,pitch:.245,r:5.7}];
+  const extras=[{name:'Лесная площадь',key:'square',aim:[38,4.61,-63.15],angle:.125,pitch:.31,r:10.15},
+    {name:'У мастерской',key:'craft',aim:[42.55,4.06,-62],angle:1.12,pitch:.275,r:7.25}];
   if(live)cameraViews.splice(cameraViews.length-1,0,...extras);
   const root=document.querySelector('#valley');
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
@@ -122,7 +122,7 @@ export async function startValley(read,live=false){
   batch.flush();
   const inner=scene.children.find(o=>o.isMesh&&o.material===materials.terrain);
   if(!inner)throw Error('Missing core terrain');
-  const outerWorld=createOuterWorld(scene,materials,summer,inner);
+  const buildOuter=()=>createOuterWorld(scene,materials,summer,inner);const outerWorld=live?reservePlot(materials,buildOuter):buildOuter();
   const loading=live?createPilot(scene,surface):null;
   const caravans=live?createCaravans(scene):null;
   let lastCaravans=[],followId=null,caravanInfo=null,caravanButton=null,routineInfo=null;

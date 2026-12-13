@@ -17,11 +17,12 @@ emit('world-art-001a.html','north-160.html',[
 root=root/'foundation'
 emit('world-art-001a-entry.js','north-entry.js',[('world-art-001a-valley.js','north-valley.js')])
 emit('world-art-001a-valley.js','north-valley.js',[
- ("import {createVillages,sites} from './world-art-001a-villages.js';","import {sites} from './world-art-001a-villages.js';\nimport {createPilot} from './north/pilot.js';"),
+ ("import {createVillages,sites} from './world-art-001a-villages.js';","import {sites} from './world-art-001a-villages.js';\nimport {createPilot,reservePlot} from './north/pilot.js';"),
+ ('const outerWorld=createOuterWorld(scene,materials,summer,inner);','const buildOuter=()=>createOuterWorld(scene,materials,summer,inner);const outerWorld=live?reservePlot(materials,buildOuter):buildOuter();'),
  ('const villages=live?createVillages(scene,surface):null;', 'const loading=live?createPilot(scene,surface):null;'),
  ('const camera=new T.PerspectiveCamera','const villages=await loading;\n  villages?.ground(materials.terrain);\n  const camera=new T.PerspectiveCamera'),
- ('const root=document.querySelector',"""const extras=[{name:'Лесная площадь',key:'square',aim:[38,4.52,-63.45],angle:.18,pitch:.30,r:9.6},
-    {name:'У мастерской',key:'craft',aim:[42.45,3.98,-62],angle:1.04,pitch:.245,r:5.7}];
+ ('const root=document.querySelector',"""const extras=[{name:'Лесная площадь',key:'square',aim:[38,4.61,-63.15],angle:.125,pitch:.31,r:10.15},
+    {name:'У мастерской',key:'craft',aim:[42.55,4.06,-62],angle:1.12,pitch:.275,r:7.25}];
   if(live)cameraViews.splice(cameraViews.length-1,0,...extras);
   const root=document.querySelector"""),
  ('choose(Math.max(0,cameraViews','for(const site of extras)destination[site.key]=site.name;\n  choose(Math.max(0,cameraViews'),

@@ -44,7 +44,7 @@ function skeleton(geometry){
  }
  return {texture,animate};
 }
-export function actors(root,geometry,floor){
+export function actors(root,geometry,floor,low){
  const rig=skeleton(geometry);
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
  material.onBeforeCompile=shader=>{
@@ -59,11 +59,16 @@ export function actors(root,geometry,floor){
      }
    `+shader.vertexShader.replace('#include <begin_vertex>',`
      vec4 p=vec4(position,1.);
+     if(detail.x==2.){
+       p.xyz=vec3(0.,1.54,.04)+(position-vec3(0.,1.54,.04))*vec3(1.34,1.16,1.26);
+       if(detail.w==3.)p.xz*=.91+.25*instanceColor.r;
+     }
      vec3 transformed=mix(pose(detail.x)*p,pose(detail.y)*p,detail.z/255.).xyz;
    `).replace('#include <color_vertex>',`
      vColor=color;
-     if(detail.w==1.)vColor.rgb=instanceColor*(position.y<1.02?.41:1.);
-     if(detail.w==2.)vColor.rgb=mix(color.rgb,instanceColor,.22);
+     if(detail.w==1.)vColor.rgb=position.y<1.02?mix(vec3(.065,.046,.048),instanceColor,.22):instanceColor;
+     if(detail.w==2.)vColor.rgb=mix(color.rgb,instanceColor,.43);
+     if(detail.w==3.)vColor.rgb=mix(vec3(.79,.42,.095),instanceColor,.18+.6*instanceColor.g);
    `);
  };
  const people=new T.InstancedMesh(geometry,material,MAX);
@@ -81,22 +86,25 @@ export function actors(root,geometry,floor){
  let cast=[],last=-1;
  function bind(roster){cast=arrange(roster);last=-1}
  function update(s,time,dist,paused,result){
-   const lod=dist<15?'near':dist<32?'mid':'far';
+   const lod=dist<15?'near':dist<32?'mid':dist<40?'far':'distant';
+   people.geometry=lod==='near'?geometry:low;
    const tick=lod==='near'?time:Math.floor(time*30*(lod==='mid'?15:8));
-   const refresh=last!==tick||s.snow!==update.snow||lod!==update.lod;
+   const refresh=last!==tick||s.snow!==update.snow||lod!==update.lod||paused!==update.paused;
+   update.paused=paused;
    if(refresh){boxes.count=0;last=tick;update.snow=s.snow;update.lod=lod}
    let count=0;
    const stats={lod,active:0,walk:0,work:0,idle:0,play:0,indoor:0};
    for(const a of cast){
      const {p,n,area,facing,work}=a;
-     if(refresh&&lod!=='far'&&p.age>=18&&area!=='market'){
-       const x=work[0]+.37*sin(facing),z=work[1]+.37*cos(facing),y=floor(x,z)+.13*s.snow;
+     if(refresh&&dist<32&&p.age>=18&&area!=='market'){
+       const x=work[0]+.33*sin(facing),z=work[1]+.33*cos(facing),y=floor(x,z)+.18*s.snow;
        if(area==='wood'){
          part(x,y+.13,z,.34,.28,.36,0x754028);
          part(x,y+.282,z,.32,.035,.35,0xdb9a53);
        }else if(area==='craft'){
-         part(x,y+.16,z,.25,.32,.23,0x834729);
-         part(x,y+.35,z,.51,.08,.56,0xc98b4e);
+         for(const side of [-.16,.16])part(x,y+.145,z+side,.31,.29,.085,0x794729);
+         part(x,y+.32,z,.44,.078,.49,0xc98b4e);
+         part(x,y+.389,z,.19,.064,.37,n%2?0xa46234:0x83432c);
        }
      }
      const q=a.pose(time);
@@ -106,13 +114,13 @@ export function actors(root,geometry,floor){
      else if(q.activity==='play'){result.playing++;stats.play++}
      else {result.social++;stats.idle++}
      if(!refresh||dist>=40)continue;
-     const size=(p.age<18?.254:.373)*(1+.045*cos(n*17));
+     const size=(p.age<18?.251:.365)*(1+.071*cos(n*17));
      const walking=q.activity==='walk',working=q.activity==='work',playing=q.activity==='play';
-     const phase=walking?q.stride*2*PI/(size*1.98)+n:time*30*(working?4.8+.43*sin(n):playing?7:2.55)+n*1.71;
+     const phase=walking?q.stride*2*PI/(size*2.08)+n:time*30*(working?4.8+.43*sin(n):playing?7:2.55)+n*1.71;
      const rest=working&&sin(phase*.16+n)>.87;
      const hand=rig.animate(count,phase,walking?1:0,area,n,working&&!rest,playing,q.activity==='social'||rest);
      const y=floor(q.x,q.z)+s.snow*.204;
-     o.position.set(q.x,y,q.z);o.rotation.set(0,q.yaw,0);o.scale.setScalar(size);o.updateMatrix();
+     o.position.set(q.x,y,q.z);o.rotation.set(0,q.yaw+(working?.095*sin(n):0),0);o.scale.set(size*(1.12+.09*sin(n)),size,size*1.08);o.updateMatrix();
      people.setMatrixAt(count,o.matrix);people.setColorAt(count,coats[(n*5+Math.floor(n/7))%coats.length]);
      if(working&&lod!=='far'&&!rest){
        if(area==='market')part(hand.x,hand.y,hand.z,.38,.26,.25,0xf8b94f,0,o.matrix);
@@ -122,7 +130,7 @@ export function actors(root,geometry,floor){
          part(hand.x,hand.y+.65*cos(rot),hand.z+.65*sin(rot),.29,.21,.17,area==='crop'?0x777673:0x674331,rot,o.matrix);
        }
      }
-     o.rotation.set(-PI/2,0,0);o.position.y+=.023;o.scale.set(.205,.154,1);o.updateMatrix();shade.setMatrixAt(count++,o.matrix);
+     o.rotation.set(-PI/2,0,0);o.position.y+=.027;o.scale.set(.205,.154,1);o.updateMatrix();shade.setMatrixAt(count++,o.matrix);
    }
    if(refresh){
      shade.count=people.count=count;rig.texture.needsUpdate=true;

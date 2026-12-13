@@ -41,19 +41,23 @@ export function arrange(people){
    const start=[door,[door[0],sign*.58],[lane,sign*.58],[lane,lane]];
    const row=Math.floor(index/7),offset=(index%7-(min(7,totals[area]-7*row)-1)*.5)*.57;
    const west=area==='wood',east=area==='craft',south=area==='market';
-   const work=west||east?[(west?-1:1)*(4.88+row*.88),offset]:[offset,south?4.51+row*.73:-4.02-row*.76];
+   const stagger=.24*sin(2.4*index);
+   const work=west||east?[(west?-1:1)*(4.83+row*.88+stagger),offset*1.24]:[offset*1.14,south?4.55+row*.73:-3.96-row*.76];
+   if(area==='market')work[0]-=.75;
    if(area==='play')work[0]+=.29;
    const entry=west||east?[work[0]*.91,lane]:[lane,work[1]*.92];
    const facing=west?-PI/2:east?PI/2:south?0:PI;
-   const side=i%4,arm=Math.floor(i/4),r=.56+arm*.46;
-   const gather=side===0?[r,-.33]:side===1?[-r,.33]:side===2?[.27,r]:[-.27,-r];
+   const side=i%4,arm=Math.floor(i/4),r=.58+arm*.49;
+   const shift=.22+.13*sin(i*1.37);
+   const gather=side===0?[r,-shift]:side===1?[-r,shift]:side===2?[shift,r]:[-shift,-r];
+   const facingFriend=atan2(-gather[0],-gather[1])+sin(n*1.1)*.52;
    const go=route([...start,entry,work]),meet=route([work,entry,[lane,lane],gather]),back=route([gather,...start.slice().reverse()]);
    const offsetTime=((n%7)-3)*.005;
    return {p,n,area,work,facing,pose(time){
      const u=time+offsetTime,base=residentRoutine(p,time);
      if(base.inside)return base;
      if(base.activity==='walk')return {...(u<.19?go((u-.08)/.11):u<.54?meet((u-.45)/.09):back((u-.61)/.11)),activity:'walk'};
-     if(base.activity==='social')return {x:gather[0],z:gather[1],yaw:atan2(-gather[0],-gather[1]),activity:'social'};
+     if(base.activity==='social')return {x:gather[0],z:gather[1],yaw:facingFriend,activity:'social'};
      return {x:work[0],z:work[1],yaw:facing,activity:base.activity};
    }};
  });
