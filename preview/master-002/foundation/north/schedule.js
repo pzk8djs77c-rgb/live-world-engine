@@ -1,0 +1,60 @@
+import {residentRoutine} from '../world-art-001a-villages.js';
+
+const {PI,atan2,cos,sin,hypot,min,max}=Math;
+const doors=[[-2.15,-1.23],[2.69,-1.06],[-2.15,1.66],[2.15,1.09]];
+const stations={'лесоруб':'wood','фермер':'crop','рыбак':'market','торговец':'market'};
+const clamp=t=>max(0,min(1,t));
+function route(points){
+ const nodes=[points[0]];
+ for(let i=1;i<points.length-1;i++){
+   const [x,z]=points[i],towards=([u,v])=>{
+     const t=min(.44,.32/max(.01,hypot(u-x,v-z)));return [x+(u-x)*t,z+(v-z)*t];
+   };
+   const [a,b]=towards(points[i-1]),[c,d]=towards(points[i+1]);
+   for(let j=0;j<=4;j++){
+     const t=j/4,r=1-t;nodes.push([a*r*r+2*r*t*x+c*t*t,b*r*r+2*r*t*z+d*t*t]);
+   }
+ }
+ nodes.push(points[points.length-1]);
+ const lengths=[0];
+ for(let i=1;i<nodes.length;i++)lengths.push(lengths[i-1]+hypot(nodes[i][0]-nodes[i-1][0],nodes[i][1]-nodes[i-1][1]));
+ const length=lengths[lengths.length-1];
+ function at(distance){
+   let i=1;
+   while(i<lengths.length-1&&lengths[i]<distance)i++;
+   const [a,b]=nodes[i-1],[x,z]=nodes[i],u=clamp((distance-lengths[i-1])/max(.001,lengths[i]-lengths[i-1]));
+   return [a+(x-a)*u,b+(z-b)*u];
+ }
+ return t=>{
+   const d=length*clamp(t),[x,z]=at(d),[a,b]=at(d-.12),[u,v]=at(d+.12);
+   return {x,z,yaw:atan2(u-a,v-b),stride:d};
+ };
+}
+// A purely visual projection. The original schedule remains the activity clock.
+export function arrange(people){
+ const totals={},rank={};
+ const areas=people.map(p=>p.age<18?'play':stations[p.job]||'craft');
+ for(const k of areas)totals[k]=(totals[k]||0)+1;
+ return people.map((p,i)=>{
+   const n=Number(p.id.slice(1)),area=areas[i],index=rank[area]||0;rank[area]=index+1;
+   const lane=((n%5)-2)*.138,door=doors[p.homeLot],sign=Math.sign(door[1]);
+   const start=[door,[door[0],sign*.58],[lane,sign*.58],[lane,lane]];
+   const row=Math.floor(index/7),offset=(index%7-(min(7,totals[area]-7*row)-1)*.5)*.57;
+   const west=area==='wood',east=area==='craft',south=area==='market';
+   const work=west||east?[(west?-1:1)*(4.88+row*.88),offset]:[offset,south?4.51+row*.73:-4.02-row*.76];
+   if(area==='play')work[0]+=.29;
+   const entry=west||east?[work[0]*.91,lane]:[lane,work[1]*.92];
+   const facing=west?-PI/2:east?PI/2:south?0:PI;
+   const side=i%4,arm=Math.floor(i/4),r=.56+arm*.46;
+   const gather=side===0?[r,-.33]:side===1?[-r,.33]:side===2?[.27,r]:[-.27,-r];
+   const go=route([...start,entry,work]),meet=route([work,entry,[lane,lane],gather]),back=route([gather,...start.slice().reverse()]);
+   const offsetTime=((n%7)-3)*.005;
+   return {p,n,area,work,facing,pose(time){
+     const u=time+offsetTime,base=residentRoutine(p,time);
+     if(base.inside)return base;
+     if(base.activity==='walk')return {...(u<.19?go((u-.08)/.11):u<.54?meet((u-.45)/.09):back((u-.61)/.11)),activity:'walk'};
+     if(base.activity==='social')return {x:gather[0],z:gather[1],yaw:atan2(-gather[0],-gather[1]),activity:'social'};
+     return {x:work[0],z:work[1],yaw:facing,activity:base.activity};
+   }};
+ });
+}
