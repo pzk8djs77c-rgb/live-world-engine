@@ -35,8 +35,16 @@ export function bindCover(materials){
       // top surface share the same vertices so the roof pack grows as a solid.
       mesh.material.onBeforeCompile=shader=>{
         shader.uniforms.accumulation=amount;
-        shader.vertexShader='uniform float accumulation;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-          'vec3 transformed=position; transformed.y+=uv.y*accumulation-.014;');
+        shader.vertexShader='uniform float accumulation; varying vec3 roofPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+          'vec3 transformed=position; roofPoint=position; transformed.y+=uv.y*accumulation-.003;');
+        // A stable object-space snow line spreads across the tiles before
+        // the mantle reaches full thickness. No transparent sorting pass.
+        shader.fragmentShader='uniform float accumulation; varying vec3 roofPoint;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+          #include <clipping_planes_fragment>
+          vec2 p=roofPoint.xz*4.3;
+          float patchHeight=.5+.24*sin(p.x+.85*sin(p.y))+.18*cos(p.y*1.6)+.075*sin(4.0*p.x+3.0*p.y);
+          if(accumulation<.02+patchHeight*.54)discard;
+        `);
       };
       mesh.castShadow=false;
       layers.push({mesh,role});dirty=true;return;

@@ -53,6 +53,8 @@ function swallows(scene,materials){
 }
 
 export async function startValley(read,live=false){
+  const cottages={name:'Жилой квартал',aim:[-3.1,2.1,1.8],angle:-.38,pitch:.23,r:16};
+  const firstPlot={name:'Поля и мастерская',aim:[-22.8,1.25,3.7],angle:-.82,pitch:.218,r:10.8};
   const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
   const root=document.querySelector('#valley');
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
@@ -64,8 +66,15 @@ export async function startValley(read,live=false){
   const scene=new T.Scene();scene.background=new T.Color('#badad9');scene.fog=new T.FogExp2(summer.haze,.0132);
   const skyTexture=await new T.TextureLoader().loadAsync(new URL('horizon.webp',import.meta.url).href);
   skyTexture.colorSpace=T.SRGBColorSpace;
-  const sky=new T.Mesh(new T.PlaneGeometry(261,87),new T.MeshBasicMaterial({map:skyTexture,fog:false,toneMapped:false,side:T.DoubleSide}));
-  sky.position.set(-33,21,-77);scene.add(sky);
+  // Keep the painted skyline behind the mill at wide angles and while orbiting.
+  skyTexture.wrapS=T.MirroredRepeatWrapping;
+  const horizon=new T.CylinderGeometry(92,92,162,64,1,true);
+  const uv=horizon.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,.626+(.5-uv.getX(i))*2.25,.5+(uv.getY(i)-.5)*162/87);
+  }
+  const sky=new T.Mesh(horizon,new T.MeshBasicMaterial({map:skyTexture,fog:false,toneMapped:false,side:T.BackSide}));
+  sky.position.y=21;scene.add(sky);
   const hemi=new T.HemisphereLight(summer.skyLight,summer.bounce,1.39),sun=new T.DirectionalLight(summer.sun,2.12);
   scene.add(hemi,sun,sun.target);sun.position.set(-15,24,16);sun.target.position.set(-1,0,-1);
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:21,bottom:-21,near:1,far:78});
@@ -113,7 +122,8 @@ export async function startValley(read,live=false){
       renderer.setSize(w,h,false);camera.aspect=w/h;
       camera.fov=camera.aspect<.82?49:camera.aspect<1.4?42:36;camera.updateProjectionMatrix();
     }
-    const s=read(),t=s.time,config=cameraViews[view],portrait=camera.aspect<.82;
+    const s=read(),t=s.time,portrait=camera.aspect<.82;
+    const config=view===3&&s.houses<6?cottages:view===4&&s.farms<4?firstPlot:cameraViews[view];
     const season=engine.update(s,now);
     paintSeason(season);
     if(live&&s.houses!==houseCount){houseCount=housing(s.houses);renderer.shadowMap.needsUpdate=true}

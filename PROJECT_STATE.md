@@ -1,6 +1,7 @@
 # LIVE WORLD ENGINE — shared project state
 
-Updated: 2026-12-12
+Updated: 2026-12-13
+Latest graphics preview under test: v0.11.0-preview.1 (MASTER-002, see final section).
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
 Application commit: ab614d1beff23898100b3d83ac791a5c0171ead7.
 Launch: https://pzk8djs77c-rgb.github.io/live-world-engine/?v=093
@@ -111,3 +112,7 @@ Checkpoint 1 • v0.11.0-dev.1. Calendar with 90-day quarters, end-of-quarter bl
 Checkpoint 2 • v0.11.0-dev.2 follows calendar commit `ee4ad4d`. Seasonal instance binding, orchard, blossom, leaf shedding, active farm colors and snow mantle geometry for roofs, bridge, supported boughs, ledges and ground. Local Playwright WebKit 26.5 rendered all four manual targets at 390 × 844 CSS px with live simulation and a single scene. Early captures show distinct seasons and ice. Winter needs warmer lamps, snowfall and smoother snow lips. Pending wind particles, atmospheric polish, performance and save checks, matched capture set and public URL.
 
 Checkpoint 3 • v0.11.0-dev.3 follows vegetation commit `c5de04a`. One GPU pool of wind-driven petals, pollen, leaves and snow, instanced window and lantern halos, early mist, reflected water and an adaptive shadow/particle budget. Fixed bounds for seasonal meshes and lighter distant details. Local WebKit mobile rendering reached all four seasonal endpoints. Summer frame sample without a reflection refresh dropped from approximately 311k to 210k submitted triangles. Next check alternate cameras, repeated transitions, v1 persistence, WebGL errors and matched public captures before promotion.
+
+Checkpoint 4 • v0.11.0-preview.1 follows weather commit `da56a46`. Roof snow spreads over individual tile panels before reaching full thickness. Added snow to the near conifer ridge and adjusted the residential and farm cameras for the first two houses and single plot. A curved painted horizon fixes a visible edge in the winter mill view. Removed the legacy write path from this preview, including for bookmarks with scene=legacy. The same simulation still loads v1 data.
+
+Local WebKit validation on Linux covered 12 interpolated seasonal changes in one scene, interruption and return to auto. The last two cycles held 37 geometries, 9 textures and 31 shader programs at all endpoints in that run. Local copies crossed days 90, 180, 270 and 360 correctly. A fresh v0.9.3 test save retained the same SHA-256 after advancing three days, switching seasons and leaving the page. Next recheck captures and performance after the horizon change, then publish the new preview path and verify it on Pages.

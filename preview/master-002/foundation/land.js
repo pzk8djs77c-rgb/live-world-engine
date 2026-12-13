@@ -145,7 +145,11 @@ export function landscape(scene,batch,materials,look,homes,live=false){
     const z=-25-rnd()*29,x=(rnd()-.5)*85;
     if(Math.abs(x-river(z))<halfWidth(z)+.5)continue;
     const h=2.3+rnd()*3.5,y=ground(x,z);
-    for(let k=0;k<3;k++)batch.put('fir','spray',['#487c70','#59886e','#749674'][k],x,y+h*(.37+k*.19),z,h*(.235-k*.047),h*(.60-k*.086),h*(.21-k*.038),[0,n*.51,0]);
+    for(let k=0;k<3;k++){
+      const r=h*(.235-k*.047),length=h*(.60-k*.086),cy=y+h*(.37+k*.19);
+      batch.put('fir','fir','#59886e',x,cy,z,r,length,r*.90,[0,n*.51,0]);
+      if(z>-35)batch.put('fir','evergreenSnow','#eff7ff',x,cy+length*.10,z,r*.95,length*.89,r*.86,[0,n*.51,0]);
+    }
   }
 
   function tuft(x,z,s,colour) {
@@ -164,11 +168,20 @@ export function landscape(scene,batch,materials,look,homes,live=false){
   // A small barley terrace with seed heads and mown rows.
   if(!live)for(let row=0;row<15;row++)for(let i=0;i<32;i++){
     const x=-13.6+row*.25+(rnd()-.5)*.14,z=1.2+i*.14+(rnd()-.5)*.12,y=ground(x,z),h=.39+rnd()*.15;
-    batch.put('tuft','solid',i%3?look.crop:'#ebc764',x,y+h*.45,z,.13,h,.15,[0,rnd(),-.17]);
-    batch.put('rock','solid','#e5bd64',x+h*.11,y+h*.91,z,.059,.13,.06,[0,0,-.24]);
+    batch.put('tuft','grain',i%3?look.crop:'#ebc764',x,y+h*.45,z,.13,h,.15,[0,rnd(),-.17]);
+    batch.put('rock','grain','#e5bd64',x+h*.11,y+h*.91,z,.059,.13,.06,[0,0,-.24]);
+  }
+  if(live){
+    // Frame the real western plots without planting extra simulated crops.
+    for(const p of [[-26.9,1,1.04,false,1],[-28,-5,1.46,false,0],[-18.3,-4,.79,true,3],[-21,9,1.14,false,3],[-27,-10,1.2,false,0]])tree(...p);
+    for(let i=0;i<130;i++){
+      const x=-26.5+orchard()*7,z=.2+orchard()*6.7;
+      if(!inFarm(x,z,.15))tuft(x,z,.14+orchard()*.27,i%3?'#8aa750':'#bac264');
+    }
   }
   // Grouped flower heads, instead of an even scatter, lead the eye along the banks.
   const beds=[[-2,5.51],[-5.65,4.0],[-.7,3.8],[2.7,7.8],[3.1,10.8],[7.9,8.2],[8.95,6.1],[9.2,9.3],[8.7,11.8],[-1.2,7.4],[-7,6.8]];
+  if(live)beds.push([-25.43,3.98],[-24.97,5.51],[-22.3,1.03],[-21.45,5.69]);
   for(const [bx,bz] of beds)for(let n=0;n<31;n++){
     const a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),x=bx+Math.cos(a)*r*.83,z=bz+Math.sin(a)*r*.5;
     const y=ground(x,z),h=.20+rnd()*.37;if(y<.28)continue;
