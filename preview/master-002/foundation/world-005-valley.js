@@ -3,7 +3,7 @@ import {summer,paintBox} from './paint.js';
 import {Batch} from './geometry.js';
 import {landscape} from './land.js';
 import {createCamera} from './world-003-camera.js';
-import {createOuterWorld, terrainHeight as ground} from './wilds.js';
+import {createOuterWorld, terrainHeight as ground, border, surface} from './wilds.js';
 import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
 import {makeWater} from './world-005-water.js';
 import {residentLayer} from './people.js';
@@ -21,6 +21,21 @@ const views=[
   {name:'Каменный мост',aim:[3.05,2.10,2.70],angle:.25,pitch:.195,r:19.2}
 ];
 const clamp=T.MathUtils.clamp;
+// Apply terrain clearance only to the rendered eye, keeping the touch
+// pose, saved zoom, target limits and the original village camera intact.
+function clearance(eye,aim){
+  if(!border(eye.x,eye.z)&&!border(aim.x,aim.z))return;
+  const dx=eye.x-aim.x,dz=eye.z-aim.z;
+  const length=Math.hypot(dx,dz);
+  eye.y=Math.max(eye.y,surface(eye.x,eye.z)+1.55);
+  if(eye.y-aim.y>length*1.35)return;
+  const steps=Math.max(4,Math.ceil(length/1.6));
+  for(let i=steps-1;i>=steps*.22;i--){
+    const t=i/steps,x=aim.x+dx*t,z=aim.z+dz*t;
+    const floor=surface(x,z)+.37+t*1.43;
+    eye.y=Math.max(eye.y,aim.y+(floor-aim.y)/t);
+  }
+}
 function smoke(scene){
   const img=document.createElement('canvas');img.width=img.height=64;
   const g=img.getContext('2d'),grad=g.createRadialGradient(32,32,1,32,32,32);
@@ -59,8 +74,8 @@ export async function startValley(read,live=false){
   const cottages={name:'Жилой квартал',aim:[-3.1,2.1,1.8],angle:-.38,pitch:.23,r:16};
   const firstPlot={name:'Поля и мастерская',aim:[-22.8,1.25,3.7],angle:-.82,pitch:.218,r:10.8};
   const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
-  cameraViews.push({name:'Озеро Лунное',aim:[-36.9,1.56,-70.6],angle:.16,pitch:.404,r:18.9},
-    {name:'Каменные врата',aim:[67,6,14],angle:.23,pitch:.28,r:24},
+  cameraViews.push({name:'Озеро Лунное',aim:[-36.9,1.97,-70.6],angle:.16,pitch:.396,r:21.7},
+    {name:'Каменные врата',aim:[67,6.6,14],angle:-.22,pitch:.27,r:27},
     {name:'Зубцы великана',aim:[49,10,-70],angle:-.59,pitch:.255,r:61},
     {name:'Северный лес',aim:[-36,4,-68],angle:.42,pitch:.8,r:44},{name:'Южная долина',aim:[14,2,48],angle:.42,pitch:.72,r:45},{name:'С высоты птичьего полёта',aim:[-5,1.8,-7],angle:.42,pitch:1.04,r:65});
   const root=document.querySelector('#valley');
@@ -171,16 +186,23 @@ export async function startValley(read,live=false){
     if(live&&economy(s).changed)renderer.shadowMap.needsUpdate=true;
     updateCover(season);
     const pose=navigation.pose(config,portrait);
-    desired.set(pose.x,Math.max(pose.y,ground(pose.x,pose.z)+.9),pose.z);
+    const focusFloor=border(pose.x,pose.z)?surface(pose.x,pose.z):ground(pose.x,pose.z);
+    desired.set(pose.x,Math.max(pose.y,focusFloor+.9),pose.z);
     const r=pose.radius,angle=pose.angle+(reduced||params.has('still')||navigation.state.manual?0:Math.sin(t*.055)*.015),pitch=pose.pitch;
     eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
-    eye.y=Math.max(eye.y,ground(eye.x,eye.z)+1.4);
+    if(!border(eye.x,eye.z))eye.y=Math.max(eye.y,ground(eye.x,eye.z)+1.4);
+    clearance(eye,desired);
     inputPose={radius:r,fov:camera.fov,height:h,angle,pitch};
     const blend=first||reduced?1:1-Math.exp(-dt*(navigation.active?22:navigation.state.manual?11:3.6));
-    camera.position.lerp(eye,blend);camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z)+1.4);target.lerp(desired,blend);camera.lookAt(target);
+    camera.position.lerp(eye,blend);target.lerp(desired,blend);
+    if(blend<1){
+      const {x,z}=camera.position;
+      camera.position.y=Math.max(camera.position.y,(border(x,z)?surface(x,z):ground(x,z))+1.4);
+    }
+    camera.lookAt(target);
     const skyDistance=Math.hypot(camera.position.x,camera.position.z),shift=skyDistance>30?1-30/skyDistance:0;
     sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
-    const outer=outerWorld(season,camera,now);
+    const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);
     water.userData.focus(target,camera,scene.fog);
     wind(season,t,target,profile.particles);lights(season,camera);
     wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);

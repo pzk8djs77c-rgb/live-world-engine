@@ -68,9 +68,10 @@ export function makeWater(scene,look,basins){
     // Above the valley use the painted sky. The single planar pass is
     // reserved for grazing views of water close enough to read a reflection.
     mesh.camera.layers.set(target.x< -15&&target.z< -51?2:0);
+    if(mesh.camera.layers.isEnabled(0))mesh.camera.layers.enable(3);
     const d=Math.min(Math.abs(target.x-river(target.z)), Math.max(0,Math.hypot(target.x+35,target.z+74)-16));
     const a=Math.abs(camera.position.y-target.y)/camera.position.distanceTo(target);
-    u.mirror.value=(1-T.MathUtils.smoothstep(a,.42,.71))*(1-T.MathUtils.smoothstep(d,9,23));
+    u.mirror.value=(1-T.MathUtils.smoothstep(a,.39,.64))*(1-T.MathUtils.smoothstep(d,9,23));
   };
   mesh.onBeforeRender=(renderer,scene,camera)=>{
     if(u.mirror.value<.01)return;

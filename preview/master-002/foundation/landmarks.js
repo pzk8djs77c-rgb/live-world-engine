@@ -29,12 +29,24 @@ export function landmarks(scene,materials,{shore,trail,height}){
   // Twin outcrops and the natural stone arch above the east road.
   batch=zone(67,14,16);
   const base=height(67,14);
-  for(let n=0;n<19;n++){
-    const a=n/18*Math.PI,x=67+5.3*Math.cos(a),y=base+7.5*Math.sin(a),z=14+.36*Math.sin(2*a);
-    const w=1.41+rnd()*.95,h=1.48+rnd()*.63;
-    batch.put('crown','solid',rock[n%4],x,y,z,w,h,2.3+rnd()*.5,[.08,a*.12,a]);
-    batch.put('crown','drift','#f5fbff',x,y+h*.75,z,w,.53,2.27);
-    if(n>4&&n<14)batch.put('crown','annual','#91a641',x,y+h*.76,z-.12,w,.39,2.02);
+  const slate=['#777477','#878185','#94867c','#aca495'];
+  for(let n=0;n<15;n++){
+    const a=n/14*Math.PI,t=Math.cos(a),q=Math.sin(a);
+    const x=67+5.33*t+.63*q,y=base+7.13*q+.48*t,z=14+.72*Math.sin(a*2);
+    const w=1.6+rnd()*.71+t*t*1.25,h=1.8+rnd()*.56+t*t;
+    batch.put('crown','solid',slate[n%4],x,y,z,w,h,2.4+rnd()*.5,[.08,a*.12,.2*t]);
+    batch.put('rock','solid',slate[(n+1)%4],x+.6*t,y-.12,z+1.27,w*.97,h*1.14,1.58,[.1,a,.18*t]);
+    if(n<3||n>11)continue;
+    batch.put('crown','drift','#f5fbff',x,y+h*.81,z,w,.53,2.27);
+    batch.put('crown','annual','#91a641',x,y+h*.80,z+.18,w,.46,2.34);
+    for(let i=0;i<5;i++){
+      const dx=x+(rnd()-.5)*2,dy=y+h*.72;
+      batch.put('tuft','annual','#b6c741',dx,dy+.51,z+rnd()*1.7,.67,.91,.67);
+      batch.put('bud','blossom','#ffd9e2',dx,dy+.82,z+.66,.2,.16,.2);
+    }
+    if(n%3===0)for(let k=0;k<7;k++){
+      batch.put('distantCrown','leaf','#c5dba5',x+.19*sin(k),y+1.35-.41*k,z+2.42,.54-k*.041,.69,.45);
+    }
   }
   for(const side of [-1,1])for(let j=0;j<20;j++){
     const x=67+side*(4+rnd()*6),z=14+rnd()*6-3,r=1.15+rnd()*1.85;
@@ -51,6 +63,18 @@ export function landmarks(scene,materials,{shore,trail,height}){
     const z=-61.1-i*2.35;
     batch.put('log','solid',dark,x,-.18,z,.13,2.93,.13);
     batch.put('crown','drift','#f1f8ff',x,1.31,z,.17,.12,.17);
+  }
+  // Individual sprays around the island's old flowering tree.
+  const rootY=height(-38,-76);
+  for(let n=0;n<9;n++){
+    const a=n*2.39,x=-38+1.92*cos(a),z=-76+1.92*sin(a),y=rootY+3.81+.45*sin(a*2.7);
+    batch.beam([-38,rootY+1.85,-76],[x,y,z],.104,.097,'#77452e',null,true);
+    batch.put('crown','leaf',n%2?'#bbd2a4':'#e4dfac',x,y,z,.94,1.13,1.01,[0,a,.13]);
+    batch.put('crown','drift','#f1f8ff',x,y+.39,z,.81,.56,.83);
+    for(let j=0;j<9;j++){
+      const u=a+j*2.39;
+      batch.put('bud','blossom',j%2?'#fff5ee':'#f194af',x+.93*cos(u),y+.54*sin(3*u),z+.96*sin(u),.129,.117,.124);
+    }
   }
   const boat=(t,side)=>[-33.8+side*(1-t*t)*.87,.53+.26*t*t,-65.7+t*2.18];
   for(let i=0;i<12;i++){
@@ -117,15 +141,17 @@ export function landmarks(scene,materials,{shore,trail,height}){
       }
     }
   }
-  for(const {group,batch,bounds} of groups){
+  for(const zone of groups){
+    const {group,batch,bounds}=zone;
     batch.flush({cast:false,receive:false});
+    zone.box=new T.Box3().setFromObject(group).expandByScalar(.65);
     group.traverse(mesh=>{
       if(!mesh.isMesh)return;
       mesh.layers.set(1);
-      if(bounds.center.z< -55&&bounds.center.x<0&&mesh.material===materials.solid)mesh.layers.enable(2);
+      if(bounds.center.z< -55&&bounds.center.x<0&&(mesh.material===materials.solid||mesh.material===materials.leaf))mesh.layers.enable(2);
     });
   }
   return (frustum,eye)=>{
-    for(const {bounds,group} of groups)group.visible=frustum.intersectsSphere(bounds)&&bounds.distanceToPoint(eye)<82;
+    for(const {bounds,group,box} of groups)group.visible=frustum.intersectsBox(box)&&box.distanceToPoint(eye)<(bounds.radius>20?52:92);
   };
 }

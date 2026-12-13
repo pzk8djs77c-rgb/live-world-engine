@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {ground,river,halfWidth} from './land.js';
 import {offsetAt,zAt,core,NX,NZ} from './world-003-grid.js';
+import {shapes} from './geometry.js';
 import {woodland} from './woodland.js';
 import {landmarks} from './landmarks.js';
 
@@ -58,8 +59,8 @@ export function terrainHeight(x,z){
   y+=rock*(.88+.23*ridge+.15*sin(x*.44+z*.15)+.081*sin(x*.73-z*.38)+.06*cos(z*.68));
   y+=1.3*bell(x,z,-38,-76,4,3);
   y-=3.9*bell(x,z,-32,-90,26,5);
-  const rim=smooth((max(abs(x),abs(z+10))-90)/38);
-  y+=rim*(16+5*sin(x*.107+z*.08)+6*cos(z*.14-x*.074)+4*ripple+9*abs(sin(x*.08+z*.1)));
+  const rim=smooth((max(abs(x),abs(z+10))-103)/51);
+  y+=rim*(14+4*sin(x*.107+z*.08)+4*cos(z*.14-x*.074)+2*ripple+8*abs(sin(x*.08+z*.1)));
   y=max(.5,y);
   for(const [a,b,r,h] of clearings)y+=(h-y)*smooth((r+4-hypot(x-a,z-b))/5);
   const beach=.42+.10*ripple;
@@ -97,10 +98,18 @@ const colors=['#629549','#acc554','#88b74c','#e4c487','#b5a68e','#877e87','#dae3
 const [shade,light,fern,sand,cliff,stone,peak,road]=colors;
 export function createOuterWorld(scene,materials,look,inner){
   const source=inner.geometry.attributes,basins={positions:[],uv:[],indices:[]};
-  const flora=woodland(scene,materials,{shore,trail,border,clearings,height:surface});
   const tiles=[];
-  inner.geometry.computeBoundingBox();
-  inner.geometry.boundingBox.max.y+=.42;
+  // The original batches span much of the village. Spheres would submit
+  // tens of thousands of hidden triangles when looking away from town.
+  const town=clusterScenery(scene);
+  const strips=[],positions=inner.geometry.attributes.position,pt=new T.Vector3();
+  // Reuse the unchanged indexed buffer. Each adjacent row takes NX*6 indices.
+  for(let j=0;j<NZ;j+=10){
+    const end=min(j+10,NZ),box=new T.Box3();
+    for(let i=j*(NX+1);i<(end+1)*(NX+1);i++)box.expandByPoint(pt.fromBufferAttribute(positions,i));
+    box.max.y+=.42;strips.push({box,first:j*NX*6,last:end*NX*6});
+  }
+  const flora=woodland(scene,materials,{shore,trail,border,clearings,height:surface});
   function vertex(i,j){
     const ci=max(0,min(NX,i)),cj=max(0,min(NZ,j)),k=cj*(NX+1)+ci;
     const get=a=>source[a];
@@ -154,15 +163,75 @@ export function createOuterWorld(scene,materials,look,inner){
   }
   const details=landmarks(scene,materials,{shore,trail,height:surface});
   const vp=new T.Matrix4(),frustum=new T.Frustum();
-  const update=(s,camera,now)=>{
+  const update=(s,camera,now,refreshShadows)=>{
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     // The thin horizon strips have large spheres. Test their actual extents.
-    inner.visible=frustum.intersectsBox(inner.geometry.boundingBox);
+    town(frustum,camera.position,!refreshShadows);
+    let start=inner.geometry.index.count,end=0;
+    for(const strip of strips)if(frustum.intersectsBox(strip.box)){
+      start=min(start,strip.first);end=max(end,strip.last);
+    }
+    inner.visible=end>start;
+    inner.geometry.setDrawRange(start,max(0,end-start));
     for(const t of tiles)t.visible=frustum.intersectsBox(t.geometry.boundingBox);
     details(frustum,camera.position);
     return flora.update(s,camera,now);
   };
   update.basins=basins;update.tiles=tiles;
   return update;
+}
+
+// Keep original season buffers and the full shadow pass. In the main pass
+// compact just the visible 8 m cells of large static scenery batches into
+// reusable instance buffers. No new geometry, material or shader per cell.
+function clusterScenery(scene){
+  const groups=[],m=new T.Matrix4(),bounds=new T.Box3();
+  for(const node of [...scene.children]){
+    if(!node.isInstancedMesh||node.count<120||!node.instanceColor)continue;
+    const cells=new Map(),mask=node.layers.mask;
+    node.geometry.computeBoundingBox();
+    for(let i=0;i<node.count;i++){
+      node.getMatrixAt(i,m);
+      const key=Math.floor(m.elements[12]/8)*100+Math.floor(m.elements[14]/8);
+      let c=cells.get(key);
+      if(!c)cells.set(key,c={box:new T.Box3(),ids:[],on:false});
+      c.box.union(bounds.copy(node.geometry.boundingBox).applyMatrix4(m));c.ids.push(i);
+    }
+    for(const c of cells.values())c.box.expandByScalar(.7);
+    const proxy=new T.InstancedMesh(node.geometry,node.material,node.count);
+    proxy.setColorAt(0,new T.Color());
+    proxy.instanceMatrix.setUsage(T.DynamicDrawUsage);proxy.instanceColor.setUsage(T.DynamicDrawUsage);
+    proxy.layers.set(1);proxy.receiveShadow=node.receiveShadow;
+    proxy.frustumCulled=false;proxy.visible=false;scene.add(proxy);
+    const small=[shapes.tuft,shapes.bud,shapes.spray].includes(node.geometry);
+    groups.push({node,mask,proxy,small,cells:[...cells.values()],version:-1,tint:-1});
+  }
+  return (frustum,eye,clip)=>{
+    for(const g of groups){
+      const {node,mask,proxy,cells}=g;
+      // Layer 3 is exclusive to the village mirror, which must also see
+      // objects outside the main frustum.
+      node.layers.mask=clip?((mask&1)<<3):mask;proxy.visible=false;
+      if(!clip||!node.visible)continue;
+      let dirty=g.version!==node.instanceMatrix.version||g.tint!==node.instanceColor.version;
+      for(const cell of cells){
+        const on=frustum.intersectsBox(cell.box)&&(!g.small||cell.box.distanceToPoint(eye)<51);
+        if(cell.on!==on){cell.on=on;dirty=true}
+      }
+      if(dirty){
+        g.version=node.instanceMatrix.version;g.tint=node.instanceColor.version;
+        let n=0;
+        for(const cell of cells)if(cell.on)for(const i of cell.ids){
+          proxy.instanceMatrix.copyAt(n,node.instanceMatrix,i);
+          proxy.instanceColor.copyAt(n,node.instanceColor,i);n++;
+        }
+        proxy.count=n;
+        if(n)for(const attr of [proxy.instanceMatrix,proxy.instanceColor]){
+          attr.clearUpdateRanges();attr.addUpdateRange(0,n*attr.itemSize);attr.needsUpdate=true;
+        }
+      }
+      proxy.visible=proxy.count>0;
+    }
+  };
 }

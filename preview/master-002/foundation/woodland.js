@@ -33,11 +33,13 @@ function silhouette(pine,near){
       rings(0,0,[[y+.048,.002,-.84],[y,r,-.12],[y+(near?.45:.54),.002,.96]],near?12:5,1,i*1.35);
     }
   }else{
-    const blob=(x,y,z,s,r,n,a)=>rings(x,z,[[y-r,.001,-1],[y-r*.4,s*.92,-.38],[y+r*.4,s,.48],[y+r,.002,1]],n,1,a);
+    const blob=(x,y,z,s,r,n,a)=>rings(x,z,near?
+      [[y-r,.001,-1],[y-r*.64,s*.78,-.56],[y-r*.06,s,-.05],[y+r*.57,s*.88,.58],[y+r,.002,1]]:
+      [[y-r,.001,-1],[y-r*.4,s*.92,-.38],[y+r*.4,s,.48],[y+r,.002,1]],n,1,a);
     blob(0,.708,0,near?.355:.383,.32,near?8:5,.3);
     if(near)for(let k=0;k<4;k++){
       const a=k*1.571+.4;
-      blob(.20*cos(a),.59+.057*sin(2.5*a),.21*sin(a),.249,.255,6,a);
+      blob(.215*cos(a),.62+.084*sin(2.5*a),.223*sin(a),.232,.244,6,a);
     }
   }
   const geo=new T.BufferGeometry();
@@ -78,8 +80,8 @@ function leaves(pine,weights,brush){
       barkPos=position*5.0+variant;
     `);
     shader.fragmentShader='uniform sampler2D dabs; varying vec3 treePaint; varying vec3 barkPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      float dab=texture2D(dabs,barkPos.xy*.31+barkPos.z*vec2(.17,.28)).g;
-      diffuseColor.rgb=treePaint*(.68+1.08*dab);
+      float dab=texture2D(dabs,barkPos.xy*.52+barkPos.z*vec2(.31,.28)).g;
+      diffuseColor.rgb=treePaint*(.72+.96*dab);
     `);
   };
   return m;
@@ -99,9 +101,9 @@ export function woodland(scene,materials,{shore,trail,border,clearings,height}){
       const a=rnd()*6.28,r=Math.sqrt(rnd())*10;
       const x=n===0&&i===0?-38:cx+cos(a)*r,z=n===0&&i===0?-76:cz+sin(a)*r,d=border(x,z),y=height(x,z);
       const key=floor(x/2.5)*500+floor(z/2.5);
-      if(n>0&&hypot(x+38,z+76)<3.6||d<2.6||occupied.has(key)||y>15.5||shore(x,z)<1.9||trail(x,z)<2.05)continue;
+      if((n>0&&hypot(x+38,z+76)<3.6)||d<2.6||occupied.has(key)||y>15.5||shore(x,z)<1.9||trail(x,z)<2.05)continue;
       if(clearings.some(([u,v,r])=>hypot(x-u,z-v)<r+1.5))continue;
-      if((z> -72&&z< -51&&abs(x+35)<5.2)||hypot(x-67,z-14)<9||hypot(x+36,z+59)<5||hypot(x-19,z-49)<7)continue;
+      if((z> -72&&z< -51&&abs(x+35)<5.2)||(z>16&&z<37&&abs(x-64)<5)||hypot(x-67,z-14)<9||hypot(x+36,z+59)<5||hypot(x-19,z-49)<7)continue;
       if(n>39&&sin(x*.123+z*.15)+cos(z*.195-x*.063)<-1.10&&rnd()<.94)continue;
       if(abs(y-height(x+1.3,z))>1.45||abs(y-height(x,z+1.3))>1.45)continue;
       occupied.add(key);
