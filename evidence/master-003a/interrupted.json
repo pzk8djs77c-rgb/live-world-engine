@@ -1,0 +1,22 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [
+    "TypeError: Importing a module script failed."
+  ],
+  "warnings": [],
+  "failed": [
+    [
+      "http://127.0.0.1:35359/preview/master-002/foundation/world-004-17e95eaf007d.js",
+      "Blocked by Web Inspector"
+    ]
+  ],
+  "network": [],
+  "note": "Deliberately aborted application module request in a local test to check error handling.",
+  "errorShown": "Ивовый Брод · сборка 132\n\nImporting a module script failed.\n\nПовторить запуск · Открыть v122",
+  "fallbackReady": "world-002.html?v=122"
+}

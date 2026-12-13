@@ -1,0 +1,7 @@
+{
+  "tiles": 48,
+  "triangles": 30528,
+  "distinctCoreBoundaryVertices": 540,
+  "duplicateTileVerticesCompared": 1260,
+  "attributeMismatches": 0
+}
