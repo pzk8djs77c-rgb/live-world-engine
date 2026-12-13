@@ -1,0 +1,308 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "world-003.html?metrics=1&v=131",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "bytes": 937672,
+      "sha256": "6fd27d7d60aab271d12161d21b60fd3ca3e1f7a1c6796ffc2478762c5ca66844",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "live-world-engine/assets/worker-v093.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true,
+      "bytes": 432545,
+      "note": "HTTP status from browser. Hash verified separately by direct GET of https://pzk8djs77c-rgb.github.io/live-world-engine/assets/worker-v093.js"
+    },
+    {
+      "file": "foundation/world-003-entry.js?v=131",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2331,
+      "sha256": "7c9b3fcd66d3e89459398133cfc93ddeb20d5d3425b91a0562fb9a7f5c969e6a",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-valley.js?v=131",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 14464,
+      "sha256": "8e423d62161cfc8b5aa96da9ced33db5e466a17c12e83adc550637adbd71e339",
+      "identical": true
+    },
+    {
+      "file": "foundation/geometry.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5861,
+      "sha256": "ad8009f77a6805d5a74150615d4de98b2cf24081c4171b69c80ba3495f79face",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.module.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 338836,
+      "sha256": "06552c54e4071fbc7305117aafe6765d92c5d2a2a83507d4f05b9bf4f3d4d463",
+      "identical": true
+    },
+    {
+      "file": "foundation/buildings.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 16244,
+      "sha256": "5f69b647ff01cb6092c6118f7e1e7b74c2aec3a54e32e59da542426aa3981cc2",
+      "identical": true
+    },
+    {
+      "file": "foundation/people.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 4004,
+      "sha256": "0f6650d08558caf36cc2c05eeb3aeb1fcb389fa0da1a75dbfc70abd30369faa9",
+      "identical": true
+    },
+    {
+      "file": "foundation/economy-view.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3039,
+      "sha256": "be6e66ff49b83eeb950d40c0de5364d4cca4a47f99b0838579f06bdb508a6096",
+      "identical": true
+    },
+    {
+      "file": "foundation/paint.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1894,
+      "sha256": "1b3a5465dc4594aa2566ea59e149705ab7f5f5287e9970830525cfae413a43ef",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-001-weather.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5287,
+      "sha256": "ae4f33b8cbe95015e0dc45e1b05604d2839273fd3726acd9c9fc4ddb40fa058f",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasons.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2499,
+      "sha256": "04741ae1d74668917f9dfd36c37d0aef1b6e363d222d9a2706b8ee7d94e52b1f",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-water.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3981,
+      "sha256": "075bc9bb2261dc4a19c700485d19d1a7ee4025e26ef86c9fe850ada46d6f781a",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5340,
+      "sha256": "18af5829f76c0d09d2fc937534ef1fbfd81be9461182622b281ccadc6a49295e",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-governor.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1556,
+      "sha256": "0af1cd1d1086be45c1ffa68b43135efe559cd43f3cd39f0bdfe53ddb4b463e76",
+      "identical": true
+    },
+    {
+      "file": "foundation/live-layout.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3339,
+      "sha256": "5f6aa04f7099c4daff92ca74e67d13b74534ea34e117ec5455a63f3bfefd3cd4",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.core.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 380374,
+      "sha256": "79f2b4f58d3e99a9948a4d3b7f6d5c2daf705bdefe9fb82ebec715623966551c",
+      "identical": true
+    },
+    {
+      "file": "foundation/cover.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 6819,
+      "sha256": "e3923f95d022a1b4f6e247f3b70959705fa4801e6282a5c7c81ddbcd3af410ad",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/Reflector.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 9498,
+      "sha256": "8b3e3ec24e8cd1ed07f5d07ca541b8fd239d95b3d7157cdc8441cbeb03d14659",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5341,
+      "sha256": "9495be03d25bc21f4f22326e75f0e3f60c769e169114f88237af43b7648578bb",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-land.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5922,
+      "sha256": "7c9652f30d42f9ea8124b16c76c5a147589a7e7ab1852b352cc0b78685e1c922",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-camera.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2701,
+      "sha256": "211d3e98f6c636f28b6791e9411d42e30605846230415fb97d9e15f0b74af2db",
+      "identical": true
+    },
+    {
+      "file": "foundation/land.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 11503,
+      "sha256": "ffae5d665bc53033d21b4f7bc511bb046d2e61cb3c663bdf08228a51f052967a",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-grid.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1033,
+      "sha256": "1ada12107c988281d9880fe0a69958212007d0aa0be9e5195389ac65cffd34f1",
+      "identical": true
+    },
+    {
+      "file": "foundation/horizon.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 56064,
+      "sha256": "0f628b9c866ca4b18f2af30800a77b4a0bd28c20778b2d0519984ff16aba1cb5",
+      "identical": true
+    },
+    {
+      "file": "foundation/meadow.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 48946,
+      "sha256": "918583c34013327e0022401f80ce23ef66873b88702864edc4f469b7eb43ba53",
+      "identical": true
+    },
+    {
+      "file": "foundation/foliage.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53004,
+      "sha256": "5e02b46878b2f2addca966c073d6e5f3824265c444e6fbfd2f93f5191b8b6ebb",
+      "identical": true
+    },
+    {
+      "file": "foundation/shingle.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 40220,
+      "sha256": "6d5f79ffc507bbab12f3fb7540ee8c8309444337cee008ffe32df4ff43de14d0",
+      "identical": true
+    },
+    {
+      "file": "foundation/masonry.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53672,
+      "sha256": "da841d46d0d08647f6ef2b4dbc8059da7a9c1ff2309fe15e61fb49b734daf0f7",
+      "identical": true
+    }
+  ],
+  "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-003.html?metrics=1&v=131",
+  "startup": {
+    "status": "ready",
+    "notice": "Открываем долину…",
+    "canvas": [
+      585,
+      1266
+    ],
+    "aa": true,
+    "gl": 0,
+    "sample": {
+      "time": 16112,
+      "calls": 73,
+      "triangles": 244380,
+      "season": 0,
+      "mix": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ratio": 1.5,
+      "camera": [
+        15.359068460149826,
+        10.624295161177237,
+        27.720454943678142
+      ],
+      "target": [
+        -0.09999999999999998,
+        3.55,
+        -1.65
+      ],
+      "cameraRadius": 33.93600000000001,
+      "cameraMode": "touch",
+      "outerNear": 7,
+      "outerFar": 13,
+      "outerTrees": 173,
+      "landmark": "Панорама",
+      "simulationTime": 5.74,
+      "snow": 0,
+      "ice": 0,
+      "quality": "Clear",
+      "fps": null,
+      "p90": null,
+      "day": 1,
+      "geometries": 44,
+      "textures": 8,
+      "programs": 24,
+      "residents": 8,
+      "houses": 2,
+      "farms": 1,
+      "frame": 7
+    }
+  }
+}

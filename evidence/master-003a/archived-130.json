@@ -1,0 +1,66 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [
+    "SyntaxError: Unexpected EOF"
+  ],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "world-003.html?metrics=1&v=130",
+      "status": 200,
+      "type": "text/html",
+      "bytes": 937666,
+      "sha256": "2c3604c330c33053b43ee87a82b217796c2099fcbe92148f329d66f1534a7992",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "assets/worker-v093.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 432545,
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-entry.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 2208,
+      "sha256": "4f49aaa825350222708eacd4f13da37f328f5d7b185da9f1ac0684356dc45475",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-valley.js",
+      "status": 200,
+      "type": "text/javascript",
+      "bytes": 14463,
+      "sha256": "8514e709c5dfbeec5d1757b62b8cfe715a19027488dc91268eb1080c2ca5d551",
+      "identical": true
+    }
+  ],
+  "git": "d4eec1d",
+  "note": "Exact local Git archive of WORLD-001B v130",
+  "url": "http://127.0.0.1:35983/preview/master-002/world-003.html?metrics=1&v=130",
+  "startup": {
+    "status": "fallback",
+    "notice": "Панорама недоступна. Кнопка «Колония» откроет базовую версию.",
+    "canvas": null,
+    "aa": null,
+    "gl": null,
+    "sample": null
+  }
+}
