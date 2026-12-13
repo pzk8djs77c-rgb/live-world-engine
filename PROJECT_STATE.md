@@ -140,3 +140,10 @@ Development branch `master-002-four-seasons` from `99bbf17`. Engine `ee4ad4d`, g
 #### Exact continuation and rollback
 
 Continue from `08d5658` or the development branch tip in `preview/master-002/foundation/`. Profile the live URL on physical iPhone Safari in portrait and landscape with a populated colony, switching between river and district views for at least 10 minutes. Record frame times, memory, heating and any context loss before tuning pixel ratio, geometry or reflection intervals. Check transitions at days 76, 166, 256 and 346. Seasonal weather and crop changes are visual, with no change to simulation yields. Daytime illumination is art-directed, with a morning mist cycle. The existing adapter limits of 16 housing lots, 10 fields and 64 visible residents remain. Keep both prior versions accessible. To roll back the seasonal preview remove just `preview/master-002/` in a new commit and update this status. No save migration is needed.
+
+
+### Owner iPhone review — 2026-12-13
+
+Owner reports the four-season preview looks promising and development should continue, but it lags and the world is too small for viewing. Supplied 27.5-second portrait iPhone screen recording: sampled frames show summer, autumn, spring and winter in the same panorama, changing foliage, light, snow coverage and river ice; no obvious corruption in sampled frames. Screen recording is 30 fps encoded, not a measured renderer FPS or thermal trace. No formal performance sign-off.
+
+Proposed next milestone (ordinary chat first): PERF-001 — mobile renderer instrumentation and optimization, with real device measurement and adaptive quality; preserve artistic identity, save suppression and existing releases. Then WORLD-001 — expand navigable landscape and camera range with chunked/LOD rendering, culling and bounded simulation presentation. Establish a mobile frame-time budget before adding dense geometry. Further season art refinements follow. No new code or benchmark claimed in this review.
