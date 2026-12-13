@@ -1,0 +1,64 @@
+import * as T from './vendor/three.module.min.js';
+import {Reflector} from './vendor/Reflector.js';
+import {river,halfWidth} from './land.js';
+
+export function makeWater(scene,look){
+  const positions=[],indices=[],uv=[];
+  for(let i=0;i<=390;i++){
+    const z=-109+i*.5,mid=river(z),r=halfWidth(z)+.85;
+    for(const u of [-1,0,1]){positions.push(mid+u*r,-z,0);uv.push((u+1)*.5,i/390)}
+    if(i<390){const j=i*3;indices.push(j,j+3,j+1,j+1,j+3,j+4,j+1,j+4,j+2,j+2,j+4,j+5)}
+  }
+  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setIndex(indices);
+  const shader={
+    name:'Seasonal river', uniforms:{ice:{value:0},color:{value:null},textureMatrix:{value:null},tDiffuse:{value:null},time:{value:0},deep:{value:new T.Color(look.channel)},shoal:{value:new T.Color(look.shallow)}},
+    vertexShader:`
+      uniform mat4 textureMatrix; varying vec4 reflected; varying vec2 world; varying float edge;
+      void main(){reflected=textureMatrix*vec4(position,1.);world=vec2(position.x,-position.y);edge=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      uniform float ice; uniform sampler2D tDiffuse; uniform float time; uniform vec3 deep,shoal;
+      varying vec4 reflected;varying vec2 world;varying float edge;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(71.37,19.11)))*1193.72);}
+      void main(){
+        float wave=sin(world.y*3.0+world.x*1.4-time*.97+sin(world.x*3.0));
+        float bank=abs(edge*2.-1.);
+        vec2 st=reflected.xy/reflected.w+vec2(wave*.003,sin(world.y*5.2+time*.87)*.0027);
+        vec3 refl=texture2D(tDiffuse,clamp(st,.002,.998)).rgb;
+        vec3 base=mix(deep,shoal,smoothstep(.15,.83,bank)*.75+.07*wave);
+        float underBridge=(1.-smoothstep(.4,1.43,abs(world.y-6.25)))*.32;
+        vec3 color=mix(base,refl,.31+.11*(1.-bank))*(1.-underBridge);
+        vec2 strips=vec2(world.x*1.8+sin(world.y*1.4)*.43,world.y*8.-time*.72);
+        float strobe=hash(floor(strips));
+        float stroke=smoothstep(.55,.95,strobe)*smoothstep(.15,.4,fract(strips.x))*(1.-smoothstep(.6,.98,fract(strips.x)))*(1.-smoothstep(.06,.30,abs(fract(strips.y)-.5)));
+        float shore=1.-smoothstep(.012,.046,abs(bank-(.84+wave*.031)));
+        color=mix(color,vec3(.69,.90,.76),stroke*.23+shore*.41);
+        // Ice advances from the sheltered banks. Keep a ribbon of open current.
+        float shelf=bank+.046*sin(world.y*1.9+sin(world.x*3.1))+.021*sin(world.y*5.7+world.x*4.);
+        float freeze=smoothstep(1.17,1.22,shelf+ice*.94);
+        float rim=smoothstep(1.13,1.17,shelf+ice*.94)*(1.-freeze);
+        vec2 p=world*vec2(2.4,1.6);
+        float seam=abs(sin(p.x+sin(p.y*.82)*.54)+.46*cos(1.9*p.y));
+        vec3 crystal=mix(vec3(.095,.185,.355),vec3(.405,.565,.85),bank*.75+.10*sin(p.y*.68));
+        crystal+=.065*(1.-smoothstep(.002,.021,seam));
+        color=mix(color,crystal*(1.-underBridge*.65),freeze)+rim*.19;
+        gl_FragColor=vec4(color,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  };
+  const mesh=new Reflector(geometry,{shader,textureWidth:384,textureHeight:384,clipBias:.001,multisample:0});
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=.025;
+  const reflect=mesh.onBeforeRender.bind(mesh);let last=-Infinity;
+  mesh.userData.reflectionInterval=220;
+  const previousCamera=new T.Vector3(Infinity,Infinity,Infinity);
+  let previousAspect=0;
+  mesh.onBeforeRender=(renderer,scene,camera)=>{
+    const t=performance.now();
+    const moved=previousCamera.distanceToSquared(camera.position)>.025 || previousAspect!==camera.aspect;
+    const interval=mesh.userData.reflectionInterval;
+    if(t-last>interval && (moved||t-last>Math.max(1200,interval))){
+      last=t;previousCamera.copy(camera.position);previousAspect=camera.aspect;reflect(renderer,scene,camera);
+    }
+  };
+  scene.add(mesh);return mesh;
+}
