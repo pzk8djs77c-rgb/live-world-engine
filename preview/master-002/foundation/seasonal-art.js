@@ -22,7 +22,7 @@ export function seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root}){
   const u={seasonWeights:{value:new T.Vector4()},cover:{value:0}};
   const choice=root.querySelector('.season');
   const label=choice.options[0];
-  let shadowKey=-1;
+  let shadowKey=-1,lastShadow=-Infinity;
   const terrain=materials.terrain;
   terrain.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,u);
@@ -39,6 +39,8 @@ export function seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root}){
       #include <color_fragment>
       vec3 base=diffuseColor.rgb;
       float grass=smoothstep(-.05,.10,base.g-base.r);
+      float wet=(1.-grass)*seasonWeights.z*smoothstep(.14,.55,dab);
+      base=mix(base,base*.57+vec3(.024,.037,.06),wet);
       vec3 springGrass=base*vec3(.92,1.15,1.05)+vec3(.025,.025,.02);
       vec3 fall=base*mix(vec3(.75,.53,.47),vec3(1.57,.72,.44),grass);
       vec3 winter=vec3(.78,.86,.98)*(.73+.24*dab+.12*snowBed.y);
@@ -63,7 +65,9 @@ export function seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root}){
       #include <map_fragment>
       vec3 base=diffuseColor.rgb;
       float value=dot(base,vec3(.2,.65,.15));
-      vec3 dusk=mix(vec3(.056,.097,.238),vec3(.58,.42,.66),smoothstep(.19,.91,value));
+      float twilight=smoothstep(.37,.69,vMapUv.y);
+      vec3 dusk=mix(vec3(.43,.32,.55),vec3(.033,.065,.19),twilight);
+      dusk+=vec3(.14,.12,.17)*smoothstep(.28,.83,value);
       vec3 sunrise=mix(vec3(.45,.34,.34),vec3(1.,.80,.49),smoothstep(.10,.78,value));
       diffuseColor.rgb=mix(base,sunrise,seasonWeights.z*.76);
       diffuseColor.rgb=mix(diffuseColor.rgb,dusk,seasonWeights.w*.9);
@@ -75,19 +79,23 @@ export function seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root}){
     blendColor(skyMat.color,colors.zenith,w);
     blendColor(scene.fog.color,colors.fog,w);
     scene.background.copy(scene.fog.color);
-    scene.fog.density=weighted(w,.015,.012,.014,.017)+s.mist*.007;
+    scene.fog.density=weighted(w,.014,.012,.014,.015)+s.mist*.007;
     blendColor(sun.color,colors.sunlight,w);blendColor(hemi.color,colors.sky,w);
     blendColor(hemi.groundColor,colors.bounce,w);
-    sun.intensity=weighted(w,1.87,2.38,1.95,1.17);
+    sun.intensity=weighted(w,1.87,2.38,1.95,1.35);
     hemi.intensity=weighted(w,1.55,1.38,1.26,.98);
     renderer.toneMappingExposure=weighted(w,1.10,1.06,1.14,1.02);
-    materials.pane.emissive.set('#ff892b');
-    materials.pane.emissiveIntensity=s.glow*2.35;
+    materials.pane.emissive.set('#ff7015');
+    materials.pane.emissiveIntensity=s.glow*1.72;
+    materials.pane.color.setRGB(1.,1.-.6*s.winter,1.-.87*s.winter);
     const river=water.material.uniforms;
     blendColor(river.deep.value,colors.channel,w);blendColor(river.shoal.value,colors.shoal,w);
     river.ice.value=s.ice;
     const key=Math.round(weighted(w,0,11,22,33));
-    if(shadowKey!==key){
+    const now=performance.now();
+    const refresh=renderer.getPixelRatio()<=1?410:205;
+    if(shadowKey!==key && (s.progress===1||now-lastShadow>=refresh)){
+      lastShadow=now;
       shadowKey=key;
       sun.position.set(weighted(w,-12,-15,-24,-17),weighted(w,18,26,13,16),weighted(w,20,16,12,10));
       renderer.shadowMap.needsUpdate=true;
@@ -95,7 +103,8 @@ export function seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root}){
     const display='Авто · '+names[s.index];
     if(s.mode==='auto'&&label.text!==display)label.text=display;
     if(s.mode!=='auto'&&label.text!=='По календарю')label.text='По календарю';
-    root.dataset.season=choice.value;
-    root.dataset.settled=String(s.progress===1);
+    if(root.dataset.season!==choice.value)root.dataset.season=choice.value;
+    const done=String(s.progress===1);
+    if(root.dataset.settled!==done)root.dataset.settled=done;
   };
 }

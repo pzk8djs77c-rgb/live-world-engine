@@ -7,8 +7,7 @@ export function seeded(seed) {
   };
 }
 
-// A single, art-directed summer exposure. Other seasons supply the same material
-// roles, light colors and bank parameters without changing settlement geometry.
+// Rest palette for terrain construction and orchard cultivar IDs.
 export const summer = Object.freeze({
   grass: ['#94bb62','#528f5a','#b4c85a'], canopy: ['#bbd2a4','#e4dfac','#c5dba5','#a0d4bd','#e4dea2'],
   crop: '#dbb453', sand: '#cfb384', shallow: '#69d3b6', channel: '#168ba6',
@@ -26,12 +25,6 @@ export async function paintBox() {
   const [leaves,tiles,stone,grass]=await Promise.all([loadPaint('foliage',2),loadPaint('shingle',1.45),loadPaint('masonry'),loadPaint('meadow')]);
   const matte=(settings={})=>new T.MeshLambertMaterial(settings);
   const canopy=matte({map:leaves,vertexColors:true});
-  canopy.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-      vec3 dab=texture2D(map,vMapUv).rgb;
-      diffuseColor.rgb*=mix(vec3(.20,.36,.15),dab,.47);
-    `);
-  };
   const coolRoof=matte({map:tiles,side:T.DoubleSide});
   coolRoof.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
@@ -40,14 +33,6 @@ export async function paintBox() {
     `);
   };
   const terrain=matte({vertexColors:true,map:grass});
-  // Retain distinct paths, contact shade and sand underneath the brushwork.
-  terrain.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-      vec3 stroke=texture2D(map,vMapUv).rgb;
-      float brush=dot(stroke,vec3(.30,.58,.12));
-      diffuseColor.rgb*=mix(vec3(.84),vec3(1.36),brush);
-    `);
-  };
   return {
     solid:matte(),wall:matte(),stone:matte({map:stone}),
     roof:matte({map:tiles,side:T.DoubleSide}),leaf:canopy,coolRoof,

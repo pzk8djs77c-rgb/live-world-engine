@@ -11,7 +11,7 @@ const treeColors=summer.canopy.map((_,i)=>palette([bloom[i],foliage[i],blaze[i],
 const treeIndices=new Map(summer.canopy.map((v,i)=>[new T.Color(v).getHex(),i]));
 const grain=palette(['#96c056','#ffca49','#c68b38','#a7abc4']);
 const needle=palette(['#5e986b','#417f57','#5a7758','#a6c4df']);
-const driftColor=new T.Color('#f6f9ff');
+const basis=[0,1,2,4,5,6,8,9,10];
 const snowRoles=new Set(['drift','bough','evergreenSnow','blanket']);
 const growthRoles=new Set(['leaf','blossom','sprig','annual','grain','fir','litter']);
 
@@ -49,6 +49,11 @@ export function bindCover(materials){
       }
     }
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    // Compute a conservative bound from the unscaled canopy once. Wind,
+    // stubble and snow stay inside this padded envelope across every cycle.
+    mesh.computeBoundingSphere();
+    mesh.boundingSphere.radius+=.35;
+    if(['annual','litter','blossom','sprig'].includes(role))mesh.layers.set(1);
     mesh.castShadow=role==='leaf'||role==='fir'||role==='bough';
     layers.push({mesh,role,rest,kinds});
     dirty=true;
@@ -70,7 +75,7 @@ export function bindCover(materials){
         case 'annual':size=1-.76*s.autumn-s.winter;break;
         case 'grain':size=.61*s.spring+s.summer+.63*s.autumn;break;
         case 'litter':size=s.autumn;break;
-        case 'sprig':size=1-s.bare;break;
+        case 'sprig':case 'leaf':size=1-s.bare;break;
       }
       mesh.visible=size>.018;
       if(!mesh.visible||role==='blanket')continue;
@@ -90,15 +95,17 @@ export function bindCover(materials){
         else if(role==='fir')mesh.setColorAt(i,fir);
         if(role==='drift'||role==='evergreenSnow'){
           m[1]*=size;m[5]*=size;m[9]*=size;
+          const width=Math.min(1,size*2.6);
+          m[0]*=width;m[2]*=width;m[8]*=width;m[10]*=width;
         }else{
-          for(const k of [0,1,2,4,5,6,8,9,10])m[k]*=scale;
+          for(const k of basis)m[k]*=scale;
           if(role==='annual'||role==='grain')m[13]-=.19*(1-size);
         }
         mesh.setMatrixAt(i,matrix);
       }
       mesh.instanceMatrix.needsUpdate=true;
-      mesh.instanceColor.needsUpdate=true;
-      mesh.boundingSphere=null;
+      if(['leaf','sprig','grain','fir'].includes(role))mesh.instanceColor.needsUpdate=true;
+
     }
   };
 }
@@ -113,18 +120,18 @@ export function roofSnow(k,x,z,y,sign,cut){
     k.face(panel,'blanket','#f5f8ff',[[0,ha],[1,ha],[1,hb],[0,hb]]);
     for(const edge of [-z,z]){
       const p=[A,y(a),edge],q=[B,y(b),edge];
-      k.face([p,q,q,p],'blanket','#bccfef',[[0,0],[1,0],[1,hb],[0,ha]]);
+      k.face([p,q,[q[0],q[1]+.002,q[2]],[p[0],p[1]+.002,p[2]]],'blanket','#bccfef',[[0,0],[1,0],[1,hb],[0,ha]]);
     }
   }
   const end=sign*x;
   const p=[end,y(1),-z],q=[end,y(1),z];
-  k.face([p,q,q,p],'blanket','#c4d6ef',uv.map(([u,v])=>[u,v*.19]));
+  k.face([p,q,[q[0],q[1]+.002,q[2]],[p[0],p[1]+.002,p[2]]],'blanket','#c4d6ef',uv.map(([u,v])=>[u,v*.19]));
   for(let i=0;i<=Math.ceil(z*4);i++){
     const f=i/Math.ceil(z*4);
     k.snow(end,y(1)+.026,z*(f*2-1),.19,.18+.07*Math.sin(12*f+sign),.37);
   }
-  for(const edge of [-z,z])for(let i=0;i<=14;i++){
-    const f=i/14;
-    k.snow(end*f,y(f)+.062,edge,.185,.20+.042*Math.sin(47*f),.155);
+  for(const edge of [-z,z])for(let i=0;i<=19;i++){
+    const f=i/19;
+    k.snow(end*f,y(f)+.047,edge,.192,.208+.036*Math.sin(24*f+sign),.127);
   }
 }

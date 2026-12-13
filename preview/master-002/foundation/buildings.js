@@ -25,6 +25,7 @@ function kit(batch,frame) {
     rod:(a,b,w,d,c=beam,round=false)=>batch.beam(a,b,w,d,c,frame,round),
     disk:(x,y,z,rx,depth,rz,c,rot)=>batch.put('log','solid',c,x,y,z,rx,depth,rz,rot,frame),
     face:(pts,mat,c,uv=quadUV)=>batch.face(pts,uv,mat,c,frame),
+    glow:(x,y,z,size)=>batch.mat.lightAt(batch.parent,frame,x,y,z,size),
     snow:(x,y,z,sx,sy,sz)=>batch.put('crown','drift','#f4f8ff',x,y,z,sx,sy,sz,null,frame),
     blob:(x,y,z,sx,sy,sz,c)=>batch.put('rock','solid',c,x,y,z,sx,sy,sz,null,frame)
   };
@@ -48,6 +49,7 @@ function roof(k,w,d,eave,rise,tint,material='roof') {
 }
 
 function windowBox(k,x,y,z,w,h,shutter,flowers=true) {
+  k.glow(x,y,z+.23,w*2.9);
   k.box(x,y,z,w+.14,h+.14,.12,dark);
   k.box(x,y,z+.077,w-.09,h-.10,.055,'#e7b66c','pane');
   k.box(x,y,z+.12,.052,h,.05,beam);k.box(x,y+.05,z+.12,w,.054,.05,beam);
@@ -98,6 +100,7 @@ function cottage(batch,data,i) {
     for(const zz of [-b,0,b])k.box(xx,h*.55,zz,.15,h*.92,.14,beam);
     for(const zz of [-b*.52,b*.55]){
       k.box(xx,h*.74,zz,.15,h*.28,d*.23,dark);
+      k.glow(xx+sign*.18,h*.74,zz,d*.57);
       k.box(xx+sign*.09,h*.74,zz,.06,h*.21,d*.18,'#cfb575','pane');
       k.box(xx+sign*.13,h*.74,zz,.06,h*.24,.06,beam);
     }
@@ -116,7 +119,8 @@ function cottage(batch,data,i) {
   }
   const ry=h+rise*.44;
   k.disk(0,ry,front+.02,w*.119,.12,w*.119,dark,[Math.PI/2,0,0]);
-  k.disk(0,ry,front+.10,w*.084,.05,w*.084,'#d7ad6e',[Math.PI/2,0,0]);
+  batch.put('log','pane','#ecb971',0,ry,front+.10,w*.084,.05,w*.084,[Math.PI/2,0,0],frame);
+  k.glow(0,ry,front+.19,w*.45);
   k.box(0,ry,front+.135,.05,w*.15,.03,beam);
   k.box(0,ry,front+.135,w*.15,.05,.03,beam);
   const cy=h+rise*.65;
@@ -213,7 +217,8 @@ function clockTower(batch){
     const f=frame.clone().multiply(new T.Matrix4().makeRotationY(face*Math.PI/2)), c=kit(batch,f);
     c.box(0,5.66,1.09,1.16,1.56,.11,dark);
     c.disk(0,5.95,1.18,.49,.09,.49,'#d2a65f',[Math.PI/2,0,0]);
-    c.disk(0,5.95,1.24,.38,.04,.38,'#fae2ad',[Math.PI/2,0,0]);
+    batch.put('log','pane','#fae2ad',0,5.95,1.24,.38,.04,.38,[Math.PI/2,0,0],f);
+    c.glow(0,5.95,1.36,2.2);
     c.rod([0,5.95,1.27],[.02,6.22,1.27],.047,.04,dark);
     c.rod([0,5.95,1.27],[-.19,5.87,1.27],.053,.04,dark);
     for(let n=0;n<4;n++)c.box((n-1.5)*.24,5.15,1.17,.13,.36,.07,beam);
@@ -272,6 +277,15 @@ function bridge(batch,z){
   }
   for(const s of [-1,1])for(const zz of [-.70,.70]){
     k.box(s*span, .79,zz,.46,1.76,.46,'#fff1d2','stone');
+    if(zz<0){
+      const x=s*span;
+      k.box(x,2.07,zz,.10,.84,.10,dark);
+      k.box(x,2.39,zz,.33,.09,.33,beam);
+      k.box(x,2.61,zz,.22,.39,.22,'#eca951','pane');
+      for(const side of [-.125,.125])k.box(x+side,2.62,zz+.12,.03,.43,.04,dark);
+      k.box(x,2.84,zz,.39,.11,.39,dark);k.snow(x,2.89,zz,.28,.118,.28);
+      k.glow(x,2.61,zz+.18,2.1);
+    }
     k.snow(s*span,1.79,zz,.42,.16,.41);
     k.box(s*span,1.72,zz,.56,.14,.56,'#c5b495');
   }

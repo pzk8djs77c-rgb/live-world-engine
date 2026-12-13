@@ -79,7 +79,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
     if(live&&(homes.some(h=>inLot(x,z,h,s*1.35))||inFarm(x,z,s*1.35)||Math.hypot(x-yard[0],z-yard[1])<3+s))return;
     const y=ground(x,z),canopy=look.canopy[variety<0?Math.floor(rnd()*look.canopy.length):variety];
     const bend=(rnd()-.5)*.57*s;
-    batch.beam([x,y-.08,z],[x+bend,y+s*2.4,z+.08],s*.18,s*.15,'#86674b',null,true);
+    batch.beam([x,y-.08,z],[x+bend,y+s*2.4,z+.08],Math.min(.164,s*.18),s*.15,'#86674b',null,true);
     for(let n=0;n<3;n++){
       const ang=n*2.09+rnd(),lx=x+Math.sin(ang)*s*.68,lz=z+Math.cos(ang)*s*.64;
       batch.beam([x+bend*.7,y+s*1.2,z],[lx,y+s*2.34,lz],s*.089,s*.085,'#8e7152',null,true);
@@ -97,9 +97,15 @@ export function landscape(scene,batch,materials,look,homes,live=false){
         batch.put('crown','bough','#eff6ff',tip[0],tip[1]+.09*s,tip[2],.54*s,.26*s,.49*s,[0,a,0]);
       }
     }else{
-      batch.put('distantCrown','bough','#edf4ff',x+bend,y+s*2.5,z,s*1.25,s*.81,s*1.15);
+      for(let j=0;j<3;j++){
+        const a=x+j*2.09;
+        batch.put('distantCrown','bough','#edf4ff',x+bend+Math.sin(a)*s*.48,
+          y+s*(2.37+.31*j),z+Math.cos(a)*s*.46,s*.90,s*.65,s*.86);
+      }
     }
-    const far=z< -19;const shape=far?'distantCrown':'crown';const count=far?5:poplar?6:11;
+    const far=z< -16;
+    const shape=far?'distantCrown':'crown';
+    const count=far?5:poplar?6:11;
     for(let n=0;n<count;n++){
       let a=n*2.40+rnd()*.25,rad=poplar?.35:Math.sqrt(n/count)*1.02;
       const xx=x+bend+Math.sin(a)*s*rad,zz=z+Math.cos(a)*s*rad;
@@ -116,7 +122,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
       if(!far && !poplar && canopy!==look.canopy[2])for(let j=0;j<8;j++){
         const angle=j*2.39+n,dy=orchard()*1.66-.62,radial=Math.sqrt(Math.max(0,1-dy*dy));
         const flowerSize=s*(.058+orchard()*.078);
-        batch.put('rock','blossom',j%3?'#fff5ee':'#f194af',xx+size*radial*Math.sin(angle),yy+dy*size*.86,zz+size*radial*Math.cos(angle),flowerSize,flowerSize*.72,flowerSize);
+        batch.put('bud','blossom',j%3?'#fff5ee':'#f194af',xx+size*radial*Math.sin(angle),yy+dy*size*.86,zz+size*radial*Math.cos(angle),flowerSize,flowerSize*.72,flowerSize);
       }
       if(!far && !poplar && n%2===0)batch.put(shape,'leaf',canopy,xx+size*.43,yy+.25*size,zz+.25*size,size*.63,size*.65,size*.67,[0,a,0]);
     }
@@ -146,13 +152,13 @@ export function landscape(scene,batch,materials,look,homes,live=false){
     const y=ground(x,z);
     for(let n=0;n<3;n++)batch.put('tuft','annual',colour,x+(n-1)*s*.26,y+s*.44,z+rnd()*.13,s*(.16+rnd()*.10),s*(.6+rnd()*.6),s*.13,[0,n,-.30+(n*.29)]);
   }
-  for(let i=0;i<1770;i++){
+  for(let i=0;i<1370;i++){
     const x=rnd()*43-19,z=rnd()*35-17,y=ground(x,z);
     if(y<.32||pathDistance(x,z,live)<.71||(live&&(inFarm(x,z,.35)||Math.hypot(x-yard[0],z-yard[1])<2))||homes.some(([hx,hz,w,,d])=>Math.abs(x-hx)<w*.52&&Math.abs(z-hz)<d*.55))continue;
     tuft(x,z,.15+rnd()*.25,i%3?'#8aa750':'#bac264');
     if(i%5===0){
       const c=look.flower[i%look.flower.length],h=.18+rnd()*.18;
-      for(let j=0;j<4;j++)batch.put('rock','annual',c,x+(rnd()-.5)*.44,y+h+rnd()*.09,z+(rnd()-.5)*.34,.056,.046,.057,[0,rnd()*3,0]);
+      for(let j=0;j<4;j++)batch.put('bud','annual',c,x+(rnd()-.5)*.44,y+h+rnd()*.09,z+(rnd()-.5)*.34,.056,.046,.057,[0,rnd()*3,0]);
     }
   }
   // A small barley terrace with seed heads and mown rows.
@@ -167,16 +173,16 @@ export function landscape(scene,batch,materials,look,homes,live=false){
     const a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),x=bx+Math.cos(a)*r*.83,z=bz+Math.sin(a)*r*.5;
     const y=ground(x,z),h=.20+rnd()*.37;if(y<.28)continue;
     const c=look.flower[n%4];
-    batch.put('rock','annual','#75914b',x,y+.10,z,.12,.17,.13,[0,a,.2]);
+    batch.put('bud','annual','#75914b',x,y+.10,z,.12,.17,.13,[0,a,.2]);
     batch.put('box','annual','#6a8c4c',x+.025,y+h*.49,z,.017,h,.017);
-    for(let j=0;j<4;j++)batch.put('rock','annual',c,x+.04+.047*Math.sin(j*1.57),y+h,z+.047*Math.cos(j*1.57),.048,.033,.047);
-    batch.put('rock','annual','#e5b755',x+.04,y+h+.021,z,.034,.031,.034);
+    for(let j=0;j<4;j++)batch.put('bud','annual',c,x+.04+.047*Math.sin(j*1.57),y+h,z+.047*Math.cos(j*1.57),.048,.033,.047);
+    batch.put('bud','annual','#e5b755',x+.04,y+h+.021,z,.034,.031,.034);
   }
   for(let i=0;i<480;i++){
     const x=orchard()*22-10,z=orchard()*18-5,y=ground(x,z);
     if(y<.30||inFarm(x,z))continue;
     const radius=.07+orchard()*.11;
-    batch.put('rock','litter',i%3?'#dd7f28':'#bb4430',x,y+.055,z,radius,.022,radius*.65,[0,i,0]);
+    batch.put('bud','litter',i%3?'#dd7f28':'#bb4430',x,y+.055,z,radius,.022,radius*.65,[0,i,0]);
   }
   for(let i=0;i<82;i++){
     const z=rnd()*37-17,x=river(z)+(i%2?1:-1)*(halfWidth(z)+.16+rnd()*.40);

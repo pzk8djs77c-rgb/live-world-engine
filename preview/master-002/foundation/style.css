@@ -24,7 +24,10 @@ html[data-valley] main{display:none}
 
 #valley .season{font:600 13px system-ui;color:#fff8e4;background:#263a2fd9;border:1px solid #fff4d45c;border-radius:22px;min-height:44px;padding:0 12px;max-width:145px}
 #valley .live-panel{left:max(22px,env(safe-area-inset-left));padding:0 13px}
-#valley summary{cursor:pointer;line-height:39px;font-size:12px}
+#valley summary{cursor:pointer;line-height:41px;font-size:12px;list-style:none}
+#valley summary::-webkit-details-marker{display:none}
+#valley summary:after{content:' ＋'}
+#valley details[open] summary:after{content:' −'}
 #valley .live-panel[open]{padding-bottom:10px}
 @media(min-width:740px){#valley .live-panel{left:4vw}}
 @media(max-width:370px){#valley nav{left:10px;right:10px;gap:4px}#valley nav a{padding:0 9px}#valley .season{max-width:120px;padding:0 6px}}

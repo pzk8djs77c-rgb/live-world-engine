@@ -7,6 +7,7 @@ import {makeWater} from './water.js';
 import {residentLayer} from './people.js';
 import {economyLayer} from './economy-view.js';
 
+import {weather,lanternLight} from './weather.js';
 import {bindCover} from './cover.js';
 import {SeasonEngine} from './seasons.js';
 import {seasonalArt} from './seasonal-art.js';
@@ -43,7 +44,8 @@ function swallows(scene,materials){
     }
     scene.add(group);birds.push({group,wings});
   }
-  return t=>birds.forEach(({group,wings},i)=>{
+  return (t,winter)=>birds.forEach(({group,wings},i)=>{
+    group.scale.setScalar(1-winter);group.visible=winter<.98;
     const a=t*.072+i*.20;
     group.position.set(-2+Math.cos(a)*7,9.8+Math.sin(a*2+i)*.37+i*.21,-15+Math.sin(a)*3+i*.60);
     group.rotation.y=-a;wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*Math.sin(t*4.8+i)*.31);
@@ -70,6 +72,7 @@ export async function startValley(read,live=false){
   sun.shadow.normalBias=.023;sun.shadow.bias=-.00022;
   const materials=await paintBox(),batch=new Batch(scene,materials);
   const updateCover=bindCover(materials);
+  const lights=lanternLight(scene,materials),wind=weather(scene);
   landscape(scene,batch,materials,summer,live?liveHomes:homes,live);const wheel=settlement(scene,batch,materials,live),housing=live?housingLayer(scene,materials):null;let houseCount=-1;
   batch.flush();
   const economy=live?economyLayer(scene,materials,summer):null;
@@ -81,6 +84,7 @@ export async function startValley(read,live=false){
   select.onchange=()=>{engine.select(select.value);root.dataset.settled='false'};
   const paintSeason=seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root});
   const camera=new T.PerspectiveCamera(42,1,.25,235);
+  camera.layers.enable(1);
   const target=new T.Vector3(),desired=new T.Vector3(),eye=new T.Vector3();
   let view=0,dx=0,dy=0,zoom=1,drag=null,first=true,last=-Infinity;
   let frames=0,w=0,h=0,stopped=false,pixelCap=1.5,slowFrames=0;
@@ -117,19 +121,29 @@ export async function startValley(read,live=false){
     updateCover(season);
     desired.fromArray(config.aim);if(portrait)desired.x+=.68;
     const r=config.r*(portrait?1.12:1)*zoom;
-    const angle=config.angle+dx+(reduced?0:Math.sin(t*.055)*.015), pitch=config.pitch+dy;
+    const angle=config.angle+dx+(reduced||params.has('still')?0:Math.sin(t*.055)*.015), pitch=config.pitch+dy;
     eye.set(Math.sin(angle)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(angle)*Math.cos(pitch)*r).add(desired);
     const blend=first||reduced?1:1-Math.exp(-dt*3.6);
     camera.position.lerp(eye,blend);target.lerp(desired,blend);camera.lookAt(target);
-    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t);const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms);
-    if(live){const el=root.querySelector('.live-stats'),msg='Жители '+s.people.length+' · Дома '+houseCount+' · Поля '+s.farms+'\nЕда '+Math.round(s.food)+' · Дерево '+Math.round(s.wood)+' · '+s.clock+'\nНа улице '+drawn+' · '+s.weather;if(el.textContent!==msg)el.textContent=msg;root.querySelector('.live-pause').textContent=s.paused?'▶':'Ⅱ';root.querySelector('.live-speed').textContent='×'+s.speed;}
+    wind(season,t,target,pixelCap<=1);lights(season,camera);
+    wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
+    const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);
+    if(live){
+      const el=root.querySelector('.live-stats'),msg='Жители '+s.people.length+' · Дома '+houseCount+' · Поля '+s.farms+'\nЕда '+Math.round(s.food)+' · Дерево '+Math.round(s.wood)+' · '+s.clock+'\nНа улице '+drawn+' · '+s.weather;
+      if(el.textContent!==msg)el.textContent=msg;
+      const pause=root.querySelector('.live-pause'),speed=root.querySelector('.live-speed');
+      const symbol=s.paused?'▶':'Ⅱ';
+      if(pause.textContent!==symbol)pause.textContent=symbol;
+      if(speed.textContent!=='×'+s.speed)speed.textContent='×'+s.speed;
+    }
     if(dayLabel.textContent!=='День '+s.day)dayLabel.textContent='День '+s.day;
     renderer.info.reset();renderer.render(scene,camera);
     if(first){first=false;notice.hidden=true;root.dataset.status='ready'}
     frames++;
     if(metrics)canvas.dispatchEvent(new CustomEvent('lwe-frame',{detail:{
       time:performance.now(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-      season:season.index,mix:season.weights.slice(),snow:season.snow,ice:season.ice,
+      season:season.index,mix:season.weights.slice(),ratio:renderer.getPixelRatio(),
+      camera:camera.position.toArray(),landmark:config.name,simulationTime:t,snow:season.snow,ice:season.ice,
       day:s.day,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,
       programs:renderer.info.programs.length,residents:drawn,houses:live?houseCount:8,farms:live?s.farms:1,frame:frames
     },bubbles:true}));

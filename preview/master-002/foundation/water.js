@@ -33,13 +33,13 @@ export function makeWater(scene,look){
         float shore=1.-smoothstep(.012,.046,abs(bank-(.84+wave*.031)));
         color=mix(color,vec3(.69,.90,.76),stroke*.23+shore*.41);
         // Ice advances from the sheltered banks. Keep a ribbon of open current.
-        float shelf=bank+.065*sin(world.y*2.6+wave*.12)+.038*sin(world.y*5.7+world.x*4.);
-        float freeze=smoothstep(1.17,1.22,shelf+ice*.99);
-        float rim=smoothstep(1.13,1.17,shelf+ice*.99)*(1.-freeze);
+        float shelf=bank+.046*sin(world.y*1.9+sin(world.x*3.1))+.021*sin(world.y*5.7+world.x*4.);
+        float freeze=smoothstep(1.17,1.22,shelf+ice*.94);
+        float rim=smoothstep(1.13,1.17,shelf+ice*.94)*(1.-freeze);
         vec2 p=world*vec2(2.4,1.6);
         float seam=abs(sin(p.x+sin(p.y*.82)*.54)+.46*cos(1.9*p.y));
-        vec3 crystal=mix(vec3(.135,.285,.50),vec3(.52,.67,.85),bank*.75+.10*sin(p.y*.68));
-        crystal+=.10*(1.-smoothstep(.002,.021,seam));
+        vec3 crystal=mix(vec3(.095,.185,.355),vec3(.405,.565,.85),bank*.75+.10*sin(p.y*.68));
+        crystal+=.065*(1.-smoothstep(.002,.021,seam));
         color=mix(color,crystal*(1.-underBridge*.65),freeze)+rim*.19;
         gl_FragColor=vec4(color,1.);
         #include <tonemapping_fragment>

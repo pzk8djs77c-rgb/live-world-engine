@@ -1,7 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 
 const box=new T.BoxGeometry(), log=new T.CylinderGeometry(1,1,1,9);
-const cone=new T.ConeGeometry(1,1,8), rock=new T.IcosahedronGeometry(1,0);
+const bud=new T.OctahedronGeometry(1),twig=new T.CylinderGeometry(.63,1,1,5,1,true);
+const rock=new T.IcosahedronGeometry(1,0);
 function bladeGeometry(){
   const g=new T.BufferGeometry(),pts=[],idx=[];
   for(let n=0;n<3;n++){
@@ -51,7 +52,7 @@ for(const v of distantCrown.attributes.position.array.filter((_,i)=>i%3===1)){
   farColors.push(c.r,c.g,c.b);
 }
 distantCrown.setAttribute('color',new T.Float32BufferAttribute(farColors,3));
-export const shapes={box,log,cone,rock,tuft,crown,distantCrown,spray,fir};
+export const shapes={box,log,bud,twig,rock,tuft,crown,distantCrown,spray,fir};
 export const vec=(x,y,z)=>new T.Vector3(x,y,z);
 const up=vec(0,1,0), scratch=new T.Object3D(), q=new T.Quaternion(), dx=new T.Vector3();
 
@@ -71,7 +72,7 @@ export class Batch {
   beam(a,b,width,depth,colour,frame=null,round=false){
     dx.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const length=dx.length();
     q.setFromUnitVectors(up,dx.normalize());
-    this.put(round?'log':'box','solid',colour,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,width,length,depth,q,frame);
+    this.put(round?(width<=.17?'twig':'log'):'box','solid',colour,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,width,length,depth,q,frame);
   }
   face(points,uv,material,colour,frame=null){
     if(!this.surfaces.has(material))this.surfaces.set(material,{p:[],uv:[],c:[]});
