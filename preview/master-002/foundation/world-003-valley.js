@@ -3,7 +3,7 @@ import {summer,paintBox} from './paint.js';
 import {Batch} from './geometry.js';
 import {landscape,ground} from './land.js';
 import {createCamera} from './world-003-camera.js';
-import {createOuterWorld} from './world-003-land.js;
+import {createOuterWorld} from './world-003-land.js';
 import {settlement,homes,liveHomes,housingLayer} from './buildings.js';
 import {makeWater} from './world-003-water.js';
 import {residentLayer} from './people.js';
