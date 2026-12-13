@@ -74,7 +74,7 @@ export function weather(scene,capacity=1050){
   // Only the main camera sees nearby snow. Avoid an extra transparent pass in the river.
   flakes.layers.set(1);
   return (season,time,target,compact)=>{
-    geometry.instanceCount=Math.floor(capacity*(compact?.68:1));
+    geometry.instanceCount=Math.floor(capacity*(typeof compact==='number'?Math.max(0,Math.min(1,compact)):compact?.68:1));
     uniforms.windTime.value=time;
     uniforms.weights.value.fromArray(season.weights);
     uniforms.origin.value.set(target.x+2,0,target.z+5);
