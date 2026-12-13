@@ -18,12 +18,14 @@ function skeleton(geometry){
    local.setPosition(v.copy(o).applyMatrix4(local).negate().add(o));
    matrices[i].multiplyMatrices(matrices[parent],local);
  }
- function animate(row,phase,walk,job,n,working,play,social){
+ function animate(row,phase,walk,job,n,working,play,social,stage){
    const beat=sin(phase),lift=working?.5+.5*cos(phase):0;
    const effort=job==='wood'?.77:job==='market'?.18:.48;
+   const handling=stage==='carry'||stage==='pick'||stage==='place';
+   const bend=stage==='pick'||stage==='place'? .55:0;
    const jump=play?.17*max(0,beat):0;
-   matrices[0].makeTranslation(walk*.033*beat,jump+.046*walk*Math.abs(beat)+.009*beat-.11*lift*effort,0);
-   joint(1,0,.054+.08*walk+effort*lift,.15*walk*beat+.055*sin(phase*.5),.03*beat);
+   matrices[0].makeTranslation(walk*.033*beat,jump+.046*walk*Math.abs(beat)+.009*beat-.11*lift*effort-.08*bend,0);
+   joint(1,0, .054+.08*walk+effort*lift+bend,.15*walk*beat+.055*sin(phase*.5),.03*beat);
    joint(2,1,-.05+.048*beat,social?.46*sin(phase*.67+n):.13*sin(phase*.42+n),.034*sin(phase+n));
    for(let j=0;j<2;j++){
      const sign=j?-1:1,k=3+6*j,cycle=sign*beat;
@@ -33,10 +35,11 @@ function skeleton(geometry){
      joint(k+5,k+4,.4*cycle*walk-.5*knee,0,0);
      let swing=.47*walk*cycle-.12;
      if(working)swing=job==='market'?-.53+.21*cycle:j?-1.59+.96*lift:-.43-.12*beat;
+     if(handling)swing=-1.05+.12*beat;
      if(social&&j)swing=-.5-.39*sin(phase);
      if(play)swing=-.43+.75*cycle;
      joint(k,1,swing,0,-sign*(1.34+.055*beat-(play?.37:0)));
-     joint(k+1,k,-.16-(working?.48:0)-(social?.31:0),0,0);
+     joint(k+1,k,-.16-(working?.48:0)-(social?.31:0)-(handling?.45:0),0,0);
      matrices[k+2].copy(matrices[k+1]);
    }
    for(let j=0;j<JOINTS;j++)matrices[j].toArray(data,(row*JOINTS+j)*16);
@@ -121,13 +124,20 @@ export function actors(root,geometry,floor,low){
      else {result.social++;stats.idle++}
      if(!refresh||dist>=40)continue;
      const size=(p.age<18?.254:.369)*(1+.112*cos(n*17));
-     const walking=q.activity==='walk',working=q.activity==='work',playing=q.activity==='play';
+     const walking=q.activity==='walk'||q.motion==='walk',working=q.activity==='work'&&(!q.stage||q.stage==='chop'),playing=q.activity==='play';
      const phase=walking?q.stride*2*PI/(size*2.08)+n:time*30*(working?4.8+.43*sin(n):playing?7:2.55)+n*1.71;
      const rest=working&&sin(phase*.16+n)>.87;
-     const hand=rig.animate(count,phase,walking?1:0,area,n,working&&!rest,playing,q.activity==='social'||rest);
+     const hand=rig.animate(count,phase,walking?1:0,area,n,working&&!rest,playing,q.activity==='social'||rest,q.stage);
      const y=floor(q.x,q.z)+s.snow*.204;
      o.position.set(q.x,y,q.z);o.rotation.set(0,q.yaw+(working?.095*sin(n):0),0);o.scale.set(size*(1.12+.09*sin(n)),size,size*1.08);o.updateMatrix();
      people.setMatrixAt(count,o.matrix);people.setColorAt(count,coats[(n*5+Math.floor(n/7))%coats.length]);
+     if(q.delivered&&lod!=='far'){
+       const [dx,dz]=q.drop;
+       part(dx,floor(dx,dz)+.18*s.snow+.09,dz,.46,.17,.17,0xa26b39);
+     }
+     if(q.carrying&&lod!=='far'){
+       part(0, .92-(q.stage==='place'?.35:0),.49,1.08,.27,.25,0xb47c43,0,o.matrix);
+     }
      if(working&&lod!=='far'&&!rest){
        if(area==='market'){
          if(p.job==='рыбак')part(hand.x,hand.y,hand.z,.14,.12,.51,0x468f9e,.4,o.matrix);

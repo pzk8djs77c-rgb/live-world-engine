@@ -1,4 +1,6 @@
 export async function mountValley(read,actions={}){
+  const badge=document.getElementById('world-build');if(badge)badge.textContent='v0.17.1-dev · 171';
+  document.title='Ивовый Брод · Жизнь деревни · v0.17.1-dev';
   const live=new URLSearchParams(location.search).get('live')!=='0';
   const root=document.createElement('section');
   root.id='valley';root.setAttribute('aria-label','Ивовый Брод');

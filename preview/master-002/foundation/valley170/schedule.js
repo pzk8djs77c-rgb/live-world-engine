@@ -1,4 +1,5 @@
 import {residentRoutine} from '../world-art-001a-villages.js';
+import {woodCycle} from './wood-cycle.js';
 
 const {PI,atan2,cos,sin,hypot,min,max}=Math;
 const doors=[[-2.15,-.68],[2.5,-.69],[-2.15,.66],[2.15,.65]];
@@ -53,6 +54,8 @@ export function arrange(people){
    const facingFriend=atan2(-gather[0],-gather[1])+sin(n*1.1)*.52;
    const go=route([...start,entry,work]),meet=route([work,entry,[lane,lane],gather]),back=route([gather,...start.slice().reverse()]);
    const offsetTime=((n%7)-3)*.005;
+   // One central wood station per settlement; keep the other schedules unchanged.
+   const woodPilot=area==='wood'&&index===Math.floor((min(7,totals.wood)-1)/2);
    return {p,n,area,work,facing,pose(time){
      const u=time+offsetTime,base=residentRoutine(p,time);
      if(base.inside)return base;
@@ -60,6 +63,7 @@ export function arrange(people){
        const ease=f=>f+sin(n*4.83)*.144*sin(PI*f);
        return {...(u<.19?go(ease((u-.08)/.11)):u<.54?meet(ease((u-.45)/.09)):back(ease((u-.61)/.11))),activity:'walk'};
      }
+     if(woodPilot&&base.activity==='work')return woodCycle(work,u);
      if(base.activity==='social')return {x:gather[0],z:gather[1],yaw:facingFriend,activity:'social'};
      return {x:work[0],z:work[1],yaw:facing,activity:base.activity};
    }};
@@ -73,7 +77,7 @@ export function clearance(poses){
    const a=poses[i];
    if(a.inside)continue;
    for(let j=0;j<i;j++){
-     const b=poses[j],ma=a.activity==='walk',mb=b.activity==='walk';
+     const b=poses[j],ma=a.activity==='walk'||a.motion==='walk',mb=b.activity==='walk'||b.motion==='walk';
      if(b.inside||!(ma||mb))continue;
      let x=a.x-b.x,z=a.z-b.z;
      if(Math.abs(x)>.42||Math.abs(z)>.42)continue;
