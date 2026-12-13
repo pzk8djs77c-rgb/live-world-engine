@@ -1,0 +1,28 @@
+{
+  "tiles": 128,
+  "triangles": 148960,
+  "waterTriangles": 6770,
+  "shared": 5324,
+  "coreBoundary": 540,
+  "openEdgesInsideCameraRange": 0,
+  "perimeterEdges": 1092,
+  "minEdgeDistanceFromTargetLimits": 445.9000244140625,
+  "maxSampleError": 0.000011766189221162904,
+  "pads": [
+    {
+      "x": -26,
+      "z": 54,
+      "relief": 4.440892098500626e-16
+    },
+    {
+      "x": 38,
+      "z": -62,
+      "relief": 8.881784197001252e-16
+    },
+    {
+      "x": 81,
+      "z": -10,
+      "relief": 4.440892098500626e-16
+    }
+  ]
+}

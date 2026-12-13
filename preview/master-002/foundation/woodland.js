@@ -13,8 +13,10 @@ function silhouette(pine,near){
     const base=pos.length/3;
     rows.forEach(([h,r,ny],i)=>{
       for(let j=0;j<sides;j++){
-        const a=j*6.283185/sides+seed, f=1+.09*sin(3*a+seed*3+i);
-        pos.push(x+r*f*cos(a),h+r*.09*sin(a*4+seed),z+r*f*sin(a));
+        const a=j*6.283185/sides+seed;
+        const skirt=pine&&near&&layer===1&&i===1;
+        const f=1+.09*sin(3*a+seed*3+i)+(skirt&&j%2?.13:0);
+        pos.push(x+r*f*cos(a),h+r*.09*sin(a*4+seed)-(skirt&&j%2?r*.17:0),z+r*f*sin(a));
         const l=Math.sqrt(1-ny*ny);
         ns.push(l*cos(a),ny,l*sin(a));kind.push(layer);
         if(i){
@@ -28,14 +30,14 @@ function silhouette(pine,near){
   if(pine){
     for(let i=0;i<(near?3:2);i++){
       const y=.18+i*(near?.195:.28),r=.269-i*.046;
-      rings(0,0,[[y+.048,.002,-.84],[y,r,-.12],[y+(near?.45:.54),.002,.96]],near?8:5,1,i*1.35);
+      rings(0,0,[[y+.048,.002,-.84],[y,r,-.12],[y+(near?.45:.54),.002,.96]],near?12:5,1,i*1.35);
     }
   }else{
     const blob=(x,y,z,s,r,n,a)=>rings(x,z,[[y-r,.001,-1],[y-r*.4,s*.92,-.38],[y+r*.4,s,.48],[y+r,.002,1]],n,1,a);
-    blob(0,.708,0,near?.312:.383,.32,near?8:5,.3);
+    blob(0,.708,0,near?.355:.383,.32,near?8:5,.3);
     if(near)for(let k=0;k<4;k++){
       const a=k*1.571+.4;
-      blob(.20*cos(a),.59+.057*sin(2.5*a),.21*sin(a),.213,.236,5,a);
+      blob(.20*cos(a),.59+.057*sin(2.5*a),.21*sin(a),.249,.255,6,a);
     }
   }
   const geo=new T.BufferGeometry();
@@ -44,11 +46,11 @@ function silhouette(pine,near){
   geo.setAttribute('foliage',new T.Float32BufferAttribute(kind,1));geo.setIndex(idx);
   return geo;
 }
-function leaves(pine,weights){
+function leaves(pine,weights,brush){
   const m=new T.MeshLambertMaterial({side:T.DoubleSide});
   m.customProgramCacheKey=()=>pine?'ridge-pine':'orchard';
   m.onBeforeCompile=shader=>{
-    shader.uniforms.seasonMix=weights;
+    shader.uniforms.seasonMix=weights;shader.uniforms.dabs={value:brush};
     const c=colorCode;
     shader.vertexShader='uniform vec4 seasonMix; attribute float foliage; varying vec3 treePaint; varying vec3 barkPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -75,9 +77,9 @@ function leaves(pine,weights){
       treePaint=mix(${c('#704f3c')},leaf*(.56+.57*position.y+.16*normal.y),foliage);
       barkPos=position*5.0+variant;
     `);
-    shader.fragmentShader='varying vec3 treePaint; varying vec3 barkPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      float dab=sin(7.*barkPos.x+3.*barkPos.z)*cos(8.*barkPos.y-4.*barkPos.z);
-      diffuseColor.rgb=treePaint*(1.+.085*dab);
+    shader.fragmentShader='uniform sampler2D dabs; varying vec3 treePaint; varying vec3 barkPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      float dab=texture2D(dabs,barkPos.xy*.31+barkPos.z*vec2(.17,.28)).g;
+      diffuseColor.rgb=treePaint*(.68+1.08*dab);
     `);
   };
   return m;
@@ -90,27 +92,27 @@ export function woodland(scene,materials,{shore,trail,border,clearings,height}){
   const temp=new T.Color();
   // Deterministic clusters with open meadows and protected construction sites.
   const occupied=new Set();
-  for(let n=0;n<640;n++){
-    const cx=rnd()*292-143,cz=rnd()*255-137;
+  for(let n=0;n<920;n++){
+    const cx=n<40?-36+cos(n*2.39)*19:rnd()*292-143,cz=n<40?-73+sin(n*2.39)*14:rnd()*255-137;
     const grove=rnd(),size=3+floor(rnd()*13);
     for(let i=0;i<size;i++){
       const a=rnd()*6.28,r=Math.sqrt(rnd())*10;
-      const x=cx+cos(a)*r,z=cz+sin(a)*r,d=border(x,z),y=height(x,z);
+      const x=n===0&&i===0?-38:cx+cos(a)*r,z=n===0&&i===0?-76:cz+sin(a)*r,d=border(x,z),y=height(x,z);
       const key=floor(x/2.5)*500+floor(z/2.5);
-      if(d<3.4||occupied.has(key)||y>15||shore(x,z)<1.9||trail(x,z)<2.05)continue;
+      if(n>0&&hypot(x+38,z+76)<3.6||d<2.6||occupied.has(key)||y>15.5||shore(x,z)<1.9||trail(x,z)<2.05)continue;
       if(clearings.some(([u,v,r])=>hypot(x-u,z-v)<r+1.5))continue;
-      if(hypot(x-67,z-14)<9||hypot(x+36,z+59)<6||hypot(x-19,z-49)<7)continue;
-      if(sin(x*.123+z*.15)+cos(z*.195-x*.063)<-1.10&&rnd()<.94)continue;
+      if((z> -72&&z< -51&&abs(x+35)<5.2)||hypot(x-67,z-14)<9||hypot(x+36,z+59)<5||hypot(x-19,z-49)<7)continue;
+      if(n>39&&sin(x*.123+z*.15)+cos(z*.195-x*.063)<-1.10&&rnd()<.94)continue;
       if(abs(y-height(x+1.3,z))>1.45||abs(y-height(x,z+1.3))>1.45)continue;
       occupied.add(key);
-      const fir=y>6.2||grove<(z< -58?.51:.23)||rnd()<.13;
-      const h=(fir?4.7:3.3)+rnd()*(fir?3.9:2.55),w=h*(.8+.36*rnd());
+      const fir=n>0&&(y>7.5||grove<(z< -58?.45:.23)||rnd()<.13);
+      const h=n===0&&i===0?6.28:(fir?4.7:3.3)+rnd()*(fir?3.9:2.55),w=h*(.8+.36*rnd());
       const yaw=rnd()*6.28;
       object.position.set(x,y-.07,z);object.rotation.y=yaw;object.scale.set(w,h,w);object.updateMatrix();
       const code=floor(x/18)*100+floor(z/18);
       if(!cells.has(code))cells.set(code,{list:[],bounds:new T.Box3()});
       const tile=cells.get(code);
-      tile.list.push({matrix:object.matrix.clone(),v:(.65*grove+.6*rnd())%1,fir,x,z,close:false});
+      tile.list.push({matrix:object.matrix.clone(),v:n===0?.73:(.65*grove+.6*rnd())%1,fir,x,z,close:false});
       tile.bounds.expandByPoint(object.position);
       const id=cellKey(x,z);
       if(!shadeMap.has(id))shadeMap.set(id,[]);
@@ -129,12 +131,12 @@ export function woodland(scene,materials,{shore,trail,border,clearings,height}){
     }
     return max(.23,contact);
   }
-  const canopy=leaves(false,mix),needles=leaves(true,mix);
+  const canopy=leaves(false,mix,materials.leaf.map),needles=leaves(true,mix,materials.leaf.map);
   const pools=[0,1,2,3].map(i=>{
     const mesh=new T.InstancedMesh(silhouette(i>1,i%2===1),i>1?needles:canopy,occupied.size);
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.setColorAt(0,temp);
     mesh.instanceColor.setUsage(T.DynamicDrawUsage);
-    mesh.frustumCulled=false;mesh.layers.set(1);scene.add(mesh);return mesh;
+    mesh.frustumCulled=false;mesh.layers.set(1);mesh.layers.enable(2);scene.add(mesh);return mesh;
   });
   const frustum=new T.Frustum(),vp=new T.Matrix4(),last=new T.Matrix4();
   const chunks=[...cells.values()];
@@ -153,7 +155,7 @@ export function woodland(scene,materials,{shore,trail,border,clearings,height}){
       for(const tree of tile.list){
         const d=hypot(camera.position.x-tree.x,camera.position.z-tree.z,camera.position.y*.86);
         if(d>133)continue;
-        tree.close=d<(tree.close?52:46);
+        tree.close=d<(tree.close?55:48);
         const mesh=pools[Number(tree.fir)*2+Number(tree.close)],index=mesh.count++;
         mesh.setMatrixAt(index,tree.matrix);mesh.setColorAt(index,temp.setRGB(tree.v,1,1));
       }

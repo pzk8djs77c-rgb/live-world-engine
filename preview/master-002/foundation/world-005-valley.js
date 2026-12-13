@@ -59,9 +59,9 @@ export async function startValley(read,live=false){
   const cottages={name:'Жилой квартал',aim:[-3.1,2.1,1.8],angle:-.38,pitch:.23,r:16};
   const firstPlot={name:'Поля и мастерская',aim:[-22.8,1.25,3.7],angle:-.82,pitch:.218,r:10.8};
   const cameraViews=live?views.concat([{name:'Жилой квартал',aim:[-10,3,-11],angle:.42,pitch:.42,r:29},{name:'Поля и мастерская',aim:[-20,1,-4],angle:.24,pitch:.52,r:24}]):views;
-  cameraViews.push({name:'Озеро Лунное',aim:[-35,3.8,-73],angle:.18,pitch:.36,r:37},
-    {name:'Каменные врата',aim:[67,6,14],angle:.36,pitch:.32,r:31},
-    {name:'Зубцы великана',aim:[46,11,-76],angle:-.35,pitch:.39,r:47},
+  cameraViews.push({name:'Озеро Лунное',aim:[-36.9,1.56,-70.6],angle:.16,pitch:.404,r:18.9},
+    {name:'Каменные врата',aim:[67,6,14],angle:.23,pitch:.28,r:24},
+    {name:'Зубцы великана',aim:[49,10,-70],angle:-.59,pitch:.255,r:61},
     {name:'Северный лес',aim:[-36,4,-68],angle:.42,pitch:.8,r:44},{name:'Южная долина',aim:[14,2,48],angle:.42,pitch:.72,r:45},{name:'С высоты птичьего полёта',aim:[-5,1.8,-7],angle:.42,pitch:1.04,r:65});
   const root=document.querySelector('#valley');
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Ивовый Брод, трёхмерная панорама');root.prepend(canvas);
@@ -89,7 +89,8 @@ export async function startValley(read,live=false){
   const sky=new T.Mesh(horizon,new T.MeshBasicMaterial({map:skyTexture,fog:false,toneMapped:false,side:T.BackSide}));
   sky.position.y=21;sky.material.depthWrite=false;sky.renderOrder=-100;scene.add(sky);
   const hemi=new T.HemisphereLight(summer.skyLight,summer.bounce,1.39),sun=new T.DirectionalLight(summer.sun,2.12);
-  scene.add(hemi,sun,sun.target);sun.position.set(-15,24,16);sun.target.position.set(-1,0,-1);
+  scene.add(hemi,sun,sun.target);
+  for(const node of [hemi,sun,sky])node.layers.enable(2);sun.position.set(-15,24,16);sun.target.position.set(-1,0,-1);
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-22,right:22,top:21,bottom:-21,near:1,far:78});
   sun.shadow.normalBias=.023;sun.shadow.bias=-.00022;
   const materials=await paintBox(),batch=new Batch(scene,materials);
@@ -124,7 +125,8 @@ export async function startValley(read,live=false){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const viewLabel=root.querySelector('.view'),dayLabel=root.querySelector('.day');
   function choose(n){view=(n+cameraViews.length)%cameraViews.length;navigation.reset();viewLabel.textContent=cameraViews[view].name}
-  root.querySelector('.prev').onclick=()=>choose(view-1);root.querySelector('.next').onclick=()=>choose(view+1);choose(0);
+  root.querySelector('.prev').onclick=()=>choose(view-1);root.querySelector('.next').onclick=()=>choose(view+1);const destination={lake:'Озеро Лунное',gate:'Каменные врата',ridge:'Зубцы великана',south:'Южная долина',north:'Северный лес'};
+  choose(Math.max(0,cameraViews.findIndex(v=>v.name===destination[params.get('view')])));
   const controls=document.createElement('div');controls.style.cssText='position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 55px);display:flex;flex-direction:column;align-items:flex-end;gap:6px';
   const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:0 12px;min-height:44px';b.onclick=fn;controls.append(b);return b};
   button('Наклон',()=>navigation.tilt());

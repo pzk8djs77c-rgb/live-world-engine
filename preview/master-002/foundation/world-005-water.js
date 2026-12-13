@@ -31,6 +31,8 @@ export function makeWater(scene,look,basins){
         vec3 refl=mix(sky,texture2D(tDiffuse,clamp(st,.002,.998)).rgb,mirror);
         vec3 base=mix(deep,shoal,smoothstep(.15,.83,bank)*.75+.07*wave);
         float underBridge=(1.-smoothstep(.4,1.43,abs(world.y-6.25)))*.32;
+        underBridge+=.45*(1.-smoothstep(1.,1.98,abs(world.x-19.)))*(1.-smoothstep(4.5,6.1,abs(world.y-49.)));
+        underBridge+=.41*(1.-smoothstep(.85,1.65,abs(world.x+36.)))*(1.-smoothstep(3.,4.9,abs(world.y+64.)));
         vec3 color=mix(base,refl,.31+.11*(1.-bank))*(1.-underBridge);
         vec2 strips=vec2(world.x*1.8+sin(world.y*1.4)*.43,world.y*8.-time*.72);
         float strobe=hash(floor(strips));
@@ -38,7 +40,8 @@ export function makeWater(scene,look,basins){
         float shore=1.-smoothstep(.012,.046,abs(bank-(.84+wave*.031)));
         color=mix(color,vec3(.69,.90,.76),stroke*.23+shore*.41);
         // Ice advances from the sheltered banks. Keep a ribbon of open current.
-        float shelf=bank+.046*sin(world.y*1.9+sin(world.x*3.1))+.021*sin(world.y*5.7+world.x*4.);
+        float lake=1.-smoothstep(13.,20.,length((world-vec2(-35.,-74.))*vec2(.9,1.)));
+        float shelf=bank+.36*lake*ice+.046*sin(world.y*1.9+sin(world.x*3.1))+.021*sin(world.y*5.7+world.x*4.);
         float freeze=smoothstep(1.17,1.22,shelf+ice*.94);
         float rim=smoothstep(1.13,1.17,shelf+ice*.94)*(1.-freeze);
         vec2 p=world*vec2(2.4,1.6);
@@ -57,13 +60,14 @@ export function makeWater(scene,look,basins){
   const reflect=mesh.onBeforeRender.bind(mesh);let last=-Infinity;
   mesh.userData.reflectionInterval=220;
   const previousCamera=new T.Vector3(Infinity,Infinity,Infinity);
-  let previousAspect=0;
+  let previousAspect=0,lastLayer=-1;
   const u=mesh.material.uniforms;
   mesh.userData.focus=(target,camera,fog)=>{
     mesh.userData.reflected=false;mesh.userData.draws=0;
     u.haze.value.copy(fog.color);u.density.value=fog.density;
     // Above the valley use the painted sky. The single planar pass is
     // reserved for grazing views of water close enough to read a reflection.
+    mesh.camera.layers.set(target.x< -15&&target.z< -51?2:0);
     const d=Math.min(Math.abs(target.x-river(target.z)), Math.max(0,Math.hypot(target.x+35,target.z+74)-16));
     const a=Math.abs(camera.position.y-target.y)/camera.position.distanceTo(target);
     u.mirror.value=(1-T.MathUtils.smoothstep(a,.42,.71))*(1-T.MathUtils.smoothstep(d,9,23));
@@ -73,7 +77,8 @@ export function makeWater(scene,look,basins){
     const t=performance.now();
     const moved=previousCamera.distanceToSquared(camera.position)>.025 || previousAspect!==camera.aspect;
     const interval=mesh.userData.reflectionInterval;
-    if(t-last>interval && (moved||t-last>Math.max(1200,interval))){
+    if(mesh.camera.layers.mask!==lastLayer||t-last>interval && (moved||t-last>Math.max(1200,interval))){
+      lastLayer=mesh.camera.layers.mask;
       last=t;previousCamera.copy(camera.position);previousAspect=camera.aspect;
       const draws=renderer.info.render.calls;reflect(renderer,scene,camera);
       mesh.userData.reflected=true;mesh.userData.draws=renderer.info.render.calls-draws;
