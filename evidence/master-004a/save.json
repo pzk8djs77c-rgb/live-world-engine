@@ -1,0 +1,21 @@
+{
+  "before": {
+    "bytes": 7570,
+    "day": 1,
+    "sha256": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34"
+  },
+  "afterStep": {
+    "bytes": 7570,
+    "day": 1,
+    "sha256": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34"
+  },
+  "days": [
+    1,
+    2
+  ],
+  "exit": {
+    "bytes": 7570,
+    "day": 1,
+    "sha256": "66fdc565b4ce3693fe0263d6de83228689290525aac162ad3e6b7380cadedc34"
+  }
+}

@@ -1,0 +1,749 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "north-160.html?view=forest-village&metrics=1&v=160",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "bytes": 943729,
+      "sha256": "75349a849b1ab9a76e95fe459bb601d70626e67311840057099b7152a9003ed1",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-004-log.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 868,
+      "sha256": "59a5bc6b003993d564437e0289c3b4961e7b4387c96365f2c109df339bf07b09",
+      "identical": true
+    },
+    {
+      "file": "live-world-engine/assets/worker-v093.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 432545,
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-002.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 11144,
+      "sha256": "1d425a1cd84e2f79627a86ba0a7586abe406d87d283c5135f4d0d787e11ee146",
+      "identical": true
+    },
+    {
+      "file": "foundation/north-entry.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2321,
+      "sha256": "c669b95b3673011697a77616dda28646c006ee02b9212d6620e01a2d47ced956",
+      "identical": true
+    },
+    {
+      "file": "foundation/north-valley.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 21086,
+      "sha256": "2443ce9be9d536938274b4a511e7144af1eef3c6cc4aaa4afd3abf786016384b",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-camera.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2701,
+      "sha256": "211d3e98f6c636f28b6791e9411d42e30605846230415fb97d9e15f0b74af2db",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.module.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 338836,
+      "sha256": "06552c54e4071fbc7305117aafe6765d92c5d2a2a83507d4f05b9bf4f3d4d463",
+      "identical": true
+    },
+    {
+      "file": "foundation/land.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 11503,
+      "sha256": "ffae5d665bc53033d21b4f7bc511bb046d2e61cb3c663bdf08228a51f052967a",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-004-caravans.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 6041,
+      "sha256": "f67080ac74f00e0b6a4e7d0018ef04ac8f48f8603cce928a9c5d7a70c29a2774",
+      "identical": true
+    },
+    {
+      "file": "foundation/wilds.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 12335,
+      "sha256": "d7ee4b581f5a9688151c9e823841dd03456ff715a3b0f209dbc0c47fe680f0ae",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/pilot.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3249,
+      "sha256": "f66667568fe069f6f59fa81070beea30a600df1856ec45ade67458daf6fcbfa9",
+      "identical": true
+    },
+    {
+      "file": "foundation/buildings.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 16244,
+      "sha256": "5f69b647ff01cb6092c6118f7e1e7b74c2aec3a54e32e59da542426aa3981cc2",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-005-water.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5803,
+      "sha256": "a087248c61ccb6b2214141de1bf513588d37cf58e0d320bfe7d49b0815deec3d",
+      "identical": true
+    },
+    {
+      "file": "foundation/people.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 4004,
+      "sha256": "0f6650d08558caf36cc2c05eeb3aeb1fcb389fa0da1a75dbfc70abd30369faa9",
+      "identical": true
+    },
+    {
+      "file": "foundation/economy-view.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3039,
+      "sha256": "be6e66ff49b83eeb950d40c0de5364d4cca4a47f99b0838579f06bdb508a6096",
+      "identical": true
+    },
+    {
+      "file": "foundation/cover.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 6819,
+      "sha256": "e3923f95d022a1b4f6e247f3b70959705fa4801e6282a5c7c81ddbcd3af410ad",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-001-weather.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5287,
+      "sha256": "ae4f33b8cbe95015e0dc45e1b05604d2839273fd3726acd9c9fc4ddb40fa058f",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasons.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 2499,
+      "sha256": "04741ae1d74668917f9dfd36c37d0aef1b6e363d222d9a2706b8ee7d94e52b1f",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5340,
+      "sha256": "18af5829f76c0d09d2fc937534ef1fbfd81be9461182622b281ccadc6a49295e",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-governor.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1556,
+      "sha256": "0af1cd1d1086be45c1ffa68b43135efe559cd43f3cd39f0bdfe53ddb4b463e76",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.core.min.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 380374,
+      "sha256": "79f2b4f58d3e99a9948a4d3b7f6d5c2daf705bdefe9fb82ebec715623966551c",
+      "identical": true
+    },
+    {
+      "file": "foundation/live-layout.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3339,
+      "sha256": "5f6aa04f7099c4daff92ca74e67d13b74534ea34e117ec5455a63f3bfefd3cd4",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/assets.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1567,
+      "sha256": "7d0233fb5e5c04569aa959a0e9fc5e39bb9d92181332a501b83818df7b79b997",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/village.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 9205,
+      "sha256": "cffd8f23433ac59b316d92f6205abae11bd9f920fe87c357f129bddc5d06ebc7",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-grid.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1033,
+      "sha256": "1ada12107c988281d9880fe0a69958212007d0aa0be9e5195389ac65cffd34f1",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/actors.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 7520,
+      "sha256": "44e92729b3ea333ff6829debb695fa679a6733fc3444f42dd8ba7a911b66f748",
+      "identical": true
+    },
+    {
+      "file": "foundation/woodland.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 8464,
+      "sha256": "a18c69b9e440142b6bfe096421223f049b28225c366eecfe5746228ac6eb2913",
+      "identical": true
+    },
+    {
+      "file": "foundation/landmarks.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 7325,
+      "sha256": "db33e04ccf9612caddde7c2ee84fe0529d3a06f279e0998c4a1ee36f679859f3",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/Reflector.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 9498,
+      "sha256": "8b3e3ec24e8cd1ed07f5d07ca541b8fd239d95b3d7157cdc8441cbeb03d14659",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/schedule.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 3188,
+      "sha256": "8285fd857ac59a933ee0c2a37dc40a65d6092a214925edc7f50558a3a56301ea",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5341,
+      "sha256": "9495be03d25bc21f4f22326e75f0e3f60c769e169114f88237af43b7648578bb",
+      "identical": true
+    },
+    {
+      "file": "foundation/geometry.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 5861,
+      "sha256": "ad8009f77a6805d5a74150615d4de98b2cf24081c4171b69c80ba3495f79face",
+      "identical": true
+    },
+    {
+      "file": "foundation/paint.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 1894,
+      "sha256": "1b3a5465dc4594aa2566ea59e149705ab7f5f5287e9970830525cfae413a43ef",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-art-001a-villages.js",
+      "status": 200,
+      "type": "application/javascript; charset=utf-8",
+      "bytes": 10044,
+      "sha256": "d81f3fcd658b1c7bda951d1fc08b6702fc6c922ec4cf6f334d9972afa5d3326a",
+      "identical": true
+    },
+    {
+      "file": "foundation/horizon.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 56064,
+      "sha256": "0f628b9c866ca4b18f2af30800a77b4a0bd28c20778b2d0519984ff16aba1cb5",
+      "identical": true
+    },
+    {
+      "file": "foundation/masonry.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53672,
+      "sha256": "da841d46d0d08647f6ef2b4dbc8059da7a9c1ff2309fe15e61fb49b734daf0f7",
+      "identical": true
+    },
+    {
+      "file": "foundation/meadow.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 48946,
+      "sha256": "918583c34013327e0022401f80ce23ef66873b88702864edc4f469b7eb43ba53",
+      "identical": true
+    },
+    {
+      "file": "foundation/shingle.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 40220,
+      "sha256": "6d5f79ffc507bbab12f3fb7540ee8c8309444337cee008ffe32df4ff43de14d0",
+      "identical": true
+    },
+    {
+      "file": "foundation/foliage.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53004,
+      "sha256": "5e02b46878b2f2addca966c073d6e5f3824265c444e6fbfd2f93f5191b8b6ebb",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/farmer.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "bytes": 36308,
+      "sha256": "d84de1ce01e1ba2e8e9c1be51d2f0fbcb5bf118276fba728b457c8aad7be343b",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/hamlet.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "bytes": 573548,
+      "sha256": "5bd0e7626f020e6c73917d8f42ca874dd0fc458f03db08ef60069cf267560704",
+      "identical": true
+    }
+  ],
+  "url": "https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/north-160.html?view=forest-village&metrics=1&v=160",
+  "startup": {
+    "status": "ready",
+    "notice": "Открываем долину…",
+    "canvas": [
+      585,
+      1266
+    ],
+    "aa": true,
+    "gl": 0,
+    "build": "v0.16.0 · 160"
+  },
+  "walk": {
+    "time": 24434,
+    "calls": 47,
+    "triangles": 81269,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.21904689758254,
+      17.376467364212328,
+      -47.753118447798954
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 31,
+    "outerFar": 120,
+    "outerTrees": 151,
+    "north": {
+      "lod": "mid",
+      "active": 16,
+      "walk": 16,
+      "work": 0,
+      "idle": 0,
+      "play": 0,
+      "indoor": 0
+    },
+    "dayFraction": 0.4669333333333333,
+    "neighborHouses": 10,
+    "neighborResidents": 16,
+    "neighborWorking": 0,
+    "neighborWalking": 16,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 14.008,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 56,
+    "textures": 7,
+    "programs": 19,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 104,
+    "off": 0
+  },
+  "work": {
+    "time": 46746,
+    "calls": 48,
+    "triangles": 81677,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.26823729960007,
+      17.376467364212328,
+      -47.77579870060021
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 31,
+    "outerFar": 120,
+    "outerTrees": 151,
+    "north": {
+      "lod": "mid",
+      "active": 16,
+      "walk": 0,
+      "work": 16,
+      "idle": 0,
+      "play": 0,
+      "indoor": 0
+    },
+    "dayFraction": 0.2082,
+    "neighborHouses": 10,
+    "neighborResidents": 16,
+    "neighborWorking": 16,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 36.246,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 2,
+    "geometries": 58,
+    "textures": 7,
+    "programs": 22,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 505,
+    "off": 0
+  },
+  "idle": {
+    "time": 52546,
+    "calls": 47,
+    "triangles": 81221,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.192680089473335,
+      17.376467364212328,
+      -47.7410470154506
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 31,
+    "outerFar": 120,
+    "outerTrees": 151,
+    "north": {
+      "lod": "mid",
+      "active": 16,
+      "walk": 0,
+      "work": 0,
+      "idle": 16,
+      "play": 0,
+      "indoor": 0
+    },
+    "dayFraction": 0.5568333333333333,
+    "neighborHouses": 10,
+    "neighborResidents": 16,
+    "neighborWorking": 0,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 16,
+    "neighborIndoors": 0,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 46.705,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 2,
+    "geometries": 58,
+    "textures": 7,
+    "programs": 22,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 579,
+    "off": 0
+  },
+  "indoor": {
+    "time": 55541,
+    "calls": 45,
+    "triangles": 74495,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.133970729800225,
+      17.376467364212328,
+      -47.71437788523602
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 23,
+    "outerFar": 120,
+    "outerTrees": 143,
+    "north": {
+      "lod": "mid",
+      "active": 0,
+      "walk": 0,
+      "work": 0,
+      "idle": 0,
+      "play": 0,
+      "indoor": 16
+    },
+    "dayFraction": 0.7407,
+    "neighborHouses": 10,
+    "neighborResidents": 0,
+    "neighborWorking": 0,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 16,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 52.221,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 2,
+    "geometries": 58,
+    "textures": 7,
+    "programs": 22,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 609,
+    "off": 0
+  },
+  "follow": {
+    "time": 58264,
+    "calls": 48,
+    "triangles": 112975,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      -18.71362333600739,
+      11.323845155742811,
+      5.543691356101933
+    ],
+    "target": [
+      -12.303542506396264,
+      1.4634615069739003,
+      15.904475750513956
+    ],
+    "cameraRadius": 15.680000000000001,
+    "cameraMode": "touch",
+    "outerNear": 39,
+    "outerFar": 81,
+    "outerTrees": 120,
+    "north": {
+      "lod": "legacy"
+    },
+    "dayFraction": 0.7407,
+    "neighborHouses": 10,
+    "neighborResidents": 0,
+    "neighborWorking": 0,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 4,
+    "caravansVisible": 1,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Караван №1",
+    "simulationTime": 52.221,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 7,
+    "geometries": 64,
+    "textures": 8,
+    "programs": 25,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 636,
+    "off": 0
+  },
+  "home": {
+    "time": 61188,
+    "calls": 123,
+    "triangles": 221589,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      14.71968700279042,
+      10.637078631007848,
+      27.32214935902602
+    ],
+    "target": [
+      -0.3238945407038025,
+      3.511750050698918,
+      -1.3279076552137092
+    ],
+    "cameraRadius": 33.93600000000001,
+    "cameraMode": "touch",
+    "outerNear": 14,
+    "outerFar": 158,
+    "outerTrees": 172,
+    "north": {
+      "lod": "legacy"
+    },
+    "dayFraction": 0.7407,
+    "neighborHouses": 10,
+    "neighborResidents": 0,
+    "neighborWorking": 0,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 4,
+    "caravansVisible": 1,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Панорама",
+    "simulationTime": 52.221,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 7,
+    "geometries": 92,
+    "textures": 10,
+    "programs": 35,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 654,
+    "off": 0
+  },
+  "saveAbsent": true,
+  "glEnd": 0
+}

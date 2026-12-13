@@ -1,0 +1,26 @@
+[
+  {
+    "key": "world-life-003.html?v=152",
+    "status": 200,
+    "hash": "a92bb46cf1f52225ff30e5a29b4ccfad15b2c81a0f15e81910d1164e9a3d1340",
+    "identical": true
+  },
+  {
+    "key": "world-art-001a.html?metrics=1&view=forest-village&v=155",
+    "status": 200,
+    "hash": "3db8472291de1e3a74953053b80dfbe8c3f48578006c822144bd81bb090b6c99",
+    "identical": true
+  },
+  {
+    "key": "foundation/north/farmer.glb?build=160",
+    "status": 200,
+    "hash": "d84de1ce01e1ba2e8e9c1be51d2f0fbcb5bf118276fba728b457c8aad7be343b",
+    "identical": true
+  },
+  {
+    "key": "foundation/north/hamlet.glb?build=160",
+    "status": 200,
+    "hash": "5bd0e7626f020e6c73917d8f42ca874dd0fc458f03db08ef60069cf267560704",
+    "identical": true
+  }
+]
