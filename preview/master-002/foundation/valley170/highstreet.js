@@ -124,6 +124,7 @@ export function courtyard(root,paint,floor,region){
    p('bud',gold,x,y+height+.592,z,.048,.094,.048);
  }
  for(const [x,z] of [[-3.75,3.3],[1.54,2.23],[2.98,2.05],[-2.8,4.85],[3.94,-2.62],[3.81,-2.07],[-5.28,2.34]]){
+   if(region===2&&x>0&&z>0)continue;
    const y=floor(x,z);
    p('log',oak,x,y+.226,z,.213,.48,.213);
    for(const t of [.09,.375])p('log',iron,x,y+t,z,.225,.042,.225);
@@ -138,6 +139,35 @@ export function courtyard(root,paint,floor,region){
    const x=-1.98+a*.52,z=5.28,y=floor(x,z);
    p('box',oak,x,y+.49,z,.55,.31,.52);
    for(let i=0;i<16;i++)p('bud',[0xff4a21,0xf5bd23,0xa9d330][a],x+(rnd()-.5)*.47,y+.64+rnd()*.113,z+(rnd()-.5)*.46,.079,.081,.077,6);
+ }
+ // Joinery racks in the forest, a striped bakery counter in the valley,
+ // retaining walls and a small masonry yard around the eastern gateway.
+ if(region===1){
+   for(const z of [-1.52,1.52])p('box',wood,5.95,h+.81,z,.12,1.72,.12);
+   for(let j=0;j<4;j++){
+     const x=5.81+.096*j;
+     p('box',j%2?oak:wood,x,h+1.79-.052*j,0,.148,.085,3.54,0,[0,0,-.37]);
+   }
+   for(let j=0;j<8;j++)p('box',j%2?oak:wood,6.32+j%2*.25,h+.058+Math.floor(j/2)*.116,0,.245,.11,3.03);
+ }else if(region===2){
+   for(let i=0;i<6;i++){
+     p('flared',i%2?brass:oak,1.99+i%2*.39,h+.228,5.76-Math.floor(i/2)*.413,.206,.45,.206);
+     p('rock',0xf3cb6a,1.99+i%2*.39,h+.476,5.76-Math.floor(i/2)*.413,.19,.16,.19,6);
+   }
+   for(const x of [-3.88,3.88]){
+     for(let j=0;j<4;j++){
+       p('log',0xc99133,x,h+.414,-4.76+.377*j,.216,.79,.216,6);
+       p('log',wood,x,h+.484,-4.76+.377*j,.221,.115,.221);
+     }
+   }
+ }else{
+   for(let a of [-1,1])for(let n=0;n<6;n++){
+     const x=a*(3.28+.58*n),z=-6.16+.2*n;
+     for(let j=0;j<(n%2?3:4);j++){
+       p('box',[0x8c8996,0xb8a797,0x948c96][(n+j)%3],x,h+.33*j+.12,z,.563,.309,.72,0,[0,-.24*a,0]);
+     }
+   }
+   for(let j=0;j<9;j++)p('block',j%2?0x978c88:0x685e67,6.26+.26*sin(j),h+.12+.04*j,-1.7+.44*j,.33,.32,.5,0,[0,j,.16]);
  }
  for(let i=0;i<54;i++){
    const x=(rnd()-.5)*10,z=.38*sin(x*.93)+(i%2?.31:-.31)+rnd()*.21;

@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.min.js';
 import {visualPlan,createVillages,sites} from '../world-art-001a-villages.js';
 
 import {hamlet} from './cottages.js';
-import {actors} from '../north/actors.js';
+import {actors} from './actors.js';
 
 
 
@@ -35,7 +35,7 @@ async function library(url){
 
 import {paints} from './brush.js';
 import {paving} from './paving.js';
-const districts=sites.slice(0,1);
+const districts=sites;
 export async function createPilot(scene,ground,materials){
  const [models,rig]=await Promise.all(['hamlet','farmer'].map(file=>library(new URL('../north/'+file+'.glb',import.meta.url))));
  const legacy=createVillages(scene,ground),paint=paints(materials.leaf.map),roads=paving(sites);

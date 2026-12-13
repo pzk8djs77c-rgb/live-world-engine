@@ -19,13 +19,15 @@ emit('north-entry-161.js','valley-entry-170.js',[
  ('north-valley-161.js','valley-render-170.js'),('Поселение</summary>','Мир</summary>')])
 emit('north-valley-161.js','valley-render-170.js',[
  ("./north/pilot-161.js","./valley170/districts.js"),
- ("import {sites}","import {observer} from './valley170/observer.js';\nimport {sites}"),
+ ("import {sites}","import {localLight} from './valley170/visibility.js';\nimport {observer} from './valley170/observer.js';\nimport {sites}"),
  ("root.append(controls);","root.append(controls);observer(root,controls);"),
  ("const extras=[","""const extras=[
-    {name:'Часовая слобода',key:'clock',aim:[38,5.51,-63.08],angle:.27,pitch:.475,r:19.2},
-    {name:'Мельничный луг',key:'mill',aim:[-26,3.8,53],angle:.34,pitch:.39,r:17},
-    {name:'Крепостной двор',key:'keep',aim:[81,4.87,-11],angle:.27,pitch:.43,r:17},"""),
+    {name:'Часовая слобода',key:'clock',aim:[38,5.99,-63.08],angle:.27,pitch:.49,r:20.9},
+    {name:'Мельничный луг',key:'mill',aim:[-26,4.43,53],angle:.29,pitch:.485,r:20},
+    {name:'Крепостной двор',key:'keep',aim:[81,5.93,-11],angle:.27,pitch:.48,r:21.3},"""),
  ("destination[params.get('view')]","destination[params.get('view')||'clock']"),
+ ('const engine=new SeasonEngine','const detailLight=localLight(inner,water,outerWorld,sun,renderer);\n  const engine=new SeasonEngine'),
+ ('water.userData.focus(target,camera,scene.fog);','water.userData.focus(target,camera,scene.fog);detailLight(target,camera,season);'),
  ('createPilot(scene,surface)','createPilot(scene,surface,materials)'),
  ('s.dayFraction,s.paused)','s.dayFraction,s.paused,t)'),
  ('paintSeason(season);','''paintSeason(season);

@@ -3,6 +3,7 @@ import {summer,paintBox} from './paint.js';
 import {Batch} from './geometry.js';
 import {landscape} from './land.js';
 import {createCamera} from './world-003-camera.js';
+import {localLight} from './valley170/visibility.js';
 import {observer} from './valley170/observer.js';
 import {sites} from './world-art-001a-villages.js';
 import {createPilot,reservePlot} from './valley170/districts.js';
@@ -84,9 +85,9 @@ export async function startValley(read,live=false){
     {name:'Северный лес',aim:[-36,4,-68],angle:.42,pitch:.8,r:44},{name:'Южная долина',aim:[14,2,48],angle:.42,pitch:.72,r:45},{name:'С высоты птичьего полёта',aim:[-5,1.8,-7],angle:.42,pitch:1.04,r:65});
   if(live)cameraViews.splice(cameraViews.length-1,0,...sites.map(site=>({name:site.name+' · поселение',aim:[site.x,ground(site.x,site.z)+1.4,site.z],angle:.42,pitch:.68,r:18})));
   const extras=[
-    {name:'Часовая слобода',key:'clock',aim:[38,5.51,-63.08],angle:.27,pitch:.475,r:19.2},
-    {name:'Мельничный луг',key:'mill',aim:[-26,3.8,53],angle:.34,pitch:.39,r:17},
-    {name:'Крепостной двор',key:'keep',aim:[81,4.87,-11],angle:.27,pitch:.43,r:17},{name:'Лесная площадь',key:'square',aim:[38,4.61,-63.15],angle:.125,pitch:.31,r:10.15},
+    {name:'Часовая слобода',key:'clock',aim:[38,5.99,-63.08],angle:.27,pitch:.49,r:20.9},
+    {name:'Мельничный луг',key:'mill',aim:[-26,4.43,53],angle:.29,pitch:.485,r:20},
+    {name:'Крепостной двор',key:'keep',aim:[81,5.93,-11],angle:.27,pitch:.48,r:21.3},{name:'Лесная площадь',key:'square',aim:[38,4.61,-63.15],angle:.125,pitch:.31,r:10.15},
     {name:'У мастерской',key:'craft',aim:[42.55,4.06,-62],angle:1.12,pitch:.275,r:7.25}];
   if(live)cameraViews.splice(cameraViews.length-1,0,...extras);
   const root=document.querySelector('#valley');
@@ -132,6 +133,7 @@ export async function startValley(read,live=false){
   let lastCaravans=[],followId=null,caravanInfo=null,caravanButton=null,routineInfo=null;
   const economy=live?economyLayer(scene,materials,summer):null;
   const water=makeWater(scene,summer,outerWorld.basins),inhabitants=residentLayer(scene,materials,live,liveHomes),steam=smoke(scene),birds=swallows(scene,materials);
+  const detailLight=localLight(inner,water,outerWorld,sun,renderer);
   const engine=new SeasonEngine({mode:params.get('season')});
   const select=root.querySelector('.season');
   select.value=engine.mode;
@@ -259,7 +261,7 @@ export async function startValley(read,live=false){
       const message=tracked?'В ближайших деревнях (видимая группа): работают '+n.working+' · в пути '+n.walking+' · играют '+n.playing+' · общаются '+n.social+' · дома '+n.indoors:'Распорядок: приблизьтесь к деревне';
       if(routineInfo.textContent!==message)routineInfo.textContent=message;
     }
-    water.userData.focus(target,camera,scene.fog);
+    water.userData.focus(target,camera,scene.fog);detailLight(target,camera,season);
     wind(season,t,target,profile.particles);lights(season,camera);
     wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
     const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);

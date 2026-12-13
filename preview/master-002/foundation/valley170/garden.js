@@ -62,6 +62,7 @@ export function garden(root,paint,floor,region){
    }
  }
  for(const [x,z] of [[-3.63,-1.23],[-3.72,1.34],[3.91,-1.41],[3.3,1.72],[-3.38,3.79],[1.81,3.22],[-2.65,-4],[2.99,-4.11],[4.2,3.75],[-4.3,4.6],[-1.95,4.12],[.92,5.75],[-5.74,-3.71],[5.41,-2.62],[-.98,-3.49]]){
+   if(region===2&&x>0&&z>0)continue;
    flowers(x,floor(x,z),z,.43);shadows.push([x,z,.56]);
  }
  // Raised kitchen gardens with staggered greens and squash.
@@ -80,7 +81,7 @@ export function garden(root,paint,floor,region){
  for(let j=0;j<780;j++){
     const a=j*2.4,r=3.45+rnd()*8.65,x=r*sin(a),z=r*cos(a);
     if(abs(z)<.91||abs(x)<.87||abs(x)<3.96&&abs(z)<3.8||z<0&&abs(x)<3.58&&z>-6)continue;
-    const wheat=x<-6.16&&x>-10.4&&abs(z)<5.4&&region!==3;
+    const wheat=abs(x)>6.16&&abs(x)<10.4&&abs(z)<5.4&&(region===2||region===1&&x<0);
     const y=floor(x,z),tint=wheat?gold:pick(shades);
     const thick=.104+rnd()*.16;
     for(let k=0;k<(wheat?14:7);k++){
