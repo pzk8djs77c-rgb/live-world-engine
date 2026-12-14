@@ -1,0 +1,581 @@
+{
+  "browser": "webkit 26.5",
+  "viewport": [
+    390,
+    844,
+    3
+  ],
+  "errors": [],
+  "warnings": [],
+  "failed": [],
+  "network": [
+    {
+      "file": "valley-170.html?view=forest-village&metrics=1&v=171",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "bytes": 943810,
+      "sha256": "4f5867c998091ae8ca07922d65ba7166cf8a35b8a460ab631f291fd81d6b37d6",
+      "identical": true
+    },
+    {
+      "file": "foundation/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "bytes": 3613,
+      "sha256": "00726fb55533c51674558946f5cddd230c9ebec3530a87be0ecd5a23aa6c3b9d",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-002.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 11144,
+      "sha256": "1d425a1cd84e2f79627a86ba0a7586abe406d87d283c5135f4d0d787e11ee146",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-004-log.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 868,
+      "sha256": "59a5bc6b003993d564437e0289c3b4961e7b4387c96365f2c109df339bf07b09",
+      "identical": true
+    },
+    {
+      "file": "assets/worker-v093.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 432545,
+      "sha256": "37bf795d5b26360917d486e571628984d9fab7b5d7abbcc7af8012407b7c65ac",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/observer.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "bytes": 2639,
+      "sha256": "6d3ae17f6f4a896153701b297068a6566270de46b6bb630d51917f90c976f0a4",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley-entry-170.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 2447,
+      "sha256": "0e6f26acc3e65f6d96db60ceb961eaeab2d2997cff307efbaf575b969339b181",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley-render-170.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 21852,
+      "sha256": "893a1fb9021e427158a5a6469e1c6228dd41482ef21fa520664db23b96609884",
+      "identical": true
+    },
+    {
+      "file": "foundation/paint.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 1894,
+      "sha256": "1b3a5465dc4594aa2566ea59e149705ab7f5f5287e9970830525cfae413a43ef",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-camera.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 2701,
+      "sha256": "211d3e98f6c636f28b6791e9411d42e30605846230415fb97d9e15f0b74af2db",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.module.min.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 338836,
+      "sha256": "06552c54e4071fbc7305117aafe6765d92c5d2a2a83507d4f05b9bf4f3d4d463",
+      "identical": true
+    },
+    {
+      "file": "foundation/geometry.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5861,
+      "sha256": "ad8009f77a6805d5a74150615d4de98b2cf24081c4171b69c80ba3495f79face",
+      "identical": true
+    },
+    {
+      "file": "foundation/land.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 11503,
+      "sha256": "ffae5d665bc53033d21b4f7bc511bb046d2e61cb3c663bdf08228a51f052967a",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-art-001a-villages.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 10044,
+      "sha256": "d81f3fcd658b1c7bda951d1fc08b6702fc6c922ec4cf6f334d9972afa5d3326a",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-life-004-caravans.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 6041,
+      "sha256": "f67080ac74f00e0b6a4e7d0018ef04ac8f48f8603cce928a9c5d7a70c29a2774",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/visibility.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 2878,
+      "sha256": "92be71433e02197c9f5dbff322f4e7ec86ce3938baf9500ce0eb0fe20cebc753",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/observer.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 1418,
+      "sha256": "5acbfab4a50668cbde6092ab24542c96b56cd683cc36679b9095dfa12a064f75",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-005-water.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5803,
+      "sha256": "a087248c61ccb6b2214141de1bf513588d37cf58e0d320bfe7d49b0815deec3d",
+      "identical": true
+    },
+    {
+      "file": "foundation/people.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 4004,
+      "sha256": "0f6650d08558caf36cc2c05eeb3aeb1fcb389fa0da1a75dbfc70abd30369faa9",
+      "identical": true
+    },
+    {
+      "file": "foundation/wilds.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 12335,
+      "sha256": "d7ee4b581f5a9688151c9e823841dd03456ff715a3b0f209dbc0c47fe680f0ae",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-001-weather.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5287,
+      "sha256": "ae4f33b8cbe95015e0dc45e1b05604d2839273fd3726acd9c9fc4ddb40fa058f",
+      "identical": true
+    },
+    {
+      "file": "foundation/buildings.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 16244,
+      "sha256": "5f69b647ff01cb6092c6118f7e1e7b74c2aec3a54e32e59da542426aa3981cc2",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/districts.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5038,
+      "sha256": "0d133b37eb3c54034069c2a4f2bf31a98210dbe760760c7f3f50b9a87b630abc",
+      "identical": true
+    },
+    {
+      "file": "foundation/economy-view.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 3039,
+      "sha256": "be6e66ff49b83eeb950d40c0de5364d4cca4a47f99b0838579f06bdb508a6096",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasons.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 2499,
+      "sha256": "04741ae1d74668917f9dfd36c37d0aef1b6e363d222d9a2706b8ee7d94e52b1f",
+      "identical": true
+    },
+    {
+      "file": "foundation/live-layout.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 3339,
+      "sha256": "5f6aa04f7099c4daff92ca74e67d13b74534ea34e117ec5455a63f3bfefd3cd4",
+      "identical": true
+    },
+    {
+      "file": "foundation/cover.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 6819,
+      "sha256": "e3923f95d022a1b4f6e247f3b70959705fa4801e6282a5c7c81ddbcd3af410ad",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5340,
+      "sha256": "18af5829f76c0d09d2fc937534ef1fbfd81be9461182622b281ccadc6a49295e",
+      "identical": true
+    },
+    {
+      "file": "foundation/perf-002-governor.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 1556,
+      "sha256": "0af1cd1d1086be45c1ffa68b43135efe559cd43f3cd39f0bdfe53ddb4b463e76",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/Reflector.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 9498,
+      "sha256": "8b3e3ec24e8cd1ed07f5d07ca541b8fd239d95b3d7157cdc8441cbeb03d14659",
+      "identical": true
+    },
+    {
+      "file": "foundation/landmarks.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 7325,
+      "sha256": "db33e04ccf9612caddde7c2ee84fe0529d3a06f279e0998c4a1ee36f679859f3",
+      "identical": true
+    },
+    {
+      "file": "foundation/world-003-grid.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 1033,
+      "sha256": "1ada12107c988281d9880fe0a69958212007d0aa0be9e5195389ac65cffd34f1",
+      "identical": true
+    },
+    {
+      "file": "foundation/woodland.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 8464,
+      "sha256": "a18c69b9e440142b6bfe096421223f049b28225c366eecfe5746228ac6eb2913",
+      "identical": true
+    },
+    {
+      "file": "foundation/vendor/three.core.min.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 380374,
+      "sha256": "79f2b4f58d3e99a9948a4d3b7f6d5c2daf705bdefe9fb82ebec715623966551c",
+      "identical": true
+    },
+    {
+      "file": "foundation/seasonal-art.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 5341,
+      "sha256": "9495be03d25bc21f4f22326e75f0e3f60c769e169114f88237af43b7648578bb",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/paving.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 4305,
+      "sha256": "999747bb3c1e700f073e5c8564ee754f0410b031dd7dc1a07a8696af97709604",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/brush.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 4804,
+      "sha256": "a0b3a9342a0025660043367ff0694a9f74b5ab9a493af1bc57dcb209870dd970",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/cottages.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 7726,
+      "sha256": "0fd7a91cc383fa36b3c2f3788de2947ebfd0a89df38e4f7c93da617f43f69927",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/garden.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 4909,
+      "sha256": "591147f554e4cf2f792bd24e25bdd0677a312f9fb694ddb74027b450769e301a",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/fauna.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 2558,
+      "sha256": "c276dc7b58f3626ccc06a0dc4d1675040624cdb32c2b8ff1114a7e58d2a8e0f5",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/highstreet.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 7599,
+      "sha256": "1405a72d3f1066428aaf4e919d77d19ffeb21a72286a8a1ad54bbf96505f1443",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/actors.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 8521,
+      "sha256": "50303039992762ba5c29bf74f5fe85f461b559d440f42d7932ffbfaafb808216",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/schedule.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 4568,
+      "sha256": "d203ab93745e6ce676a0a597464f1a233d89b8561e161675e37b7a525b0ac70d",
+      "identical": true
+    },
+    {
+      "file": "foundation/valley170/wood-cycle.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 1113,
+      "sha256": "6efa76cb95c1703d894a2b5e23076947e2af8cf0f3bfb617edf225557a8c1536",
+      "identical": true
+    },
+    {
+      "file": "foundation/horizon.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 56064,
+      "sha256": "0f628b9c866ca4b18f2af30800a77b4a0bd28c20778b2d0519984ff16aba1cb5",
+      "identical": true
+    },
+    {
+      "file": "foundation/shingle.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 40220,
+      "sha256": "6d5f79ffc507bbab12f3fb7540ee8c8309444337cee008ffe32df4ff43de14d0",
+      "identical": true
+    },
+    {
+      "file": "foundation/meadow.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 48946,
+      "sha256": "918583c34013327e0022401f80ce23ef66873b88702864edc4f469b7eb43ba53",
+      "identical": true
+    },
+    {
+      "file": "foundation/masonry.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53672,
+      "sha256": "da841d46d0d08647f6ef2b4dbc8059da7a9c1ff2309fe15e61fb49b734daf0f7",
+      "identical": true
+    },
+    {
+      "file": "foundation/foliage.webp",
+      "status": 200,
+      "type": "image/webp",
+      "bytes": 53004,
+      "sha256": "5e02b46878b2f2addca966c073d6e5f3824265c444e6fbfd2f93f5191b8b6ebb",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/farmer.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "bytes": 36308,
+      "sha256": "d84de1ce01e1ba2e8e9c1be51d2f0fbcb5bf118276fba728b457c8aad7be343b",
+      "identical": true
+    },
+    {
+      "file": "foundation/north/hamlet.glb",
+      "status": 200,
+      "type": "model/gltf-binary",
+      "bytes": 573548,
+      "sha256": "5bd0e7626f020e6c73917d8f42ca874dd0fc458f03db08ef60069cf267560704",
+      "identical": true
+    }
+  ],
+  "url": "https://d00da288.live-world-engine.pages.dev/preview/master-002/valley-170.html?view=forest-village&metrics=1&v=171",
+  "startup": {
+    "status": "ready",
+    "notice": "Открываем долину…",
+    "canvas": [
+      585,
+      1266
+    ],
+    "aa": true,
+    "gl": 0,
+    "build": "v0.17.1-dev · 171"
+  },
+  "shift": {
+    "time": 26313,
+    "calls": 41,
+    "triangles": 90637,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.18116811419078,
+      17.376467364212328,
+      -47.735793790717324
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 24,
+    "outerFar": 119,
+    "outerTrees": 143,
+    "north": {
+      "lod": "mid",
+      "active": 16,
+      "walk": 0,
+      "work": 16,
+      "idle": 0,
+      "play": 0,
+      "indoor": 0,
+      "region": 1
+    },
+    "dayFraction": 0.3319666666666667,
+    "neighborHouses": 10,
+    "neighborResidents": 16,
+    "neighborWorking": 16,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 9.959,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 1,
+    "geometries": 45,
+    "textures": 6,
+    "programs": 21,
+    "residents": 8,
+    "houses": 2,
+    "farms": 1,
+    "frame": 123,
+    "off": 0,
+    "perf": {
+      "frames": 50,
+      "fps": 13.16,
+      "p90_ms": 92,
+      "calls": [
+        41,
+        41
+      ],
+      "offscreen_draws": [],
+      "triangles": [
+        90613,
+        90709
+      ]
+    },
+    "gl": 0
+  },
+  "paused": {
+    "time": 55742,
+    "calls": 42,
+    "triangles": 91781,
+    "season": 0,
+    "mix": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "ratio": 1.5,
+    "camera": [
+      45.253343879090615,
+      17.376467364212328,
+      -47.76891002061759
+    ],
+    "target": [
+      38.68,
+      4.699999999999999,
+      -62
+    ],
+    "cameraRadius": 20.160000000000004,
+    "cameraMode": "touch",
+    "outerNear": 32,
+    "outerFar": 119,
+    "outerTrees": 151,
+    "north": {
+      "lod": "mid",
+      "active": 16,
+      "walk": 0,
+      "work": 16,
+      "idle": 0,
+      "play": 0,
+      "indoor": 0,
+      "region": 1
+    },
+    "dayFraction": 0.29956666666666665,
+    "neighborHouses": 10,
+    "neighborResidents": 16,
+    "neighborWorking": 16,
+    "neighborWalking": 0,
+    "neighborPlaying": 0,
+    "neighborSocial": 0,
+    "neighborIndoors": 0,
+    "caravansActive": 0,
+    "caravansVisible": 0,
+    "reflection": false,
+    "reflectDraws": 0,
+    "landmark": "Северный лес · поселение",
+    "simulationTime": 38.987,
+    "snow": 0,
+    "ice": 0,
+    "quality": "Clear / Eco",
+    "fps": null,
+    "p90": null,
+    "day": 2,
+    "geometries": 46,
+    "textures": 6,
+    "programs": 24,
+    "residents": 8,
+    "houses": 3,
+    "farms": 1,
+    "frame": 543,
+    "off": 0
+  },
+  "redirect": "/preview/master-002/valley-170?view=forest-village&metrics=1&v=171"
+}
