@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+import {dayLight as f} from '../preview/master-002/foundation/cinematic-201.js';
+let prev=f(0),n=0;for(let i=0;i<=14400;i++){const q=f(i/14400);for(const k of ['daylight','twilight','night','sun','ambient','window'])assert(Number.isFinite(q[k])&&q[k]>=0&&q[k]<=1);assert(Math.abs(q.daylight+q.night-1)<1e-10);assert(Math.abs(q.sun-prev.sun)<.002);prev=q;n++}assert.equal(f(.25).hour,12);assert.equal(f(.75).hour,0);assert.equal(f(0,'day').daylight,1);assert.equal(f(0,'night').daylight,0);assert(f(0,'evening').twilight>.8);console.log(n+' daily light samples passed');
