@@ -1,0 +1,32 @@
+name: MASTER-014 A2b full-world browser smoke
+on:
+  push:
+    branches: [master-014-world-reintegration]
+    paths:
+      - 'preview/master-002/hearth-255.html'
+      - 'preview/master-002/golden/*255.js'
+      - 'tools/014/preview255.cjs'
+      - '.github/workflows/preview255.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser driver
+        run: npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+      - name: Syntax checks and local browser smoke
+        run: |
+          for f in preview/master-002/golden/*255.js; do node --experimental-default-type=module --check "$f"; done
+          python3 -m http.server 8765 > "$RUNNER_TEMP/server.log" 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/preview/master-002/hearth-255.html >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tools/014/preview255.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-terrain-255
+          path: shots
+          if-no-files-found: warn
