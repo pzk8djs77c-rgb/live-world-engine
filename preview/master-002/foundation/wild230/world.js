@@ -1,0 +1,76 @@
+import * as T from '../vendor/three.module.min.js';
+import {surface} from '../wilds.js';
+import {spurs,clear} from '../routes230.js';
+import {edges,routeFor,pointAt} from '../roads230.js';
+import {palette} from './art.js';
+const {sin,cos,hypot,PI}=Math;
+export const views=[];
+function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
+view('Старый тракт','road',18,-55,11,-.6);
+view('Южный мост','crossing',16,46,15,1.1);
+function lanes(scene){
+ const pts=[],col=[],idx=[],color=new T.Color();
+ function strip(path,width){
+  for(let i=1;i<path.length;i++){
+   const p=path[i-1],q=path[i],[x,z]=p,dx=q[0]-x,dz=q[1]-z,len=hypot(dx,dz),steps=Math.ceil(len/.52);
+   if(!steps||p.length===3&&q.length===3)continue;
+   for(let j=0;j<=steps;j++){
+    const u=j/steps;
+    for(const k of [-1,-.68,0,.68,1]){
+     const a=x+dx*u+k*width*dz/len,b=z+dz*u-k*width*dx/len;
+     pts.push(a,surface(a,b)+.047,b);color.set(Math.abs(k)===1?0x997644:k?0xc99a62:0xd9b478).multiplyScalar(.91+.08*sin(a*3+b));
+     col.push(color.r,color.g,color.b);const n=pts.length/3-1;
+     if(j&&k!==-1)idx.push(n-6,n-5,n,n-6,n,n-1)
+    }
+   }
+  }
+ }
+ for(const [a,b,path] of edges)strip(path,.86);
+ for(const path of spurs.slice(0,-1))strip(path,.46);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.layers.set(1);scene.add(m);return m
+}
+export function frontier(scene,root){
+ const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
+ const logs=edges[0][2],marks=[[17,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
+ const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
+ // setup
+ return (s,season,camera,lighting)=>{
+  const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
+  const near=(x,z,r=32)=>hypot(x-camera.position.x,z-camera.position.z)<r;
+  const state={danger,storm,night,trips:0};art.begin();
+  road.material.color.set(0xffffff).lerp(new T.Color(0xc8dbff),season.snow*.55);
+  for(let i=1;i<logs.length;i++){
+   const [x,z,y]=logs[i],p=logs[i-1];if(y===undefined||!near(x,z,54))continue;
+   base(x,z,Math.atan2(x-p[0],z-p[1]),y);
+   box(0,-.055,0,2.13,.14,.42,i%2?0xa06539:0x9c5e33);
+   for(const a of [-1,1]){
+    box(a,.59,0,.079,.084,.44,0x71442b);
+    if(i%4===0)post(a,-.42,0,.099,2.31,.099,0x583620)
+   }
+  }
+  for(const [x,z] of marks)if(near(x,z)){
+   base(x+1.23,z);post(0,.84,0,.071,1.8,.07,0x69391f);
+   for(let i=0;i<2;i++){box(0,1.53-i*.34,0,.91,.233,.119,i?0x247070:0x984128,0,i-.42);box(i?-.41:.41,1.53-i*.34,.02,.17,.17,.136,0xecc37c,0,i-.42,.78)}
+   lit(0,1.89,0,.084,.141,.084,0xffcb72)
+  }
+  for(const [x,z] of [[18,-52.7],[23,-31],[-26,31]])if(near(x,z)){
+   base(x,z);for(const j of [-1,1])box(j*.57,.66,0,.09,1.91,2.52,0xa65730,0,0,j*.663);
+   box(0,1.42,0,.111,.11,2.85,0x67391b);base(x+1.67,z);
+   for(let i=0;i<9;i++)orb(.4*sin(i*.7),.092,.4*cos(i*.7),.154,.12,.155,0x655052);
+   fire(t,1.4);if(x===18){light.position.set(x+1.67,surface(x+1.67,z)+.64,z);light.intensity=night?2:.4}
+  }
+  light.visible=near(18,-52,30);
+  for(let i=0;i<6;i++){
+   const [a,b]=[[0,1],[1,3],[2,0],[3,2],[1,0],[2,3]][i],r=routeFor(a,b,danger);
+   const u=(s.dayFraction+.17*i)%1,h=storm?.24:.08;
+   const stop=u>=.48&&u<.48+h,f=u<.48?u:stop?.48:.48+.52*(u-.48-h)/(.52-h);
+   const p=pointAt(r,f*r.length);if(!near(p.x,p.z))continue;
+   base(p.x,p.z,p.yaw,p.y+season.snow*.12);human(i%2?0x297979:0x923927,t,!stop);
+   if(night)lit(.24,.83,.21,.057,.105,.054,0xffba39);
+   state.trips++
+  }
+  // update
+  state.parts=art.end();return state
+ }
+}
