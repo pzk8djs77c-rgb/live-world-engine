@@ -41,8 +41,8 @@ export function creature(A,b,t,snow){
  }
 }
 export function habitat(){
- const animals=[],add=(k,x,z,n)=>{for(let i=0;i<n;i++)animals.push({k,id:animals.length,x:x+i*.81,z:z+i%2*1.17,hx:x,hz:z,yaw:i+1,mode:'roam',until:0,hunger:.21+i*.23})};
- add(0,24,-49,3);add(1,59,-51,2);add(2,23,-34,2);add(3,22,-50,3);add(4,26,-48,1);
+ const animals=[],add=(k,x,z,n)=>{for(let i=0;i<n;i++)animals.push({k,id:animals.length-1,x:x+i*.81,z:z+i%2*1.17,hx:x,hz:z,yaw:i+1,mode:'roam',until:0,hunger:.21+i*.23})};
+ add(8,55,-52,1);add(0,24,-49,3);add(1,59,-51,2);add(2,23,-34,2);add(3,22,-50,3);add(4,26,-48,1);
  add(5,19,-54,2);add(6,21,-61,1);add(7,66,-35,5);add(0,55,-49,2);add(3,-23,32,2);add(4,-26,34,1);
  let last,seed=1723;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  return (A,time,season,state,near,people)=>{
@@ -52,6 +52,7 @@ export function habitat(){
    last+=.05;
    for(const b of animals){
     const {x,z,k,hx,hz}=b,active=(k===1||k===4||k>=6)===night;
+    if(k===8&&!night){b.mode='sleep';b.x=55;b.z=-53.45;b.until=0;continue}
     const dist=a=>hypot(a.x-x,a.z-z);
     const danger=people.find(p=>dist(p)<(k===1?1.8:3.1))||animals.find(p=>(p.k===8||p.k===1&&k!==1||p.k===4&&k===3)&&p!==b&&p.mode!=='sleep'&&dist(p)<4.2);
     const prey=active&&b.hunger>.37&&animals.find(p=>(k===1&&p.k===0||k===4&&p.k===3||k===6&&p.k===3||k===8&&p.k<3)&&dist(p)<8);
@@ -75,7 +76,7 @@ export function habitat(){
     if(shore(u,v)>.65&&hypot(u-hx,v-hz)<10){b.x=u;b.z=v}else b.until=0
    }
   }
-  for(const b of animals)if(near(b.x,b.z,23))creature(A,b,time,snow);
+  for(const b of animals)if((b.k!==8||night)&&near(b.x,b.z,23))creature(A,b,time,snow);
   state.fauna=animals.reduce((acc,b)=>(acc[b.mode]=(acc[b.mode]||0)+1,acc),{});
   return animals
  }

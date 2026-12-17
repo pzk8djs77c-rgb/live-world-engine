@@ -523,3 +523,8 @@ New witch view, garden, cauldron, cat. North planner schedules one adult courier
 ### MASTER-011 · 232 Forest food and predator behaviour · 2026-12-17
 
 24 animals, eight species. Local food, rest, pursuit, escape, storm, daily and snow response in 50 ms simulation steps. Rendering limited to 23 units. First browser captures confirmed the crossing and exposed obstructed views. Widened sight lines.
+
+
+### MASTER-011 · 233 Ravine and night hunter · 2026-12-17
+
+Night-only werewolf emerges near cave, tracks prey, scatters wolves and deer. Start at midnight with start=night.

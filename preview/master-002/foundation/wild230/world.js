@@ -6,12 +6,14 @@ import {palette} from './art.js';
 const {sin,cos,hypot,PI}=Math;
 import {hearth} from './lodge.js';
 import {habitat} from './fauna.js';
+import {ravine} from './den.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18,-55,11,-.6);
 view('Южный мост','crossing',16,46,15,1.1);
 view('Дом ведьмы','witch',19.18,-60,13,.05,.22);
 view('Оленья поляна','glade',24,-49,10,.1,.24);
+view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -78,6 +80,7 @@ export function frontier(scene,root){
   state.visit=!storm&&s.day%2===1?(t-17)/3:-1;
   if(near(20,-62))hearth(art,20,-62,t,night,state);
   const animals=simulate(art,s.day*60+t,season,state,near,people);
+  if(near(55,-55))ravine(art,t);
   // update
   state.parts=art.end();return state
  }
