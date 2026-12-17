@@ -1,3 +1,4 @@
+import {slate} from './slate.js';
 import * as T from '../vendor/three.module.min.js';
 import {surface} from '../wilds242.js';
 import {spurs,clear} from '../routes230.js';
@@ -44,17 +45,17 @@ function lanes(scene){
  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.layers.set(1);scene.add(m);return m
 }
 export function frontier(scene,root){
- const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
+ const roof=slate(scene),art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
  const lights=[[55,-51],[66,-34],[16,-67],[21.67,-53.7],[24.67,-31],[-27.58,30.6]];
  const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32],[69,14],[89,-3]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
  const deckPoints=logs.slice(1).filter(p=>p.length>2);
  const mist=banks(scene),simulate=habitat(),react=encounters(root);
  // setup
- return (s,season,camera,lighting,exchange)=>{
+ return (s,season,camera,lighting,exchange,target=camera.position)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
   const near=(x,z,r=32)=>hypot(x-camera.position.x,z-camera.position.z)<r;
-  const people=[],state={danger,storm,night,trips:0};
+  roof(t,lighting.night,near(16,-70),season.snow);const people=[],state={danger,storm,night,trips:0};
   road.material.color.set(0xffffff).lerp(new T.Color(0xc8dbff),season.snow*.55);
   const campSites=[[20,-53.7],[23,-31],[-29.25,30.6]];
   // A visibility mask, not a timer: identical masks keep the static prefix
@@ -124,10 +125,10 @@ export function frontier(scene,root){
   react(art,s,state,near,people,animals);
   if(near(66,-38,37))estate(art,t,s.day,state,'dynamic');
   if(night){
-   const dist=([x,z])=>(x-camera.position.x)**2+(z-camera.position.z)**2;
+   const dist=([x,z])=>(x-target.x)**2+(z-target.z)**2;
    const [x,z]=lights.reduce((a,b)=>dist(a)<dist(b)?a:b);
    light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
-   light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=10+.43*sin(t*9)
+   light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=x===16?19:10+.43*sin(t*9)
    mist(x,surface(x,z),z,t,light.visible)
   }else {light.visible=false;mist(0,0,0,t,false)}
   if(near(23,-34)&&night){base(23,-34);

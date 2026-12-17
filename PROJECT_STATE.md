@@ -598,3 +598,8 @@ Forked 7a411a7 on master-012-premium. Moved existing cabin to (16,-70), clear of
 ### MASTER-012.2 · 242 Layered woodland and painted trail · 2026-12-17
 
 WebKitGTK captures confirmed shaded winding path, understory and a forest frame in daylight. Seasonal ground tint, mipmapping, vertex wind, canopy clearance, baked contact shadows. Night capture exposed insufficient fill light and the model needs a new roof. No change to other settlements.
+
+
+### MASTER-012.2 · 242 Shingled roof, carved facade and lantern lighting · 2026-12-17
+
+WebKit daylight and night checks on the cabin at the new location. Tile strips and trim are original 3D geometry. Point-light origin selected by target, additive lamp halos, firefly motes. No texture or audio extraction from the reference.

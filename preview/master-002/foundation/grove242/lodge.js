@@ -5,29 +5,65 @@ export function hearth(A,x,z,t,night,state,mode='all'){
  const fixed=mode!=='dynamic',moving=mode!=='static';
  if(fixed){
  base(x,z);
- const timber=0x613632,plum=0x423052;
- post(0,.27,0,2.1,1.35,1.76,0x776157);
- box(0,1.43,0,3.54,2.5,2.58,0xc88456);
+ const timber=0x663e32,trim=0x9e5e37;
+ box(0,1.23,0,3.64,2.62,2.81,0xd18c52);
+ for(let j=0;j<3;j++)for(let i=0;i<9;i++)
+  box((i-4)*.423,.04+j*.164,1.402,.39,.151,.22,(i+j)%3===0?0x896a59:0x9a8270,0,.03*sin(i),.05*cos(i));
  for(const side of [-1,1]){
-  box(side*1.65,1.4,1.31,.19,2.65,.18,timber);
-  box(side*1.02,1.47,1.33,.75,1,.12,timber);
-  for(const a of [-1,1])for(const b of [-1,1])lit(side*1.02+.153*a,1.47+.21*b,1.406,.138,.185,.032,0xffbc46);
-  box(side*1.02,.918,1.41,.84,.14,.33,timber);
-  for(let i=0;i<5;i++)orb(side*1.02-.29+.15*i,1.066,1.57,.108,.118,.121,i%2?0x924699:0x688738)
+  for(const sign of [-1,1]){
+   box(side*1.76,1.27,sign*1.36,.196,2.8,.24,timber);
+   box(side*1.82,1.28,sign*.77,.18,2.57,.156,timber,sign*.46);
+  }
+  for(const X of [.51,1.62])box(side*X,1.25,1.474,.084,2.43,.17,timber);
+  for(let i=0;i<4;i++)box(side*1.17,.92+.242*i,1.455,1.03,.185,.092,0xc17b4b);
+  const x=side*1.071;
+  box(x,1.442,1.535,.88,1.18,.142,timber);
+  orb(x,1.9,1.54,.431,.355,.078,timber);
+  lit(x,1.889,1.611,.336,.262,.042,0xffb544);
+  for(const j of [-1,1])for(const k of [-1,1])
+   lit(x+.176*j,1.49+.18*k,1.61,.156,.168,.044,k>0?0xffdb69:0xffab37);
+  box(x,1.615,1.64,.055,.99,.063,timber);
+  for(const a of [1.49,1.83])box(x,a,1.64,.77,.056,.076,timber);
+  box(x,.963,1.63,.98,.256,.32,trim);
+  for(const z of [.887,1.04])box(x,z,1.8,1.02,.051,.035,timber);
+  for(let i=0;i<9;i++){
+   const X=x-.416+.104*i;
+   orb(X,1.143,1.77,.094,.084,.108,0x5d9347);
+   orb(X,1.18+.055*cos(i*4),1.819,.064,.076,.067,i%2?0xf58a71:0xffdf8c)
+  }
+  for(let i=0;i<14;i++){
+   const X=1.727*side+.092*sin(i*3),Y=2.45-i*.104;
+   orb(X,Y,1.52,.092,.14,.08,i%2?0x6a9948:0x497e43,.13,0,.8*sin(i*3))
+  }
  }
- for(let i=0;i<5;i++)box(.144*i-.29,1,1.342,.133,1.64,.144,0x34615c);
- orb(.224,1.02,1.439,.069,.069,.052,0xf5b648);
- for(let i=0;i<3;i++){
-  const r=2.84-.68*i;
-  cone(-.118*i*i,3.26+i*.77,0,r,2.13,r*.79,[plum,0x564164,0x663760][i],0,.31,.05*i);
-  post(-.118*i*i,2.23+i*.77,0,r,.134,r*.79,timber,0,.31)
+ box(0,1.1,1.48,1.01,2.16,.19,timber);
+ for(let i=0;i<7;i++)box(.124*i-.372,1.03,1.59,.117,1.82,.094,i%2?0x36655a:0x3e7667);
+ for(const h of [.31,1.49])box(0,h,1.644,.9,.084,.053,0x604432);
+ orb(.28,.99,1.695,.072,.076,.062,0xf2bc68);
+ for(let j=0;j<3;j++)post(0,2.39+j*.078,0,2.56+.112*j,.109,2.04+.09*j,j===1?trim:timber);
+ for(let i=0;i<26;i++){
+  const a=i*PI/13;
+  box(2.42*sin(a),2.388,1.92*cos(a),.093,.167,.43,timber,0,a);
  }
- cone(-.76,5.63,0,.52,1.36,.47,plum,0,0,.45);
- lit(-1.07,6.212,0,.121,.137,.126,0xffbf55);
- box(1.37,3.71,-.32,.48,2.05,.48,0x79433a);
-
+ for(let i=0;i<10;i++)box(1.37,2.78+i*.228,-.32,.514,.221,.47,i%2?0x8e5140:0xa5664d);
+ box(1.37,4.96,-.32,.65,.16,.63,0x513539);
+ post(-1.102,6.17,0,.057,.48,.052,0xe3aa52);
+ orb(-1.1,6.48,0,.128,.145,.131,0xffce68);
+ for(const [dx,dz] of [[-3.13,4.52],[2.43,4.4],[0,1.99]]){
+  const h=dx?1.52:2.06;
+  base(x+dx,z+dz);
+  if(dx){
+   post(.237,.96,0,.052,2,.054,timber);
+   box(.14,1.939,0,.54,.065,.074,timber);
+  }
+  post(0,h+.278,0,.026,.29,.028,timber);
+  lit(0,h,0,.122,.17,.121,0xffcd6a);
+  for(const j of [-1,1])post(0,h+.153*j,0,.16,.066,.16,0x492f2b);
+  cone(0,h+.231,0,.176,.129,.176,0x3d5a5a)
+ }
+ base(x,z);
  for(let i=0;i<7;i++){
-  const a=i*.45-1.35,b=2.31+.13*cos(i*2);
+  const a=i*.45-1.35,b=2.396+.11*cos(i*2);
   post(a,b,1.66,.012,.43,.013,0x43241c);box(a,b-.23,1.66,.103,.103,.046,i%2?0xd39b32:0x299e8b,0,0,.785)
  }
  for(let i=0;i<4;i++)box(0,.24-i*.086,1.58+i*.21,1.19,.14,.25,timber);
@@ -45,7 +81,7 @@ export function hearth(A,x,z,t,night,state,mode='all'){
  }
  if(moving){
  base(x,z);
- for(let i=0;i<5;i++){const u=(t*.38+i/5)%1,r=.082+.145*sin(u*PI);orb(1.38+u*.71,4.76+u*1.53,-.32,r,r,r,0x998592)}
+ for(let i=0;i<5;i++){const u=(t*.38+i/5)%1,r=.035+.076*sin(u*PI);orb(1.38+u*.71,5.02+u*1.53,-.32,r,r,r,0xc6bbae)}
  const hand=arrived?Math.min(1,u*5,(1-u)*5):0;
  base(x+.56-3.11*a-.67*hand,z+2.55+.28*a+.43*hand,arrived?-.72:walk&&f>9?1.54:a>.95?-.91:a>.12?-1.57:-.45);
  human(0x532c68,t,walk&&!arrived,1,arrived?'trade':'mix');
