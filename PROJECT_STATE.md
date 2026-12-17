@@ -764,3 +764,8 @@ Build 254 fails qualitative owner review despite its narrow contact gate: identi
 ### MASTER-014 · Owner-approved integrated world direction · 2026-12-18
 
 Owner explicitly approves bringing the entire legacy world up to the artistic level of the new northern slice, with village life recovery, moon/stars and graveyard/undead at night. [MASTER_014_WORLD_REINTEGRATION.md](MASTER_014_WORLD_REINTEGRATION.md) is the authoritative next task, incorporating MASTER_013F requirements in a single integrated implementation. Isolated branch master-014-world-reintegration from master-013e-contact; 249/250/254 retained, no main merge. Source baselines verified by branch-head lookup. Specification only, no runtime changes, no new deployment or Work execution yet. Next Work implementation stage A: inventory and map the original world against the new renderer; checkpoint before larger changes.
+
+
+### MASTER-014 · A0 · Inventory and reversible geographic mapping · 2026-12-18
+
+[Inventory](tools/014/MIGRATION.md) · [Numeric check](evidence/master-014/map.json). 54804 round trips across the world bounds and 24 safe/normal directed routes. Not yet rendered. Next substitute continuous terrain and bind architecture. Branch only, $0, physical iPhone untested.
