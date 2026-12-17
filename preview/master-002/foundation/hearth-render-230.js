@@ -10,7 +10,7 @@ import {observer} from './valley170/observer.js';
 import {sites} from './world-art-001a-villages.js';
 import {createPilot,reservePlot} from './wild230/districts.js';
 import {solveCamera} from './life212/collision.js';
-import {celestialSky} from './life211/celestial.js';
+import {celestialSky} from './wild230/sky.js';
 import {forestBreeze} from './life202/nature.js';
 import {dayLight,cinematicLight,solarShadow} from './cinematic-210.js';
 import {createCaravans,regionNames as caravanNames} from './roads230.js';
@@ -313,6 +313,9 @@ export async function startValley(read,live=false){
     const colliders=r<26&&villages?villages.obstacles(s.regional,s,desired.x,desired.z):[];
     let collision=colliders.length?solveCamera(eye.toArray(),desired.toArray(),colliders,collisionFloor):null;
     if(collision)eye.fromArray(collision.eye);
+    if(config.key==='stars'&&!navigation.state.manual){
+     eye.y=9.6;desired.y=11.2;
+    }
     inputPose={radius:r,fov:camera.fov,height:h,angle,pitch};
     const blend=first||reduced||snapView?1:1-Math.exp(-dt*(observed?8:navigation.active?22:navigation.state.manual?11:3.6));
     snapView=false;

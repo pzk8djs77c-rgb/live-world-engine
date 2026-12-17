@@ -538,3 +538,8 @@ Estate, cemetery, nocturnal keeper with grave vigil and visits toward Stone, bat
 ### MASTER-011 · 235 Travellers, patrols and alerts · 2026-12-17
 
 Session events with cooldown and route decisions fixed at departure. Hunters, guards, missing traveller search, rest stops, wolf pursuit, ruins, wisps. Existing regional trade remains authoritative. No new third-party content.
+
+
+### MASTER-011 · 236 Moon over the northern road · 2026-12-17
+
+Camera-relative sky rays on the existing horizon, increased disc and star size, drifting low mist. Added stars preset. Visual confirmation pending.

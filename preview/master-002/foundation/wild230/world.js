@@ -9,6 +9,7 @@ import {habitat} from './fauna.js';
 import {ravine} from './den.js';
 import {estate} from './estate.js';
 import {encounters} from './encounters.js';
+import {banks} from './sky.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18.4,-53,12,1.35,.37);
@@ -18,6 +19,7 @@ view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,17,.03,.19);
 view('Руины святилища','ruins',22.4,-32,11,.2,.3);
+view('Лунная ночь','stars',19,-60,18,0,.17);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -44,7 +46,7 @@ export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
  const logs=edges[0][2],marks=[[17,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
- const simulate=habitat(),react=encounters(root);
+ const mist=banks(scene),simulate=habitat(),react=encounters(root);
  // setup
  return (s,season,camera,lighting)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
@@ -84,7 +86,8 @@ export function frontier(scene,root){
    const [x,z]=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]].sort(([x,z],[a,b])=>camera.position.distanceToSquared(new T.Vector3(x,3,z))-camera.position.distanceToSquared(new T.Vector3(a,3,b)))[0];
    light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
    light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=10+.43*sin(t*9)
-  }else light.visible=false;
+   mist(x,surface(x,z),z,t,light.visible)
+  }else {light.visible=false;mist(0,0,0,t,false)}
   if(near(23,-34)){
    for(let i=0;i<7;i++){
     const x=23+3.1*cos(PI*i/6),z=-33-3.1*sin(PI*i/6),h=1.6+.83*cos(i*3);
