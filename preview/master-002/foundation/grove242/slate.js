@@ -34,12 +34,27 @@ export function slate(scene){
   const s=new T.Sprite(new T.SpriteMaterial({map,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
   s.position.set(16+x,surface(16+x,-70+z)+h,-70+z);s.scale.setScalar(r);s.layers.set(1);scene.add(s);glows.push(s);
  }
+ // A single, depth-tested wisp with overlapping lobes, dispersed by the prevailing wind.
+ const plume=new T.BufferGeometry(),puffs=new Float32Array(11*3);
+ plume.setAttribute('position',new T.BufferAttribute(puffs,3));
+ const smoke=new T.Points(plume,new T.PointsMaterial({map,color:0xfff4db,size:1.04,transparent:true,opacity:.32,depthWrite:false}));
+ smoke.layers.set(1);smoke.frustumCulled=false;scene.add(smoke);
  const dust=new T.BufferGeometry(),dots=new Float32Array(81);
  dust.setAttribute('position',new T.BufferAttribute(dots,3));
  const flies=new T.Points(dust,new T.PointsMaterial({map,color:0xffe979,size:.24,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));
  flies.layers.set(1);flies.frustumCulled=false;scene.add(flies);
  return (time,night,near,winter)=>{
-  m.visible=near;
+  smoke.visible=m.visible=near;
+  if(near){
+   for(let j=0;j<11;j++){
+    const u=(time*.286+j/11)%1;
+    puffs[j*3]=17.37+u*(.59+.24*sin(time*1.85-u*6))+.41*u*u;
+    puffs[j*3+1]=y+5.04+1.12*u+.94*u*u;
+    puffs[j*3+2]=-70.32+.18*u*cos(time-u*5)
+   }
+   plume.attributes.position.needsUpdate=true;
+   smoke.material.opacity=.32-.18*night
+  }
   m.material.color.setRGB(1+.48*night+1.2*winter,1+.48*night+.82*winter,1+.54*night+.69*winter);
   for(const s of glows){s.visible=near;s.material.opacity=.13+.63*night+.04*sin(time*6+s.position.x)}
   flies.visible=near&&night>.07&&winter<.6;

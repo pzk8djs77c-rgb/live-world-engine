@@ -41,6 +41,8 @@ function lanes(scene){
  }
  for(const [a,b,path] of edges)strip(path,.86);
  for(const path of spurs.slice(1,-1))strip(path,.46);
+ // Continue the painted path across the edge of the clearing to the north road.
+ strip([[23,-64.75],[24,-64.5],[26.4,-64.5],[28,-61.2],[30,-60]],.52);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.layers.set(1);scene.add(m);return m
 }
@@ -58,6 +60,7 @@ export function frontier(scene,root){
   const cropped=camera.userData.grove;
   if(cropped)clip.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   const near=(x,z,r=32)=>{
+   if(x===16&&z===-70&&hypot(target.x-16,target.z+68)<14)return true;
    if(hypot(x-camera.position.x,z-camera.position.z)>=r)return false;
    if(!cropped||x===16&&z===-70)return true;
    sphere.center.set(x,3,z);sphere.radius=r===23?3.1:5;

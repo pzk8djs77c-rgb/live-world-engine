@@ -3,6 +3,7 @@ import {river} from '../land.js';
 export function soundscape(root){
  const ui=document.createElement('div'),style=document.createElement('style');
  style.textContent=`
+ #valley .live-panel:not([open]) summary:after{content:" +"}
  #valley .mix{position:absolute;z-index:4;bottom:calc(max(23px,env(safe-area-inset-bottom)) + 58px);right:max(15px,env(safe-area-inset-right));color:#fff8df}
  #valley .mix button{background:#152e2bd9;display:flex;align-items:center;justify-content:center;min-height:44px;width:44px;padding:0;float:right}
  #valley .mix section{position:absolute;right:0;bottom:50px;padding:14px 18px;background:#102625f5;border:1px solid #ffe7b844;border-radius:20px;box-shadow:0 6px 22px #1724273b;width:min(61vw,230px)}

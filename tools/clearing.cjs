@@ -2,14 +2,20 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/s
 const base='https://master-012-premium.live-world-engine.pages.dev/';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const path='preview/master-002/foundation/hearth-render-242.js';
+ const path='preview/master-002/foundation/grove242/lodge.js';
  for(let i=0;i<30;i++){
   const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA);
   if(r.ok&&await r.text()===fs.readFileSync(path,'utf8'))break;
   if(i===29)throw Error('Pages did not return this renderer');
   await pause(3500)
  }
- console.log('MATCH deployed renderer');
+ console.log('MATCH deployed lodge');
+ for(const name of ['forest','world','sound','slate','camera']){
+  const path='preview/master-002/foundation/grove242/'+name+'.js';
+  const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA);
+  assert.equal(await r.text()===fs.readFileSync(path,'utf8'),true,name)
+ }
+ console.log('MATCH forest, world, sound, slate and camera');
  const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -21,6 +27,8 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    const connect=AudioNode.prototype.connect;
    AudioNode.prototype.connect=function(dest,...args){
     if(dest instanceof AudioDestinationNode){
+     window.capture=this.context.createMediaStreamDestination();
+     connect.call(this,capture);
      window.meter=this.context.createAnalyser();
      connect.call(this,meter);meter.fftSize=2048
     }
@@ -47,6 +55,13 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   const silent=await page.evaluate(()=>readLevel());console.log('MUTE',silent);assert(silent<.001);
   await page.locator('.mix section button').tap();await page.waitForFunction(()=>readLevel()>.001);
   await page.touchscreen.tap(137,375);
+  await page.evaluate(()=>{
+   const r=new MediaRecorder(capture.stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:64000});
+   window.sample=new Promise(ok=>r.ondataavailable=async e=>{
+    const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(e.data)
+   });
+   r.start();setTimeout(()=>r.stop(),10800)
+  });
   const cdp=await page.context().newCDPSession(page);
   const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   const zoom=await page.evaluate(()=>rows.at(-1).cameraRadius);
@@ -55,8 +70,20 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   await touch('touchEnd',[]);await page.waitForTimeout(950);
   const close=await page.evaluate(()=>rows.at(-1).cameraRadius);
   console.log('PINCH',zoom,close);assert(close<zoom*.88);await shot('close');
+  const sample=await page.evaluate(()=>sample);
+  fs.writeFileSync('shots/forest.webm', Buffer.from(sample,'base64'));
+  console.log('AUDIO bytes',Buffer.from(sample,'base64').length);
+  for(const chunk of sample.match(/.{1,4096}/g))console.log('IMG_sound '+chunk);
   await page.goto(url.replace('start=trade','start=night'));await page.waitForFunction(()=>rows.length>=3);
   await shot('night');
-  console.log('NIGHT',await page.evaluate(()=>rows.at(-1).lighting.phase));
+  const phase=await page.evaluate(()=>rows.at(-1).lighting.phase);
+  console.log('NIGHT',phase);assert.equal(phase,'night');
+  const day=await page.evaluate(()=>rows.at(-1).day);
+  await page.locator('.live-panel summary').tap();
+  for(let n=1;n<=3;n++){
+   await page.locator('.live-step').tap();
+   await page.waitForFunction(d=>rows.at(-1).day>=d,day+n)
+  }
+  console.log('MATCH calendar',day,await page.evaluate(()=>rows.at(-1).day));
  }finally{await browser.close()}
 })()

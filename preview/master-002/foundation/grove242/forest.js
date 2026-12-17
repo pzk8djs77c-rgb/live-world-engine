@@ -28,11 +28,13 @@ export function forest(scene,ground){
    vColor.rgb=mix(vColor.rgb,vColor.rgb*vec3(1.69,.75,.66),green*autumn);
    vColor.rgb=mix(vColor.rgb,vec3(.69,.82,.92)*(.62+vColor.g),snow*green);
    vColor.rgb*=mix(vec3(1.),vec3(.16,.27,.39),dark);
+   if(stem.w>0.){
    vec2 axis=cameraPosition.xz-focus.xz;
    float along=clamp(dot(stem.xz-focus.xz,axis)/max(.01,dot(axis,axis)),0.,1.);
    vec3 hit=mix(focus,cameraPosition,along);
    float cover=(1.-smoothstep(1.15,3.8,length(stem.xz-hit.xz)))*smoothstep(.0,.32,along)*(1.-smoothstep(stem.w-.4,stem.w+1.6,hit.y));
    transformed=mix(transformed,stem.xyz-vec3(0.,.26,0.),cover*.999);
+   }
   `)
  };
  let pos=[],rgb=[],meta=[],paint=[],idx=[],anchor=[0,-50,0,-40];
@@ -56,6 +58,9 @@ export function forest(scene,ground){
     if(j){const f=i===n-1?b-n+1:b+1;idx.push(b-n,b,f,f,f-n,b-n)}
    }
   }
+  // Close crowns and stone caps for top-down and reverse orbits.
+  const top=pos.length/3-n;
+  for(let i=2;i<n;i++)idx.push(top,top+i-1,top+i)
  }
  function leaf(x,y,z,a,r,h,width,c,wind=.03,g=1){
   const u=cos(a),v=sin(a),dx=u*r,dz=v*r;
@@ -116,15 +121,30 @@ export function forest(scene,ground){
   const stone=rand()<.26;
   rings(x,y,z,7,[[-.17,.77*r,.46],[.23*r,r,.79],[.68*r,.79*r,.97],[r,.14*r,1.21]],stone?0x799088:pick([0x39815a,0x548f4e,0x427b52]),stone?.12:1,.009,.21);
   if(stone)rings(x-.07,y+.61*r,z,7,[[0,r*.73,.76],[.33*r,r*.55,1],[.42*r,.05,1.19]],0x81a948);
-  else for(let j=0;j<9;j++)leaf(x,y+.51*r,z,a+j*.69,r*.95,r*(.58+.46*rand()),r*.19,0x78a945)
+  else for(let j=0;j<9;j++){
+   const angle=a+j*2.4,u=cos(angle),v=sin(angle),rise=rand(),distance=r*(.25+.49*rise);
+   const cx=x+distance*u,cy=y+r*(.8+.26*sin(j*4+a)-.18*rise),cz=z+distance*v;
+   // Rounded clusters follow the bush volume, with folded leaves on the sun side.
+   const tint=[0x679f4f,0x598f48,0x779f47,0x699e43][j%4];
+   for(let k=0;k<4;k++){
+    const b=angle+k*1.57,l=r*(.25+.11*cos(j+k)),dx=cos(b)*l,dz=sin(b)*l;
+    const i=vert(cx,cy-.16*r,cz,tint,.39,.005);
+    for(const [f,w,h] of [[.45,.42,.25],[.45,-.42,.25],[.86,.31,.32],[.86,-.31,.32],[1,0,.33]])
+     vert(cx+dx*f-dz*w,cy+(h-.14)*r,cz+dz*f+dx*w,tint,(.58+.71*f+.21*w)*(.85+.24*cos(j)),.008+.032*f)
+    idx.push(i,i+1,i+2,i+1,i+2,i+3,i+3,i+2,i+4,i+3,i+4,i+5)
+   }
+  }
  }
  finish(39);
  for(let i=0;i<1810;i++){
   const x=9+rand()*14,z=-74.8+rand()*14,d=hypot(x-15.5,z+68),e=edge(x,z);
   if(e<.02||d>9.6||d<1.6||x<14&&x>11.5&&z> -69&&z< -66||d<3.6&&rand()<.37)continue;
   const y=surface(x,z)-.028,scale=min(1,e+.31)*(.49+.51*rand())*(d<4?.41:.87),h=scale*(.18+.31*rand());
-  const c=pick([0x92be55,0x729f41,0x97be58,0xb1cc68,0x6daa52,0x83b561]);
-  for(let j=0;j<4;j++)leaf(x,y,z,rand()*TAU,.05+rand()*h,h*(.45+rand()*.69),h*.138,c,h*.133);
+  const c=pick([0x86b45b,0x72a04e,0x8db659,0x9ac368,0x659952,0x83ad61]);
+  for(let j=0;j<4;j++){
+   const a=rand()*TAU,r=.05+rand()*h,H=h*(.45+rand()*.69);
+   if(j<2||d<6.7)leaf(x,y,z,a,r,H,h*.153,c,h*.133)
+  }
   if(rand()<.094){
    const petal=pick([0xffcb71,0xffeee0,0xf6a3a3,0xcdabff,0xfff4bf]);
    for(let j=0;j<3;j++){
@@ -188,6 +208,7 @@ export function forest(scene,ground){
  return (time,s,light,camera,target)=>{
   t.value=time;night.value=light.night;fall.value=s.autumn;snow.value=s.snow;focus.value.copy(target);
   const d=hypot(camera.position.x-16,camera.position.z+68);
-  for(const m of meshes)m.visible=d<m.userData.range;
+  const framing=hypot(target.x-16,target.z+68)<14;
+  for(const m of meshes)m.visible=d<m.userData.range||framing&&m.userData.range>=39;
  }
 }

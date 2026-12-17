@@ -72,6 +72,14 @@ export function hearth(A,x,z,t,night,state,mode='all'){
  const f=t>=17&&t<20?15:t>=20?(t-20)%17:t%17,walk=f<3||f>=9&&f<12;
  const a=arrived?0:f<3?f/3:f<9?1:f<12?(12-f)/3:0;
  if(moving)state.witch=arrived?'Обмен с травником':a>.95?'Сбор мандрагоры':walk?'Идёт к грядкам':'Варит зелье';
+ if(fixed){
+  base(x-3.41,z+2.61);
+  for(const side of [-1,1]){
+   box(.56*side,.128,0,.09,.19,2.52,0x8c4f34);
+   box(0,.128,1.21*side,1.14,.19,.085,0x9e5e37);
+   for(const end of [-1,1])post(.551*side,.139,end*1.197,.081,.345,.083,0x663e32)
+  }
+ }
  for(let i=0;i<10;i++){
   const X=x-3.68+.54*(i%2),Z=z+1.65+.48*Math.floor(i/2);
   base(X,Z);
@@ -81,7 +89,8 @@ export function hearth(A,x,z,t,night,state,mode='all'){
  }
  if(moving){
  base(x,z);
- for(let i=0;i<5;i++){const u=(t*.38+i/5)%1,r=.035+.076*sin(u*PI);orb(1.38+u*.71,5.02+u*1.53,-.32,r,r,r,0xc6bbae)}
+
+ if(walk&&!arrived)state.steps={x:x+.56-3.11*a,z:z+2.55+.28*a};
  const hand=arrived?Math.min(1,u*5,(1-u)*5):0;
  base(x+.56-3.11*a-.67*hand,z+2.55+.28*a+.43*hand,arrived?-.72:walk&&f>9?1.54:a>.95?-.91:a>.12?-1.57:-.45);
  human(0x532c68,t,walk&&!arrived,1,arrived?'trade':'mix');
@@ -93,6 +102,11 @@ export function hearth(A,x,z,t,night,state,mode='all'){
  base(x+.35,z+3.09);
  orb(0,.45,0,.365,.288,.357,0x292333);post(0,.613,0,.381,.097,.372,0x413441);
  lit(0,.66,0,.313,.033,.316,0x43f4be);
+ for(let i of [-1,1]){
+  orb(.37*i,.501,0,.113,.055,.064,0x986047);
+  post(.214*i,.155,.095,.044,.23,.043,0x372535,0,0,.37*i);
+  box(0,.074,0,.78,.093,.149,0x633924,0,i*.73)
+ }
  for(let i of [-1,1]){
   base(x+1.67*i,z+2.37);post(0,.194,0,.048,.39,.048,0xffdfae);lit(0,.437,0,.039,.083,.039,0xffad27)
  }
