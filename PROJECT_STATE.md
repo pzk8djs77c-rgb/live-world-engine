@@ -563,3 +563,8 @@ Published run 50028819933 confirmed eight views and actual exchange stage on Clo
 ### MASTER-011 · 240 Clear the lodge entrance · 2026-12-17
 
 Pages verification 50029354201 confirmed the bridge, full exchange, lower grade, loss and rescue. Offset tent from door, attach arrow tips in local coordinates and move shrine camera. Simulation unchanged.
+
+
+### MASTER-011 · 241 Shrine overlook · 2026-12-17
+
+The entrance and handoff are visible in 50029694857. Shifted the shrine to an elevated view to avoid a foreground trunk.
