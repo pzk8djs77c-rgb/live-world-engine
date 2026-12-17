@@ -183,7 +183,10 @@ export function players(root,floor,set,metrics=false){
   }
   if(!q.item)return;
   grip.setPosition(h1.lerp(h2,.5));
-  if(q.item==='logs'){
+  if(q.item==='potion'){
+   tube(0,.026,0,.087,.151,.078,0x33d5bb,0,0,grip);
+   tube(0,.129,0,.048,.077,.046,0xe3aa54,0,0,grip);
+  }else if(q.item==='logs'){
    for(let j=0;j<3;j++){
     const y=.035+(j===2?.097:0),z=j===2?0:j?.06:-.06;
     tube(0,y,z,.061,.55,.061,wood,0,PI/2,grip);
@@ -245,6 +248,7 @@ export function players(root,floor,set,metrics=false){
   }
   for(let i=0;i<profiles.length;i++){
    const p=profiles[i],a=plan.cast[i],q=frame.poses[i];
+   if(q.stage==='trade')result.exchange={u:q.u,name:a.p.name};
    if(metrics)stats.people.push({id:a.p.id,stage:q.stage,x:q.x,z:q.z,activity:q.activity,slot:q.slot,peer:q.peer,item:q.item,tool:q.tool,relation:q.relation});
    if(q.inside){
     if(refresh)for(let j=i*J;j<(i+1)*J;j++)m[0].makeScale(.00001,.00001,.00001).setPosition(0,-100,0).toArray(data,j*16);

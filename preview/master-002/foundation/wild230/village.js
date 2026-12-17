@@ -22,8 +22,8 @@ export const jobs={
 };
 const role={'лесоруб':'wood','плотник':'craft','каменщик':'craft','ремесленник':'craft','фермер':'field','торговец':'market','рыбак':'market','травник':'herb','пекарь':'bake','портной':'sew'};
 export const labels={home:'дома',sleep:'спит',depart:'выходит из дома',walk:'прогуливается',wait:'ждёт у площади',return:'возвращается домой',fetch:'идёт за инструментом',equip:'берёт инструмент',tool:'несёт инструмент',chop:'колет дрова',plane:'строгает доску',chisel:'обтёсывает камень',garden:'ухаживает за грядкой',plant:'высаживает рассаду',tidy:'убирает снег',reap:'собирает урожай',sort:'раскладывает товар',unload:'разбирает воз',repair:'чинит ящик',draw:'набирает воду',pick:'подбирает груз',carry:'несёт груз',place:'разгружает',offer:'передаёт корзину',take:'принимает корзину',shop:'идёт на рынок',meet:'идёт на встречу',speak:'рассказывает',listen:'слушает',wave:'приветствует',sit:'сидит у огня',rest:'отдыхает',eat:'перекусывает',play:'играет',watch:'наблюдает за работой',shelter:'укрывается от бури',hurry:'спешит в укрытие',check:'проверяет запасы',pause:'переводит дух',warming:'греется у огня'};
-Object.assign(labels,{visit:"идёт к ведьме",trade:"меняет травы на зелье",gather:'собирает травы',bake:'печёт хлеб',sew:'шьёт одежду'});
-const cargo={herbs:'травы',bread:'хлеб',cloth:'ткань',logs:'дрова',boards:'доски',basket:'корзину',harvest:'урожай',bucket:'воду',stone:'камень'};
+Object.assign(labels,{drink:'принимает зелье',visit:"идёт к ведьме",trade:"меняет травы на зелье",gather:'собирает травы',bake:'печёт хлеб',sew:'шьёт одежду'});
+const cargo={potion:'зелье',herbs:'травы',bread:'хлеб',cloth:'ткань',logs:'дрова',boards:'доски',basket:'корзину',harvest:'урожай',bucket:'воду',stone:'камень'};
 const clamp=t=>max(0,min(1,t));
 const ease=t=>clamp(t)**2*(3-2*clamp(t));
 const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
@@ -189,7 +189,10 @@ export function planVillage(people,data,world,history=new Map(),interruption=nul
    };
    trip(trail,'herbs');
    append(a,3,'trade','social',{yaw:-PI/2,item:'basket'});
-   trip(trail.slice(0,-1).reverse().concat([[-3.81,0]]),'basket');
+   trip(trail.slice(0,-1).reverse().concat([[-3.81,0]]),'potion');
+   append(a,1,'drink','idle',{item:'potion'});
+   a.needs.fatigue*=.18;
+   a.seq.at(-1).to.fatigue=a.needs.fatigue;
    continue
   }
   append(a,min(DAY-a.t,a.wake),'sleep','home',{inside:true});

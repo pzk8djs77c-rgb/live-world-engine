@@ -15,7 +15,7 @@ export function encounters(root){
   const {base,human,post,lit,orb,cone,box}=A,{night,storm}=state;
   const time=s.day*60+s.dayFraction*60,dt=max(0,min(1,time-(previous??time)));
   if(animals){fauna=animals;return}
-  if(time<previous){history=[];alert=0;for(const w of walkers){w.delay=w.until=0;w.route=null}}
+  if(time<previous){history=[];alert=0;for(const w of walkers){w.delay=w.until=0;w.route=null;w.lost=false}}
   previous=time;
   if(time<alert)state.danger=true;
   const risk=state.danger;
@@ -39,7 +39,12 @@ export function encounters(root){
    if(mix===1){lost.lost=false;lost.until=time+1;tell(time,'rescue','Дозор вывел путника к тракту');alert=time+9}
   }
   patrol(watch.x,watch.z,watch.yaw+(u>1?PI:0),true,true);
-  if(!storm&&!night)patrol(18+6*f,-53+4*f,u<1?.96:4.1,false,true);
+  if(!storm&&!night){
+   const deer=fauna.find(b=>b.k===0&&b.x<32);
+   const x=18+6*f,z=-53+4*f;
+   const tracking=deer&&hypot(deer.x-x,deer.z-z)<4;
+   patrol(x,z,tracking?Math.atan2(deer.x-x,deer.z-z):u<1?.96:4.1,false,true)
+  }
   for(const w of walkers){
    if(time<w.until||w.lost)w.delay+=dt;
    const phase=(time-w.delay)/60+.17*w.id,leg=Math.floor(phase),v=phase-leg;
@@ -61,7 +66,7 @@ export function encounters(root){
    const beast=fauna.find(b=>(b.k===1||b.k===8)&&b.mode!=='sleep'&&hypot(b.x-p.x,b.z-p.z)<3.8);
    if(beast&&!w.lost&&time>w.until+5&&hypot(watch.x-p.x,watch.z-p.z)>3){
     alert=time+26;state.danger=true;
-    if(night&&s.day%3===0&&!lost&&tell(time,'lost','Путник пропал у ущелья. Дозор вышел на поиски',155)){
+    if((night||s.day%3===0)&&!lost&&tell(time,'lost','Путник пропал у ущелья. Дозор вышел на поиски',155)){
      w.lost=true;w.since=time
     }else{
      w.until=time+3.6;

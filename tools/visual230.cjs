@@ -5,14 +5,24 @@ const {chromium}=require('playwright');
  const response=await fetch(u,{signal:AbortSignal.timeout(10000)});
  console.log('DEPLOY',response.status,response.url,(await response.text()).includes('hearth-entry-230'))
  }catch(e){console.log('DEPLOY',e.message)}
+ const path="preview/master-002/foundation/wild230/world.js";
+ const expected=require('fs').readFileSync(path,'utf8');
+ let ready=false;
+ for(let i=0;i<20;i++){
+ const response=await fetch('https://master-011-roads.live-world-engine.pages.dev/'+path+'?build='+process.env.GITHUB_SHA);
+ if(await response.text()===expected){ready=true;break}
+ await new Promise(resolve=>setTimeout(resolve,3000))
+ }
+ if(!ready)throw Error('Cloudflare version mismatch');
+ console.log('PASS Cloudflare world.js exact match');
  const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
- for(const view of ["stars","witch","manor","den"]){
+ for(const view of ["trade","stars","manor","witch","road","glade","den","crossing"]){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  page.on('pageerror',e=>console.log('ERROR',e.message));
  page.on('console',m=>{if(m.type()==='error'||m.text().startsWith('METRIC'))console.log(m.text().slice(0,500))});
- await page.goto('http://127.0.0.1:8111/preview/master-002/hearth-230.html?view='+view+'&metrics=1&still=1&start='+(['den','manor','stars'].includes(view)?'night':'morning'));
- await page.waitForSelector('#valley[data-status="ready"]');
+ const response=await page.goto('https://master-011-roads.live-world-engine.pages.dev/preview/master-002/hearth-230.html?view='+(view==='trade'?'witch':view)+'&metrics=1&still=1&start='+(['den','manor','stars'].includes(view)?'night':view==='trade'?'trade':'morning'));
+ console.log('PASS',response.status(),page.url()); await page.waitForSelector('#valley[data-status="ready"]');
  await page.evaluate(()=>new Promise(resolve=>document.addEventListener('lwe-frame',e=>{console.log('METRIC',JSON.stringify(e.detail.frontier));resolve()},{once:true})));
  await page.locator('#valley output').evaluate(el=>el.hidden=true);
  await page.waitForTimeout(500);

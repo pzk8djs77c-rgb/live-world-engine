@@ -159,7 +159,7 @@ export function reservePlot(materials,build){
      const a=m.instanceMatrix,c=m.instanceColor;
      let keep=0;
      for(let i=0;i<m.count;i++){
-       if(districts.some(s=>Math.hypot(a.array[i*16+12]-s.x,a.array[i*16+14]-s.z)<10))continue;
+       if(clear.some(([x,z,r])=>Math.hypot(a.array[i*16+12]-x,a.array[i*16+14]-z)<r)||districts.some(s=>Math.hypot(a.array[i*16+12]-s.x,a.array[i*16+14]-s.z)<10))continue;
        if(keep!==i){a.copyAt(keep,a,i);c?.copyAt(keep,c,i)}
        keep++;
      }

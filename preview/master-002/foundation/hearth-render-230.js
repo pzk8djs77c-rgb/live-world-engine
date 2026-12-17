@@ -335,7 +335,7 @@ export async function startValley(read,live=false){
     sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
     const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);
     const neighbors=villages?villages(s.regional,season,camera,s.dayFraction,s.paused,t,s):{houses:0,residents:0};
-    const frontierState=roam?.(s,season,camera,lighting);
+    const frontierState=roam?.(s,season,camera,lighting,neighbors.exchange);
     const traffic=caravans?caravans(s.caravanEvents,s.day,s.dayFraction,camera,season.snow,frontierState):{active:[],visible:0};
     lastCaravans=traffic.active;
     if(caravanInfo){

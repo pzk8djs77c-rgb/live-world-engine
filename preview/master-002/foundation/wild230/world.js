@@ -12,9 +12,9 @@ import {encounters} from './encounters.js';
 import {banks} from './sky.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
-view('Старый тракт','road',18.4,-53,12,1.35,.37);
+view('Старый тракт','road',18.4,-53,12,1.45,.37);
 view('Южный мост','crossing',16,46,15,1.1);
-view('Дом ведьмы','witch',18.72,-59.6,9,-.34,.32);
+view('Дом ведьмы','witch',18.95,-59.6,9.5,-.35,.37);
 view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,18,-.34,.25);
@@ -44,11 +44,12 @@ function lanes(scene){
 }
 export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
- const logs=edges[0][2],marks=[[17,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
+ const lights=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]];
+ const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
  const mist=banks(scene),simulate=habitat(),react=encounters(root);
  // setup
- return (s,season,camera,lighting)=>{
+ return (s,season,camera,lighting,exchange)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
   const near=(x,z,r=32)=>hypot(x-camera.position.x,z-camera.position.z)<r;
   const people=[],state={danger,storm,night,trips:0};art.begin();
@@ -76,14 +77,15 @@ export function frontier(scene,root){
   light.visible=near(18,-52,30);
   state.snow=season.snow;
   react(art,s,state,near,people);
-  state.visit=!storm&&s.day%2===1?(t-17)/3:-1;
+  state.visit=exchange?.u??-1;
   if(near(20,-62))hearth(art,20,-62,t,night,state);
   const animals=simulate(art,s.day*60+t,season,state,near,people);
   react(art,s,state,near,people,animals);
   if(near(55,-55))ravine(art,t);
   if(near(66,-38,37))estate(art,t,s.day,state);
   if(night){
-   const [x,z]=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]].sort(([x,z],[a,b])=>camera.position.distanceToSquared(new T.Vector3(x,3,z))-camera.position.distanceToSquared(new T.Vector3(a,3,b)))[0];
+   const dist=([x,z])=>(x-camera.position.x)**2+(z-camera.position.z)**2;
+   const [x,z]=lights.reduce((a,b)=>dist(a)<dist(b)?a:b);
    light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
    light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=10+.43*sin(t*9)
    mist(x,surface(x,z),z,t,light.visible)
