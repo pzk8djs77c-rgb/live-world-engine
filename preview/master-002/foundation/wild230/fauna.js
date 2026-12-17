@@ -22,12 +22,13 @@ export function creature(A,b,t,snow){
  base(x,z,yaw,surface(x,z)+.04*snow);
  const h=l*((rest?.26:deer?.8:boar?.48:.565)+(move?.052*abs(beat):0));
  orb(0,h,0,.226*l,(boar?.32:.257)*l,.47*l,c);
+ if(k===8){orb(0,h+.25,.32,.49,.5,.5,0x39293e);for(const j of [-1,1])cone(j*.34,h+.4,.32,.16,.46,.21,0x63536a,-.41,0,-.8*j)}
  if(!rest)for(const j of [-1,1])for(const a of [-1,1]){
   const d=move?beat*a*j*(run?.79:.46):0;
   post(.127*l*j,h*.49,.29*l*a+d*h*.45,.058*l,h,.062*l,c,-d);
   orb(.127*l*j,.052*l+max(0,d)*.15*l,.29*l*a+d*h,.066*l,.062*l,.082*l,0x382735)
  }
- const eat=mode==='feed',y=eat?.18*l:h+(deer?.53:.23)*l,w=(eat?.61:.46)*l;
+ const eat=mode==='feed'&&!rest,y=eat?.23*l:h+(deer?.53:k===8?.42:.23)*l,w=(eat?.61:.46)*l;
  orb(0,(h+y)/2,w*.78,.165*l,.173*l,hypot(h-y,w*.54)*.59,c,-atan2(y-h,w*.54));
  orb(0,y,w,.184*l,.18*l,.233*l,c);
  orb(0,y-.06*l,w+.184*l,.129*l,.098*l,.146*l,boar?0xcc906c:0xe6be93);

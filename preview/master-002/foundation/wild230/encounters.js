@@ -56,7 +56,7 @@ export function encounters(root){
    if(waiting&&w.camp){
     const m=Math.min(1,(v-start)*60,(start+w.hold-v)*60);
     p.x+=m*2.85;p.z+=m*1.35;p.y=surface(p.x,p.z);p.yaw=.1;
-    tell(time,'camp','Привал у костра на Старом тракте',93)
+    if(time%60>8)tell(time,'camp','Привал у костра на Старом тракте',93)
    }
    const beast=fauna.find(b=>(b.k===1||b.k===8)&&b.mode!=='sleep'&&hypot(b.x-p.x,b.z-p.z)<3.8);
    if(beast&&!w.lost&&time>w.until+5&&hypot(watch.x-p.x,watch.z-p.z)>3){

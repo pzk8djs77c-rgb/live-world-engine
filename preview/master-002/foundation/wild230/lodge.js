@@ -40,7 +40,7 @@ export function hearth(A,x,z,t,night,state){
   for(let j=-1;j<2;j++)orb(.092*j,.263,0,.081,.224,.08,0x367363,0,0,-.66*j);
   if(i>=3||a<.92)lit(0,.48+.04*sin(t+i),0,.087,.13,.087,i%2?0xd586e8:0x60efbf)
  }
- base(x+.56-3.11*a,z+2.55+.28*a,arrived?1.26:walk&&f>9?1.54:a>.12?-1.57:-.45);
+ base(x+.56-3.11*a,z+2.55+.28*a,arrived?1.26:walk&&f>9?1.54:a>.95?-.91:a>.12?-1.57:-.45);
  human(0x532c68,t,walk&&!arrived,1,arrived?'trade':'mix');
  base(x+.35,z+3.09);fire(t);
  orb(0,.45,0,.365,.288,.357,0x292333);post(0,.613,0,.381,.097,.372,0x413441);

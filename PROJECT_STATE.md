@@ -543,3 +543,8 @@ Session events with cooldown and route decisions fixed at departure. Hunters, gu
 ### MASTER-011 · 236 Moon over the northern road · 2026-12-17
 
 Camera-relative sky rays on the existing horizon, increased disc and star size, drifting low mist. Added stars preset. Visual confirmation pending.
+
+
+### MASTER-011 · 237 Visual refinement and eight-day browser probe · 2026-12-17
+
+Chrome 390x844 verified moon, stars, den, fog, hearth and Pages entry (200). Vary stars, replace moon bands, adjust portraits and werewolf silhouette. Test harness samples simulation separately from visual captures.

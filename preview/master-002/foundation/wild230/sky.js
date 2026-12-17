@@ -35,16 +35,22 @@ export function celestialSky(sky){
      if(celestialStars>.001||celestialMoon>.001){
        vec3 ray=normalize(celestialLocal);
        float high=smoothstep(.04,.19,ray.y);
-       vec2 grid=vec2(atan(ray.x,ray.z)*38.,ray.y*84.);
+       vec2 grid=vec2(atan(ray.x,ray.z)*54.,ray.y*54.);
        vec2 cell=floor(grid);
        float seed=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
        vec2 center=vec2(.22+.56*seed,.22+.56*fract(seed*17.37));
        float r=length(fract(grid)-center);
-       float star=(1.-smoothstep(.073,.199,r))*step(.64,seed)*high;
+       float tw=fract(seed*151.7);
+       float star=(1.-smoothstep(.008,.045+.104*tw,r))*step(.69,seed)*high*(.39+.61*tw);
        float md=length(ray-celestialDirection);
        float disc=1.-smoothstep(.048,.051,md);
        float halo=pow(max(0.,1.-md/.235),3.);
-       float grain=.89+.11*sin(ray.x*391.+sin(ray.z*214.)*2.);
+       vec2 uvMoon=(ray.xy-celestialDirection.xy)*20.;
+       float grain=.985-.14*dot(uvMoon,uvMoon);
+       grain-=.116*(1.-smoothstep(.17,.24,length(uvMoon-vec2(-.34,.26))));
+       grain-=.084*(1.-smoothstep(.11,.18,length(uvMoon-vec2(-.14,.49))));
+       grain-=.101*(1.-smoothstep(.12,.19,length(uvMoon-vec2(.43,-.29))));
+       grain-=.057*(1.-smoothstep(.06,.09,length(uvMoon-vec2(.22,-.47))));
        diffuseColor.rgb+=vec3(.69,.80,1.)*star*celestialStars*(1.-disc);
        diffuseColor.rgb+=vec3(.68,.77,.96)*halo*celestialMoon*.43;
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.90,.77)*grain,disc*celestialMoon);
