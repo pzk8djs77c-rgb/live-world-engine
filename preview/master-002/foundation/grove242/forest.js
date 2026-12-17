@@ -17,7 +17,7 @@ export function forest(scene,ground){
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=arr=>arr[Math.floor(rand()*arr.length)];
  const trees=[],meshes=[],ink=new T.Color(),t={value:0},night={value:0},fall={value:0},snow={value:0},focus={value:new T.Vector3()};
- const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
+ const mat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,toneMapped:false});
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{gust:t,dark:night,autumn:fall,snow,focus});
   s.vertexShader='uniform float gust,dark,autumn,snow; uniform vec3 focus; attribute vec4 stem; attribute vec2 paint;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -27,7 +27,7 @@ export function forest(scene,ground){
    float green=paint.y;
    vColor.rgb=mix(vColor.rgb,vColor.rgb*vec3(1.69,.75,.66),green*autumn);
    vColor.rgb=mix(vColor.rgb,vec3(.69,.82,.92)*(.62+vColor.g),snow*green);
-   vColor.rgb*=mix(vec3(1.),vec3(.205,.277,.413),dark);
+   vColor.rgb*=mix(vec3(1.),vec3(.16,.27,.39),dark);
    vec2 axis=cameraPosition.xz-focus.xz;
    float along=clamp(dot(stem.xz-focus.xz,axis)/max(.01,dot(axis,axis)),0.,1.);
    vec3 hit=mix(focus,cameraPosition,along);
@@ -52,7 +52,7 @@ export function forest(scene,ground){
    const [h,r,k,ruffle=0,shift=0]=levels[j];
    for(let i=0;i<n;i++){
     const a=offset+i*TAU/n,w=r*(1+irregular*(.71*sin(a*3+1.1)+.57*cos(a*5)+.4*rand()));
-    const b=vert(x+w*cos(a)+shift,y+h+ruffle*(i%2?.34:-.66)*(.65+.65*rand()),z+w*sin(a),c,k*(.91+.18*sin(a-1)+.07*rand()),wind*j/(levels.length-1),g);
+    const b=vert(x+w*cos(a)+shift,y+h+ruffle*(i%2?.34:-.66)*(.65+.65*rand()),z+w*sin(a),c,k*(.73+.32*sin(a-1)+.22*rand()),wind*j/(levels.length-1),g);
     if(j){const f=i===n-1?b-n+1:b+1;idx.push(b-n,b,f,f,f-n,b-n)}
    }
   }
@@ -68,9 +68,9 @@ export function forest(scene,ground){
  for(let i=0;i<580;i++){
   const a=TAU*rand(),r=5.1+9.3*rand(),x=15.9+cos(a)*r,z=-68+sin(a)*r*.85;
   if(z> -59.3||x<9||x>26.7||edge(x,z)<1.12||trees.some(q=>hypot(x-q.x,z-q.z)<1.71))continue;
-  const h=(.68+rand()*.41)*(r<7?5.4:7.8),w=h*(.185+.087*rand()),y=surface(x,z);
-  if(z> -65&&x>11&&x<20&&z< -60)continue;
-  const spruce=rand()>.33;
+  const h=(.68+rand()*.41)*(z> -66?3.6:r<7?5.15:7.3),w=h*(.185+.087*rand()),y=surface(x,z);
+  if(z> -65&&x>12&&x<19.7&&z< -59.3)continue;
+  const spruce=rand()>.24||z> -66;
   trees.push({x,y,z,h,w});anchor=[x,y,z,y+h];
   rings(x,y,z,8,[[-.38,.46,.43],[.21,.31,.71],[1.3,.185,1],[h*.76,.096,.52]],0x89503c,0,0);
   for(let i=0;i<5;i++){
@@ -82,16 +82,27 @@ export function forest(scene,ground){
    idx.push(b,b+1,b+3,b,b+3,b+2)
   }
   if(spruce){
-   const c=pick([0x388575,0x3c8471,0x37786b,0x478769,0x337365]);
+   const c=pick([0x31735e,0x41865f,0x407660,0x518852,0x3d7c6a]);
    for(let l=0;l<5;l++){
     const H=h*(.18+l*.137),R=w*(1-.146*l),k=.67+.16*l;
-    rings(x,y+H,z,16,[[0,.61*R,.34*k],[.02,R,.75*k,.39],[.57*R,.67*R,k,.13],[h*.31,.023,1.23*k]],c,.56,.052,.17)
+    rings(x,y+H,z,14,[[0,.61*R,.3*k],[.02,R,1.04*k,R*.43],[.37*R,.73*R,1.17*k,R*.19],[h*.31,.023,.55*k]],c,.56,.052,.12);
+    if(r<10.5)for(let f=0;f<17;f++){
+     const a=f*2.399+l*.752,L=R*(.93+.26*rand()),D=.42*R;
+     const b=vert(x+D*cos(a),y+H+.73*R,z+D*sin(a),c,.51*k,.025,.6);
+     for(const j of [-1,1])vert(x+.816*R*cos(a+.266*j),y+H+.235*R,z+.816*R*sin(a+.266*j),c,(.95+.19*j)*k,.034,.6);
+     vert(x+L*cos(a),y+H+R*(rand()*.22-.17),z+L*sin(a),c,k*(1.15+.48*rand()),.042,.63);
+     idx.push(b,b+1,b+2,b+1,b+3,b+2)
+    }
    }
   }else{
    const c=pick([0x80ae52,0x639f57,0x539565,0x81a84b]);
    for(let j=0;j<6;j++){
     const a=j*2.4,r=w*(.73+rand()*.27),d=j===5?0:w*.66;
-    rings(x+d*cos(a),y+h*(.53+j*.066),z+d*sin(a),9,[[-.52*r,.22*r,.36],[0,r,.76,.22],[r*.64,r*.8,1.07,.2],[r,.12,1.31]],c,1,.057,.21)
+    rings(x+d*cos(a),y+h*(.53+j*.066),z+d*sin(a),9,[[-.52*r,.22*r,.36],[0,r,.76,.22],[r*.64,r*.8,1.07,.2],[r,.12,1.31]],c,1,.057,.21);
+    for(let i=0;i<33;i++){
+     const b=i*2.39,dist=r*rand()*.96;
+     leaf(x+d*cos(a)+cos(b)*dist,y+h*(.53+j*.066)+.92*r-.66*dist*dist/r,z+d*sin(a)+sin(b)*dist,b,.38*r,.23*r,.142*r,c,.06)
+    }
    }
   }
  }
@@ -108,12 +119,12 @@ export function forest(scene,ground){
   else for(let j=0;j<9;j++)leaf(x,y+.51*r,z,a+j*.69,r*.95,r*(.58+.46*rand()),r*.19,0x78a945)
  }
  finish(39);
- for(let i=0;i<2550;i++){
-  const x=7+rand()*18,z=-76.8+rand()*16,d=hypot(x-15.5,z+68),e=edge(x,z);
-  if(e<.02||d>9.6||d<2.6||x<14&&x>11.5&&z> -69&&z< -66||d<4.2&&rand()<.69)continue;
-  const y=surface(x,z)-.028,scale=min(1,e+.31)*(.49+.51*rand())*(d<4?.53:1),h=scale*(.18+.31*rand());
+ for(let i=0;i<1810;i++){
+  const x=9+rand()*14,z=-74.8+rand()*14,d=hypot(x-15.5,z+68),e=edge(x,z);
+  if(e<.02||d>9.6||d<1.6||x<14&&x>11.5&&z> -69&&z< -66||d<3.6&&rand()<.37)continue;
+  const y=surface(x,z)-.028,scale=min(1,e+.31)*(.49+.51*rand())*(d<4?.41:.87),h=scale*(.18+.31*rand());
   const c=pick([0x92be55,0x729f41,0x97be58,0xb1cc68,0x6daa52,0x83b561]);
-  for(let j=0;j<5;j++)leaf(x,y,z,rand()*TAU,.05+rand()*h,h*(.45+rand()*.69),h*.093,c,h*.133);
+  for(let j=0;j<4;j++)leaf(x,y,z,rand()*TAU,.05+rand()*h,h*(.45+rand()*.69),h*.138,c,h*.133);
   if(rand()<.094){
    const petal=pick([0xffcb71,0xffeee0,0xf6a3a3,0xcdabff,0xfff4bf]);
    for(let j=0;j<3;j++){
@@ -156,9 +167,9 @@ export function forest(scene,ground){
   ctx.fillStyle=e<0?pick(['#ae724c60','#ffdea677']):pick(['#22523939','#cce67646']);
   ctx.beginPath();ctx.ellipse(x,z,.02+rand()*.114,.017+rand()*.04,rand()*3,0,TAU);ctx.fill()
  }
- for(const {x,z,w} of trees){stain(x+.7,z-.7,2.4*w,'#0c3947c0');stain(x,z,w,'#0a292de8')}
+ for(const {x,z,w} of trees){stain(x+.7,z-.7,2.4*w,'#0c394781');stain(x,z,w,'#0a292da8')}
  for(const [x,z,w] of bushes)stain(x,z,w*1.71,'#143625ba');
- for(const [x,z,r] of [[16,-70,3.7],[15,-70,2.9],[16.4,-67,.86],[12.6,-67,1.8]])stain(x,z,r,'#3e2525bb');
+ for(const [x,z,r] of [[16,-70,3.7],[15,-70,2.9],[16.4,-67,.86],[12.6,-67,1.8]])stain(x,z,r,'#3e25258a');
  const tex=new T.CanvasTexture(tile);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const prior=ground.onBeforeCompile;
  ground.onBeforeCompile=function(s,r){

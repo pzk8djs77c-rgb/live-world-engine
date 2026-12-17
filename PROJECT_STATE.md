@@ -603,3 +603,8 @@ WebKitGTK captures confirmed shaded winding path, understory and a forest frame 
 ### MASTER-012.2 · 242 Shingled roof, carved facade and lantern lighting · 2026-12-17
 
 WebKit daylight and night checks on the cabin at the new location. Tile strips and trim are original 3D geometry. Point-light origin selected by target, additive lamp halos, firefly motes. No texture or audio extraction from the reference.
+
+
+### MASTER-012.2 · 242 Touch, close-up culling and woodland detail · 2026-12-17
+
+Independent free camera, anchored pinch, orbit and release decay, continuous roof envelope. Removed 32 ms floor. Crop distant props by frustum, skip underwater reflection work and shadow refresh for the high clearing view. Extra fronds, bloom and bark. WebKitGTK synthetic gesture trace with software GL. Frame-time tails still variable, no iPhone claim.

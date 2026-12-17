@@ -21,7 +21,7 @@ export function palette(scene){
   const m=new T.InstancedMesh(g,mat,n);scene.add(m);m.count=0;m.frustumCulled=false;m.layers.set(1);
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);return m
  }
- const shapes=[batch(new T.BoxGeometry(),1300),batch(new T.SphereGeometry(1,9,6),1300),batch(new T.CylinderGeometry(.8,1,1,9),730),batch(new T.ConeGeometry(1,1,9),350),batch(new T.SphereGeometry(1,7,5),280,light)];
+ const shapes=[batch(new T.BoxGeometry(),1300),batch(new T.SphereGeometry(1,8,5),1300),batch(new T.CylinderGeometry(.8,1,1,9),730),batch(new T.ConeGeometry(1,1,9),350),batch(new T.SphereGeometry(1,7,5),280,light)];
  let origin=[0,0,0],yaw=0;
  function base(x,z,angle=0,y=surface(x,z)){origin=[x,y,z];yaw=angle}
  function piece(k,x,y,z,w,h,d,col,rx=0,ry=0,rz=0){

@@ -4,7 +4,7 @@ import * as T from './vendor/three.module.min.js';
 import {summer,paintBox} from './paint.js';
 import {Batch} from './geometry.js';
 import {landscape} from './land230.js';
-import {createCamera} from './world-003-camera.js';
+import {createCamera,avoidRoof} from './grove242/camera.js';
 import {smartCanopy} from './smart-canopy-182.js';
 import {localLight} from './valley170/visibility.js';
 import {observer} from './valley170/observer.js';
@@ -234,7 +234,7 @@ export async function startValley(read,live=false){
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(navigation.down(e.pointerId,e.clientX,e.clientY))canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{if(e.cancelable)e.preventDefault();navigation.move(e.pointerId,e.clientX,e.clientY,inputPose)};
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>navigation.up(e.pointerId);
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>navigation.up(e.pointerId,e.type==='pointercancel');
   document.addEventListener('visibilitychange',()=>navigation.clear());
   canvas.addEventListener('wheel',e=>{e.preventDefault();navigation.scale(Math.exp(clamp(e.deltaY,-150,150)*.002))},{passive:false});
   const fail=()=>{stopped=true;root.dataset.status='lost';notice.hidden=false;notice.textContent='Графический контекст потерян. Откройте колонию или обновите страницу.'};
@@ -243,7 +243,7 @@ export async function startValley(read,live=false){
     if(stopped)return;
     requestAnimationFrame(frame);
     if(document.hidden){last=-Infinity;return}
-    if(now-last<32)return;
+    if(now-last<15.2)return;
     const dt=Number.isFinite(last)?Math.min((now-last)/1000,.2):1/30;
     last=now;
     const sampled=governor.observe(now);
@@ -304,7 +304,7 @@ export async function startValley(read,live=false){
     const fov=observed?(observed.region===1?(portrait?20:19):(portrait?31:26)):close?(portrait?40:29):(portrait?49:camera.aspect<1.4?42:36);
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
     if(observed){navigation.state.x=0;navigation.state.z=0;}
-    const pose=navigation.pose(config,portrait&&!close);
+    const pose=navigation.pose(config,portrait&&!close,dt,reduced);
     const focusFloor=border(pose.x,pose.z)?surface(pose.x,pose.z):ground(pose.x,pose.z);
     desired.set(pose.x,Math.max(pose.y,focusFloor+(observed&&!observed.inside ? .42 : .9)),pose.z);
     const r=pose.radius,angle=pose.angle+(reduced||params.has('still')||navigation.state.manual?0:Math.sin(t*.055)*.015),pitch=pose.pitch;
@@ -318,8 +318,9 @@ export async function startValley(read,live=false){
     if(config.key==='stars'&&!navigation.state.manual){
      eye.y=9.6;desired.y=11.2;
     }
-    inputPose={radius:r,fov:camera.fov,height:h,angle,pitch};
-    const blend=first||reduced||snapView?1:1-Math.exp(-dt*(observed?8:navigation.active?22:navigation.state.manual?11:3.6));
+    inputPose={width:w,radius:r,fov:camera.fov,height:h,angle,pitch};
+    avoidRoof(eye);
+    const blend=first||reduced||snapView?1:1-Math.exp(-dt*(observed?8:navigation.active?27:navigation.state.manual?14:3.6));
     snapView=false;
     camera.position.lerp(eye,blend);target.lerp(desired,blend);
     if(blend<1){
@@ -332,10 +333,16 @@ export async function startValley(read,live=false){
       if(safe.adjusted)camera.position.fromArray(safe.eye);
       if(collision)collision={...safe,adjusted:collision.adjusted||safe.adjusted,tests:collision.tests+safe.tests};
     }
+    avoidRoof(camera.position);
     camera.lookAt(target);
     grove(t,season,lighting,camera,target);
     const skyDistance=Math.hypot(camera.position.x,camera.position.z),shift=skyDistance>30?1-30/skyDistance:0;
     sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
+    const groveWeight=1-T.MathUtils.smoothstep(Math.hypot(target.x-16,target.z+68),7,14);
+    const framed=groveWeight*T.MathUtils.smoothstep((camera.position.y-target.y)/camera.position.distanceTo(target),.38,.58);
+    scene.fog.density+=groveWeight*.007;
+    if(framed>.95&&r<25)renderer.shadowMap.needsUpdate=false;
+    camera.userData.grove=framed>.87&&r<25;
     const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);
     const neighbors=villages?villages(s.regional,season,camera,s.dayFraction,s.paused,t,s):{houses:0,residents:0};
     const frontierStart=performance.now();
@@ -358,7 +365,9 @@ export async function startValley(read,live=false){
       const message=tracked?'В ближайших деревнях (видимая группа): работают '+n.working+' · в пути '+n.walking+' · играют '+n.playing+' · отдыхают или общаются '+n.social+' · дома '+n.indoors+visit+(farmLabel?' · Фермер: '+farmLabel:''):'Распорядок: приблизьтесь к деревне';
       if(routineInfo.textContent!==message)routineInfo.textContent=message;
     }
-    water.userData.focus(target,camera,scene.fog);detailLight(target,camera,season);moveSun(lighting,profile.shadow);
+    water.userData.focus(target,camera,scene.fog);
+    if(framed>.76)water.material.uniforms.mirror.value=0;
+    detailLight(target,camera,season);moveSun(lighting,profile.shadow);
     wind(season,t,target,profile.particles);lights(season,camera);
     wheel.rotation.x=-t*.42;water.material.uniforms.time.value=t;steam(t);birds(t,season.winter);
     const drawn=inhabitants(s.people,t,s.phase,houseCount,s.farms,season.snow);
@@ -372,6 +381,7 @@ export async function startValley(read,live=false){
     }
     if(dayLabel.textContent!=='День '+s.day)dayLabel.textContent='День '+s.day;
     const canopy=clearCanopy(camera,target);
+    if(framed>.95&&r<25)renderer.shadowMap.needsUpdate=false;
     const submitStart=performance.now();renderer.info.reset();renderer.render(scene,camera);
     const renderSubmitMs=performance.now()-submitStart;
     if(first){first=false;notice.hidden=true;root.dataset.status='ready'}

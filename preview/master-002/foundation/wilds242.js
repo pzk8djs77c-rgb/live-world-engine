@@ -175,7 +175,7 @@ export function createOuterWorld(scene,materials,look,inner){
     const mesh=new T.Mesh(geo,materials.terrain);mesh.layers.set(1);
     mesh.layers.enable(2);scene.add(mesh);tiles.push(mesh);
   }
-  const details=landmarks(scene,materials,{shore,trail,height:surface});
+  const details=landmarks(scene,materials,{shore,trail:(x,z)=>hypot(x-16,z+68)<6?0:trail(x,z),height:surface});
   const vp=new T.Matrix4(),frustum=new T.Frustum();
   const update=(s,camera,now,refreshShadows)=>{
     camera.updateMatrixWorld();

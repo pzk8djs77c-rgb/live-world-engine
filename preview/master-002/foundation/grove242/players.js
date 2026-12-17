@@ -228,7 +228,7 @@ export function players(root,floor,set,metrics=false){
   const i=plan.cast.findIndex(a=>a.p.id===id);
   if(i>=0)return {person:plan.cast[i].p,pose:sample(time,s).poses[i]};
  }
- function update(s,f,dist,paused,result,world){
+ function update(s,f,dist,paused,result,world,remote=false){
   const lod=dist<18?'near':dist<32?'mid':dist<40?'far':'distant';
   const low=lod!=='near',season=s.weights.indexOf(Math.max(...s.weights)),frame=sample(f,s);
   const stats={lod,active:0,walk:0,work:0,idle:0,play:0,indoor:0,life:frame.active.map(({where,phase,members,owner,item,occasion})=>({where,phase,members,owner,item,occasion})),stack:frame.delivered.some(d=>d.key==='wood')};
@@ -237,14 +237,14 @@ export function players(root,floor,set,metrics=false){
   if(stamp!==key){
    stamp=key;for(const g of geom)g?.dispose();geom=[];lastFrame=null;
   }
-  body.visible=dist<40&&profiles.length>0;
+  body.visible=dist<40&&profiles.length>0&&(!remote||frame.poses.some(q=>!q.inside&&q.x< -9));
   if(body.visible)body.geometry=geom[+low]??=geometry(profiles,season,low);
-  const tick=low?Math.floor(f*DAY*(dist<32?12:7)):f;
-  const refresh=lastFrame?.tick!==tick||lastFrame.lod!==lod||lastFrame.snow!==s.snow;
-  set.update(frame,plan.cast,s,world,dist,refresh);
+  const tick=low&&!remote?Math.floor(f*DAY*(dist<32?12:7)):f;
+  const refresh=lastFrame?.remote!==remote||lastFrame?.tick!==tick||lastFrame.lod!==lod||lastFrame.snow!==s.snow;
+  if(!remote)set.update(frame,plan.cast,s,world,dist,refresh);
   if(refresh){
-   lastFrame={tick,lod,snow:s.snow};for(const b of batches)b.count=0;
-   if(dist<32)fixtures(frame,s);
+   lastFrame={remote,tick,lod,snow:s.snow};for(const b of batches)b.count=0;
+   if(!remote&&dist<32)fixtures(frame,s);
   }
   for(let i=0;i<profiles.length;i++){
    const p=profiles[i],a=plan.cast[i],q=frame.poses[i];

@@ -15,7 +15,7 @@ export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18.4,-53,12,1.45,.37);
 view('Южный мост','crossing',16,46,15,1.1);
-view('Дом ведьмы','witch',15.1,-68.3,17,-.16,.68);
+view('Дом ведьмы','witch',15.15,-68.3,18.4,-.062,.61);
 view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,18,-.34,.25);
@@ -49,12 +49,20 @@ export function frontier(scene,root){
  const lights=[[55,-51],[66,-34],[16,-67],[21.67,-53.7],[24.67,-31],[-27.58,30.6]];
  const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32],[69,14],[89,-3]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
+ const clip=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere();
  const deckPoints=logs.slice(1).filter(p=>p.length>2);
  const mist=banks(scene),simulate=habitat(),react=encounters(root);
  // setup
  return (s,season,camera,lighting,exchange,target=camera.position)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
-  const near=(x,z,r=32)=>hypot(x-camera.position.x,z-camera.position.z)<r;
+  const cropped=camera.userData.grove;
+  if(cropped)clip.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const near=(x,z,r=32)=>{
+   if(hypot(x-camera.position.x,z-camera.position.z)>=r)return false;
+   if(!cropped||x===16&&z===-70)return true;
+   sphere.center.set(x,3,z);sphere.radius=r===23?3.1:5;
+   return clip.intersectsSphere(sphere)
+  };
   roof(t,lighting.night,near(16,-70),season.snow);const people=[],state={danger,storm,night,trips:0};
   road.material.color.set(0xffffff).lerp(new T.Color(0xc8dbff),season.snow*.55);
   const campSites=[[20,-53.7],[23,-31],[-29.25,30.6]];
@@ -127,8 +135,8 @@ export function frontier(scene,root){
   if(night){
    const dist=([x,z])=>(x-target.x)**2+(z-target.z)**2;
    const [x,z]=lights.reduce((a,b)=>dist(a)<dist(b)?a:b);
-   light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
-   light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=x===16?19:10+.43*sin(t*9)
+   light.visible=near(x,z,27);light.position.set(x,surface(x,z)+(x===16?1.67:2.4),z);
+   light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=x===16?13:10+.43*sin(t*9)
    mist(x,surface(x,z),z,t,light.visible)
   }else {light.visible=false;mist(0,0,0,t,false)}
   if(near(23,-34)&&night){base(23,-34);

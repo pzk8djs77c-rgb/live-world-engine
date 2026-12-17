@@ -57,9 +57,11 @@ export async function createPilot(scene,ground,materials,metrics){
    const seasonal=seasonalCourtyard(root,floor,site.region);
    const pets=villagePets(root,floor,site.region);
    const glow=hearthGlow(root,floor);
+   const buildings=new T.Group(),townBounds=new T.Box3(new T.Vector3(site.x-11,-1,site.z-10),new T.Vector3(site.x+11,14,site.z+13));
+   if(site.region===1){buildings.add(...root.children.slice());root.add(buildings)}
    const cast=site.region===1?players(root,floor,set,metrics):actors(root,rig.Farmer,floor,rig.FarmerLOD,set);
    root.traverse(o=>o.layers.set(1));root.visible=false;
-   return {site,root,houses,cast,bounds,set,festival,seasonal,floor,pets,glow};
+   return {site,root,buildings,townBounds,houses,cast,bounds,set,festival,seasonal,floor,pets,glow};
  });
  const vp=new T.Matrix4(),frustum=new T.Frustum();
  const trees=scene.children.filter(m=>m.isInstancedMesh&&m.geometry.hasAttribute('foliage'));
@@ -140,12 +142,14 @@ export async function createPilot(scene,ground,materials,metrics){
    for(const a of active){
      if(a.near)result.houses+=a.plan.houses;
      if(!a.root.visible)continue;
-     a.houses.update(a.plan.houses,s,a.dist,t);
+     const remote=a.site.region===1&&camera.userData.grove&&!frustum.intersectsBox(a.townBounds);
+     a.buildings.visible=!remote;
+     if(!remote)a.houses.update(a.plan.houses,s,a.dist,t);
      const festive=a.festival(s,a.dist,t);
      const seasonalLayers=a.seasonal(s,a.dist,t);
      const animals=a.pets(s,a.dist,t,fraction);
      const glowing=a.glow(s,a.dist,t);
-     const stats=a.cast.update(s,fraction,a===nearest?a.dist:99,paused,result,world);
+     const stats=a.cast.update(s,fraction,a===nearest?a.dist:99,paused,result,world,remote);
      if(a===nearest)result.north={...stats,region:a.site.region,festive,seasonalLayers,animals,glowing};
    }
    return result;
