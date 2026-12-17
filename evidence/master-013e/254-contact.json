@@ -1,0 +1,15 @@
+{
+  "phaseSamples": 3000,
+  "maxDelta": 0.0071426411834597525,
+  "activeStrike": 810,
+  "maxLift": 1,
+  "browser": false,
+  "contactValidated": false,
+  "device": false,
+  "previous253": {
+    "smokePassed": true,
+    "contactSamples": 1,
+    "closestMiss": 0.33429621741798915,
+    "strikeSamples": 0
+  }
+}
