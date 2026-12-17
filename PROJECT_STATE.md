@@ -628,3 +628,8 @@ Closed moss and canopy caps, softened foreground shrubs and drifting smoke, edge
 ### MASTER-012.2 · 242 Shelter the hut above the bend and clear the junction · 2026-12-17
 
 Local correction after owner review. Existing witch moved to (16,-87), 33.30 units from the North settlement centre instead of 23.41. The approach shares control points with the courier. Preserved the scheduled offer. Retained the original seeded woodland outside the clearing, extended the fir screen towards the road. Moved the existing north camp to (15.3,-60.65) with its own footpath, fabric mesh, lamp, bedroll, fire and rest target. No new location or world rescale. Verified trade and camp in WebKit. Rerunning the Pages check with per-file deployment polling after run 50077397922 reported a world.js mismatch.
+
+
+### MASTER-012.2 · 242 Balance the mobile mix and check control targets · 2026-12-17
+
+Inspected the deployed open, zoom and night Chrome screenshots on 553ab88. Browser mix recording measured mean −35.9 dBFS and peak −19.5 dBFS over 10.8 s. Increased output with compression for coincident peaks. The calendar check in 50078740323 selected two summaries, so scope it to the outer details element and also verify the old road view. No simulator edits.

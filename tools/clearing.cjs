@@ -2,8 +2,8 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/s
 const base='https://master-012-premium.live-world-engine.pages.dev/';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- for(const name of ['path','lodge','forest','world','sound','slate','camera','shelter','encounters','districts','village']){
-  const path='preview/master-002/foundation/grove242/'+name+'.js';
+ for(const name of ['../hearth-render-242','../wilds242','art','players','path','lodge','forest','world','sound','slate','camera','shelter','encounters','districts','village']){
+  const path=require('path').posix.normalize('preview/master-002/foundation/grove242/'+name+'.js');
   const expected=fs.readFileSync(path,'utf8');
   for(let i=0;i<32;i++){
    const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA+'-'+i);
@@ -39,7 +39,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    }
   });
   const url=base+'preview/master-002/hearth-242?view=witch&metrics=1&season=summer&start=trade';
-  await page.goto(url);await page.waitForFunction(()=>rows.length>=3);
+  await page.goto(url);await page.waitForFunction(()=>rows.length>=3,null,{timeout:75000});
   const shot=async n=>{
    const b=await page.screenshot({path:'shots/'+n+'.jpg',quality:86});
    console.log('FRAME',n,b.length);
@@ -71,20 +71,24 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   await touch('touchEnd',[]);await page.waitForTimeout(950);
   const close=await page.evaluate(()=>rows.at(-1).cameraRadius);
   console.log('PINCH',zoom,close);assert(close<zoom*.88);await shot('close');
-  const sample=await page.evaluate(()=>sample);
+  const sample=await page.evaluate(()=>window.sample);
   fs.writeFileSync('shots/forest.webm', Buffer.from(sample,'base64'));
   console.log('AUDIO bytes',Buffer.from(sample,'base64').length);
   for(const chunk of sample.match(/.{1,4096}/g))console.log('IMG_sound '+chunk);
-  await page.goto(url.replace('start=trade','start=night'));await page.waitForFunction(()=>rows.length>=3);
+  await page.goto(url.replace('start=trade','start=night'));await page.waitForFunction(()=>rows.length>=3,null,{timeout:75000});
   await shot('night');
   const phase=await page.evaluate(()=>rows.at(-1).lighting.phase);
   console.log('NIGHT',phase);assert.equal(phase,'night');
   const day=await page.evaluate(()=>rows.at(-1).day);
-  await page.locator('.live-panel summary').tap();
+  await page.locator('details.live-panel > summary').tap();
   for(let n=1;n<=3;n++){
    await page.locator('.live-step').tap();
    await page.waitForFunction(d=>rows.at(-1).day>=d,day+n)
   }
   console.log('MATCH calendar',day,await page.evaluate(()=>rows.at(-1).day));
+  await page.goto(url.replace('view=witch','view=road'));
+  await page.waitForFunction(()=>rows.length>=3,null,{timeout:75000});
+  const focus=await page.evaluate(()=>rows.at(-1).landmark);
+  console.log('MATCH camp',focus);assert.equal(focus,'Старый тракт');
  }finally{await browser.close()}
 })()

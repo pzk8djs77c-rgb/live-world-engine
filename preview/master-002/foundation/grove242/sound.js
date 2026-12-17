@@ -37,7 +37,12 @@ export function soundscape(root){
  }
  function init(){
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination);
+  out=ctx.createGain();out.gain.value=0;
+  // Give the quiet mix room on phone speakers, tame coincident hits.
+  const ceiling=ctx.createDynamicsCompressor();
+  ceiling.threshold.value=-10;ceiling.knee.value=7;ceiling.ratio.value=8;
+  ceiling.attack.value=.005;ceiling.release.value=.19;
+  out.connect(ceiling).connect(ctx.destination);
   for(const v of levels){const g=ctx.createGain();g.gain.value=v;g.connect(out);channels.push(g)}
   noise=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate);
   const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
@@ -46,7 +51,7 @@ export function soundscape(root){
  function update(){
   const live=enabled&&!paused&&!document.hidden;
   if(ctx){
-   smooth(out.gain,live?.76:0,.04);
+   smooth(out.gain,live?2.45:0,.04);
    if(live)ctx.resume().catch(()=>{toggle.textContent='Повторить запуск'});
    else if(document.hidden)ctx.suspend().catch(()=>{})
   }
