@@ -1,0 +1,7 @@
+{
+  "fixtures": 480,
+  "samples": 5000,
+  "rebuilds": 162,
+  "browser": false,
+  "device": false
+}
