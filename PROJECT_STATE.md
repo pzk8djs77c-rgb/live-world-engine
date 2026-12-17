@@ -715,3 +715,8 @@ Chrome on Pages passed open, touch motion, pause, season and landscape on 2a1b6a
 ### MASTER-013A · E · Record WebKit seasons, three days, live Pages and motion · 2026-12-17
 
 [Deployment check](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50151977062) passed on d561d6f. Chrome SwiftShader 390 × 844 plus landscape, touch input, season and audio RMS. Peaks 52 draws and 125791 triangles across views. Local WebKitGTK software GL, 24 frames at three zoom levels × four seasons × two lights. Gesture test 92 samples, 91 intervals each, 249 vs 250 P50 60 → 50 ms, P90 79 → 63, P99 159.2 → 85.5, worst 233 → 99. Median CPU submission regressed 15 → 34.5 ms. Day startup gap 527 ms. Three days ×4, 828 frames, unchanged storage. The initial QA run had a negative first array index from rounding in the test driver (live-report); corrected and repeated (three-report). See evidence/master-013a/performance.json. Device and owner approval remain open.
+
+
+### MASTER-013A · Owner review — conditional positive direction · 2026-12-17
+
+Owner approves improved cottage, forest, path appearance, characters, vegetation, animal density and camera feel in Build 250. Remaining concerns: direct trail-to-hamlet layout and tiny village/character proportions. See [MASTER_013A_OWNER_REVIEW.md](MASTER_013A_OWNER_REVIEW.md). Freeze approved scene as regression benchmark, next spatial composition/scale, no global migration or final acceptance. Documentation only.
