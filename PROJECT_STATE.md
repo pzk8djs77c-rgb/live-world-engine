@@ -774,3 +774,8 @@ Owner explicitly approves bringing the entire legacy world up to the artistic le
 ### MASTER-014 · A1 · Stage the licensed district and actor library · 2026-12-18
 
 [Additional CC0 assets, URLs and hashes](preview/master-002/golden/additions255.json). Quaternius and KayKit, license records under tools/013a. Same local loader as 250. Headless preprocessing only. Next connect world cells, routes and destinations and check actual WebKit frames. No new preview or device claim yet.
+
+
+### COLONY · Independent design review synthesis · 2026-12-18
+
+Gemini reviewed concept only, no source access. [COLONY_DESIGN_SYNTHESIS.md](COLONY_DESIGN_SYNTHESIS.md) records recommended cozy gothic direction, shared day/night life, bounded physical evidence/rumor system, geographic separation and candidate events. Keep all owner-requested expansions; new Gemini features and numerical targets are proposals, not accepted implementation. No restart, no new vertical slice. Current technical checkpoint remains A1; next A2 continuous terrain/world cells and route/destination binding, real render evidence. MASTER-014 unchanged; no runtime or dependency changes, no Work use, no new preview.
