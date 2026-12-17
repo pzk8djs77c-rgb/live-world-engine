@@ -1,0 +1,21 @@
+name: Golden Slice on Cloudflare
+on:
+  push:
+    branches: [master-013a-golden]
+    paths: ['tools/013a/pages.cjs', '.github/workflows/golden.yml', 'preview/master-002/golden/**', 'preview/master-002/hearth-250.html','evidence/master-013a/index.html']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tools/013a/pages.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golden-slice
+          path: shots

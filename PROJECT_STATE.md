@@ -700,3 +700,8 @@ Branch master-013a-golden based on a1e6617. See tools/013a/README.md for the v1 
 ### MASTER-013A · B · Frame the witch cottage and graded approach in Three r179 · 2026-12-17
 
 Build 250 environment checkpoint. Open preview/master-002/hearth-250?view=witch&start=trade&season=summer. Same read-only simulation shell with a separate renderer. Local terrain mesh and road use the same height interpolation. Fixed buffers, depth-grouped brush clusters with continuous scale, fitted CC0 houses and fittings, camera damping and terrain clearance. WebKitGTK portrait captures B and B2. Actors are next. No owner acceptance.
+
+
+### MASTER-013A · C · Bind imported actors and hand props to the northern plan · 2026-12-17
+
+[Play 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&start=trade&season=summer&v=250). Version 1 read-only pose adapter, four northern residents, witch on lodge schedule, existing deer 0 shown in a scaled visual range on an open verge. No edits to saves, economy or maps. WebKitGTK hand-f0 through f3 show the exchange cycle, props follow KayKit hand slots. WebKitGTK edge capture exceeded provisional triangle target. Follow-up profiling and mobile acceptance pending. Baseline capture fraction corrected to actual 0.282 (start=trade overrode probe).

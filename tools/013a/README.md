@@ -12,4 +12,4 @@ The existing 249 read callback supplies day, fraction, clock, weather, region po
 
 ## Baseline
 
-WebKitGTK software GL at 390 × 844. Summer witch preset. Day fraction 0.302 held for screenshot, separate live 92-frame scripted gesture sequence. Trace columns are time ms, calls, triangles, frontier CPU, render submission, buffer bytes, eye xyz, target xyz, radius, day fraction. P50/P90/P99/worst gap 60/79/159.2/233 ms. This is not a hardware benchmark.
+WebKitGTK software GL at 390 × 844. Summer witch preset. Day fraction 0.282 held for screenshot, separate live 92-frame scripted gesture sequence. Trace columns are time ms, calls, triangles, frontier CPU, render submission, buffer bytes, eye xyz, target xyz, radius, day fraction. P50/P90/P99/worst gap 60/79/159.2/233 ms. This is not a hardware benchmark.

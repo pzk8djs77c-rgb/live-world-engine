@@ -54,5 +54,5 @@ def pack(name,clips=None):
  manifest[name]=dict(source=url,author=author,license='CC0-1.0',sourceSHA256=hashlib.sha256(src.read_bytes()).hexdigest(),outputSHA256=hashlib.sha256(data).hexdigest(),clips=[a['name']for a in doc.get('animations',[])],joints=sum(len(s['joints'])for s in doc.get('skins',[])),triangles=sum(doc['accessors'][p['indices']]['count']//3 for m in doc['meshes']for p in m['primitives']),UV=all('TEXCOORD_0' in p['attributes'] for m in doc['meshes']for p in m['primitives']),bytes=len(data))
 for name in 'Mage Rogue_Hooded Barbarian'.split():pack(name,['Idle','Walking_A','Interact','PickUp','Use_Item','Sit_Floor_Idle','Running_A'])
 for name in ['Deer','Fox']:pack(name,['Idle','Walk','Walking','Eating','Gallop','Idle_2'])
-for name in 'House_1 House_2 House_3 House_4 PineTree_4 CommonTree_3 Willow_1 BushBerries_1 Cauldron Barrel Crate Flowers Plant_1 Rock_Moss_1 Fence Bench_1'.split():pack(name)
+for name in 'House_1 House_2 House_3 House_4 PineTree_4 CommonTree_3 Willow_1 BushBerries_1 Cauldron Barrel Crate Flowers Plant_1 Rock_Moss_1 Fence Bench_1 Potion2_Filled Axe_small WoodLog TreeStump'.split():pack(name)
 (dest.parent/'assets.json').write_text(json.dumps(manifest,indent=2))

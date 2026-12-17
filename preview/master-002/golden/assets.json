@@ -286,5 +286,53 @@
     "triangles": 376,
     "UV": false,
     "bytes": 21952
+  },
+  "Potion2_Filled": {
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Potion2_Filled.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "sourceSHA256": "b3337834c36a30a7ef22de419b700905fac174414e4ab3084bfdaabc649768e3",
+    "outputSHA256": "b3337834c36a30a7ef22de419b700905fac174414e4ab3084bfdaabc649768e3",
+    "clips": [],
+    "joints": 0,
+    "triangles": 1822,
+    "UV": false,
+    "bytes": 37096
+  },
+  "Axe_small": {
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Axe_small.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "sourceSHA256": "b4eedc707dabb98883f0e18a096953dbea164b9d2d40a657bd44805886f33b8d",
+    "outputSHA256": "b4eedc707dabb98883f0e18a096953dbea164b9d2d40a657bd44805886f33b8d",
+    "clips": [],
+    "joints": 0,
+    "triangles": 966,
+    "UV": false,
+    "bytes": 54604
+  },
+  "WoodLog": {
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/nature_pack/WoodLog.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "sourceSHA256": "cdb6f078ca41a7f429b674b764c9af7c32486eb83f49276b828bd218669e1ac7",
+    "outputSHA256": "cdb6f078ca41a7f429b674b764c9af7c32486eb83f49276b828bd218669e1ac7",
+    "clips": [],
+    "joints": 0,
+    "triangles": 464,
+    "UV": false,
+    "bytes": 29332
+  },
+  "TreeStump": {
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/nature_pack/TreeStump.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "sourceSHA256": "319011cf886097ef880472e13c1047fe9af0ce6977d7e912fda3b256cda35c8c",
+    "outputSHA256": "319011cf886097ef880472e13c1047fe9af0ce6977d7e912fda3b256cda35c8c",
+    "clips": [],
+    "joints": 0,
+    "triangles": 232,
+    "UV": false,
+    "bytes": 16408
   }
 }

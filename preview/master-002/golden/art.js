@@ -9,7 +9,7 @@ export function get(name){
 }
 const palette={Wood:0x754133,Wood_Side:0xc48e51,Wood_Light:0x9b5632,Stone:0xa8826e,Stone_Light:0xd9b991,Stone_Dark:0x826866,Windows:0xffb757,Plaster:0xffdfa0,RoofTiles:0x407b89,DarkMetal:0x403348,Soup:0x5afdd4,Green:0x73954c,DarkGreen:0x41865a,Rock:0x7d8171};
 export async function build(scene,U,trees){
- const data=await Promise.all('House_1 Cauldron Bench_1 Barrel Fence Rock_Moss_1 BushBerries_1 Plant_1 Flowers PineTree_4'.split(' ').map(get));
+ const data=await Promise.all('House_1 Cauldron Bench_1 Barrel Fence Rock_Moss_1 BushBerries_1 Plant_1 Flowers PineTree_4 TreeStump WoodLog Crate'.split(' ').map(get));
  const rnd=rng(1821),shadows=[],col=new T.Color(),v=new T.Vector3(),coords=[],ids=[],rgb=[],meta=[];
  function point(x,y,z,c,m=1,role=0){
   col.set(c).multiplyScalar(m);rgb.push(col.r,col.g,col.b);meta.push(role);coords.push(x,y,z);return meta.length-1
@@ -28,10 +28,11 @@ export async function build(scene,U,trees){
      rise=clamp((Y-2)/2.8)*(.28*(1-cos(Z*1.22))+.12*cos(3*X));
      role=mat==='Windows'?2:mat==='RoofTiles'?1:0;
      if(x!==0)rise=0;
+     
      if(role===1)k=.84+.19*sin(17*Z+7*Y);
     }else if(mat==='Green'||mat==='DarkGreen')role=3;
     else if(mat==='Soup'||mat==='Orange')role=2;
-    point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,c,k*(.72+.28*clamp(Y*2+.23)),role)
+    point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,role===1&&x>10&&z>25?0xac624a:c,k*(.72+.28*clamp(Y*2+.23)),role)
    }
    for(let j=0;j<g.index.count;j++)ids.push(g.index.array[j]+off)
   })
@@ -46,7 +47,9 @@ export async function build(scene,U,trees){
  }
  for(const [x,z,h] of trees){
   if(hypot(x,z-5)>29)continue;
-  limb(x,floor(x,z)-.39,z,h*.045,h*.45,0,0,h*.009,0x684236,5)
+  const start=meta.length;
+  limb(x,floor(x,z)-.39,z,h*.042,h*.45,0,0,h*.009,0x684236,5);
+  for(let i=5;i<10;i++)meta[start+i]=4;
  }
  charms(point,ids,limb);embers(scene,U);
  put(0,0,0,2.38,1.76,1.72,0,-.045);
@@ -74,7 +77,7 @@ export async function build(scene,U,trees){
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,U);
-  s.vertexShader='attribute float role;varying float typeOf;varying vec3 worldP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n typeOf=role;worldP=position;');
+  s.vertexShader='uniform vec3 focus;attribute float role;varying float typeOf;varying vec3 worldP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n typeOf=role>3.5?0.:role;worldP=position;if(role>3.5){vec3 ray=cameraPosition-focus;float t=clamp(dot(position.xz-focus.xz,ray.xz)/max(.01,dot(ray.xz,ray.xz)),0.,1.);vec3 at=focus+ray*t;transformed.y-=4.*(1.-smoothstep(.48,1.35,length(at.xz-position.xz)))*smoothstep(0.,.26,t)*(1.-smoothstep(position.y,position.y+1.,at.y));}');
   s.fragmentShader='varying float typeOf;varying vec3 worldP;uniform vec4 season;uniform float night;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    if(typeOf>.9&&typeOf<1.1){
     float row=worldP.y*4.4;
@@ -97,6 +100,10 @@ export async function build(scene,U,trees){
  coords.length=rgb.length=ids.length=meta.length=0
  }
  finish();
+ put(10,16.53,25.04,.61,.56,.61);
+ put(11,16.14,26.36,.71,.71,.71,1.8);
+ put(12,27.31,26.52,3.8);put(12,27.43,25,3.56);
+ put(2,22.17,31.9,1.57,1.34,1.44,3.14);
  for(const sign of [-1,1])for(const x of [19.85,24.15]){
   const z=25+sign*2.15;
   put(0,x,z,1.42,1.16,1.23,sign<0?0:PI,-.045);

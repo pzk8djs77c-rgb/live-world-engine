@@ -1,3 +1,4 @@
+import {life} from './life.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {SeasonEngine} from '../foundation/seasons.js';
 import {soundscape} from '../foundation/grove242/sound249.js';
@@ -6,7 +7,7 @@ import {build} from './art.js';
 import {grow} from './wood.js';
 import {control} from './camera.js';
 const params=new URLSearchParams(location.search);
-const presets={witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.21,.45],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],edge:[22,25,24,.21,1.07]};
+const presets={witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,25,24,.21,1.07]};
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
  document.getElementById('world-build').hidden=true;document.title='Дом ведьмы · Ивовый Брод · 250';
@@ -23,14 +24,21 @@ export async function mountValley(read,actions){
  #valley .controls button{font:500 22px system-ui}
  #valley .day{font-size:12px}
  #valley footer{gap:7px;pointer-events:none}
- #valley footer select{max-width:47vw}
- #valley output{position:absolute;top:82px;right:15px;pointer-events:none;font:11px/1.6 monospace;color:#fff1c8;white-space:pre;background:#112121af;border-radius:11px;padding:8px}
+ #valley footer select{position:static;opacity:1;height:44px;width:auto;max-width:47vw}
+ #valley .pause{width:44px;padding:0}
+ #valley .live-panel:not([open]){padding:0}
+ #valley .live-panel summary{background:none;border:none}
+ #valley .live-panel[open]{max-width:calc(100vw - 35px);background:#122c28f5}
+ #valley .day{white-space:nowrap}
+ #valley .day:before{display:none}
+ @media(max-width:359px){#valley #season{max-width:27vw;padding:0 6px}#valley .day{font-size:10px}}
+ #valley output{position:absolute;bottom:auto!important;top:82px;right:15px;pointer-events:none;font:11px/1.6 monospace;color:#fff1c8;white-space:pre;background:#112121af;border-radius:11px;padding:8px}
  #valley .notice{width:max-content}
  </style><canvas></canvas><div class="veil"></div>
  <nav><details class="live-panel"><summary>Мир</summary><p class="status"></p><div class="live-actions"><button class="speed">×1</button><button class="step">+ день</button></div><p><a href="hearth-249?view=witch">Сборка 249</a></p></details><span class="day"></span>
  <select aria-label="Сезон" id="season"><option value="auto">Календарь</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select>
  <button class="pause" aria-label="Пауза">Ⅱ</button></nav>
- <footer><select id="focus" aria-label="Ракурс"><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="edge">Опушка</option></select>
+ <footer><select id="focus" aria-label="Ракурс"><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Опушка</option></select>
  <div class="controls"><button id="tilt" aria-label="Наклон">↕</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></footer>
  <output hidden></output><div class="notice">Открываем лес…</div>`;
  document.body.append(root);
@@ -61,7 +69,7 @@ export async function mountValley(read,actions){
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
  scene.add(sun,hemi,warm);
  const trees=grow(scene,U);
- const stamps=await build(scene,U,trees);
+ const [stamps,living]=await Promise.all([build(scene,U,trees),life(scene,eye)]);
  const ground=new T.MeshLambertMaterial({map:paint(trees,stamps)});
  ground.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec4 season;\n'+s.fragmentShader.replace('#include <color_fragment>',`
   vec3 meadow=diffuseColor.rgb;
@@ -69,18 +77,18 @@ export async function mountValley(read,actions){
   float path=smoothstep(.05,.4,meadow.r-meadow.g);
   diffuseColor.rgb=mix(dye,vec3(.69,.78,.85)*(.53+.7*meadow.g-.36*path),season.w*.94);`)};
  const land=new T.Mesh(geometry(),ground);land.receiveShadow=true;scene.add(land);
- const living=()=>({});
+
  const mist=new T.Color('#96b5aa'),dusk=new T.Color('#243452'),ice=new T.Color('#b6cad2');
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
- let last=0,n=0,frame=0,lastText='',stats='',loaded=0;
+ let last=0,n=0,frame=0,loaded=0;
  hud.hidden=!meter;const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
-  const s=read(),season=engine.update(s,now),pose=cam.tick(dt);
+  const begin=performance.now(),s=read(),season=engine.update(s,now),pose=cam.tick(dt);
   const night=params.get('light')==='night'?1:params.get('light')==='day'?0:smooth((.07-cos(6.283*(s.dayFraction-.24)))*2.25);
   U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
-  U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
+  U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
   hemi.intensity=1.94-night*1.23;sun.intensity=2.28-1.93*night;warm.intensity=1.6+night*16;
   hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.61,.79-night*.22,.54+night*.46);
   const world=living(s,season,dt,night);
@@ -95,7 +103,7 @@ export async function mountValley(read,actions){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
    hud.textContent='250  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,frontierCpuMs:0,frontier:{buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,frontierCpuMs:null,frontier:{buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)

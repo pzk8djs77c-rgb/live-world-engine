@@ -18,7 +18,8 @@ function relief(x,z){
  const wild=1.6*sin(.29*x+.4)*cos(.22*z)+.61*sin(.49*z+x*.16)+.34*sin(x*.93-z*.33)+.17*cos(z*1.1+x*.69);
  const ridge=1.4+3*smooth((-z-3)/10)+1.55*sin(.16*x+.22*z);
  const blend=smooth((hypot(x,z-1.6)-5)/5)*smooth((gap(x,z)-1.9)/4.3)*smooth((hypot(x-22,z-25)-8)/4);
- return h+blend*(wild+ridge)
+ const meadow=smooth((hypot(x-7.85,z-1.72)-3.28)/3.18);
+ return h+blend*(meadow*(wild+ridge)+(1-meadow)*.14)
 }
 const step=.65,N=109,x0=-26,z0=-26,heights=new Float32Array(N*N);
 for(let j=0;j<N;j++)for(let i=0;i<N;i++)heights[j*N+i]=relief(x0+i*step,z0+j*step);
