@@ -7,6 +7,7 @@ const {sin,cos,hypot,PI}=Math;
 import {hearth} from './lodge.js';
 import {habitat} from './fauna.js';
 import {ravine} from './den.js';
+import {estate} from './estate.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18,-55,11,-.6);
@@ -14,6 +15,7 @@ view('Южный мост','crossing',16,46,15,1.1);
 view('Дом ведьмы','witch',19.18,-60,13,.05,.22);
 view('Оленья поляна','glade',24,-49,10,.1,.24);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
+view('Багряная усадьба','manor',65.36,-35,17,.03,.19);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -81,6 +83,12 @@ export function frontier(scene,root){
   if(near(20,-62))hearth(art,20,-62,t,night,state);
   const animals=simulate(art,s.day*60+t,season,state,near,people);
   if(near(55,-55))ravine(art,t);
+  if(near(66,-38,37))estate(art,t,s.day,state);
+  if(night){
+   const [x,z]=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]].sort(([x,z],[a,b])=>camera.position.distanceToSquared(new T.Vector3(x,3,z))-camera.position.distanceToSquared(new T.Vector3(a,3,b)))[0];
+   light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
+   light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=10+.43*sin(t*9)
+  }else light.visible=false;
   // update
   state.parts=art.end();return state
  }

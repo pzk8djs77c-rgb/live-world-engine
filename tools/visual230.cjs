@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
- for(const view of ["den"]){
+ for(const view of ["manor","den","witch","glade"]){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  page.on('pageerror',e=>console.log('ERROR',e.message));
  page.on('console',m=>{if(m.type()==='error'||m.text().startsWith('METRIC'))console.log(m.text().slice(0,500))});

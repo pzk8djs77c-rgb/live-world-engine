@@ -528,3 +528,8 @@ New witch view, garden, cauldron, cat. North planner schedules one adult courier
 ### MASTER-011 · 233 Ravine and night hunter · 2026-12-17
 
 Night-only werewolf emerges near cave, tracks prey, scatters wolves and deer. Start at midnight with start=night.
+
+
+### MASTER-011 · 234 The keeper of the crypt · 2026-12-17
+
+Estate, cemetery, nocturnal keeper with grave vigil and visits toward Stone, bats. Reuse one light for the nearest fire or haunt. Previous den capture showed the pursuit but poor contrast. Relocate conflicting legacy trees.

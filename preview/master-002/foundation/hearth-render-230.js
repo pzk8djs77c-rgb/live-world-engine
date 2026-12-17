@@ -2,7 +2,7 @@ import {frontier,views as journeys} from './wild230/world.js';
 import * as T from './vendor/three.module.min.js';
 import {summer,paintBox} from './paint.js';
 import {Batch} from './geometry.js';
-import {landscape} from './land.js';
+import {landscape} from './land230.js';
 import {createCamera} from './world-003-camera.js';
 import {smartCanopy} from './smart-canopy-182.js';
 import {localLight} from './valley170/visibility.js';
