@@ -685,3 +685,8 @@ Cloudflare deployment c33dfaa7 succeeded. GitHub Actions run 50099002835, job 15
 ### Owner rejection / MASTER-013 quality reset — 2026-12-17
 
 Build 249 is NOT accepted after physical iPhone review. Freeze feature accumulation and ordinary cosmetic patches. See [MASTER_013_QUALITY_RESET.md](MASTER_013_QUALITY_RESET.md) for recording evidence, verified root causes (witch trail sampled max 62.05°, hard understory cutoff, wolf-human pursuit), unresolved clipping/camera/visual animation issues, required architecture and acceptance gates. Preserve 249 as baseline and earlier versions. New isolated branch master-013-quality-reset is documentation-only, no runtime changes. No Work launch or quota used. Actual Work visual prototype requires owner's reference recording and browser/device verification.
+
+
+### Independent Gemini review / revised MASTER-013 — 2026-12-17
+
+Gemini reviewed video but had no source/live access. Adopt retained Three.js, coherent licensed GLB asset pipeline, incremental visual adapter and Golden Slice. Preserve existing utility-like resident planner and custom rig; investigate measured frame stalls, rather than assuming GC/GPU cause. See [MASTER_013_GOLDEN_SLICE.md](MASTER_013_GOLDEN_SLICE.md) for reconciled decisions, verified candidate publisher pages and Work checkpoints. No models acquired or rendered yet; documentation only, no Work run.
