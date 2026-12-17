@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds242.js';
+import {surface} from '../wilds242.js?r=242b';
 export function staticRanges(){
  let key=null,prefix=null,dirty=true;
  return {

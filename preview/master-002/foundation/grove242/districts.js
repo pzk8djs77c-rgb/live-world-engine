@@ -3,9 +3,9 @@ import {visualPlan,createVillages,sites} from '../world-art-001a-villages.js';
 
 import {hamlet} from '../life212/homes.js';
 import {clear as originalClear} from '../routes230.js';
-import {camp,trail} from './path.js';
+import {camp,trail} from './path.js?r=242b';
 const clear=[...originalClear,[16,-85,12],[...camp,4.84],[19.8,-56.1,2.4],...trail.slice(5).map(([x,z])=>[x,z,2.4]),[24,-57.7,2.35],[27,-59,2.38]];
-import {players} from './players.js';
+import {players} from './players.js?r=242b';
 import {villagePets} from '../life202/nature.js';
 import {hearthGlow} from '../life211/celestial.js';
 import {court} from '../life180/court.js';

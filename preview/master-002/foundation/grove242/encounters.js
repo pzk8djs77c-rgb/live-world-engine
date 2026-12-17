@@ -1,6 +1,6 @@
 import {routeFor,pointAt} from '../roads230.js';
-import {surface} from '../wilds242.js';
-import {firepit} from './path.js';
+import {surface} from '../wilds242.js?r=242b';
+import {firepit} from './path.js?r=242b';
 const {hypot,abs,min,max,sin,cos,PI}=Math;
 export function encounters(root){
  const board=document.createElement('div');

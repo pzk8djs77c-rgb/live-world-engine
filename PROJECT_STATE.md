@@ -2,7 +2,9 @@
 
 Updated: 2026-12-17
 
-**Current NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
+**Current preview** · [MASTER-012.2 · Дом ведьмы · 242](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=trade&v=242.2) · [Ночь](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=night&v=242.2) · [Кадры, движение и звук](https://master-012-premium.live-world-engine.pages.dev/evidence/master-012-2/) · [Тесты](evidence/master-012-2/README.md) · master-012-premium. One local pilot only. Sustained iPhone frame rate pending.
+
+**Previous NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
 
 Latest graphics preview and physical iPhone visual smoke-check • [MASTER-004A v0.16.1, build 161](https://live-world-engine.pages.dev/preview/master-002/north-161.html?view=forest-village&metrics=1&v=161). Cloudflare Pages is the primary preview host; GitHub remains the canonical repository. [Build 152](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-life-003.html?v=152) remains a historical device-confirmed rollback (current GitHub Pages availability not verified). Next: MASTER-005 — World Visual Overhaul (see final section).
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
@@ -633,3 +635,8 @@ Local correction after owner review. Existing witch moved to (16,-87), 33.30 uni
 ### MASTER-012.2 · 242 Balance the mobile mix and check control targets · 2026-12-17
 
 Inspected the deployed open, zoom and night Chrome screenshots on 553ab88. Browser mix recording measured mean −35.9 dBFS and peak −19.5 dBFS over 10.8 s. Increased output with compression for coincident peaks. The calendar check in 50078740323 selected two summaries, so scope it to the outer details element and also verify the old road view. No simulator edits.
+
+
+### MASTER-012.2 · 242 Publish captures, measurements and the mobile gallery · 2026-12-17
+
+[Cloudflare test](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50079187530) passed in Chrome. Checked loaded modules, gesture audio, mute to zero, resume, real pinch events (20.608 to 11.374), night, calendar button D1 to D4, old road. Real WebKitGTK canvas captures with software GL at 390 × 844 plus 100-frame motion clip and a separate Chrome mix recording. One pair of short gesture traces, 241 to 242, 14.48 to 17.06 fps, p90 88 to 72 ms, p99 132.1 to 113.1 ms. Different compositions. Not a phone benchmark. Owner's 27.6–29.5 FPS was from an earlier 242 revision. Physical device retest, sustained FPS, heat, speaker balance and wider-world tree/road transitions remain open. No world expansion. Updated module URL revisions against mixed caches, verified the local WebKit trade frame remained byte-identical. No original video or third-party assets included.

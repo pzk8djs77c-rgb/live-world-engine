@@ -1,17 +1,17 @@
-import {camp,firepit,trail} from './path.js';
-import {shelter} from './shelter.js';
-import {slate} from './slate.js';
+import {camp,firepit,trail} from './path.js?r=242b';
+import {shelter} from './shelter.js?r=242b';
+import {slate} from './slate.js?r=242b';
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds242.js';
+import {surface} from '../wilds242.js?r=242b';
 import {spurs,clear} from '../routes230.js';
 import {edges,routeFor,pointAt} from '../roads230.js';
-import {palette} from './art.js';
+import {palette} from './art.js?r=242b';
 const {sin,cos,hypot,PI}=Math;
-import {hearth} from './lodge.js';
+import {hearth} from './lodge.js?r=242b';
 import {habitat} from '../wild230/fauna.js';
 import {ravine} from '../wild230/den.js';
 import {estate} from '../wild241/estate.js';
-import {encounters} from './encounters.js';
+import {encounters} from './encounters.js?r=242b';
 import {banks} from '../wild230/sky.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}

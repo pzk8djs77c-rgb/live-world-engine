@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {planVillage,jobs,DAY,noise} from './village.js';
+import {planVillage,jobs,DAY,noise} from './village.js?r=242b';
 import {geometry,profile} from '../life221/tailor.js';
 const {sin,cos,min,max,PI}=Math;
 const N=16,J=11;

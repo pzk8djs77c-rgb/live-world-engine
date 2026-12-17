@@ -1,4 +1,4 @@
-import {surface} from '../wilds242.js';
+import {surface} from '../wilds242.js?r=242b';
 const {sin,cos,PI}=Math;
 export function hearth(A,x,z,t,night,state,mode='all'){
  const {base,orb,post,cone,box,human,lit,fire}=A;

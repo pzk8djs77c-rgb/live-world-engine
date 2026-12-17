@@ -11,7 +11,7 @@ export async function mountValley(read,actions={}){
   root.querySelector('a').href=document.querySelector('meta[name="lwe-home"]')?.content||'?v=093';
   if(live){const panel=document.createElement('details');panel.className='live-panel';panel.innerHTML='<summary>Мир</summary><div class="live-stats"></div><div class="live-actions"><button class="live-pause" aria-label="Пауза">Ⅱ</button><button class="live-speed" aria-label="Скорость">×1</button><button class="live-step" aria-label="Следующий день">+ день</button></div><small>Пробный режим · без записи сохранения</small>';root.append(panel);panel.querySelector('.live-pause').onclick=actions.pause;panel.querySelector('.live-speed').onclick=actions.speed;panel.querySelector('.live-step').onclick=actions.step;}
   document.body.append(root);
-  try{const {startValley}=await import('./hearth-render-242.js');await startValley(read,live)}
+  try{const {startValley}=await import('./hearth-render-242.js?r=242b');await startValley(read,live)}
   catch(e){root.dataset.status='fallback';root.querySelector('.notice').textContent='Панорама недоступна. '+('Ошибка: '+String(e?.message??e).slice(0,300)+'. ')+'Кнопка «Колония» откроет базовую версию.';console.error(e)}
 }
 

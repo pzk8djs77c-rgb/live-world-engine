@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds242.js';
+import {surface} from '../wilds242.js?r=242b';
 const {sin,cos,PI}=Math;
 export function slate(scene){
  const y=surface(16,-87),pos=[],colors=[],idx=[],c=new T.Color();

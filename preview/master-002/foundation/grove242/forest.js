@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds242.js';
+import {surface} from '../wilds242.js?r=242b';
 const {sin,cos,hypot,max,min,PI}=Math, TAU=2*PI;
 const smooth=x=>(x=max(0,min(1,x)),x*x*(3-2*x));
-import {camp,trail} from './path.js';
+import {camp,trail} from './path.js?r=242b';
 const walk=[[16,-85],...trail.slice(1)];
 function edge(x,z){
  let d=99;

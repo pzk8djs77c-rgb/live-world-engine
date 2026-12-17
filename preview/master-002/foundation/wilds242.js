@@ -11,7 +11,7 @@ export const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const {sin,cos,hypot,min,max,abs,exp}=Math;
 const bell=(x,z,a,b,w,h)=>exp(-(((x-a)/w)**2+((z-b)/h)**2));
 export const clearings=[[-26,54,8.5,2.1],[38,-62,8,3.3],[81,-10,9,3.2]];
-import {trail as approach,camp} from './grove242/path.js';
+import {trail as approach,camp} from './grove242/path.js?r=242b';
 const paths=[approach,...spurs.slice(1),
  [[-13,26],[-15,33],[-23,39],[-26,48],[-26,54],[-34,60],[-53,61],[-68,51],[-76,25]],
  [[12,26],[14,34],[19,41],[19,49],[18,57],[29,65],[48,61],[60,47],[64,29],[67,14],[76,3],[81,-10],[78,-32],[66,-46],[39,-62]],

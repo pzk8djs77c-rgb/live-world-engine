@@ -1,4 +1,4 @@
-import {firepit} from './path.js';
+import {firepit} from './path.js?r=242b';
 import {river} from '../land.js';
 // Everything is synthesised locally. The audio clock runs independently of the day rate.
 export function soundscape(root){

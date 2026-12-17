@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds242.js';
-import {camp} from './path.js';
+import {surface} from '../wilds242.js?r=242b';
+import {camp} from './path.js?r=242b';
 // Bowed canvas, hand-sewn hem, folded flaps and shaded inner walls in one batch.
 export function shelter(scene){
  const pos=[],rgb=[],idx=[],col=new T.Color();

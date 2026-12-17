@@ -39,7 +39,7 @@ function family(a,b){
 }
 // Walk along the crossroads. The southern lane passes to the right of
 // the market awning and around, not through, the bench and fire ring.
-import {trail as forestTrail} from "./path.js";
+import {trail as forestTrail} from "./path.js?r=242b";
 function route(start,end,lane){
  const pts=[start],add=p=>{if(dist(pts.at(-1),p)>.025)pts.push(p)};
  function exit(p){
