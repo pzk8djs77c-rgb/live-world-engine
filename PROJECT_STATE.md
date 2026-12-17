@@ -481,3 +481,20 @@ Run python3 tools/master-010/assemble.py to regenerate the four derived files.
   brush, props and garments can intersect, and legacy camera occlusion can
   hide a follower. No general navigation mesh or per-finger IK. Keep the
   changes in the north pending device feedback.
+
+[Visual comparison, motion and release check](https://master-010-villagers.live-world-engine.pages.dev/evidence/master-010/)
+for the runtime at f64b07a. Matched WebKit WebGL captures, day 1, locked
+summer, daylight, still camera, low quality, 390×844, DPR 1. Yard at .349
+and hearth at .365. The hearth changed from 50 calls and 104,851 triangles
+to 51 and 133,343. Geometry cost increased. The 12.8 s MP4 is a separate
+fixed time step capture of two 96-frame sequences. It is not a benchmark.
+
+The final running WebKit clock test covered day 1 fraction .00602 through
+day 4 fraction .06168 at ×4. 738 rendered frames, 972 recorded starts or
+stage changes, no observed slot conflicts or invalid choppers, stable
+localStorage and pause. Median of 45 reported FPS windows was 15.86 on
+Linux software rendering only. R13 → R5 → R0 used the axe on day 1,
+R13 → R3 → R4 on day 2. A separate controls run switched between all
+three districts, all four seasons, followed R13, returned to the square,
+triggered shelter mid-day and advanced into a storm watch. See
+[evidence/master-010](evidence/master-010/README.md).

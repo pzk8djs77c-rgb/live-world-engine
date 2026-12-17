@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Северный лес · Жители · 212 и 220</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112421;color:#f8eed8;font:16px/1.5 system-ui,sans-serif}
+main{width:min(820px,94%);margin:32px auto 60px}h1,h2{font-family:Georgia,serif;line-height:1.15;font-weight:500;letter-spacing:-.02em}h1{font-size:clamp(38px,7vw,64px);margin:10px 0 16px}h2{font-size:28px;margin:32px 0 12px}p{max-width:65ch;color:#cfddd0}header{font-weight:600;letter-spacing:.16em;font-size:12px;color:#e4ba78}
+a{color:#f3c683;text-underline-offset:.2em}a.go,button{display:inline-block;background:#ffcf80;color:#142a24;border:0;border-radius:22px;padding:12px 19px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}img,video{display:block;width:100%;border-radius:13px;background:#213632}video{max-width:390px;max-height:76vh;object-fit:contain}figcaption{margin-bottom:8px;font-weight:650;font-size:14px}small,output{display:block;color:#cadad2;margin:12px 0;overflow-wrap:anywhere}details{margin-top:24px;padding-top:16px;border-top:1px solid #416054}summary{cursor:pointer;padding:8px 0}
+</style></head>
+<body><main>
+<header>ИВОВЫЙ БРОД &nbsp; / &nbsp; 220</header>
+<h1>Жители Северного леса</h1>
+<p>Утром загляните на рынок и в дровяной двор. Чтобы проследить за одним человеком, нажмите «Жители» и выберите имя.</p>
+<a class="go" href="../../preview/master-002/hearth-220.html?view=hearth&amp;start=morning&amp;v=220">Открыть поселение</a>
+<h2>Дровяной двор</h2>
+<div class="pair">
+<figure><figcaption>212 · До</figcaption><a href="yard-212.jpg"><img src="yard-212.jpg" width="390" height="844" style="height:auto" alt="Несколько одинаковых работников с топорами"></a></figure>
+<figure><figcaption>220 · После</figcaption><a href="yard-220.jpg"><img src="yard-220.jpg" width="390" height="844" style="height:auto" alt="Альма одна колет дрова"></a></figure>
+</div>
+<h2>Обмен у огня</h2>
+<div class="pair">
+<figure><figcaption>212 · До</figcaption><a href="hearth-212.jpg"><img src="hearth-212.jpg" alt="Передача корзины в исходной версии"></a></figure>
+<figure><figcaption>220 · После</figcaption><a href="hearth-220.jpg"><img src="hearth-220.jpg" alt="Нора передаёт корзину Лину, рядом отдыхает Селия"></a></figure>
+</div>
+<p>В каждой паре совпадают камера, время суток, летний сезон и освещение. Это кадры WebGL из WebKit при размере 390 × 844. <a href="winter-220.jpg">Та же площадь зимой</a></p>
+<h2>Два фрагмента дня</h2>
+<video controls playsinline muted preload="metadata" poster="yard-220.jpg" src="north.mp4"></video>
+<small>192 кадра с фиксированным шагом игрового времени. Скорость воспроизведения 15 кадров/с. <a href="north.mp4">Открыть видео</a></small>
+<details><summary>Как проверяли сборку</summary>
+<p>В WebKit на Linux с программным WebGL 2 мир дошёл от первого дня до начала четвёртого при скорости ×4. Из 738 кадров ни в одном два жителя не заняли одно рабочее место. В отдельном тесте расписаний проверили 32 игровых дня. Физический iPhone в этих тестах не участвовал.</p>
+<p><a href="trace.json">Журнал событий</a> · <a href="frames.json">Камеры и время</a> · <a href="controls.json">Управление</a> · <a href="validation.json">Расписания</a></p>
+<button id="verify">Сверить файлы сборки</button><output id="result" aria-live="polite"></output>
+</details>
+<script>
+document.querySelector('#verify').onclick=async function(){
+ const status=document.querySelector('#result');
+ this.disabled=true;
+ try{
+  const manifest=Object.entries(await (await fetch('release.json')).json());
+  const mismatches=[];
+  let done=0;
+  async function check([file,expected]){
+   const res=await fetch('../../'+file,{cache:'no-store'});
+   if(!res.ok)throw Error(file+' '+res.status);
+   const digest=await crypto.subtle.digest('SHA-256',await res.arrayBuffer());
+   const hash=Array.from(new Uint8Array(digest),c=>c.toString(16).padStart(2,'0')).join('');
+   if(hash!==expected)mismatches.push(file);
+   status.textContent='Проверено '+(++done)+' из '+manifest.length;
+  }
+  for(let i=0;i<manifest.length;i+=6)await Promise.all(manifest.slice(i,i+6).map(check));
+  status.textContent=mismatches.length?'Есть расхождения в '+mismatches.join(', '):'Все '+done+' файлов совпадают с проверенной сборкой по SHA-256.';
+ }catch(e){status.textContent='Проверка прервана. '+e.message}
+ finally{this.disabled=false}
+};
+</script>
+</main></body></html>
