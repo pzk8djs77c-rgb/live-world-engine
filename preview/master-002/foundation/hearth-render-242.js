@@ -1,3 +1,4 @@
+import {forest} from './grove242/forest.js';
 import {frontier,views as journeys} from './grove242/world.js';
 import * as T from './vendor/three.module.min.js';
 import {summer,paintBox} from './paint.js';
@@ -156,6 +157,7 @@ export async function startValley(read,live=false){
   select.value=engine.mode;
   select.onchange=()=>{engine.select(select.value);root.dataset.settled='false'};
   const paintSeason=seasonalArt({renderer,scene,sky,sun,hemi,materials,water,root});
+  const grove=forest(scene,materials.terrain);
   const villages=await loading;
   villages?.ground(materials.terrain);
   const swayForest=forestBreeze(scene);
@@ -331,6 +333,7 @@ export async function startValley(read,live=false){
       if(collision)collision={...safe,adjusted:collision.adjusted||safe.adjusted,tests:collision.tests+safe.tests};
     }
     camera.lookAt(target);
+    grove(t,season,lighting,camera,target);
     const skyDistance=Math.hypot(camera.position.x,camera.position.z),shift=skyDistance>30?1-30/skyDistance:0;
     sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
     const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);

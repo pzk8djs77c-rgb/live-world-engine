@@ -593,3 +593,8 @@ Before further content: build one polished forest corridor/clearing as a coheren
 ### MASTER-012.2 · 242 Isolate the existing apothecary clearing · 2026-12-17
 
 Forked 7a411a7 on master-012-premium. Moved existing cabin to (16,-70), clear of trunk road and camp, retargeted north courier. Isolated terrain edits, dropped unused secondary legacy renderer payload in this preview. 241 and 242 smoke captured on WebKitGTK software WebGL. Original owner video reviewed at one-second intervals. No reference content included.
+
+
+### MASTER-012.2 · 242 Layered woodland and painted trail · 2026-12-17
+
+WebKitGTK captures confirmed shaded winding path, understory and a forest frame in daylight. Seasonal ground tint, mipmapping, vertex wind, canopy clearance, baked contact shadows. Night capture exposed insufficient fill light and the model needs a new roof. No change to other settlements.
