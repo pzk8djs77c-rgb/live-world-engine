@@ -1,0 +1,24 @@
+{
+  "fixtures": 21,
+  "counts": {
+    "wood": 2,
+    "craft": 2,
+    "repair": 2,
+    "haul": 2,
+    "herb": 3,
+    "field": 4,
+    "market": 3,
+    "bake": 1,
+    "sew": 1,
+    "water": 1
+  },
+  "propTriangles": 12202,
+  "nearSamples": 5913,
+  "nearError": 0,
+  "maxGroundRange": 0.012175739728487844,
+  "oldActorCount": 4,
+  "newActorCount": 4,
+  "canonicalSimulationChanged": false,
+  "browser": false,
+  "device": false
+}

@@ -1,0 +1,140 @@
+import {unproject} from './layout251.js';
+import {life} from './life251.js';
+import * as T from '../foundation/vendor/three.module.min.js';
+import {atmosphereState} from '../foundation/atmosphere249.js';
+import {SeasonEngine} from '../foundation/seasons.js';
+import {soundscape} from '../foundation/grove242/sound249.js';
+import {floor,geometry,paint,smooth,clamp,sin,cos} from './land252.js';
+import {build} from './art252.js';
+import {grow} from './wood251.js';
+import {control} from './camera251.js';
+const params=new URLSearchParams(location.search);
+const presets={witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[14,34.8,14,.32,.72]};
+export async function mountValley(read,actions){
+ const start=performance.now(),root=document.createElement('section');root.id='valley';
+ document.getElementById('world-build').hidden=true;document.title='Дом ведьмы · Ивовый Брод · 252';
+ root.innerHTML=`<style>
+ #valley{background:#263e37;user-select:none;-webkit-user-select:none}
+ #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
+ #valley :is(nav,footer)>*{pointer-events:auto}
+ #valley :is(select,button,details.live-panel){background:#122c28d9;color:#fff4d8;border:1px solid #f3e7ae4f;border-radius:22px;min-height:44px;font:600 13px system-ui;box-shadow:0 3px 15px #0825242a}
+ #valley .live-panel{position:relative;inset:auto;max-height:68svh;overflow:auto;align-self:start;padding:0 14px}
+ #valley .live-panel[open]{position:absolute;top:0;left:0;z-index:9;padding-bottom:14px}
+ #valley .live-panel:not([open]) summary:after{content:''}
+ #valley .live-panel summary{font-weight:650;font-size:13px}
+ #valley select{padding:0 11px;max-width:38vw}
+ #valley .controls button{font:500 22px system-ui}
+ #valley .day{font-size:12px}
+ #valley footer{gap:7px;pointer-events:none}
+ #valley footer select{position:static;opacity:1;height:44px;width:auto;max-width:47vw}
+ #valley .pause{width:44px;padding:0}
+ #valley .live-panel:not([open]){padding:0}
+ #valley .live-panel summary{background:none;border:none}
+ #valley .live-panel[open]{max-width:calc(100vw - 35px);background:#122c28f5}
+ #valley .day{white-space:nowrap}
+ #valley .day:before{display:none}
+ @media(max-width:359px){#valley #season{max-width:27vw;padding:0 6px}#valley .day{font-size:10px}}
+ #valley output{position:absolute;bottom:auto!important;top:82px;right:15px;pointer-events:none;font:11px/1.6 monospace;color:#fff1c8;white-space:pre;background:#112121af;border-radius:11px;padding:8px}
+ #valley .notice{width:max-content}
+ </style><canvas></canvas><div class="veil"></div>
+ <nav><details class="live-panel"><summary>Мир</summary><p class="status"></p><div class="live-actions"><button class="speed">×1</button><button class="step">+ день</button></div><p><a href="hearth-249?view=witch">Сборка 249</a></p></details><span class="day"></span>
+ <select aria-label="Сезон" id="season"><option value="auto">Календарь</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select>
+ <button class="pause" aria-label="Пауза">Ⅱ</button></nav>
+ <footer><select id="focus" aria-label="Ракурс"><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option></select>
+ <div class="controls"><button id="tilt" aria-label="Наклон">↕</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></footer>
+ <output hidden></output><div class="notice">Открываем лес…</div>`;
+ document.body.append(root);
+ const $=q=>root.querySelector(q),canvas=$('canvas'),notice=$('.notice'),picker=$('#focus'),seasonUI=$('#season'),day=$('.day'),status=$('.status'),hud=$('output');
+ const engine=new SeasonEngine({mode:params.get('season')});seasonUI.value=engine.mode;seasonUI.onchange=()=>engine.select(seasonUI.value);
+ const mix=soundscape(root);
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));
+ const scene=new T.Scene(),eye=new T.PerspectiveCamera(44,1,.13,130),focus=new T.Vector3(),cam=control(canvas,eye,focus);
+ const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
+ resize();window.addEventListener('resize',resize);
+ picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
+ const aim=(snap=false)=>{const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
+ aim(true);picker.onchange=()=>aim();picker.onclick=()=>{if(cam.manual)aim()};
+ $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
+ $('#minus').onclick=()=>cam.to.r=Math.min(37,cam.to.r*1.35);
+ $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
+ const pause=$('.pause'),speed=$('.speed');
+ pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
+ speed.onclick=()=>{actions.speed();speed.textContent='×'+read().speed};$('.step').onclick=actions.step;
+ const U={tick:{value:0},night:{value:0},range:{value:18},season:{value:new T.Vector4(0,1,0,0)},focus:{value:focus},haze:{value:new T.Color()}};
+ scene.background=U.haze.value;scene.fog=new T.Fog(U.haze.value,19,45);
+ const hemi=new T.HemisphereLight(0xfff8ea,0xc0adbb,1.83),sun=new T.DirectionalLight(0xffe6af,2.1);
+ sun.position.set(-6,13,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00043;sun.shadow.normalBias=.021;
+ Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
+ const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
+ scene.add(sun,hemi,warm);
+ const trees=grow(scene,U);
+ const [stamps,living]=await Promise.all([build(scene,U,trees),life(scene,eye)]);
+ const ground=new T.MeshLambertMaterial({map:paint(trees,stamps)});
+ ground.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec4 season;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  vec3 meadow=diffuseColor.rgb;
+  vec3 dye=meadow*mix(vec3(1.),vec3(1.66,.81,.52),season.z);
+  float path=smoothstep(.05,.4,meadow.r-meadow.g);
+  diffuseColor.rgb=mix(dye,vec3(.65,.82,1.)*(.25+1.12*meadow.g-.59*path),season.w*.94);`)};
+ for(let i=0;i<16;i++){
+  const land=new T.Mesh(geometry(i%4,i>>2),ground);
+  land.receiveShadow=true;land.userData.bounds=land.geometry.boundingBox;scene.add(land)
+ }
+ const blocks=scene.children.filter(m=>m.userData.bounds);
+ const frustum=new T.Frustum(),pv=new T.Matrix4();
+
+ const mist=new T.Color('#96b5aa'),dusk=new T.Color('#243452'),ice=new T.Color('#b6cad2');
+ const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
+ let last=0,n=0,frame=0,loaded=0,storm=0;
+ const gl=renderer.getContext();
+ const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+ const samples=[];let gpuMs=null;
+ hud.hidden=!meter;const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+ function render(now){
+  if(document.hidden){last=0;requestAnimationFrame(render);return}
+  const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
+  const begin=performance.now(),s=read(),season=engine.update(s,now),pose=cam.tick(dt);
+  const night=params.get('light')==='night'?1:params.get('light')==='day'?0:smooth((.07-cos(6.283*(s.dayFraction-.24)))*2.25);
+  U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
+  U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
+  hemi.intensity=1.94-night*1.23;sun.intensity=2.28-1.93*night;warm.intensity=1.6+night*16;
+  hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.61,.79-night*.22,.54+night*.46);
+  storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
+  const conditions=atmosphereState(storm,season,{night});
+  sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
+  const world=living(s,season,dt,night);
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
+  // Leave the whole clearing in the first (cached) solar shadow pass.
+  for(const block of blocks)block.visible=!frame||frustum.intersectsBox(block.userData.bounds);
+  const [sx,sz]=unproject(focus.x,focus.z),[ex,ez]=unproject(eye.position.x,eye.position.z);
+  speaker.x=sx+16;speaker.z=sz-87;listener.position.x=ex+16;listener.position.z=ez-87;
+  mix(s,{night},listener,speaker,world,season,conditions);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 252 · '+s.weather);
+  // Only request nonblocking GPU timestamps in explicitly instrumented runs.
+  let query;
+  if(timer){
+   gpuMs=null;
+   if(samples.length&&gl.getQueryParameter(samples[0],gl.QUERY_RESULT_AVAILABLE)){
+    const q=samples.shift();
+    if(!gl.getParameter(timer.GPU_DISJOINT_EXT))gpuMs=gl.getQueryParameter(q,gl.QUERY_RESULT)*1e-6;
+    else while(samples.length)gl.deleteQuery(samples.pop());
+    gl.deleteQuery(q)
+   }
+   if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
+  }
+  const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
+  if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
+  if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
+  if(elapsed>0)times[n++%times.length]=elapsed;
+  frame++;
+  if(meter&&frame%25===0){
+   const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
+   hud.textContent='252  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
+  }
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  requestAnimationFrame(render)
+ }
+ cam.tick(0);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
+}
