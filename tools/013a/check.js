@@ -40,7 +40,7 @@ document.addEventListener('lwe-frame',e=>{
  }
  if(qa==='days'){
   const t=d.day+d.dayFraction;
-  const era=Math.floor((t-initial.day-initial.dayFraction)*16);
+  const era=Math.floor(Math.max(0,t-initial.day-initial.dayFraction)*16);
   if(stamp!==era){stamp=era;choose('#focus',['witch','close','deer','trail','edge','wide','edge','witch'][era%8])}
   const actions=d.actors.map(a=>[a.id,a.stage,a.clip||'',a.prop||'',a.item||''].join('/')).join(',');
   const q=d.actors.find(a=>a.id==='R13');
@@ -49,7 +49,7 @@ document.addEventListener('lwe-frame',e=>{
    const id=a.id;seen[id]??={};
    seen[id][a.stage]=(seen[id][a.stage]||0)+1
   }
-  if(actions!==lastEvent||d.frame%15===0){
+  if(actions!==lastEvent||d.frame%15===0||t-initial.day-initial.dayFraction>=3){
    rows.push([d.frame,d.day,d.dayFraction,q?.x,q?.z,actions,d.clearance,d.geometries,d.textures,d.calls,d.triangles]);lastEvent=actions
   }
   if(t-initial.day-initial.dayFraction>=3)finish({initial,rows,seen,low,high,frames:d.frame,ms:d.time-start});

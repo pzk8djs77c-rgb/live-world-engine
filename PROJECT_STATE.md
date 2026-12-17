@@ -710,3 +710,8 @@ Build 250 environment checkpoint. Open preview/master-002/hearth-250?view=witch&
 ### MASTER-013A · D · Cull terrain tiles, batch skins and refine the cottage light · 2026-12-17
 
 Chrome on Pages passed open, touch motion, pause, season and landscape on 2a1b6ad, but measured peaks of 63 draws and 122643 triangles. This revision splits the terrain into four identical surface tiles with shared edge normals, separates props from trunks, batches the six compatible parts per skin, introduces an optional GPU timer in instrumented runs, restores the familiar via a reshaped CC0 Fox rig and uses Quaternius windows. WebKitGTK edge at frame 5 dropped from 115266 to 81279 triangles. Median calls on gesture trace dropped from 38 to 29. No iPhone performance claim.
+
+
+### MASTER-013A · E · Record WebKit seasons, three days, live Pages and motion · 2026-12-17
+
+[Deployment check](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50151977062) passed on d561d6f. Chrome SwiftShader 390 × 844 plus landscape, touch input, season and audio RMS. Peaks 52 draws and 125791 triangles across views. Local WebKitGTK software GL, 24 frames at three zoom levels × four seasons × two lights. Gesture test 92 samples, 91 intervals each, 249 vs 250 P50 60 → 50 ms, P90 79 → 63, P99 159.2 → 85.5, worst 233 → 99. Median CPU submission regressed 15 → 34.5 ms. Day startup gap 527 ms. Three days ×4, 828 frames, unchanged storage. The initial QA run had a negative first array index from rounding in the test driver (live-report); corrected and repeated (three-report). See evidence/master-013a/performance.json. Device and owner approval remain open.
