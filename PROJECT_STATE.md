@@ -518,3 +518,8 @@ Branch master-011-roads. Cloudflare preview https://master-011-roads.live-world-
 ### MASTER-011 · 231 Forest apothecary and northern herb exchange · 2026-12-17
 
 New witch view, garden, cauldron, cat. North planner schedules one adult courier on calm odd days with a basket return. Browser check queued.
+
+
+### MASTER-011 · 232 Forest food and predator behaviour · 2026-12-17
+
+24 animals, eight species. Local food, rest, pursuit, escape, storm, daily and snow response in 50 ms simulation steps. Rendering limited to 23 units. First browser captures confirmed the crossing and exposed obstructed views. Widened sight lines.

@@ -2,6 +2,7 @@ import * as T from '../vendor/three.module.min.js';
 import {visualPlan,createVillages,sites} from '../world-art-001a-villages.js';
 
 import {hamlet} from '../life212/homes.js';
+import {clear} from '../routes230.js';
 import {players} from './players.js';
 import {villagePets} from '../life202/nature.js';
 import {hearthGlow} from '../life211/celestial.js';
@@ -69,7 +70,7 @@ export async function createPilot(scene,ground,materials,metrics){
      if(!m.count||versions.get(m)===a.version)continue;
      let j=0;
      for(let i=0;i<m.count;i++){
-       if(districts.some(site=>{
+       if(clear.some(([x,z,r])=>Math.hypot(a.array[i*16+12]-x,a.array[i*16+14]-z)<r)||districts.some(site=>{
          const x=a.array[i*16+12]-site.x,z=a.array[i*16+14]-site.z;
          return Math.hypot(x,z)<10 || z>5&&z<19&&Math.abs(x)<6 || x< -5&&x> -13&&z> -2&&z<10 || z>4&&z<21&&Math.abs(x-.29*z)<4.83 || x>6&&x<15&&Math.abs(z-(x-4.5)*.44)<3.8;
        }))continue;

@@ -5,11 +5,13 @@ import {edges,routeFor,pointAt} from '../roads230.js';
 import {palette} from './art.js';
 const {sin,cos,hypot,PI}=Math;
 import {hearth} from './lodge.js';
+import {habitat} from './fauna.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18,-55,11,-.6);
 view('Южный мост','crossing',16,46,15,1.1);
-view('Дом ведьмы','witch',20,-60,9,-.22,.27);
+view('Дом ведьмы','witch',19.18,-60,13,.05,.22);
+view('Оленья поляна','glade',24,-49,10,.1,.24);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -36,11 +38,12 @@ export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
  const logs=edges[0][2],marks=[[17,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
+ const simulate=habitat();
  // setup
  return (s,season,camera,lighting)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
   const near=(x,z,r=32)=>hypot(x-camera.position.x,z-camera.position.z)<r;
-  const state={danger,storm,night,trips:0};art.begin();
+  const people=[],state={danger,storm,night,trips:0};art.begin();
   road.material.color.set(0xffffff).lerp(new T.Color(0xc8dbff),season.snow*.55);
   for(let i=1;i<logs.length;i++){
    const [x,z,y]=logs[i],p=logs[i-1];if(y===undefined||!near(x,z,54))continue;
@@ -67,13 +70,14 @@ export function frontier(scene,root){
    const [a,b]=[[0,1],[1,3],[2,0],[3,2],[1,0],[2,3]][i],r=routeFor(a,b,danger);
    const u=(s.dayFraction+.17*i)%1,h=storm?.24:.08;
    const stop=u>=.48&&u<.48+h,f=u<.48?u:stop?.48:.48+.52*(u-.48-h)/(.52-h);
-   const p=pointAt(r,f*r.length);if(!near(p.x,p.z))continue;
+   const p=pointAt(r,f*r.length);people.push(p);if(!near(p.x,p.z))continue;
    base(p.x,p.z,p.yaw,p.y+season.snow*.12);human(i%2?0x297979:0x923927,t,!stop);
    if(night)lit(.24,.83,.21,.057,.105,.054,0xffba39);
    state.trips++
   }
   state.visit=!storm&&s.day%2===1?(t-17)/3:-1;
   if(near(20,-62))hearth(art,20,-62,t,night,state);
+  const animals=simulate(art,s.day*60+t,season,state,near,people);
   // update
   state.parts=art.end();return state
  }
