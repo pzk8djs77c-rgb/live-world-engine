@@ -1,0 +1,35 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ fs.mkdirSync('shots',{recursive:true});
+ const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+' '+r.url())});
+ await page.addInitScript(()=>{window.rows=[];document.addEventListener('lwe-frame',e=>{window.rows.push(e.detail);if(window.rows.length>1000)window.rows.shift();document.querySelector('#valley output').hidden=true})});
+ try{
+  await page.goto('http://127.0.0.1:8765/preview/master-002/hearth-255.html?view=witch&metrics=1&season=summer&start=trade');
+  await page.waitForFunction(()=>window.rows.length>=3,null,{timeout:100000});
+  const stops=await page.evaluate(async()=>{const {stops,mark}=await import('/preview/master-002/golden/world255.js');return Object.fromEntries(Object.entries(stops).map(([k,[label,x,z,r,a,p]])=>['world-'+k,mark(x,z,r,a,p)]))});
+  const observations=[];
+  for(const name of ['witch','edge',...Object.keys(stops)]){
+   await page.locator('#focus').selectOption(name);
+   const target=stops[name]??(name==='witch'?[0,1.52]:[22,36.8]);
+   await page.waitForFunction(([x,z])=>{const r=window.rows.at(-1);return r&&Math.hypot(r.target[0]-x,r.target[2]-z)<.7&&r.frontier.pending===0},target,{timeout:90000});
+   const r=await page.evaluate(()=>window.rows.at(-1));
+   assert(r.clearance>0&&r.frontier.loaded>0&&r.triangles>0);
+   observations.push({name,target:r.target,clearance:r.clearance,calls:r.calls,triangles:r.triangles,frontier:r.frontier});
+   await page.screenshot({path:'shots/'+name+'.jpg',quality:80});
+   console.log('VIEW255',JSON.stringify(observations.at(-1)));
+  }
+  await page.locator('#season').selectOption('winter');await page.waitForFunction(()=>window.rows.at(-1)?.season===3&&window.rows.at(-1)?.progress===1,null,{timeout:30000});
+  await page.screenshot({path:'shots/winter.jpg'});
+  await page.setViewportSize({width:844,height:390});
+  await page.locator('#focus').selectOption('witch');await page.waitForFunction(()=>Math.hypot(window.rows.at(-1).target[0],window.rows.at(-1).target[2]-1.52)<.7&&window.rows.at(-1).frontier.pending===0,null,{timeout:90000});
+  await page.screenshot({path:'shots/landscape.jpg'});
+  const report={observations,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architecture:false};
+  fs.writeFileSync('shots/report.json',JSON.stringify(report,null,2));console.log('REPORT255',JSON.stringify(report));
+  assert.equal(report.storage,0);assert.equal(errors.length,0,errors.join('\n'));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
