@@ -1,0 +1,21 @@
+name: North visual checks
+on:
+  push:
+    branches: [master-011-roads]
+    paths: ['tools/visual230.cjs', '.github/workflows/north-visual.yml']
+permissions:
+  contents: read
+jobs:
+  webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          python3 -m http.server 8111 --bind 127.0.0.1 >/dev/null &
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tools/visual230.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenes
+          path: shots
