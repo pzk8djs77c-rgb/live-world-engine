@@ -2,7 +2,9 @@
 
 Updated: 2026-12-17
 
-**Current NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
+**Current world preview** · [MASTER-011 · 230 · Северный тракт](https://master-011-roads.live-world-engine.pages.dev/preview/master-002/hearth-230?view=glade&start=morning&v=241) · branch master-011-roads, based on master-010b-professions (221). [Moon](https://master-011-roads.live-world-engine.pages.dev/preview/master-002/hearth-230?view=stars&start=night&v=241) · [Screenshots](evidence/master-011). See final entry for checks and limitations.
+
+**Previous NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
 
 Latest graphics preview and physical iPhone visual smoke-check • [MASTER-004A v0.16.1, build 161](https://live-world-engine.pages.dev/preview/master-002/north-161.html?view=forest-village&metrics=1&v=161). Cloudflare Pages is the primary preview host; GitHub remains the canonical repository. [Build 152](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-life-003.html?v=152) remains a historical device-confirmed rollback (current GitHub Pages availability not verified). Next: MASTER-005 — World Visual Overhaul (see final section).
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
@@ -568,3 +570,8 @@ Pages verification 50029354201 confirmed the bridge, full exchange, lower grade,
 ### MASTER-011 · 241 Shrine overlook · 2026-12-17
 
 The entrance and handoff are visible in 50029694857. Shifted the shrine to an elevated view to avoid a foreground trunk.
+
+
+### MASTER-011 · Pages evidence and handoff · 2026-12-17
+
+Runtime 2f0ec0e, branch master-011-roads. Build 230 with preview revision 241. Ten actual Cloudflare screenshots and run links in [evidence/master-011](evidence/master-011). Final shrine frame confirmed by 50029996844. Chrome mobile viewport, software WebGL. Separate eight-day simulation check 50029354201 observed five wildlife modes, seven event messages including rescue, detour and 7336 road samples. No physical iPhone, Safari, sustained FPS or full regression certification. Some vegetation still intersects the witch roof. Hunters and guards are road actors, the northern herb exchange alone extends the settlement job planner. Session-only wilderness memory, scheduled folklore activities and nonlethal hunting. Other villages retain their previous planners and regional trade ledger. No paid services or new external artwork.
