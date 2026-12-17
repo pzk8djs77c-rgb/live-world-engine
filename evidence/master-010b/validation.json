@@ -1,0 +1,28 @@
+{
+  "counts": {
+    "лесоруб": 3,
+    "торговец": 2,
+    "фермер": 3,
+    "травник": 2,
+    "плотник": 2,
+    "пекарь": 2,
+    "портной": 2
+  },
+  "days": 32,
+  "samples": 19200,
+  "leases": 2852,
+  "peakChoppers": 1,
+  "newWorkCycles": {
+    "gather": 64,
+    "bake": 57,
+    "sew": 64
+  },
+  "canonicalProductionFixture": {
+    "day": 1,
+    "food": 54,
+    "wood": 27,
+    "workers": 16
+  },
+  "device": false,
+  "browser": false
+}
