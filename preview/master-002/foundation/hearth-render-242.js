@@ -1,3 +1,4 @@
+import {soundscape} from './grove242/sound.js';
 import {forest} from './grove242/forest.js';
 import {frontier,views as journeys} from './grove242/world.js';
 import * as T from './vendor/three.module.min.js';
@@ -216,6 +217,7 @@ export async function startValley(read,live=false){
     }
   }
   root.append(controls);observer(root,controls);
+  const mixSound=soundscape(root);
   if(live&&residentSelect){
     const select=document.createElement('select');
     select.setAttribute('aria-label','Жители Северного леса');
@@ -347,6 +349,8 @@ export async function startValley(read,live=false){
     const neighbors=villages?villages(s.regional,season,camera,s.dayFraction,s.paused,t,s):{houses:0,residents:0};
     const frontierStart=performance.now();
     const frontierState=roam?.(s,season,camera,lighting,neighbors.exchange,target);
+    if(frontierState?.steps)neighbors.steps=[frontierState.steps.x,frontierState.steps.z];
+    mixSound(s,lighting,camera,target,neighbors);
     const frontierCpuMs=performance.now()-frontierStart;
     const traffic=caravans?caravans(s.caravanEvents,s.day,s.dayFraction,camera,season.snow,frontierState):{active:[],visible:0};
     lastCaravans=traffic.active;

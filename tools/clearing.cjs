@@ -1,0 +1,62 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/strict');
+const base='https://master-012-premium.live-world-engine.pages.dev/';
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const path='preview/master-002/foundation/hearth-render-242.js';
+ for(let i=0;i<30;i++){
+  const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA);
+  if(r.ok&&await r.text()===fs.readFileSync(path,'utf8'))break;
+  if(i===29)throw Error('Pages did not return this renderer');
+  await pause(3500)
+ }
+ console.log('MATCH deployed renderer');
+ const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  page.on('pageerror',err=>{console.error(err);process.exitCode=1});
+  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,320))});
+  await page.addInitScript(()=>{
+   window.rows=[];
+   document.addEventListener('lwe-frame',e=>{rows.push(e.detail);document.querySelector('#valley output').hidden=true});
+   const connect=AudioNode.prototype.connect;
+   AudioNode.prototype.connect=function(dest,...args){
+    if(dest instanceof AudioDestinationNode){
+     window.meter=this.context.createAnalyser();
+     connect.call(this,meter);meter.fftSize=2048
+    }
+    return connect.call(this,dest,...args)
+   };
+   window.readLevel=()=>{
+    const a=new Float32Array(2048);meter.getFloatTimeDomainData(a);
+    return Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)
+   }
+  });
+  const url=base+'preview/master-002/hearth-242?view=witch&metrics=1&season=summer&start=trade';
+  await page.goto(url);await page.waitForFunction(()=>rows.length>=3);
+  const shot=async n=>{
+   const b=await page.screenshot({path:'shots/'+n+'.jpg',quality:86});
+   console.log('FRAME',n,b.length);
+   for(const chunk of b.toString('base64').match(/.{1,4096}/g))console.log('IMG_'+n+' '+chunk)
+  };
+  await shot('open');
+  await page.locator('.mix>button').tap();
+  await page.waitForFunction(()=>window.meter&&meter.context.state==='running'&&readLevel()>.001);
+  console.log('AUDIO',await page.evaluate(()=>[meter.context.state,meter.context.sampleRate,readLevel()]));
+  await page.locator('.mix input').last().fill('48');
+  await page.locator('.mix section button').tap();await page.waitForTimeout(750);
+  const silent=await page.evaluate(()=>readLevel());console.log('MUTE',silent);assert(silent<.001);
+  await page.locator('.mix section button').tap();await page.waitForFunction(()=>readLevel()>.001);
+  await page.touchscreen.tap(137,375);
+  const cdp=await page.context().newCDPSession(page);
+  const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const zoom=await page.evaluate(()=>rows.at(-1).cameraRadius);
+  await touch('touchStart',[{x:141,y:415,id:1},{x:249,y:435,id:2}]);
+  for(let i=1;i<=9;i++)await touch('touchMove',[{x:141-i*5,y:415,id:1},{x:249+i*5,y:435,id:2}]);
+  await touch('touchEnd',[]);await page.waitForTimeout(950);
+  const close=await page.evaluate(()=>rows.at(-1).cameraRadius);
+  console.log('PINCH',zoom,close);assert(close<zoom*.88);await shot('close');
+  await page.goto(url.replace('start=trade','start=night'));await page.waitForFunction(()=>rows.length>=3);
+  await shot('night');
+  console.log('NIGHT',await page.evaluate(()=>rows.at(-1).lighting.phase));
+ }finally{await browser.close()}
+})()

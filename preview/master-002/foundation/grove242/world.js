@@ -127,6 +127,7 @@ export function frontier(scene,root){
   for(const [x,z] of campSites)if(near(x,z)){base(x+1.67,z);fire(t,1.4)}
   state.snow=season.snow;
   react(art,s,state,near,people);
+  state.steps=people.find(p=>hypot(p.x-target.x,p.z-target.z)<4.5);
   state.visit=exchange?.u??-1;
   if(near(16,-70))hearth(art,16,-70,t,night,state,'dynamic');
   const animals=simulate(art,s.day*60+t,season,state,near,people);

@@ -608,3 +608,8 @@ WebKit daylight and night checks on the cabin at the new location. Tile strips a
 ### MASTER-012.2 · 242 Touch, close-up culling and woodland detail · 2026-12-17
 
 Independent free camera, anchored pinch, orbit and release decay, continuous roof envelope. Removed 32 ms floor. Crop distant props by frustum, skip underwater reflection work and shadow refresh for the high clearing view. Extra fronds, bloom and bark. WebKitGTK synthetic gesture trace with software GL. Frame-time tails still variable, no iPhone claim.
+
+
+### MASTER-012.2 · 242 Positional ambience and original music · 2026-12-17
+
+User gesture unlock, spatial stereo wind, foliage, river, fires, steps, craft impacts, bird calls, soft generative music, three volume sliders, mute, pause and visibility handling. Browser automation checks the deployed renderer, pinch and real Web Audio output via analyser. No external samples.

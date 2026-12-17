@@ -248,6 +248,8 @@ export function players(root,floor,set,metrics=false){
   }
   for(let i=0;i<profiles.length;i++){
    const p=profiles[i],a=plan.cast[i],q=frame.poses[i];
+   if(!q.inside&&q.activity==='walk'&&(!result.steps||q.x< -9))result.steps=[38+q.x,-62+q.z];
+   if(['chop','plane','repair','chisel'].includes(q.stage))result.job=[38+q.x,-62+q.z];
    if(q.stage==='trade')result.exchange={u:q.u,name:a.p.name};
    if(metrics)stats.people.push({id:a.p.id,stage:q.stage,x:q.x,z:q.z,activity:q.activity,slot:q.slot,peer:q.peer,item:q.item,tool:q.tool,relation:q.relation});
    if(q.inside){
