@@ -1,0 +1,11 @@
+{
+  "selectionCases": 16,
+  "cycleSamples": 1000,
+  "maxDelta": 0.028924615889215133,
+  "visibleResidentBudget": 6,
+  "additionalResidentMeshes": 2,
+  "contactTarget": "TreeStump LightWood face estimate from accessor",
+  "browser": false,
+  "device": false,
+  "handContactValidated": false
+}

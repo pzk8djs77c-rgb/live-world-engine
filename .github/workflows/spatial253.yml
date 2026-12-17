@@ -1,0 +1,21 @@
+name: Northern resident animation 253 on Cloudflare
+on:
+  push:
+    branches: [master-013d-residents]
+    paths: ['tools/013d/pages.cjs', '.github/workflows/spatial253.yml', 'preview/master-002/golden/**', 'preview/master-002/hearth-253.html','evidence/master-013a/index.html']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tools/013d/pages.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residents-slice
+          path: shots
