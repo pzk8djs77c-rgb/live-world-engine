@@ -8,7 +8,7 @@ import {smartCanopy} from './smart-canopy-182.js';
 import {localLight} from './valley170/visibility.js';
 import {observer} from './valley170/observer.js';
 import {sites} from './world-art-001a-villages.js';
-import {createPilot,reservePlot} from './life221/districts.js';
+import {createPilot,reservePlot} from './wild230/districts.js';
 import {solveCamera} from './life212/collision.js';
 import {celestialSky} from './life211/celestial.js';
 import {forestBreeze} from './life202/nature.js';

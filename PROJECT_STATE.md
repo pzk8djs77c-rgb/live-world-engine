@@ -513,3 +513,8 @@ Isolated master-011-roads from 967b17c. Chrome software WebGL baseline requested
 ### MASTER-011 · 230 roads and travel · 2026-12-17
 
 Branch master-011-roads. Cloudflare preview https://master-011-roads.live-world-engine.pages.dev/preview/master-002/hearth-230.html?view=road&start=morning&v=230 . Existing trade graph extended with southern crossing, weighted detours, planks, signs, tent stops, travellers and pauses. Preserves 221 occupations and all historical entries. Baseline 221 Chrome run 50025985742 passed. New views pending render check.
+
+
+### MASTER-011 · 231 Forest apothecary and northern herb exchange · 2026-12-17
+
+New witch view, garden, cauldron, cat. North planner schedules one adult courier on calm odd days with a basket return. Browser check queued.

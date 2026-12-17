@@ -4,10 +4,12 @@ import {spurs,clear} from '../routes230.js';
 import {edges,routeFor,pointAt} from '../roads230.js';
 import {palette} from './art.js';
 const {sin,cos,hypot,PI}=Math;
+import {hearth} from './lodge.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18,-55,11,-.6);
 view('Южный мост','crossing',16,46,15,1.1);
+view('Дом ведьмы','witch',20,-60,9,-.22,.27);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -70,6 +72,8 @@ export function frontier(scene,root){
    if(night)lit(.24,.83,.21,.057,.105,.054,0xffba39);
    state.trips++
   }
+  state.visit=!storm&&s.day%2===1?(t-17)/3:-1;
+  if(near(20,-62))hearth(art,20,-62,t,night,state);
   // update
   state.parts=art.end();return state
  }
