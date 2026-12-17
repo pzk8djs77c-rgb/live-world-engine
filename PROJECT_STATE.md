@@ -690,3 +690,8 @@ Build 249 is NOT accepted after physical iPhone review. Freeze feature accumulat
 ### Independent Gemini review / revised MASTER-013 — 2026-12-17
 
 Gemini reviewed video but had no source/live access. Adopt retained Three.js, coherent licensed GLB asset pipeline, incremental visual adapter and Golden Slice. Preserve existing utility-like resident planner and custom rig; investigate measured frame stalls, rather than assuming GC/GPU cause. See [MASTER_013_GOLDEN_SLICE.md](MASTER_013_GOLDEN_SLICE.md) for reconciled decisions, verified candidate publisher pages and Work checkpoints. No models acquired or rendered yet; documentation only, no Work run.
+
+
+### MASTER-013A · A · Asset shortlist, live GLB sheet and 249 profile · 2026-12-17
+
+Branch master-013a-golden based on a1e6617. See tools/013a/README.md for the v1 adapter contract, CC0 sources and reproducible model study. WebKitGTK rendered all 16 candidates. Build 249 is frozen. No visual acceptance yet.

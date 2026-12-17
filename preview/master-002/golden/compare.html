@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>013A · GLB</title><style>body{background:#203933;color:#ecd9ae;margin:0}canvas{display:block;width:min(100%,1080px);margin:auto}</style>
+<canvas width="1080" height="1120"></canvas>
+<script type="module">
+import * as T from '../foundation/vendor/three.module.min.js';
+import {GLTFLoader} from './lib/loader.js';
+const loader=new GLTFLoader(), cv=document.querySelector('canvas'),out=cv.getContext('2d');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(266,240);
+const s=new T.Scene(),eye=new T.OrthographicCamera(-1.28,1.28,1.15,-1.15,.01,60);
+s.background=new T.Color('#c2cdbd');s.add(new T.HemisphereLight(0xfff7e6,0xc3cbec,2.1));
+const sun=new T.DirectionalLight(0xffe6bf,2.48);sun.position.set(-5,9,6);s.add(sun);
+eye.position.set(3.2,3.8,8.5);eye.lookAt(0,0,0);
+const names=['House_1','House_2','House_3','House_4','CommonTree_3','Willow_1','PineTree_4','BushBerries_1','Mage','Rogue_Hooded','Barbarian','Deer','Fox','Cauldron','Flowers','Plant_1'];
+const stats={};
+for(const [i,n] of names.entries()){
+ const {scene:o,animations:a}=await loader.loadAsync('./models/'+n+'.glb');
+ if(a.length){const mix=new T.AnimationMixer(o);mix.clipAction(a.find(x=>x.name==='Idle')).play();mix.update(.2)}
+ o.updateMatrixWorld(true);
+ const b=new T.Box3().setFromObject(o,true),size=b.getSize(new T.Vector3()),center=b.getCenter(new T.Vector3());
+ const k=1.77/Math.max(...size.toArray());stats[n]={size:size.toArray(),bottom:b.min.y,clips:a.map(q=>q.name),k};
+ const group=new T.Group();group.add(o);group.scale.setScalar(k);group.position.copy(center).multiplyScalar(-k);s.add(group);
+ r.render(s,eye);const x=(i%4)*270,y=Math.floor(i/4)*280;
+ out.drawImage(r.domElement,x,y);out.font='18px sans-serif';out.fillStyle='#ffedcd';out.fillText(n,x+13,y+265);s.remove(group)
+}
+window.stats=stats;document.title='ready';window.finished?.(cv,stats)
+</script>
