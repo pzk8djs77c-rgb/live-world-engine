@@ -2,7 +2,9 @@
 
 Updated: 2026-12-17
 
-**Current preview** · [MASTER-012.2 · Дом ведьмы · 242](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=trade&v=242.2) · [Ночь](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=night&v=242.2) · [Кадры, движение и звук](https://master-012-premium.live-world-engine.pages.dev/evidence/master-012-2/) · [Тесты](evidence/master-012-2/README.md) · master-012-premium. One local pilot only. Sustained iPhone frame rate pending.
+**Current preview** · [MASTER-013A · Дом ведьмы · 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=trade&v=250) · [Ночь](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=night&v=250) · [Сравнение и видео](https://master-013a-golden.live-world-engine.pages.dev/evidence/master-013a/) · [Замеры](evidence/master-013a/README.md) · master-013a-golden. Runtime d561d6f. One slice only. [Conditional owner review](MASTER_013A_OWNER_REVIEW.md). Confirm D/E on device, spatial layout and scale before acceptance. Keep 249 frozen.
+
+**Previous preview** · [MASTER-012.2 · Дом ведьмы · 242](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=trade&v=242.2) · [Ночь](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=night&v=242.2) · [Кадры, движение и звук](https://master-012-premium.live-world-engine.pages.dev/evidence/master-012-2/) · [Тесты](evidence/master-012-2/README.md) · master-012-premium. One local pilot only. Sustained iPhone frame rate pending.
 
 **Previous NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
 
@@ -720,3 +722,8 @@ Chrome on Pages passed open, touch motion, pause, season and landscape on 2a1b6a
 ### MASTER-013A · Owner review — conditional positive direction · 2026-12-17
 
 Owner approves improved cottage, forest, path appearance, characters, vegetation, animal density and camera feel in Build 250. Remaining concerns: direct trail-to-hamlet layout and tiny village/character proportions. See [MASTER_013A_OWNER_REVIEW.md](MASTER_013A_OWNER_REVIEW.md). Freeze approved scene as regression benchmark, next spatial composition/scale, no global migration or final acceptance. Documentation only.
+
+
+### MASTER-013A · F · Publish the mobile comparison gallery alongside the owner review · 2026-12-17
+
+[Play 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=trade&v=250) · [Gallery](https://master-013a-golden.live-world-engine.pages.dev/evidence/master-013a/) · [Evidence](evidence/master-013a/README.md). UI comparison, silent real-time capture, season and zoom controls. [Conditional review](MASTER_013A_OWNER_REVIEW.md) retained. No runtime edits after D. No expansion or merge. Pending layout and scale review in a separate phase.

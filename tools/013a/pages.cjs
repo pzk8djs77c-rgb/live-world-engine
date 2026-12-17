@@ -96,7 +96,12 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   if(gallery){
    await page.goto(base+'evidence/master-013a/');
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
-   console.log('GALLERY',await page.evaluate(()=>[document.title,document.querySelector('video').duration]))
+   await page.locator('[data-v="winter"]').tap();
+   await page.locator('[data-v="day"]').tap();
+   await page.locator('[data-v="wide"]').tap();
+   await page.waitForFunction(()=>document.querySelector('#frame').src.endsWith('day-winter-wide.jpg')&&document.querySelector('#frame').naturalWidth===390);
+   const report=await page.evaluate(()=>[document.title,document.querySelector('video').duration,document.documentElement.scrollWidth,innerWidth]);
+   console.log('GALLERY',report);assert(report[1]>6&&report[2]<=report[3])
   }
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

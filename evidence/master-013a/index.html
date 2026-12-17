@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122921">
+<title>Дом ведьмы · Дневник сборки 250</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7f0d7;background:#11251f;font:16px/1.53 system-ui,sans-serif}
+main{width:min(920px,92%);margin:auto;padding:35px 0 74px}h1,h2{font:normal clamp(40px,7vw,74px)/1.08 Georgia,serif;margin:9px 0 18px;letter-spacing:-.03em}h2{font-size:clamp(29px,4vw,47px)}
+header p,section p{max-width:620px}p,small,figcaption{color:#c3d6c6}strong{color:#ffd58b}
+small{font-size:12px;letter-spacing:.14em;text-transform:uppercase}a{color:#ffdc94;text-underline-offset:4px}a:hover{color:white}a.cta,button,select{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#224239;border:1px solid #456558;color:#fff4d7;border-radius:22px;padding:7px 16px;font:600 14px system-ui;text-decoration:none;cursor:pointer}
+a.cta:first-child,button[aria-pressed=true]{color:#17342a;background:#ffda90;border-color:#ffda90}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+section{margin-top:42px;border-top:1px solid #3c5545;padding-top:32px}
+figure{margin:0}img,video{display:block;width:100%;height:auto;border-radius:16px;background:#1a3b31}figcaption{font-size:14px;margin:7px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;max-width:716px}
+.hero{display:grid;gap:32px;grid-template-columns:1fr minmax(240px,38%);align-items:center}
+video{aspect-ratio:390/844;max-height:73vh}
+.swatch{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}.swatch button{padding:7px 12px}
+#seasons{display:grid;gap:18px;align-items:center;grid-template-columns:1fr minmax(240px,38%)}#frame{max-height:78vh;object-fit:contain}
+table{width:100%;max-width:680px;text-align:right;font-size:15px;border-spacing:0;font-variant-numeric:tabular-nums}th,td{padding:11px 5px;border-bottom:1px solid #395346}th:first-child,td:first-child{text-align:left}td:last-child{color:#ffda90}
+details{margin-top:18px}summary{cursor:pointer;color:#ffda90;padding:9px 0}
+@media(max-width:640px){.hero,#seasons{display:block}.hero video,#frame{margin:auto;max-height:64vh;width:auto;max-width:100%}.pair{gap:7px}article{margin-bottom:20px}a.cta{font-size:13px;padding:8px 13px}.swatch button{font-size:13px;padding:6px 11px}body{font-size:15px}}
+</style></head>
+<body><main>
+<header class="hero"><article>
+<small>Ивовый Брод · 013A / 250</small><h1>Дом ведьмы</h1>
+<p>Ива приносит травы из Северного леса. Проследите за встречей у котла, затем пройдите по тропе до опушки. В этом прототипе открыт один участок мира.</p>
+<nav><a class="cta" href="../../preview/master-002/hearth-250?view=witch&amp;season=summer&amp;start=trade&amp;v=250">Открыть поляну</a><a class="cta" href="../../preview/master-002/hearth-250?view=witch&amp;season=summer&amp;start=night&amp;v=250">Ночью</a></nav>
+<p>На телефоне ведите одним пальцем по земле. Двумя пальцами меняйте расстояние и поворачивайте камеру. Меню внизу слева вернёт к дому. Звук включается по касанию.</p>
+<a href="#compare">До и после</a> · <a href="#seasons">Сезоны</a> · <a href="#measure">Замеры</a>
+</article><figure>
+<video playsinline controls muted loop preload="metadata" poster="day-summer-witch.jpg" src="zoom.mp4"></video>
+<figcaption>WebKitGTK · 100 кадров за 6,89 с. Сохранены интервалы между кадрами. Запись без звука.</figcaption>
+</figure></header>
+<section id="compare"><h2>Одна поляна, две сборки</h2>
+<p>Кадры WebKitGTK при одинаковом размере окна, летом и в один момент первого дня. Для каждой сборки выбран её штатный ракурс у дома, поэтому перспектива отличается. Коснитесь кадра, чтобы открыть его целиком.</p>
+<div class="pair"><figure><a href="base-f0.jpg"><img src="base-f0.jpg" width="390" height="844" alt="Исходный дом с круглой крышей"></a><figcaption>249 · До переработки</figcaption></figure>
+<figure><a href="match-f0.jpg"><img src="match-f0.jpg" width="390" height="844" alt="Дом с двумя арочными окнами, заколдованным котлом и кошкой"></a><figcaption>250 · Новый участок</figcaption></figure></div>
+<a href="glb-sheet.jpg">Сравнение 16 моделей</a> · <a href="../../preview/master-002/golden/compare">Открыть в Three.js</a> · <a href="../../preview/master-002/golden/assets.json">Источники и лицензии</a>
+</section>
+<section id="seasons"><article><h2>Свет и времена года</h2>
+<p>24 снимка из двух запусков WebKitGTK. Для каждого освещения симуляция остановлена во время встречи. Между снимками менялись сезон и ракурс.</p>
+<div class="swatch" data-kind="season"><button data-v="spring">Весна</button><button data-v="summer">Лето</button><button data-v="autumn">Осень</button><button data-v="winter">Зима</button></div>
+<div class="swatch" data-kind="light"><button data-v="day">День</button><button data-v="night">Ночь</button></div>
+<div class="swatch" data-kind="view"><button data-v="close">У котла</button><button data-v="witch">Дом</button><button data-v="wide">Весь лес</button></div>
+<a id="go" href="../../preview/master-002/hearth-250?view=witch">Открыть этот ракурс в движке</a></article>
+<a id="full" href="night-autumn-witch.jpg"><img id="frame" width="390" height="844" src="night-autumn-witch.jpg" alt="Осенняя ночь в лесу"></a></section>
+<section><h2>Проверка на Cloudflare</h2><p>Chrome с сенсорным вводом, программный рендеринг SwiftShader. Снимки опубликованной версии с интерфейсом. Портретное окно 390 × 844, горизонтальное 844 × 390.</p>
+<div class="pair"><figure><a href="pages-open.jpg"><img loading="lazy" src="pages-open.jpg" width="390" height="844" alt="Управление на экране"></a><figcaption>Старт у дома</figcaption></figure>
+<figure><a href="pages-night.jpg"><img loading="lazy" src="pages-night.jpg" width="390" height="844" alt="Свет в окнах ночью"></a><figcaption>Ночь по часам мира</figcaption></figure></div>
+<a href="pages-pinch.jpg">Приближение</a> · <a href="pages-winter.jpg">Смена сезона</a> · <a href="pages-landscape.jpg">Поворот экрана</a> · <a href="pages.json">Тест Chrome</a>
+<p>В отдельном прогоне на скорости ×4 прошло трое игровых суток. На третий день Ива вышел из поселения, дошёл до дома, обменял травы, вернулся с зельем и выпил его. В журнале 828 кадров. Данные в localStorage остались прежними. <a href="three-report.json">Журнал прогона</a></p>
+</section>
+<section id="measure"><h2>Стабильность кадров</h2>
+<p>WebKitGTK, Linux, программный OpenGL. Повтор одного жеста перемещения и приближения. По 92 кадра и 91 интервалу в каждом прогоне после прогрева. Значения времени в миллисекундах.</p>
+<table><thead><tr><th>Метрика</th><th>249</th><th>250</th></tr></thead><tbody>
+<tr><td>Средние FPS</td><td>15,92</td><td>18,78</td></tr>
+<tr><td>Кадр P50</td><td>60</td><td>50</td></tr>
+<tr><td>Кадр P90</td><td>79</td><td>63</td></tr>
+<tr><td>Кадр P99</td><td>159,2</td><td>85,5</td></tr>
+<tr><td>Максимум</td><td>233</td><td>99</td></tr>
+<tr><td>Подача команд CPU, P50</td><td>15</td><td>34,5</td></tr>
+<tr><td>Вызовы отрисовки, P50</td><td>44,5</td><td>29</td></tr>
+<tr><td>Треугольники, P50</td><td>156 506</td><td>66 313</td></tr>
+</tbody></table>
+<p><strong>Цель 60 FPS и P99 до 20 мс на iPhone ещё не подтверждена.</strong> На тестовой машине время подачи команд выросло. Отдельный таймер GPU недоступен. Во время обзора разных участков в Chrome зафиксировано до 125 791 треугольника, выше ориентира 100 тысяч.</p>
+<details><summary>Загрузка и переходы</summary>
+<p>От запуска визуального слоя до первой подачи кадра в WebKitGTK прошло 1,84 с днём и 1,35 с ночью. На старте максимальный интервал составил 527 и 382 мс. При смене сезона с возвратом от общего плана к дому P99 составил 76 и 135 мс, максимумы 88 и 186 мс. Статистика включает стоимость контрольных снимков.</p>
+<p>В короткой записи владельца счётчик показывал около 60 FPS. Точная версия в записи не установлена. Для этой редакции ещё предстоит проверить отклик касаний, нагрев и длительную работу на телефоне. Владелец отметил прямой выход тропы к посёлку и слишком маленькие дома относительно жителей. На опушке показаны четыре дома и часть жителей. Кроны меняются при обходе камерой. На необычных углах возможны перекрытия и видимые плоскости листвы.</p></details>
+<p><a href="performance.json">Все измерения WebKitGTK</a> · <a href="../../preview/master-002/hearth-250?view=witch&amp;season=summer&amp;metrics=1&amp;start=trade&amp;v=250">Запустить со счётчиком FPS</a></p>
+</section></main>
+<script>
+const current={light:'night',season:'autumn',view:'witch'},get=id=>document.getElementById(id);
+function choose(){
+ const labels=[];
+ for(const button of document.querySelectorAll('[data-v]')){
+  const active=current[button.parentElement.dataset.kind]===button.dataset.v;
+  button.setAttribute('aria-pressed',String(active));if(active)labels.push(button.textContent)
+ }
+ const {light,season,view}=current;
+ get('frame').alt=labels.join(' · ');get('full').href=get('frame').src=light+'-'+season+'-'+view+'.jpg';
+ get('go').href='../../preview/master-002/hearth-250?season='+season+'&view='+view+'&start=trade&light='+light+'&v=250'
+}
+for(const button of document.querySelectorAll('[data-v]'))button.onclick=()=>{current[button.parentElement.dataset.kind]=button.dataset.v;choose()};
+choose()
+</script></body></html>
