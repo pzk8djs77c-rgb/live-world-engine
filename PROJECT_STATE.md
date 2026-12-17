@@ -558,3 +558,8 @@ Trade animation now reads the actual northern resident stage. Return with a visi
 ### MASTER-011 · 239 Gentler southern route and forest lodge · 2026-12-17
 
 Published run 50028819933 confirmed eight views and actual exchange stage on Cloudflare. Adjusted handoff position for visibility. Added hunter shelter. Rerouted southeast approach and graded bridge banks. 7336 samples, maximum sampled absolute grade 0.497 vs 1.292. Rechecking on Pages.
+
+
+### MASTER-011 · 240 Clear the lodge entrance · 2026-12-17
+
+Pages verification 50029354201 confirmed the bridge, full exchange, lower grade, loss and rescue. Offset tent from door, attach arrow tips in local coordinates and move shrine camera. Simulation unchanged.

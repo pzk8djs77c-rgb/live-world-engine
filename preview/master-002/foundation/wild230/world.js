@@ -18,9 +18,9 @@ view('Дом ведьмы','witch',18.75,-59.6,10.8,-.72,.35);
 view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,18,-.34,.25);
-view('Руины святилища','ruins',22.4,-32,11,.2,.3);
+view('Руины святилища','ruins',22.3,-34,11,1.42,.34);
 view('Лунная ночь','stars',19,-60,18,0,.17);
-view('Охотничья заимка','lodge',-26.7,30,12,-.36,.34);
+view('Охотничья заимка','lodge',-27.48,30,15,-.21,.34);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -45,7 +45,7 @@ function lanes(scene){
 }
 export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
- const lights=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]];
+ const lights=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-27.58,30.6]];
  const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32],[69,14],[89,-3]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
  const mist=banks(scene),simulate=habitat(),react=encounters(root);
@@ -66,10 +66,14 @@ export function frontier(scene,root){
   }
   for(const [x,z] of marks)if(near(x,z)){
    base(x+1.23,z);post(0,.84,0,.071,1.8,.07,0x69391f);
-   for(let i=0;i<2;i++){box(0,1.53-i*.34,0,.91,.233,.119,i?0x247070:0x984128,0,i-.42);box(i?-.41:.41,1.53-i*.34,.02,.17,.17,.136,0xecc37c,0,i-.42,.78)}
+   for(let i=0;i<2;i++){
+    const a=i-.42,d=i?-.41:.41;
+    box(0,1.53-i*.34,0,.91,.233,.119,i?0x247070:0x984128,0,a);
+    box(d*cos(a),1.53-i*.34,-d*sin(a),.17,.17,.136,0xecc37c,0,a,.78)
+   }
    lit(0,1.89,0,.084,.141,.084,0xffcb72)
   }
-  for(const [x,z] of [[18,-52.7],[23,-31],[-26,31]])if(near(x,z)){
+  for(const [x,z] of [[18,-52.7],[23,-31],[-29.25,30.6]])if(near(x,z)){
    base(x,z);for(const j of [-1,1])box(j*.57,.66,0,.09,1.91,2.52,0xa65730,0,0,j*.663);
    box(0,1.42,0,.111,.11,2.85,0x67391b);base(x+1.67,z);
    for(let i=0;i<9;i++)orb(.4*sin(i*.7),.092,.4*cos(i*.7),.154,.12,.155,0x655052);
@@ -104,6 +108,7 @@ export function frontier(scene,root){
    base(60,-51);for(let i=0;i<17;i++)lit(3*sin(i+t),1+.8*sin(i*7+t),3*cos(i+t),.09,.12,.09,0x99ecff)
   }
   if(near(-26,29)){
+   // Keep the doorway and the bedrolls separate.
    base(-26,28.26);
    box(0,.84,0,3.2,2.4,2.5,0x895336);
    for(let j=0;j<7;j++)box(0,.14+.28*j,1.25,3.44,.222,.17,0x754128);
