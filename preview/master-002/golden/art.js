@@ -1,0 +1,109 @@
+import * as T from '../foundation/vendor/three.module.min.js';
+import {charms,embers} from './charms.js';
+import {GLTFLoader} from './lib/loader.js';
+import {sin,cos,hypot,floor,clamp,gap,rng,PI} from './land.js';
+const loader=new GLTFLoader(), library=new Map();
+export function get(name){
+ if(!library.has(name))library.set(name,loader.loadAsync(new URL('models/'+name+'.glb',import.meta.url).href));
+ return library.get(name)
+}
+const palette={Wood:0x754133,Wood_Side:0xc48e51,Wood_Light:0x9b5632,Stone:0xa8826e,Stone_Light:0xd9b991,Stone_Dark:0x826866,Windows:0xffb757,Plaster:0xffdfa0,RoofTiles:0x407b89,DarkMetal:0x403348,Soup:0x5afdd4,Green:0x73954c,DarkGreen:0x41865a,Rock:0x7d8171};
+export async function build(scene,U,trees){
+ const data=await Promise.all('House_1 Cauldron Bench_1 Barrel Fence Rock_Moss_1 BushBerries_1 Plant_1 Flowers PineTree_4'.split(' ').map(get));
+ const rnd=rng(1821),shadows=[],col=new T.Color(),v=new T.Vector3(),coords=[],ids=[],rgb=[],meta=[];
+ function point(x,y,z,c,m=1,role=0){
+  col.set(c).multiplyScalar(m);rgb.push(col.r,col.g,col.b);meta.push(role);coords.push(x,y,z);return meta.length-1
+ }
+ function put(n,x,z,s,sy=s,sz=s,rot=0,lift=0,paint=null){
+  const root=data[n].scene;root.updateMatrixWorld(true);
+  const a=sin(rot),b=cos(rot),h=floor(x,z)+lift;
+  root.traverse(o=>{
+   if(!o.isMesh)return;
+   const g=o.geometry,mat=o.material.name,c=paint??(mat==="Stone"&&n===1?0x503954:palette[mat]??o.material.color),off=meta.length;
+   for(let j=0;j<g.attributes.position.count;j++){
+    v.fromBufferAttribute(g.attributes.position,j).applyMatrix4(o.matrixWorld);
+    const X=v.x*s,Y=v.y*sy,Z=v.z*sz;
+    let rise=0,role=0,k=.99;
+    if(n===0){
+     rise=clamp((Y-2)/2.8)*(.28*(1-cos(Z*1.22))+.12*cos(3*X));
+     role=mat==='Windows'?2:mat==='RoofTiles'?1:0;
+     if(x!==0)rise=0;
+     if(role===1)k=.84+.19*sin(17*Z+7*Y);
+    }else if(mat==='Green'||mat==='DarkGreen')role=3;
+    else if(mat==='Soup'||mat==='Orange')role=2;
+    point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,c,k*(.72+.28*clamp(Y*2+.23)),role)
+   }
+   for(let j=0;j<g.index.count;j++)ids.push(g.index.array[j]+off)
+  })
+ }
+ function limb(x,y,z,r,h,dx,dz,b,c,n=7){
+  const k=meta.length;
+  for(let i=0;i<2*n;i++){
+   const a=i*2*PI/n,q=i>=n?1:0,w=q?b:r;
+   point(x+sin(a)*w+q*dx,y+h*q,z+cos(a)*w+q*dz,c,.76+.24*q);
+   if(q){const j=i-n,l=(j+1)%n;ids.push(k+j,k+l,k+i,k+i,k+l,k+l+n)}
+  }
+ }
+ for(const [x,z,h] of trees){
+  if(hypot(x,z-5)>29)continue;
+  limb(x,floor(x,z)-.39,z,h*.045,h*.45,0,0,h*.009,0x684236,5)
+ }
+ charms(point,ids,limb);embers(scene,U);
+ put(0,0,0,2.38,1.76,1.72,0,-.045);
+ shadows.push([0,0,4.5],[-1,.1,3],[.4,1.15,2.32]);
+ put(1,.52,3.8,3.25);shadows.push([.52,3.8,.89]);
+ put(2,2.56,.54,1.48,1.48,1.48,1.55);
+ put(3,1.94,1.82,1.6);put(3,-1.97,1.56,1.75);
+ for(const side of [-1,1])for(let i=0;i<3;i++){
+  const x=side*(3.92+.19*sin(i)),z=-1.42+1.66*i;
+  put(4,x,z,1.82,1.43,1.82,PI*.5+.09*sin(i));shadows.push([x,z,.88])
+ }
+ for(let i=0;i<18;i++){
+  const a=i*2.39,x=(4.4+rnd()*2.9)*cos(a),z=1+(4+rnd()*3.24)*sin(a);
+  if(gap(x,z)<1.02)continue;
+  const r=.39+rnd()*.71;put(5,x,z,r,r,r,a,-.1);shadows.push([x,z,1.12*r])
+ }
+ for(const [x,z] of [[-2.55,1.43],[2.46,2.11],[-3.4,4],[3.3,1.72],[-2.1,-1.7]]){
+  put(6,x,z,.88,.86,.88,rnd()*5,-.05);shadows.push([x,z,1])
+ }
+ for(let i=0;i<8;i++){
+  const x=-3.29+i%2*.47,z=2.46+Math.floor(i/2)*.49;
+  put(7,x,z,.49,.79,.53,i*2,.01);put(8,x,z,.53,.73,.57,i,.01,i%2?0xf98991:0xffde81);shadows.push([x,z,.46])
+ }
+ for(const [x,z] of [[-3.74,-2.31],[3.6,-2.35],[-5,4.4]])put(9,x,z,1.46,1.47,1.46,x);
+ const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,U);
+  s.vertexShader='attribute float role;varying float typeOf;varying vec3 worldP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n typeOf=role;worldP=position;');
+  s.fragmentShader='varying float typeOf;varying vec3 worldP;uniform vec4 season;uniform float night;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   if(typeOf>.9&&typeOf<1.1){
+    float row=worldP.y*4.4;
+    float cell=fract(worldP.z*2.35+floor(row)*.5);
+    float seam=smoothstep(.02,.15,fract(row-.48*(cell-.5)*(cell-.5)));
+    outgoingLight*=.65+.37*seam+.1*fract(row);
+    outgoingLight+=vec3(.02,.046,.048)*(.3+.7*seam)*(1.-night*.88);
+    outgoingLight=mix(outgoingLight,vec3(.69,.85,.96)*(.9+.12*seam)*(1.-night*.74),.86*season.w);
+   }
+   if(typeOf>1.9&&typeOf<2.1)outgoingLight=diffuseColor.rgb*(1.16+1.1*night);
+   if(typeOf>2.9)outgoingLight=mix(outgoingLight*vec3(1.+season.z,.94-.4*season.z,1.),vec3(.71,.85,.92)*(1.-night*.68),season.w*.82);
+   #include <opaque_fragment>
+  `)
+ };
+ function finish(){
+ const g=new T.BufferGeometry();
+ for(const [a,b,n] of [['position',coords,3],['color',rgb,3],['role',meta,1]])g.setAttribute(a,new T.Float32BufferAttribute(b,n));
+ g.setIndex(ids);g.computeVertexNormals();
+ const mesh=new T.Mesh(g,mat);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+ coords.length=rgb.length=ids.length=meta.length=0
+ }
+ finish();
+ for(const sign of [-1,1])for(const x of [19.85,24.15]){
+  const z=25+sign*2.15;
+  put(0,x,z,1.42,1.16,1.23,sign<0?0:PI,-.045);
+  shadows.push([x,z,2.52]);
+  put(6,x+1.23,z-sign*1.07,.57);
+  put(3,x-1.11,z-sign*1.31,1.7)
+ }
+ finish();
+ return shadows
+}

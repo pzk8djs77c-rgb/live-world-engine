@@ -695,3 +695,8 @@ Gemini reviewed video but had no source/live access. Adopt retained Three.js, co
 ### MASTER-013A · A · Asset shortlist, live GLB sheet and 249 profile · 2026-12-17
 
 Branch master-013a-golden based on a1e6617. See tools/013a/README.md for the v1 adapter contract, CC0 sources and reproducible model study. WebKitGTK rendered all 16 candidates. Build 249 is frozen. No visual acceptance yet.
+
+
+### MASTER-013A · B · Frame the witch cottage and graded approach in Three r179 · 2026-12-17
+
+Build 250 environment checkpoint. Open preview/master-002/hearth-250?view=witch&start=trade&season=summer. Same read-only simulation shell with a separate renderer. Local terrain mesh and road use the same height interpolation. Fixed buffers, depth-grouped brush clusters with continuous scale, fitted CC0 houses and fittings, camera damping and terrain clearance. WebKitGTK portrait captures B and B2. Actors are next. No owner acceptance.
