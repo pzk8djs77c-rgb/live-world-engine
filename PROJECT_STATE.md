@@ -779,3 +779,8 @@ Owner explicitly approves bringing the entire legacy world up to the artistic le
 ### COLONY · Independent design review synthesis · 2026-12-18
 
 Gemini reviewed concept only, no source access. [COLONY_DESIGN_SYNTHESIS.md](COLONY_DESIGN_SYNTHESIS.md) records recommended cozy gothic direction, shared day/night life, bounded physical evidence/rumor system, geographic separation and candidate events. Keep all owner-requested expansions; new Gemini features and numerical targets are proposals, not accepted implementation. No restart, no new vertical slice. Current technical checkpoint remains A1; next A2 continuous terrain/world cells and route/destination binding, real render evidence. MASTER-014 unchanged; no runtime or dependency changes, no Work use, no new preview.
+
+
+### MASTER-014 · A2a · Full-world terrain adapter · 2026-12-18
+
+Added `golden/terrain255.js` (db5933d): shared nonuniform tiled height lattice in projected full-world coordinates, preserves fine northern lattice with dry-area blend to legacy terrain; triangle-consistent floor, per-cell terrain and clipped water geometry, path tint, explicit legacy bridge datum. Added `tools/014/check-terrain.mjs` and isolated CI `terrain255.yml` (9a2d571). Test checks protected dry northern height, mesh/sampler agreement, wet triangles and route samples; bridge joins, steep grades and wet road samples are diagnostics, not acceptance. Not wired to renderer or camera; no visual acceptance, no playable 255, no claim of tests passed until CI result. Next read CI evidence, repair as needed, then connect world cells, water, bridge meshes, camera and destinations while retaining approved northern texture/forest and old baselines. No simulation/save changes or Work use.
