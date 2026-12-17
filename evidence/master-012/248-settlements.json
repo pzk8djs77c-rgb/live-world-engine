@@ -1,0 +1,66 @@
+{
+  "houses": [
+    {
+      "region": 2,
+      "variant": 0,
+      "triangles": 698,
+      "degenerate": 0
+    },
+    {
+      "region": 2,
+      "variant": 1,
+      "triangles": 782,
+      "degenerate": 0
+    },
+    {
+      "region": 2,
+      "variant": 2,
+      "triangles": 710,
+      "degenerate": 0
+    },
+    {
+      "region": 2,
+      "variant": 3,
+      "triangles": 698,
+      "degenerate": 0
+    },
+    {
+      "region": 3,
+      "variant": 0,
+      "triangles": 1458,
+      "degenerate": 0
+    },
+    {
+      "region": 3,
+      "variant": 1,
+      "triangles": 1578,
+      "degenerate": 0
+    },
+    {
+      "region": 3,
+      "variant": 2,
+      "triangles": 1278,
+      "degenerate": 0
+    },
+    {
+      "region": 3,
+      "variant": 3,
+      "triangles": 1458,
+      "degenerate": 0
+    }
+  ],
+  "fences": [
+    {
+      "region": 2,
+      "triangles": 84,
+      "degenerate": 0
+    },
+    {
+      "region": 3,
+      "triangles": 192,
+      "degenerate": 0
+    }
+  ],
+  "browser": false,
+  "device": false
+}
