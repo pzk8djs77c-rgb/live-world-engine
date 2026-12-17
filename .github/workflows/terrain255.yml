@@ -1,0 +1,29 @@
+name: MASTER-014 A2 terrain diagnostics
+on:
+  push:
+    branches: [master-014-world-reintegration]
+    paths:
+      - 'preview/master-002/golden/terrain255.js'
+      - 'preview/master-002/golden/world255.js'
+      - 'tools/014/check-terrain.mjs'
+      - '.github/workflows/terrain255.yml'
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate mapping and terrain
+        run: |
+          node --experimental-default-type=module tools/014/check-map.mjs
+          node --experimental-default-type=module tools/014/check-terrain.mjs | tee terrain255-report.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terrain255-diagnostics
+          path: terrain255-report.txt
+          if-no-files-found: warn
