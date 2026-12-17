@@ -1,0 +1,26 @@
+{
+  "roadRows": 1245,
+  "runs": 14,
+  "bridgeSkips": 88,
+  "camps": [
+    {
+      "center": [
+        27,
+        -27
+      ],
+      "minRoadEdgeClearance": 2.933110991541958,
+      "footprintHeightRange": 0.728229684401591
+    },
+    {
+      "center": [
+        -32.25,
+        31.6
+      ],
+      "minRoadEdgeClearance": 3.5130343797909305,
+      "footprintHeightRange": 0.7678226870319733
+    }
+  ],
+  "terrainSamples": 3066,
+  "browser": false,
+  "device": false
+}
