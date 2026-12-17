@@ -1,0 +1,19 @@
+{
+  "fixtures": 221,
+  "vertices": 372152,
+  "counts": {
+    "grass": 2988,
+    "fern": 996,
+    "shrub": 607,
+    "moss": 1679,
+    "root": 3978,
+    "flower": 227
+  },
+  "maxTriangles": 1394,
+  "selectionChecks": 150,
+  "maxVisibleChunks": 6,
+  "maxCachedChunks": 24,
+  "theoreticalMaxVisibleTriangles": 8640,
+  "browser": false,
+  "device": false
+}
