@@ -175,7 +175,7 @@ export function planVillage(people,data,world,history=new Map(),interruption=nul
    continue;
   }
   if(!interruption&&!storm&&day%2===1&&a===(cast.find(b=>b.area==='herb')||cast.find(b=>b.p.age>=18))){
-   const trail=[[-8,2],[-12,3],[-16,3],[-16.65,2.55]];
+   const trail=[[-8,2],[-12,3],[-16,4.35],[-18.74,3.8]];
    append(a,3,'sleep','home',{inside:true});
    const trip=(points,item)=>{
     let left=14;
@@ -188,7 +188,7 @@ export function planVillage(people,data,world,history=new Map(),interruption=nul
     a.at=points.at(-1)
    };
    trip(trail,'herbs');
-   append(a,3,'trade','social',{yaw:-PI/2,item:'basket'});
+   append(a,3,'trade','social',{yaw:PI*.71,item:'basket'});
    trip(trail.slice(0,-1).reverse().concat([[-3.81,0]]),'potion');
    append(a,1,'drink','idle',{item:'potion'});
    a.needs.fatigue*=.18;

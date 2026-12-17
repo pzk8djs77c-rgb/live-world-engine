@@ -67,6 +67,17 @@ export function terrainHeight(x,z){
   y+=(2.3-y)*smooth((8-hypot(x-66,z+36))/3);
   const beach=.42+.10*ripple;
   y=bank<0?max(-1.3,bank*.83):beach*smooth(bank/1.1)+(y-beach)*smooth((bank-.5)/7);
+  if(x>10&&z>27&&bank>0){
+    let dist=8;
+    const route=spurs[6];
+    for(let i=5;i<=8;i++){
+     const [a,b]=route[i-1],[u,v]=route[i],dx=u-a,dz=v-b;
+     const f=max(0,min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+     dist=min(dist,hypot(x-a-dx*f,z-b-dz*f))
+    }
+    const ramp=.51+1.69*smooth(bank/8);
+    y+=(ramp-y)*smooth((6-dist)/4)*smooth((x-10)/5)*smooth((z-27)/5)
+  }
   return orig+(y-orig)*smooth(d/7);
 }
 

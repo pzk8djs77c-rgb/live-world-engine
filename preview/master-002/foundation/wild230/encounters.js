@@ -63,6 +63,10 @@ export function encounters(root){
     p.x+=m*2.85;p.z+=m*1.35;p.y=surface(p.x,p.z);p.yaw=.1;
     if(time%60>8)tell(time,'camp','Привал у костра на Старом тракте',93)
    }
+   if(!lost&&s.day%5===3&&w.id===1&&s.dayFraction>.20&&s.dayFraction<.83&&!storm&&
+      hypot(p.x-55,p.z+55)<11&&tell(time,'lost','В лесу пропал торговец. Дозор вышел на поиски',155)){
+     w.lost=true;w.since=time;alert=time+19
+   }
    const beast=fauna.find(b=>(b.k===1||b.k===8)&&b.mode!=='sleep'&&hypot(b.x-p.x,b.z-p.z)<3.8);
    if(beast&&!w.lost&&time>w.until+5&&hypot(watch.x-p.x,watch.z-p.z)>3){
     alert=time+26;state.danger=true;

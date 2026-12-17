@@ -14,12 +14,13 @@ export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
 view('Старый тракт','road',18.4,-53,12,1.45,.37);
 view('Южный мост','crossing',16,46,15,1.1);
-view('Дом ведьмы','witch',18.95,-59.6,9.5,-.35,.37);
+view('Дом ведьмы','witch',18.75,-59.6,10.8,-.72,.35);
 view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,18,-.34,.25);
 view('Руины святилища','ruins',22.4,-32,11,.2,.3);
 view('Лунная ночь','stars',19,-60,18,0,.17);
+view('Охотничья заимка','lodge',-26.7,30,12,-.36,.34);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -45,7 +46,7 @@ function lanes(scene){
 export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
  const lights=[[55,-51],[66,-34],[20,-59],[19.67,-52.7],[24.67,-31],[-24.33,31]];
- const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
+ const logs=edges[0][2],marks=[[14.6,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32],[69,14],[89,-3]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
  const mist=banks(scene),simulate=habitat(),react=encounters(root);
  // setup
@@ -101,6 +102,19 @@ export function frontier(scene,root){
   }
   if(night&&s.day%5===3&&s.dayFraction>.78&&near(60,-51)){
    base(60,-51);for(let i=0;i<17;i++)lit(3*sin(i+t),1+.8*sin(i*7+t),3*cos(i+t),.09,.12,.09,0x99ecff)
+  }
+  if(near(-26,29)){
+   base(-26,28.26);
+   box(0,.84,0,3.2,2.4,2.5,0x895336);
+   for(let j=0;j<7;j++)box(0,.14+.28*j,1.25,3.44,.222,.17,0x754128);
+   for(const j of [-1,1]){
+    box(j*.98,2.53,0,2.81,.16,3.48,0x3f5546,0,0,-.644*j);
+    post(j*1.52,1,1.33,.102,2.3,.102,0x452a24)
+   }
+   for(let j=0;j<6;j++)box(0,2+j*.2,0,3.32-j*.55,.21,2.47,0x8c4c26);
+   box(-.56,.83,1.36,.91,1.76,.08,0x432824);
+   for(let j=0;j<4;j++)lit(.45+j%2*.29,1.08+Math.floor(j/2)*.34,1.37,.13,.15,.043,night?0xffab43:0x9abdb9);
+   if(night||storm){base(-24.13,30.13,-.39);human(0x394b31,t,false)}
   }
   // update
   state.parts=art.end();return state
