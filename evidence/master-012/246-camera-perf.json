@@ -1,0 +1,77 @@
+{
+  "cadence": [
+    {
+      "hz": 30,
+      "goal": 30,
+      "frames": 300
+    },
+    {
+      "hz": 30,
+      "goal": 60,
+      "frames": 300
+    },
+    {
+      "hz": 60,
+      "goal": 30,
+      "frames": 300
+    },
+    {
+      "hz": 60,
+      "goal": 60,
+      "frames": 600
+    },
+    {
+      "hz": 90,
+      "goal": 30,
+      "frames": 300
+    },
+    {
+      "hz": 90,
+      "goal": 60,
+      "frames": 600
+    },
+    {
+      "hz": 120,
+      "goal": 30,
+      "frames": 300
+    },
+    {
+      "hz": 120,
+      "goal": 60,
+      "frames": 600
+    }
+  ],
+  "govResults": [
+    {
+      "fps": 30,
+      "goal": 60,
+      "locked": false,
+      "final": 0
+    },
+    {
+      "fps": 60,
+      "goal": 60,
+      "locked": false,
+      "final": 3
+    },
+    {
+      "fps": 30,
+      "goal": 30,
+      "locked": false,
+      "final": 3
+    },
+    {
+      "fps": 20,
+      "goal": 60,
+      "locked": true,
+      "final": 1
+    }
+  ],
+  "collisionCases": 2160,
+  "remaining": 196,
+  "peakLift": 6.000000000000001,
+  "anchorCases": 4800,
+  "browser": false,
+  "device": false,
+  "gpuTiming": false
+}
