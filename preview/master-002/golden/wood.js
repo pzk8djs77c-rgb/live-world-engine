@@ -94,8 +94,8 @@ export function grow(scene,U){
   const x=rand()*42-11,z=rand()*45-10,d=hypot(x,z-2.1),f=gap(x,z);
   if(f<.84||d<2.2||hypot(x-22,z-25)<6||x<2.6&&x>-2.6&&z<3.5&&z>-2.2)continue;
   const y=floor(x,z),size=.28+rand()*.47,k=rand(),border=f<2||d<5;
-  if(k<.22&&!border)leaf(x,y-.16,z,size*2.35,size*1.94,2,rand()<.5?0x5e9554:0x78a151,.026);
-  else leaf(x,y-.023,z,size*1.3,size*(.59+rand()*.52),k<.33?7:k>.89?6:5,k>.89?0xffdda1:rand()>.5?0x98c653:0x82b662,.14)
+  if(k<.22&&!border&&hypot(x-7.85,z-1.72)>2.7)leaf(x,y-.16,z,size*2.35,size*1.94,2,rand()<.5?0x5e9554:0x78a151,.026);
+  else leaf(x,y-.023,z,size*1.3,size*(.52+rand()*.48),k<.33?7:k>.89?6:5,k>.89?0xffdda1:rand()>.5?0x98c653:0x82b662,.14)
  }
  for(let i=0;i<580;i++){
   const x=-5+rand()*10,z=-2+rand()*10,d=gap(x,z);
@@ -116,13 +116,14 @@ export function grow(scene,U){
   float hiding=(1.-smoothstep(1.75,4.4,length(at.xz-p.xz)))*smoothstep(.0,.26,t)*(1.-smoothstep(p.y+kind.y*.68,p.y+kind.y+1.5,at.y));
   float h=kind.y*(1.-hiding*.997);
   float nearLod=1.-smoothstep(15.,43.,length(cameraPosition-p));
-  if(i>4.5)h*=(.61+.39*nearLod)*(1.-season.w*.59);
+  if(i>4.5)h*=(.61+.39*nearLod)*(1.-season.w*.42);
   vec3 right=normalize(vec3(ray.z,0.,-ray.x));
   p+=right*kind.x*(uv.x-.5)*(i<4.5?h/kind.y:.5+.5*h/kind.y);
   p.y+=uv.y*h;
   if(i<4.5)p.y-=kind.y*.89*hiding;
   if(i<1.5)p.xz+=normalize(ray.xz)*h*.076;
-  p.xz-=normalize(ray.xz)*uv.y*h*(i>4.5?.6:i<1.5?.04:.15);
+  float overhead=smoothstep(.62,1.,normalize(ray).y);
+  p.xz-=normalize(ray.xz)*h*(uv.y*(i>4.5?.6:i<1.5?.04:.15)+overhead*(uv.y-.47)*.76);
   p.x+=sin(tick*1.54+base.x*.93+base.z*.6)*h*kind.w*uv.y;
   vec3 hue=ink;
   float f=i<1.5?.22:i>4.5?.58:1.;

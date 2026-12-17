@@ -15,7 +15,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   }
   throw Error('Pages file mismatch '+path)
  };
- await Promise.all(['entry','life','camera','wood','land','art','charms'].map(n=>check(root+'golden/'+n+'.js')));
+ await Promise.all(['entry','life','camera','wood','land','art','charms','familiar'].map(n=>check(root+'golden/'+n+'.js')));
  if(gallery)await check('evidence/master-013a/index.html');
  const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
@@ -25,6 +25,14 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
   await page.addInitScript(()=>{
    window.rows=[];window.timings=[];
+   const connect=AudioNode.prototype.connect;
+   AudioNode.prototype.connect=function(destination,...args){
+    if(destination instanceof AudioDestinationNode){
+     window.level=this.context.createAnalyser();
+     connect.call(this,level)
+    }
+    return connect.call(this,destination,...args)
+   };
    document.addEventListener('lwe-frame',e=>{rows.push(e.detail);document.querySelector('#valley output').hidden=true});
    addEventListener('pointermove',()=>timings.push(performance.now()),true)
   });
@@ -54,6 +62,15 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   await page.locator('#season').selectOption('winter');
   await page.waitForFunction(()=>rows.at(-1).season===3&&rows.at(-1).progress===1);
   await shot('winter');
+  const sound=page.locator('#valley .mix button').first();
+  await sound.tap();
+  await page.waitForFunction(()=>window.level?.context.state==='running');
+  await page.waitForTimeout(600);
+  console.log('AUDIO',await page.evaluate(()=>{
+   const a=new Float32Array(level.fftSize);level.getFloatTimeDomainData(a);
+   return Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)
+  }));
+  await sound.tap();
   await page.locator('#focus').selectOption('edge');
   await page.waitForFunction(()=>rows.at(-1).target[0]>21.7);
   await page.locator('#valley .pause').tap();
@@ -70,6 +87,12 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   fs.writeFileSync('shots/trace.json',JSON.stringify(await page.evaluate(()=>rows)));
   await page.setViewportSize({width:844,height:390});await page.waitForTimeout(600);
   await shot('landscape');
+  if(!gallery){
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(base+root+'hearth-250?view=witch&metrics=1&season=summer&start=night&v=250');
+   await page.waitForFunction(()=>rows.length>=4&&rows.at(-1).lighting.night>.96);
+   await shot('night')
+  }
   if(gallery){
    await page.goto(base+'evidence/master-013a/');
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);

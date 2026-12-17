@@ -1,5 +1,6 @@
 import {life} from './life.js';
 import * as T from '../foundation/vendor/three.module.min.js';
+import {atmosphereState} from '../foundation/atmosphere249.js';
 import {SeasonEngine} from '../foundation/seasons.js';
 import {soundscape} from '../foundation/grove242/sound249.js';
 import {floor,geometry,paint,smooth,clamp,sin,cos} from './land.js';
@@ -73,14 +74,22 @@ export async function mountValley(read,actions){
  const ground=new T.MeshLambertMaterial({map:paint(trees,stamps)});
  ground.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec4 season;\n'+s.fragmentShader.replace('#include <color_fragment>',`
   vec3 meadow=diffuseColor.rgb;
-  vec3 dye=meadow*mix(vec3(1.),vec3(1.62,.76,.55),season.z);
+  vec3 dye=meadow*mix(vec3(1.),vec3(1.66,.81,.52),season.z);
   float path=smoothstep(.05,.4,meadow.r-meadow.g);
-  diffuseColor.rgb=mix(dye,vec3(.69,.78,.85)*(.53+.7*meadow.g-.36*path),season.w*.94);`)};
- const land=new T.Mesh(geometry(),ground);land.receiveShadow=true;scene.add(land);
+  diffuseColor.rgb=mix(dye,vec3(.65,.82,1.)*(.25+1.12*meadow.g-.59*path),season.w*.94);`)};
+ for(let i=0;i<4;i++){
+  const land=new T.Mesh(geometry(i%2,i>>1),ground);
+  land.receiveShadow=true;land.userData.bounds=land.geometry.boundingBox;scene.add(land)
+ }
+ const blocks=scene.children.filter(m=>m.userData.bounds);
+ const frustum=new T.Frustum(),pv=new T.Matrix4();
 
  const mist=new T.Color('#96b5aa'),dusk=new T.Color('#243452'),ice=new T.Color('#b6cad2');
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
- let last=0,n=0,frame=0,loaded=0;
+ let last=0,n=0,frame=0,loaded=0,storm=0;
+ const gl=renderer.getContext();
+ const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+ const samples=[];let gpuMs=null;
  hud.hidden=!meter;const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
@@ -91,11 +100,30 @@ export async function mountValley(read,actions){
   U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
   hemi.intensity=1.94-night*1.23;sun.intensity=2.28-1.93*night;warm.intensity=1.6+night*16;
   hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.61,.79-night*.22,.54+night*.46);
+  storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
+  const conditions=atmosphereState(storm,season,{night});
+  sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
   const world=living(s,season,dt,night);
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
+  // Leave the whole clearing in the first (cached) solar shadow pass.
+  for(const block of blocks)block.visible=!frame||frustum.intersectsBox(block.userData.bounds);
   speaker.x=focus.x+16;speaker.z=focus.z-87;listener.position.x=eye.position.x+16;listener.position.z=eye.position.z-87;
-  mix(s,{night},listener,speaker,world,season);
+  mix(s,{night},listener,speaker,world,season,conditions);
   set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 250 · '+s.weather);
+  // Only request nonblocking GPU timestamps in explicitly instrumented runs.
+  let query;
+  if(timer){
+   gpuMs=null;
+   if(samples.length&&gl.getQueryParameter(samples[0],gl.QUERY_RESULT_AVAILABLE)){
+    const q=samples.shift();
+    if(!gl.getParameter(timer.GPU_DISJOINT_EXT))gpuMs=gl.getQueryParameter(q,gl.QUERY_RESULT)*1e-6;
+    else while(samples.length)gl.deleteQuery(samples.pop());
+    gl.deleteQuery(q)
+   }
+   if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
+  }
   const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
+  if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
   if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
   if(elapsed>0)times[n++%times.length]=elapsed;
   frame++;
@@ -103,7 +131,7 @@ export async function mountValley(read,actions){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
    hud.textContent='250  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,frontierCpuMs:null,frontier:{buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)

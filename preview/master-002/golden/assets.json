@@ -334,5 +334,17 @@
     "triangles": 232,
     "UV": false,
     "bytes": 16408
+  },
+  "Window_2": {
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_village_pack/Window_2.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "sourceSHA256": "e487854eb7d239491cddcc1cc7cb11731b987a3b44043994eaf0c2dffb789973",
+    "outputSHA256": "e487854eb7d239491cddcc1cc7cb11731b987a3b44043994eaf0c2dffb789973",
+    "clips": [],
+    "joints": 0,
+    "triangles": 82,
+    "UV": false,
+    "bytes": 9248
   }
 }

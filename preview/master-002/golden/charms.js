@@ -21,18 +21,26 @@ export function charms(point,ids,limb){
  for(const side of [-1,1]){
   const x=side*1.41;
   lantern(x,3.89,2.02,.148);
+  spriteVine(side);
+ }
+ function spriteVine(side){
   for(let i=0;i<4;i++){
-   const Y=4.46+i*.61;
-   const X=side*(1.85-.15*i);
-   for(let j=0;j<27;j++){
-    const k=j/27,x=X+side*(.21*cos(k*4)-k*(.54+.38*i)),y=Y+.33*sin(k*4)-.39*k,z=1.89+.065*sin(k*6);
-    const flower=j%8===1;
-    const c=flower?0xff9578:j%2?0x438456:0x719d49;
-    const a=sin(j*3.47)*1.3,dx=.096*cos(a),dy=.137*sin(a);
-    const b=point(x,y,z,c,.45);
-    point(x+dy,y-dx,z+.076,c,.95);point(x-dy,y+dx,z+.087,c,1.22);
-    point(x+dx*1.8,y+dy*1.8,z+.04,c,1.2);point(x+dx,y+dy,z+.117,c,1);
-    ids.push(b,b+1,b+4,b,b+4,b+2,b+1,b+3,b+4,b+2,b+4,b+3)
+   let last;
+   for(let j=0;j<20;j++){
+    const t=j/19,z=1.94+.08*cos(t*5+i)+.04*rnd();
+    const x=side*([1.78,1.88,1.63,1.76][i]-t*[.66,.08,1.25,1.64][i]+.096*sin(6*t+i));
+    const y=[4.51,4.51,5.75,6.32][i]+[.09*sin(5*t),1.29*t,.25*sin(5*t),.55*sin(4*t)][i]+.06*rnd();
+    if(last)limb(...last,.014,y-last[1],x-last[0],z-last[2],.013,0x557039,4);
+    last=[x,y,z];
+    const flower=rnd()<.13;
+    for(let n=0;n<(flower?5:1);n++){
+     const a=flower?n*1.257:j*2.39+2*rnd(),size=flower?.065:.077+rnd()*.068;
+     const c=flower?(n%2?0xff8278:0xffb276):j%2?0x4c925f:0x84a647;
+     const along=sin(a)*size,up=cos(a)*size;
+     const b=point(x,y,z,c,.55,flower?0:3);
+     for(const [u,v,w] of [[.25,.49,.038],[.82,.52,.056],[1.37,0,.048],[.82,-.52,.056],[.25,-.49,.038],[.66,0,.084]])point(x+along*u+up*v,y+up*u-along*v,z+w,c,.85+.3*u,flower?0:3);
+     for(let k=0;k<6;k++)ids.push(b+k,b+6,b+(k+1)%6)
+    }
    }
   }
  }
@@ -60,6 +68,7 @@ export function embers(scene,U){
  const rnd=rng(775),pts=[],attrs=[];
  function sprite(x,y,z,w,style){pts.push(x,y,z);attrs.push(w,style,rnd())}
  for(const side of [-1,1])sprite(side*1.41,3.91,2.1,1.28,0);
+ for(const s of [-1,1])sprite(.88*s,5.06,2.11,1.57,0);
  sprite(0,6.9,1.88,1.63,0);sprite(.52,3.22,3.8,1.12,2);
  for(let i=0;i<57;i++){
   const x=rnd()*12-6,z=rnd()*10;

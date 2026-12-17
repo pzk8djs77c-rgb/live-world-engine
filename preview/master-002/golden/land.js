@@ -28,14 +28,23 @@ export function floor(x,z){
  const l=heights[k+1],m=heights[k+N];
  return a+b<=1?heights[k]*(1-a-b)+l*a+m*b:heights[k+N+1]*(a+b-1)+l*(1-b)+m*(1-a)
 }
-export function geometry(){
+export function geometry(blockX,blockZ){
  const pts=[],uv=[],ids=[];
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){
-  const k=j*N+i;
-  pts.push(x0+step*i,heights[k],z0+step*j);uv.push(i/(N-1),j/(N-1));
-  if(i&&j)ids.push(k-N-1,k-1,k-N,k-N,k-1,k)
+ const size=(N-1)/2;
+ for(let a=0;a<=size;a++)for(let b=0;b<=size;b++){
+  const i=b+blockX*size,j=a+blockZ*size,k=pts.length/3;
+  pts.push(x0+step*i,heights[j*N+i],z0+step*j);uv.push(i/(N-1),j/(N-1));
+  if(a&&b)ids.push(k-size-2,k-1,k-size-1,k-size-1,k-1,k)
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();return g
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);
+ // Same centred normal on both sides of every tile boundary.
+ const normals=[],normal=new T.Vector3();
+ for(let k=0;k<pts.length;k+=3){
+  const x=pts[k],z=pts[k+2];
+  normal.set(floor(x-step,z)-floor(x+step,z),step*2,floor(x,z-step)-floor(x,z+step)).normalize();
+  normals.push(normal.x,normal.y,normal.z)
+ }
+ g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));g.computeBoundingBox();return g
 }
 export function paint(trees,objects){
  const rnd=rng(473),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=canvas.height=1536;

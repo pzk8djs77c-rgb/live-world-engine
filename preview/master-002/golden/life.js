@@ -1,7 +1,9 @@
+import {familiar} from './familiar.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {visualPlan} from '../foundation/world-art-001a-villages.js';
 import {planVillage,DAY} from '../foundation/grove242/village.js';
 import {habitat} from '../foundation/grove242/fauna243.js';
+import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {clone} from './lib/SkeletonUtils.js';
 import {get} from './art.js';
 import {floor,sin,cos,hypot,atan2,clamp,smooth} from './land.js';
@@ -87,6 +89,17 @@ function shade(){
  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
  return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
 }
+// Six identical bind spaces in each KayKit adventurer, one rig and one atlas.
+function batchSkin(root){
+ const parts=[];root.traverse(o=>{if(o.isSkinnedMesh)parts.push(o)});
+ if(parts.length!==6)return;
+ const m=parts[0];
+ if(!parts.every(o=>o.parent===m.parent&&o.material===m.material&&o.matrix.equals(m.matrix)&&o.bindMatrix.equals(m.bindMatrix)&&o.skeleton.bones.every((b,i)=>m.skeleton.bones[i]===b)))return;
+ const geo=mergeGeometries(parts.map(o=>o.geometry));
+ if(!geo)return;
+ m.geometry=geo;m.name='BodyAndLegs';
+ for(let i=1;i<parts.length;i++)parts[i].removeFromParent()
+}
 function actor(scene,glb,scale,ink,shadow,seed,props){
  const model=clone(glb.scene),root=new T.Group(),mixer=new T.AnimationMixer(model),clips={};
  const shape=new T.Mesh(new T.PlaneGeometry(1.34,.93),shadow);
@@ -101,6 +114,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   if(/Shield|Mug|Spellbook/.test(o.name))o.visible=false;
  });
  for(const clip of glb.animations)clips[clip.name]=mixer.clipAction(clip);
+ batchSkin(model);
  const ground=sole(root),bound=new T.Sphere(new T.Vector3(),1.72),wand=model.getObjectByName('1H_Wand'),cup=model.getObjectByName('Mug');
  const hat=model.getObjectByName('Mage_Hat');
  if(hat){hat.rotation.x=-.57;hat.position.y+=.038;hat.scale.multiplyScalar(.94)}
@@ -140,7 +154,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   const next=clips[key]||clips.Idle;
   if(running!==next){
    const fade=was&&running?.isRunning() ? .23 : 0;
-   if(running)running.fadeOut(fade||.001);
+   if(running){if(fade)running.fadeOut(fade);else running.stop()}
    next.reset();if(!running)next.time=seed*next.getClip().duration;
    if(fade)next.fadeIn(fade);
    next.play();running=next
@@ -160,12 +174,13 @@ export async function life(scene,eye){
  const models=await Promise.all(specs.map(s=>get(s[0]))),shadow=shade();
  const props=await Promise.all([['potion','Potion2_Filled',.38,-.31],['herbs','Plant_1',.58,-.03],['axe','Axe_small',.87,.17],['logs','WoodLog',.64,-.09]].map(async([k,n,s,h])=>[k,await get(n),s,h]));
  const cast=specs.map((s,i)=>actor(scene,models[i],s[1],s[2],shadow,(i*.427)%1,props));
+ const cat=await familiar(scene,shadow);
  const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
  return (s,season,dt,night)=>{
   const world=read(s,season,night),t=s.day*DAY+s.dayFraction*DAY;
   cone.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   const step=last===undefined?0:clamp(t-last,0,.4);
   for(let i=0;i<cast.length;i++)cast[i](i===5?world.actors.at(-1):i<world.actors.length-1?world.actors[i]:null,step,cone);
-  last=t;return world
+  cat(t,step,cone);last=t;return world
  }
 }

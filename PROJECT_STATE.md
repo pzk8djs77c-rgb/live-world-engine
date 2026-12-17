@@ -705,3 +705,8 @@ Build 250 environment checkpoint. Open preview/master-002/hearth-250?view=witch&
 ### MASTER-013A · C · Bind imported actors and hand props to the northern plan · 2026-12-17
 
 [Play 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&start=trade&season=summer&v=250). Version 1 read-only pose adapter, four northern residents, witch on lodge schedule, existing deer 0 shown in a scaled visual range on an open verge. No edits to saves, economy or maps. WebKitGTK hand-f0 through f3 show the exchange cycle, props follow KayKit hand slots. WebKitGTK edge capture exceeded provisional triangle target. Follow-up profiling and mobile acceptance pending. Baseline capture fraction corrected to actual 0.282 (start=trade overrode probe).
+
+
+### MASTER-013A · D · Cull terrain tiles, batch skins and refine the cottage light · 2026-12-17
+
+Chrome on Pages passed open, touch motion, pause, season and landscape on 2a1b6ad, but measured peaks of 63 draws and 122643 triangles. This revision splits the terrain into four identical surface tiles with shared edge normals, separates props from trunks, batches the six compatible parts per skin, introduces an optional GPU timer in instrumented runs, restores the familiar via a reshaped CC0 Fox rig and uses Quaternius windows. WebKitGTK edge at frame 5 dropped from 115266 to 81279 triangles. Median calls on gesture trace dropped from 38 to 29. No iPhone performance claim.

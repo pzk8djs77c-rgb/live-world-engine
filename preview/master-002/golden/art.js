@@ -9,7 +9,7 @@ export function get(name){
 }
 const palette={Wood:0x754133,Wood_Side:0xc48e51,Wood_Light:0x9b5632,Stone:0xa8826e,Stone_Light:0xd9b991,Stone_Dark:0x826866,Windows:0xffb757,Plaster:0xffdfa0,RoofTiles:0x407b89,DarkMetal:0x403348,Soup:0x5afdd4,Green:0x73954c,DarkGreen:0x41865a,Rock:0x7d8171};
 export async function build(scene,U,trees){
- const data=await Promise.all('House_1 Cauldron Bench_1 Barrel Fence Rock_Moss_1 BushBerries_1 Plant_1 Flowers PineTree_4 TreeStump WoodLog Crate'.split(' ').map(get));
+ const data=await Promise.all('House_1 Cauldron Bench_1 Barrel Fence Rock_Moss_1 BushBerries_1 Plant_1 Flowers PineTree_4 TreeStump WoodLog Crate Window_2'.split(' ').map(get));
  const rnd=rng(1821),shadows=[],col=new T.Color(),v=new T.Vector3(),coords=[],ids=[],rgb=[],meta=[];
  function point(x,y,z,c,m=1,role=0){
   col.set(c).multiplyScalar(m);rgb.push(col.r,col.g,col.b);meta.push(role);coords.push(x,y,z);return meta.length-1
@@ -31,7 +31,7 @@ export async function build(scene,U,trees){
      
      if(role===1)k=.84+.19*sin(17*Z+7*Y);
     }else if(mat==='Green'||mat==='DarkGreen')role=3;
-    else if(mat==='Soup'||mat==='Orange')role=2;
+    else if(mat==='Windows'||mat==='Soup'||mat==='Orange')role=2;
     point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,role===1&&x>10&&z>25?0xac624a:c,k*(.72+.28*clamp(Y*2+.23)),role)
    }
    for(let j=0;j<g.index.count;j++)ids.push(g.index.array[j]+off)
@@ -45,14 +45,12 @@ export async function build(scene,U,trees){
    if(q){const j=i-n,l=(j+1)%n;ids.push(k+j,k+l,k+i,k+i,k+l,k+l+n)}
   }
  }
- for(const [x,z,h] of trees){
-  if(hypot(x,z-5)>29)continue;
-  const start=meta.length;
-  limb(x,floor(x,z)-.39,z,h*.042,h*.45,0,0,h*.009,0x684236,5);
-  for(let i=5;i<10;i++)meta[start+i]=4;
- }
  charms(point,ids,limb);embers(scene,U);
  put(0,0,0,2.38,1.76,1.72,0,-.045);
+ for(const s of [-1,1]){
+  put(13,.88*s,1.67,2.52,2.88,2.96,0,2.39);
+  put(8,.88*s,2.07,.59,.63,.54,.21,2.045,0xff7965)
+ }
  shadows.push([0,0,4.5],[-1,.1,3],[.4,1.15,2.32]);
  put(1,.52,3.8,3.25);shadows.push([.52,3.8,.89]);
  put(2,2.56,.54,1.48,1.48,1.48,1.55);
@@ -63,7 +61,7 @@ export async function build(scene,U,trees){
  }
  for(let i=0;i<18;i++){
   const a=i*2.39,x=(4.4+rnd()*2.9)*cos(a),z=1+(4+rnd()*3.24)*sin(a);
-  if(gap(x,z)<1.02)continue;
+  if(gap(x,z)<1.02||hypot(x-7.85,z-1.72)<2.78)continue;
   const r=.39+rnd()*.71;put(5,x,z,r,r,r,a,-.1);shadows.push([x,z,1.12*r])
  }
  for(const [x,z] of [[-2.55,1.43],[2.46,2.11],[-3.4,4],[3.3,1.72],[-2.1,-1.7]]){
@@ -96,8 +94,15 @@ export async function build(scene,U,trees){
  const g=new T.BufferGeometry();
  for(const [a,b,n] of [['position',coords,3],['color',rgb,3],['role',meta,1]])g.setAttribute(a,new T.Float32BufferAttribute(b,n));
  g.setIndex(ids);g.computeVertexNormals();
- const mesh=new T.Mesh(g,mat);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+ g.computeBoundingBox();const mesh=new T.Mesh(g,mat);mesh.userData.bounds=g.boundingBox;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
  coords.length=rgb.length=ids.length=meta.length=0
+ }
+ finish();
+ for(const [x,z,h] of trees){
+  if(hypot(x-6,z-8)>33)continue;
+  const start=meta.length;
+  limb(x,floor(x,z)-.39,z,h*.042,h*.45,0,0,h*.009,0x684236,5);
+  for(let i=5;i<10;i++)meta[start+i]=4;
  }
  finish();
  put(10,16.53,25.04,.61,.56,.61);
