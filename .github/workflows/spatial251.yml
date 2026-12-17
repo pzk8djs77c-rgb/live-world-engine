@@ -1,0 +1,21 @@
+name: Spatial Slice 251 on Cloudflare
+on:
+  push:
+    branches: [master-013b-spatial]
+    paths: ['tools/013b/pages.cjs', '.github/workflows/spatial251.yml', 'preview/master-002/golden/**', 'preview/master-002/hearth-251.html','evidence/master-013a/index.html']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tools/013b/pages.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spatial-slice
+          path: shots
