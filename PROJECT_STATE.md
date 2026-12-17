@@ -1,6 +1,9 @@
 # LIVE WORLD ENGINE — shared project state
 
-Updated: 2026-12-14
+Updated: 2026-12-17
+
+**Current NPC pilot** · [MASTER-010 build 220, Северный лес](https://master-010-villagers.live-world-engine.pages.dev/preview/master-002/hearth-220.html?view=hearth&start=morning&v=220) · branch master-010-villagers. See the last section for scope and verification. Previous device milestones follow.
+
 Latest graphics preview and physical iPhone visual smoke-check • [MASTER-004A v0.16.1, build 161](https://live-world-engine.pages.dev/preview/master-002/north-161.html?view=forest-village&metrics=1&v=161). Cloudflare Pages is the primary preview host; GitHub remains the canonical repository. [Build 152](https://pzk8djs77c-rgb.github.io/live-world-engine/preview/master-002/world-life-003.html?v=152) remains a historical device-confirmed rollback (current GitHub Pages availability not verified). Next: MASTER-005 — World Visual Overhaul (see final section).
 Stable application baseline: v0.9.3 (ART-004), index.html blob 6f5d67d6c2bc7865594dc142265c37e6862fb20b.
 Application commit: ab614d1beff23898100b3d83ac791a5c0171ead7.
@@ -434,3 +437,47 @@ Source review: world-art-001a-villages.js residentRoutine uses same phase bounda
 ### MASTER-010 — Living World Foundation Rework (priority reset)
 
 Freeze additional decorative features and micro-build churn. First deliver a genuinely improved NPC vertical slice in a single village, using Work for complex implementation/browser inspection only if owner has quota; maintain budget $0, iPhone, no external paid services. Branch from 65af927, preserve 212. First inspect actual roster, age/profession/household data, routines, schedules, wood/farm/market/family interactions and rendering. Replace synchronized generic work with deterministic per-person daily decision/task selection using age, role, time, household, simple needs (hunger/rest/social), interruptions and reserved finite workplaces. Keep visual actions separate from canonical economy unless real ledger integration tested. Use occupation-specific work steps, alternating individual chores, idle, rest, conversations, walking, and capacity-limited stations; no generic chopping for non-choppers. Introduce persistent appearance profiles with distinguishable silhouette, hairstyle/headwear, clothing layers, age and profession, regional palette, not mere color swaps. Reuse shared rig/instancing where practical; use licensed assets only, record sources. Demonstrate in actual browser with named NPC traces over at least two simulated days, task/slot reservation invariants, before/after same-view screenshots and short motion evidence; report device versus software FPS separately. Owner iPhone visual acceptance required. Only then extend to other settlements. Subsequent separate stages: game-like touch orbit/pan/pinch/inertia, stable obstacle avoidance with hysteresis and no abrupt orbit switches; visual resolution diagnosis at matched camera/DPR/LOD and texture sampling, not blind upscaling; distinct settlement layouts, architecture and professions (forest, river, stone) with authentic local character; moon/stars verify with horizon-facing view. No new features claimed complete before actual visual evidence. Current 212 code not changed during owner review.
+
+### MASTER-010 · Living World Foundation Rework · 220 · 2026-12-17
+
+Branched from master-009c-camera at 9fe0342 (owner review on top of 212).
+New entry preview/master-002/hearth-220.html. The 212 entry and dependencies,
+prior branches, main, colony economy and save schema remain unchanged.
+Run python3 tools/master-010/assemble.py to regenerate the four derived files.
+
+- **Северный лес only.** Uses the canonical visible roster, household, partner,
+  guardian, age, regional food and wood, weather and day. Up to 16 residents.
+  Each resident chooses between available tasks at individual decision times.
+  Hunger, fatigue and desire for company evolve during the plan. Habit, age,
+  walking speed, shifts and bedtimes vary. Prior encounters bias later meetings
+  within the session. A storm can cancel outdoor tasks, send residents home,
+  and limit full storm days to a rotating watch. Neighbours can look toward
+  an axe strike, a carrier or a relative. The day plan is deterministic and
+  independent of camera culling. This is a read-only projection of life.
+  No second ledger, saved friendship records, or economic credit for props.
+- One chopping block, wagon, plane bench, repair table, field, water point
+  and stall. Exclusive reservation intervals cover approach through delivery.
+  Two fire seats, two simultaneous conversations, at most three meal breaks.
+  Only an adult woodcutter can swing an axe. Paired exchanges use one basket.
+  Children can play, visit and eat. The founding roster has no children.
+- New generated bodies, faces, hair, braids, beards, layers, belts, work gear,
+  seasonal wraps and headwear. Eleven animated bones per person in a shared
+  texture. One batched body mesh with near and reduced geometry. Work and
+  carrying use hand transforms. Motion blends include yaw and distance-based
+  stride. See [asset notes](preview/master-002/foundation/life220/SOURCES.md).
+- **Use** the Жители selector for close follow, Вернуться к виду to leave,
+  Мир for time controls and the existing all-village roster. The 220 preview
+  stretches the 30-second day to 60 seconds at ×1 for legible work and travel.
+  The optional start=morning launch link begins at 10.4% of the day.
+  Selectors and previous views remain available. River and stone still use
+  the 212 character system. No new terrain, sky, camera solver or scenery.
+- **Verification** Local WebKitGTK 2.54.3 with software WebGL 2, portrait
+  390×844, actual Three scene. Tested normal clock advancement via ×4 and
+  pause across three day changes and separately inspected locked captures.
+  Run node tools/master-010/verify.mjs for the distinct 32-day fixed-roster
+  stress test. 19,200 time samples, 2,972 intervals, no overlapping leases,
+  one maximum chopper. See evidence/master-010. Physical iPhone performance,
+  touch comfort and owner art acceptance remain open. Crossings can still
+  brush, props and garments can intersect, and legacy camera occlusion can
+  hide a follower. No general navigation mesh or per-finger IK. Keep the
+  changes in the north pending device feedback.
