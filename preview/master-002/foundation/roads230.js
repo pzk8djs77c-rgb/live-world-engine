@@ -1,7 +1,7 @@
 import {spurs} from './routes230.js';
 import * as T from './vendor/three.module.min.js';
 import {ground,river,halfWidth} from './land.js';
-import {surface,shore} from './wilds.js';
+import {surface,shore} from './wilds230.js';
 
 export const regionNames=['Ивовый Брод','Северный лес','Речная долина','Каменный край'];
 const z=6.25,span=halfWidth(z)+1.55,center=river(z);
@@ -73,7 +73,9 @@ export function replay(events,day,fraction,conditions={}){
   const progress=day-e.day+Math.max(0,Math.min(.999999,fraction));
   if(!Number.isFinite(progress)||progress<0||progress>=2)continue;
   const returning=progress>=1,from=returning?e.woodId:e.foodId,to=returning?e.foodId:e.woodId;
-  const route=routeFor(from,to,conditions.danger);if(!route)continue;
+  const key=e.id+':'+day;
+  if(conditions.decisions&&!conditions.decisions.has(key))conditions.decisions.set(key,!!conditions.danger);
+  const route=routeFor(from,to,conditions.decisions?.get(key)??conditions.danger);if(!route)continue;
   const f=progress%1,hold=conditions.storm?.17:.065;
   const u=f<.42?f:f<.42+hold?.42:.42+.58*(f-.42-hold)/(.58-hold),d=u*route.length,p=pointAt(route,d);
   if(!p)continue;
@@ -104,10 +106,10 @@ export function createCaravans(scene){
  function mesh(geo,material,count){const m=new T.InstancedMesh(geo,material,count);m.count=0;m.frustumCulled=false;root.add(m);return m}
  const deck=mesh(box,mat(0x98633f),LIMIT),wheels=mesh(wheel,mat(0x533b2a),LIMIT*4),load=mesh(box,mat(0xffffff),LIMIT*2),people=mesh(body,mat(0x426e75),LIMIT),heads=mesh(head,mat(0xe4b98e),LIMIT);
  function put(m,n,p,dx,dy,dz,sx=1,sy=1,sz=1){const a=p.yaw,c=Math.cos(a),s=Math.sin(a);obj.position.set(p.x+dx*c+dz*s,p.y+dy,p.z-dx*s+dz*c);obj.rotation.set(0,a,0);obj.scale.set(sx,sy,sz);obj.updateMatrix();m.setMatrixAt(n,obj.matrix)}
- let cached=null,lastDay=-1,lastFraction=-1,all=[];
+ const decisions=new Map();let cached=null,lastDay=-1,lastFraction=-1,all=[];
  function finish(m,n){m.count=n;m.instanceMatrix.needsUpdate=true}
  return (events,day,fraction,camera,snow=0,conditions)=>{
-  if(cached!==events||lastDay!==day||lastFraction!==fraction){cached=events;lastDay=day;lastFraction=fraction;all=replay(events,day,fraction,conditions)}
+  if(cached!==events||lastDay!==day||lastFraction!==fraction){cached=events;lastDay=day;lastFraction=fraction;if(decisions.size>64)decisions.clear();all=replay(events,day,fraction,{...conditions,decisions})}
   const near=all.map(p=>({p,d:Math.hypot(camera.position.x-p.x,camera.position.z-p.z)})).filter(q=>q.d<52).sort((a,b)=>a.d-b.d||a.p.id-b.p.id).slice(0,LIMIT);
   let i=0;
   for(const {p:raw} of near){

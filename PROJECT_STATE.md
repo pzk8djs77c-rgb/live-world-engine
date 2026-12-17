@@ -533,3 +533,8 @@ Night-only werewolf emerges near cave, tracks prey, scatters wolves and deer. St
 ### MASTER-011 · 234 The keeper of the crypt · 2026-12-17
 
 Estate, cemetery, nocturnal keeper with grave vigil and visits toward Stone, bats. Reuse one light for the nearest fire or haunt. Previous den capture showed the pursuit but poor contrast. Relocate conflicting legacy trees.
+
+
+### MASTER-011 · 235 Travellers, patrols and alerts · 2026-12-17
+
+Session events with cooldown and route decisions fixed at departure. Hunters, guards, missing traveller search, rest stops, wolf pursuit, ruins, wisps. Existing regional trade remains authoritative. No new third-party content.

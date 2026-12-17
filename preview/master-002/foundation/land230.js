@@ -145,7 +145,7 @@ export function landscape(scene,batch,materials,look,homes,live=false){
 
   // Layered firs on the far ridge give the broadleaf orchard a contrasting silhouette.
   for(let n=0;n<180;n++){
-    const z=-25-rnd()*29,x=(rnd()-.5)*85;
+    const z=-25-rnd()*29;let x=(rnd()-.5)*85;if(x>12&&x<29)x=x<20?x-10:x+11;
     if(Math.abs(x-river(z))<halfWidth(z)+.5)continue;
     const h=2.3+rnd()*3.5,y=ground(x,z);
     for(let k=0;k<3;k++){

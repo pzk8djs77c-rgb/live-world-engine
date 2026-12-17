@@ -1,4 +1,4 @@
-import {surface,shore} from '../wilds.js';
+import {surface,shore} from '../wilds230.js';
 const {sin,cos,hypot,atan2,abs,min,max}=Math;
 const names=['Олень','Волк','Кабан','Заяц','Лиса','Ворон','Сова','Нетопырь','Оборотень'];
 const coats=[0xba6634,0x596077,0x594037,0xb09d88,0xe05d23,0x221f34,0x88624d,0x342440,0x372b44];
@@ -54,13 +54,14 @@ export function habitat(){
     const {x,z,k,hx,hz}=b,active=(k===1||k===4||k>=6)===night;
     if(k===8&&!night){b.mode='sleep';b.x=55;b.z=-53.45;b.until=0;continue}
     const dist=a=>hypot(a.x-x,a.z-z);
-    const danger=people.find(p=>dist(p)<(k===1?1.8:3.1))||animals.find(p=>(p.k===8||p.k===1&&k!==1||p.k===4&&k===3)&&p!==b&&p.mode!=='sleep'&&dist(p)<4.2);
-    const prey=active&&b.hunger>.37&&animals.find(p=>(k===1&&p.k===0||k===4&&p.k===3||k===6&&p.k===3||k===8&&p.k<3)&&dist(p)<8);
+    const victim=k===1&&active&&b.hunger>.48&&people.find(p=>hypot(p.x-x,p.z-z)<5.4);
+    const danger=!victim&&people.find(p=>dist(p)<(k===1?1.8:3.1))||animals.find(p=>(p.k===8||p.k===1&&k!==1||p.k===4&&k===3)&&p!==b&&p.mode!=='sleep'&&dist(p)<4.2);
+    const prey=victim||active&&b.hunger>.37&&animals.find(p=>(k===1&&p.k===0||k===4&&p.k===3||k===6&&p.k===3||k===8&&p.k<3)&&dist(p)<8);
     b.hunger=min(1,b.hunger+.004*(1+snow));
     if(danger&&k!==8){b.mode='flee';b.tx=x+(x-danger.x)*2;b.tz=z+(z-danger.z)*2;b.until=last+.47}
     else if(prey){
      b.mode='hunt';b.tx=prey.x;b.tz=prey.z;b.until=last+.22;
-     if(dist(prey)<.7){b.hunger=0;prey.until=0;b.mode='feed';b.until=last+1.6}
+     if(dist(prey)<.7){b.hunger=0;if(prey.k!==undefined)prey.until=0;b.mode='feed';b.until=last+1.6}
     }else if(last>=b.until){
      const angle=rand()*6.28,r=(1+rand()*3.8)*(1-.35*snow);
      b.mode=storm||!active&&rand()<.77?'sleep':b.hunger>.63?'feed':'roam';

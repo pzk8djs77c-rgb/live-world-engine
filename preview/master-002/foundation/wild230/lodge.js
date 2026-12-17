@@ -1,4 +1,4 @@
-import {surface} from '../wilds.js';
+import {surface} from '../wilds230.js';
 const {sin,cos,PI}=Math;
 export function hearth(A,x,z,t,night,state){
  const {base,orb,post,cone,box,human,lit,fire}=A;
@@ -31,7 +31,7 @@ export function hearth(A,x,z,t,night,state){
  }
  for(let i=0;i<4;i++)box(0,.24-i*.086,1.58+i*.21,1.19,.14,.25,timber);
  const u=state.visit,arrived=u>=0&&u<1;
- const f=t%17,walk=f<3||f>=9&&f<12;
+ const f=t>=17&&t<20?15:t>=20?(t-20)%17:t%17,walk=f<3||f>=9&&f<12;
  const a=arrived?0:f<3?f/3:f<9?1:f<12?(12-f)/3:0;
  state.witch=arrived?'Обмен с травником':a>.95?'Сбор мандрагоры':walk?'Идёт к грядкам':'Варит зелье';
  for(let i=0;i<10;i++){

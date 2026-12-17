@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds.js';
+import {surface} from '../wilds230.js';
 export function palette(scene){
  const solid=new T.MeshLambertMaterial(),light=new T.MeshBasicMaterial(),o=new T.Object3D(),c=new T.Color();
  function batch(g,n,mat=solid){

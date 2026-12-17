@@ -64,6 +64,7 @@ export function terrainHeight(x,z){
   y+=rim*(14+4*sin(x*.107+z*.08)+4*cos(z*.14-x*.074)+2*ripple+8*abs(sin(x*.08+z*.1)));
   y=max(.5,y);
   for(const [a,b,r,h] of clearings)y+=(h-y)*smooth((r+4-hypot(x-a,z-b))/5);
+  y+=(2.3-y)*smooth((8-hypot(x-66,z+36))/3);
   const beach=.42+.10*ripple;
   y=bank<0?max(-1.3,bank*.83):beach*smooth(bank/1.1)+(y-beach)*smooth((bank-.5)/7);
   return orig+(y-orig)*smooth(d/7);

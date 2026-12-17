@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {surface} from '../wilds.js';
+import {surface} from '../wilds230.js';
 import {spurs,clear} from '../routes230.js';
 import {edges,routeFor,pointAt} from '../roads230.js';
 import {palette} from './art.js';
@@ -8,14 +8,16 @@ import {hearth} from './lodge.js';
 import {habitat} from './fauna.js';
 import {ravine} from './den.js';
 import {estate} from './estate.js';
+import {encounters} from './encounters.js';
 export const views=[];
 function view(name,key,x,z,r=10,angle=.25,pitch=.32){views.push({name,key,aim:[x,surface(x,z)+1.2,z],angle,pitch,r})}
-view('Старый тракт','road',18,-55,11,-.6);
+view('Старый тракт','road',18.4,-53,12,1.35,.37);
 view('Южный мост','crossing',16,46,15,1.1);
-view('Дом ведьмы','witch',19.18,-60,13,.05,.22);
-view('Оленья поляна','glade',24,-49,10,.1,.24);
+view('Дом ведьмы','witch',18.95,-59.6,10,-.62,.31);
+view('Оленья поляна','glade',23.6,-49,10,.7,.25);
 view('Ущелье оборотня','den',54.4,-52,10,0,.24);
 view('Багряная усадьба','manor',65.36,-35,17,.03,.19);
+view('Руины святилища','ruins',22.4,-32,11,.2,.3);
 function lanes(scene){
  const pts=[],col=[],idx=[],color=new T.Color();
  function strip(path,width){
@@ -42,7 +44,7 @@ export function frontier(scene,root){
  const art=palette(scene),{base,box,orb,cone,post,lit,fire,human}=art,road=lanes(scene);
  const logs=edges[0][2],marks=[[17,-55],[30,-60],[66,-46],[14,-26],[-15,33],[16,49],[49,-62],[78,-32]];
  const light=new T.PointLight(0xff9337,1.6,6);light.layers.set(1);scene.add(light);
- const simulate=habitat();
+ const simulate=habitat(),react=encounters(root);
  // setup
  return (s,season,camera,lighting)=>{
   const t=s.dayFraction*60,night=lighting.night>.43,storm=s.weather==='Буря',danger=s.day%4===0||storm;
@@ -70,18 +72,12 @@ export function frontier(scene,root){
    fire(t,1.4);if(x===18){light.position.set(x+1.67,surface(x+1.67,z)+.64,z);light.intensity=night?2:.4}
   }
   light.visible=near(18,-52,30);
-  for(let i=0;i<6;i++){
-   const [a,b]=[[0,1],[1,3],[2,0],[3,2],[1,0],[2,3]][i],r=routeFor(a,b,danger);
-   const u=(s.dayFraction+.17*i)%1,h=storm?.24:.08;
-   const stop=u>=.48&&u<.48+h,f=u<.48?u:stop?.48:.48+.52*(u-.48-h)/(.52-h);
-   const p=pointAt(r,f*r.length);people.push(p);if(!near(p.x,p.z))continue;
-   base(p.x,p.z,p.yaw,p.y+season.snow*.12);human(i%2?0x297979:0x923927,t,!stop);
-   if(night)lit(.24,.83,.21,.057,.105,.054,0xffba39);
-   state.trips++
-  }
+  state.snow=season.snow;
+  react(art,s,state,near,people);
   state.visit=!storm&&s.day%2===1?(t-17)/3:-1;
   if(near(20,-62))hearth(art,20,-62,t,night,state);
   const animals=simulate(art,s.day*60+t,season,state,near,people);
+  react(art,s,state,near,people,animals);
   if(near(55,-55))ravine(art,t);
   if(near(66,-38,37))estate(art,t,s.day,state);
   if(night){
@@ -89,6 +85,18 @@ export function frontier(scene,root){
    light.visible=near(x,z,27);light.position.set(x,surface(x,z)+2.4,z);
    light.color.set(x===55?0x87abff:0xff9358);light.distance=11;light.intensity=10+.43*sin(t*9)
   }else light.visible=false;
+  if(near(23,-34)){
+   for(let i=0;i<7;i++){
+    const x=23+3.1*cos(PI*i/6),z=-33-3.1*sin(PI*i/6),h=1.6+.83*cos(i*3);
+    base(x,z);post(0,h*.45,0,.37,h,.37,0x897d73,0,0,.14*cos(i));
+    box(0,h*.94,0,.87,.27,.87,0x726953)
+   }
+   base(23,-34);box(0,.27,0,1.51,.59,.78,0x645065);orb(0,.94,0,.36,.51,.36,0x396f69);
+   if(night)for(let i=0;i<9;i++)lit(1.7*sin(t+i),1+.45*cos(i*4+t),1.24*cos(t+i),.05,.08,.05,0x5fffbf)
+  }
+  if(night&&s.day%5===3&&s.dayFraction>.78&&near(60,-51)){
+   base(60,-51);for(let i=0;i<17;i++)lit(3*sin(i+t),1+.8*sin(i*7+t),3*cos(i+t),.09,.12,.09,0x99ecff)
+  }
   // update
   state.parts=art.end();return state
  }
