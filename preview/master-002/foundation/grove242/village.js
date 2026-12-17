@@ -39,6 +39,7 @@ function family(a,b){
 }
 // Walk along the crossroads. The southern lane passes to the right of
 // the market awning and around, not through, the bench and fire ring.
+import {trail as forestTrail} from "./path.js";
 function route(start,end,lane){
  const pts=[start],add=p=>{if(dist(pts.at(-1),p)>.025)pts.push(p)};
  function exit(p){
@@ -175,7 +176,7 @@ export function planVillage(people,data,world,history=new Map(),interruption=nul
    continue;
   }
   if(!interruption&&!storm&&day%2===1&&a===(cast.find(b=>b.area==='herb')||cast.find(b=>b.p.age>=18))){
-   const trail=[[-8,2],[-10,.8],[-11.6,-2.5],[-14,-3],[-16.4,-2],[-18,-2.15],[-20.1,-3.7],[-22.74,-4.2]];
+   const trail=forestTrail.slice().reverse().map(([x,z])=>[x-38,z+62]);
    append(a,3,'sleep','home',{inside:true});
    const trip=(points,item)=>{
     let left=14;

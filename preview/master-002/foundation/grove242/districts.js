@@ -2,7 +2,9 @@ import * as T from '../vendor/three.module.min.js';
 import {visualPlan,createVillages,sites} from '../world-art-001a-villages.js';
 
 import {hamlet} from '../life212/homes.js';
-import {clear} from '../routes230.js';
+import {clear as originalClear} from '../routes230.js';
+import {camp,trail} from './path.js';
+const clear=[...originalClear,[16,-85,12],[...camp,4.84],[19.8,-56.1,2.4],...trail.slice(5).map(([x,z])=>[x,z,2.4]),[24,-57.7,2.35],[27,-59,2.38]];
 import {players} from './players.js';
 import {villagePets} from '../life202/nature.js';
 import {hearthGlow} from '../life211/celestial.js';
@@ -50,7 +52,7 @@ export async function createPilot(scene,ground,materials,metrics){
  const active=districts.map(site=>{
    const root=new T.Group();root.position.set(site.x,0,site.z);scene.add(root);
    const floor=(x,z)=>ground(x+site.x,z+site.z);
-   const bounds=new T.Box3(new T.Vector3(site.x-28,-1,site.z-16),new T.Vector3(site.x+16,20,site.z+16));
+   const bounds=new T.Box3(new T.Vector3(site.x-28,-1,site.z-(site.region===1?32:16)),new T.Vector3(site.x+16,20,site.z+16));
    const houses=hamlet(root,models,floor,site.region,paint,roads);
    const set=court(root,paint,floor,site.region);
    const festival=winterFestival(root,floor,site.region);

@@ -3,6 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {ground,river,halfWidth} from './land.js';
 import {offsetAt,zAt,core,NX,NZ} from './world-003-grid.js';
 import {shapes} from './geometry.js';
+import {surface as originalFloor,trail as originalTrail} from './wilds230.js';
 import {woodland} from './woodland.js';
 import {landmarks} from './landmarks.js';
 
@@ -10,7 +11,8 @@ export const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const {sin,cos,hypot,min,max,abs,exp}=Math;
 const bell=(x,z,a,b,w,h)=>exp(-(((x-a)/w)**2+((z-b)/h)**2));
 export const clearings=[[-26,54,8.5,2.1],[38,-62,8,3.3],[81,-10,9,3.2]];
-const paths=[...spurs,
+import {trail as approach,camp} from './grove242/path.js';
+const paths=[approach,...spurs.slice(1),
  [[-13,26],[-15,33],[-23,39],[-26,48],[-26,54],[-34,60],[-53,61],[-68,51],[-76,25]],
  [[12,26],[14,34],[19,41],[19,49],[18,57],[29,65],[48,61],[60,47],[64,29],[67,14],[76,3],[81,-10],[78,-32],[66,-46],[39,-62]],
  [[-15,-49],[-16,-54],[-26,-57],[-38,-57],[-49,-62],[-57,-73],[-57,-86],[-50,-97]],
@@ -65,7 +67,8 @@ export function terrainHeight(x,z){
   y=max(.5,y);
   for(const [a,b,r,h] of clearings)y+=(h-y)*smooth((r+4-hypot(x-a,z-b))/5);
   y+=(2.3-y)*smooth((8-hypot(x-66,z+36))/3);
-  y+=(1.68-y)*smooth((8-hypot(x-16,z+69))/3.5);
+  y+=(2.43-y)*smooth((8-hypot(x-16,z+86))/3.5);
+  y+=(1.62-y)*smooth((4-hypot(x-camp[0]-.69,z-camp[1]))/1.82);
   const beach=.42+.10*ripple;
   y=bank<0?max(-1.3,bank*.83):beach*smooth(bank/1.1)+(y-beach)*smooth((bank-.5)/7);
   if(x>10&&z>27&&bank>0){
@@ -123,7 +126,10 @@ export function createOuterWorld(scene,materials,look,inner){
     for(let i=j*(NX+1);i<(end+1)*(NX+1);i++)box.expandByPoint(pt.fromBufferAttribute(positions,i));
     box.max.y+=.42;strips.push({box,first:j*NX*6,last:end*NX*6});
   }
-  const flora=woodland(scene,materials,{shore,trail,border,clearings:[...clearings,...clear,[16,-68,9]],height:surface});
+  // Do not shift the seeded tree population in other regions. Locally filter
+  // its published matrices in keepLaneOpen, after stable generation.
+  const flora=woodland(scene,materials,{shore,trail:originalTrail,border,clearings:[...clearings,...clear],height:originalFloor});
+  const moss=new T.Color(0x397956);
   function vertex(i,j){
     const ci=max(0,min(NX,i)),cj=max(0,min(NZ,j)),k=cj*(NX+1)+ci;
     const get=a=>source[a];
@@ -138,6 +144,8 @@ export function createOuterWorld(scene,materials,look,inner){
     const contact=flora.shade(x,z)*(1-.39*bell(x,z,19,49,2.4,6)-.28*bell(x,z,-36,-62,1.9,3)
       -.45*bell(x,z,61,14,4,4)-.46*bell(x,z,73,14,4,4));
     c.copy(shade).lerp(fern,patch).lerp(light,.65*patch);
+    const hollow=smooth((1-hypot((x-18)/13,(z+78)/21))*3);
+    if(hollow>0)c.lerp(moss,hollow*(.81+.16*sin(.96*x+z*.71)));
     c.lerp(stone,crag).lerp(cliff,crag*(.24+.54*patch));
     const rim=.47+.12*sin(z*1.8+x)+.15*patch+.32*normal.y;
     c.multiplyScalar(1-crag*(1-rim));
@@ -175,7 +183,7 @@ export function createOuterWorld(scene,materials,look,inner){
     const mesh=new T.Mesh(geo,materials.terrain);mesh.layers.set(1);
     mesh.layers.enable(2);scene.add(mesh);tiles.push(mesh);
   }
-  const details=landmarks(scene,materials,{shore,trail:(x,z)=>hypot(x-16,z+68)<6?0:trail(x,z),height:surface});
+  const details=landmarks(scene,materials,{shore,trail:(x,z)=>hypot(x-16,z+85)<7||hypot(x-camp[0],z-camp[1])<3?0:trail(x,z),height:surface});
   const vp=new T.Matrix4(),frustum=new T.Frustum();
   const update=(s,camera,now,refreshShadows)=>{
     camera.updateMatrixWorld();

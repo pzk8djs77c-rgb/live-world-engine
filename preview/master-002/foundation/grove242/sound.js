@@ -1,3 +1,4 @@
+import {firepit} from './path.js';
 import {river} from '../land.js';
 // Everything is synthesised locally. The audio clock runs independently of the day rate.
 export function soundscape(root){
@@ -85,7 +86,7 @@ export function soundscape(root){
   smooth(wind.filter.frequency,240+gust*226);mix(leaves,.017+.024*gust,-.44*Math.sin(.35*t));
   const [wet,side]=spatial(river(ear.z),ear.z,ear);mix(stream,.147*wet,side);
   let fire=0,balance=0;
-  for(const [x,z] of [[16.35,-66.91],[21.67,-53.7],[24.67,-31],[-27.58,30.6],[38,-54.4]]){
+  for(const [x,z] of [[16.35,-83.91],firepit,[24.67,-31],[-27.58,30.6],[38,-54.4]]){
    const [k,p]=spatial(x,z,ear);if(k>fire){fire=k;balance=p}
   }
   mix(flame,fire*(.15+.056*Math.sin(13*t)),balance);

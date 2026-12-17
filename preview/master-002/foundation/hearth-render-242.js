@@ -340,9 +340,9 @@ export async function startValley(read,live=false){
     grove(t,season,lighting,camera,target);
     const skyDistance=Math.hypot(camera.position.x,camera.position.z),shift=skyDistance>30?1-30/skyDistance:0;
     sky.position.x=camera.position.x*shift;sky.position.z=camera.position.z*shift;
-    const groveWeight=1-T.MathUtils.smoothstep(Math.hypot(target.x-16,target.z+68),7,14);
+    const groveWeight=1-T.MathUtils.smoothstep(Math.hypot(target.x-16,target.z+85),7,14);
     const framed=groveWeight*T.MathUtils.smoothstep((camera.position.y-target.y)/camera.position.distanceTo(target),.38,.58);
-    scene.fog.density+=groveWeight*.007;
+    scene.fog.density+=(.007-.0105*T.MathUtils.smoothstep(r,27,64))*groveWeight;
     if(framed>.95&&r<25)renderer.shadowMap.needsUpdate=false;
     camera.userData.grove=framed>.87&&r<25;
     const outer=outerWorld(season,camera,now,renderer.shadowMap.needsUpdate);

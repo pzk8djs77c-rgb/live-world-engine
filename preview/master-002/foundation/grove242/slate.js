@@ -2,10 +2,10 @@ import * as T from '../vendor/three.module.min.js';
 import {surface} from '../wilds242.js';
 const {sin,cos,PI}=Math;
 export function slate(scene){
- const y=surface(16,-70),pos=[],colors=[],idx=[],c=new T.Color();
+ const y=surface(16,-87),pos=[],colors=[],idx=[],c=new T.Color();
  function point(a,t,out,col,k){
   const u=t/12, r=2.86*Math.pow(Math.max(.001,1-u),1.51)+out+.09*cos(a*3+u*3)*(1-u);
-  pos.push(16+r*sin(a)-u*u*(.66+u*.44),y+2.35+3.75*u+(.15*cos(3*a)-.06*cos(5*a))*(1-u),-70+r*.78*cos(a));
+  pos.push(16+r*sin(a)-u*u*(.66+u*.44),y+2.35+3.75*u+(.15*cos(3*a)-.06*cos(5*a))*(1-u),-87+r*.78*cos(a));
   c.set(col).multiplyScalar(k*(.88+.23*cos(a+.83)));colors.push(c.r,c.g,c.b)
  }
  // Each individually curved tile has an overlapping lip and a darker bevel.
@@ -32,7 +32,7 @@ export function slate(scene){
  const map=new T.CanvasTexture(canvas),glows=[];
  for(const [x,h,z,r,color] of [[-1.08,1.46,1.67,2.2,0xff983b],[1.08,1.46,1.67,2.2,0xff983b],[0,2.06,1.99,1.83,0xffb447],[.35,.8,3.12,1.56,0x46f9c8],[-1.67,.43,2.37,1,0xff8e32],[1.67,.43,2.37,1,0xff8e32],[-3.13,1.52,4.52,1.72,0xff9839],[2.43,1.52,4.4,1.72,0xff9842]]){
   const s=new T.Sprite(new T.SpriteMaterial({map,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  s.position.set(16+x,surface(16+x,-70+z)+h,-70+z);s.scale.setScalar(r);s.layers.set(1);scene.add(s);glows.push(s);
+  s.position.set(16+x,surface(16+x,-87+z)+h,-87+z);s.scale.setScalar(r);s.layers.set(1);scene.add(s);glows.push(s);
  }
  // A single, depth-tested wisp with overlapping lobes, dispersed by the prevailing wind.
  const plume=new T.BufferGeometry(),puffs=new Float32Array(11*3);
@@ -50,7 +50,7 @@ export function slate(scene){
     const u=(time*.286+j/11)%1;
     puffs[j*3]=17.37+u*(.59+.24*sin(time*1.85-u*6))+.41*u*u;
     puffs[j*3+1]=y+5.04+1.12*u+.94*u*u;
-    puffs[j*3+2]=-70.32+.18*u*cos(time-u*5)
+    puffs[j*3+2]=-87.32+.18*u*cos(time-u*5)
    }
    plume.attributes.position.needsUpdate=true;
    smoke.material.opacity=.32-.18*night
@@ -60,7 +60,7 @@ export function slate(scene){
   flies.visible=near&&night>.07&&winter<.6;
   if(flies.visible){
    for(let i=0;i<27;i++){
-    dots[i*3]=16+5.4*sin(i*2.39+time*.063);dots[i*3+1]=y+1.39+.72*sin(i+time*.74);dots[i*3+2]=-68+3.7*cos(i*13.4+time*.1)
+    dots[i*3]=16+5.4*sin(i*2.39+time*.063);dots[i*3+1]=y+1.39+.72*sin(i+time*.74);dots[i*3+2]=-85+3.7*cos(i*13.4+time*.1)
    }
    dust.attributes.position.needsUpdate=true;flies.material.opacity=night*.86
   }

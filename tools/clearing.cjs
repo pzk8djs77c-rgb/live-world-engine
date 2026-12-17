@@ -2,20 +2,19 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/s
 const base='https://master-012-premium.live-world-engine.pages.dev/';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const path='preview/master-002/foundation/grove242/lodge.js';
- for(let i=0;i<30;i++){
-  const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA);
-  if(r.ok&&await r.text()===fs.readFileSync(path,'utf8'))break;
-  if(i===29)throw Error('Pages did not return this renderer');
-  await pause(3500)
- }
- console.log('MATCH deployed lodge');
- for(const name of ['forest','world','sound','slate','camera']){
+ for(const name of ['path','lodge','forest','world','sound','slate','camera','shelter','encounters','districts','village']){
   const path='preview/master-002/foundation/grove242/'+name+'.js';
-  const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA);
-  assert.equal(await r.text()===fs.readFileSync(path,'utf8'),true,name)
+  const expected=fs.readFileSync(path,'utf8');
+  for(let i=0;i<32;i++){
+   const r=await fetch(base+path+'?rev='+process.env.GITHUB_SHA+'-'+i);
+   const actual=await r.text();
+   if(r.ok&&actual===expected)break;
+   if(i%5===0)console.log('pending',name,i,r.status,actual.length,expected.length);
+   if(i===31)throw Error('Pages file mismatch '+name);
+   await pause(3000)
+  }
+  console.log('MATCH deployed',name)
  }
- console.log('MATCH forest, world, sound, slate and camera');
  const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -46,6 +45,8 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    console.log('FRAME',n,b.length);
    for(const chunk of b.toString('base64').match(/.{1,4096}/g))console.log('IMG_'+n+' '+chunk)
   };
+  console.log('MATCH focus',await page.evaluate(()=>rows.at(-1).target));
+  assert((await page.evaluate(()=>rows.at(-1).target[2]))< -84);
   await shot('open');
   await page.locator('.mix>button').tap();
   await page.waitForFunction(()=>window.meter&&meter.context.state==='running'&&readLevel()>.001);

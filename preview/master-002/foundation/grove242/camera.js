@@ -53,7 +53,7 @@ export function createCamera(){
   if(!points.size&&!reduce&&Math.abs(vx)+Math.abs(vz)>.01){
    const f=Math.exp(-10*dt);state.x+=vx*(1-f)/10;state.z+=vz*(1-f)/10;vx*=f;vz*=f
   }
-  state.x=clamp(state.x,-95-base.x,99-base.x);state.z=clamp(state.z,-88-base.z,65-base.z);
+  state.x=clamp(state.x,-95-base.x,99-base.x);state.z=clamp(state.z,-98-base.z,65-base.z);
   state.radius=clamp(state.radius,6.1/base.r,72/base.r);
   state.pitch=clamp(state.pitch,.16-base.pitch,1.24-base.pitch);
   return {x:base.x+state.x,y:config.aim[1],z:base.z+state.z,angle:config.angle+state.angle,pitch:base.pitch+state.pitch,radius:base.r*state.radius}
@@ -62,6 +62,6 @@ export function createCamera(){
 }
 // Continuous height envelope around the curved cabin avoids lateral orbit snaps.
 export function avoidRoof(eye){
- const d=Math.hypot(eye.x-15.73,(eye.z+70)*1.17);
+ const d=Math.hypot(eye.x-15.73,(eye.z+87)*1.17);
  if(d<3.6)eye.y=Math.max(eye.y,Math.min(8.67,4.35+5.25*Math.pow(1-d/3.6,1.52)))
 }

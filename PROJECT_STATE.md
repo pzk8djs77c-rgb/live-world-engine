@@ -623,3 +623,8 @@ Physical iPhone recording ScreenRecording_12-17-2026 17-27-51_1.mp4, 16.38 s, 51
 ### MASTER-012.2 · 242 Keep the clearing in view and soften forest silhouettes · 2026-12-17
 
 Closed moss and canopy caps, softened foreground shrubs and drifting smoke, edged the herb bed, tied footsteps to the witch, bridged the terrain paint to the existing road. Framing now retains the cabin beyond the old visibility cutoff. WebKitGTK zoom-out check at radius 68.42 plus day and night captures. Prior deployed Chrome run 50076071491 passed pinch and audio/mute. Extended Pages QA with three calendar steps and a recording from the game bus.
+
+
+### MASTER-012.2 · 242 Shelter the hut above the bend and clear the junction · 2026-12-17
+
+Local correction after owner review. Existing witch moved to (16,-87), 33.30 units from the North settlement centre instead of 23.41. The approach shares control points with the courier. Preserved the scheduled offer. Retained the original seeded woodland outside the clearing, extended the fir screen towards the road. Moved the existing north camp to (15.3,-60.65) with its own footpath, fabric mesh, lamp, bedroll, fire and rest target. No new location or world rescale. Verified trade and camp in WebKit. Rerunning the Pages check with per-file deployment polling after run 50077397922 reported a world.js mismatch.

@@ -2,7 +2,8 @@ import * as T from '../vendor/three.module.min.js';
 import {surface} from '../wilds242.js';
 const {sin,cos,hypot,max,min,PI}=Math, TAU=2*PI;
 const smooth=x=>(x=max(0,min(1,x)),x*x*(3-2*x));
-const walk=[[16,-68],[15.4,-66.8],[16.65,-65.35],[18,-64.15],[19.6,-64],[22,-65],[24,-64.5],[26.4,-64.5],[28,-61.2],[30,-60]];
+import {camp,trail} from './path.js';
+const walk=[[16,-85],...trail.slice(1)];
 function edge(x,z){
  let d=99;
  for(let i=1;i<walk.length;i++){
@@ -71,11 +72,11 @@ export function forest(scene,ground){
   idx.push(b,b+1,b+2,b+1,b+3,b+2)
  }
  for(let i=0;i<580;i++){
-  const a=TAU*rand(),r=5.1+9.3*rand(),x=15.9+cos(a)*r,z=-68+sin(a)*r*.85;
-  if(z> -59.3||x<9||x>26.7||edge(x,z)<1.12||trees.some(q=>hypot(x-q.x,z-q.z)<1.71))continue;
-  const h=(.68+rand()*.41)*(z> -66?3.6:r<7?5.15:7.3),w=h*(.185+.087*rand()),y=surface(x,z);
-  if(z> -65&&x>12&&x<19.7&&z< -59.3)continue;
-  const spruce=rand()>.24||z> -66;
+  const a=TAU*rand(),r=5.1+9.3*rand(),x=15.9+cos(a)*r,z=-85+sin(a)*r*.85;
+  if(z> -76.3||x<9||x>26.7||edge(x,z)<1.12||trees.some(q=>hypot(x-q.x,z-q.z)<1.71))continue;
+  const h=(.68+rand()*.41)*(z> -83?3.6:r<7?5.15:7.3),w=h*(.185+.087*rand()),y=surface(x,z);
+  if(z> -82&&x>12&&x<19.7&&z< -76.3)continue;
+  const spruce=rand()>.24||z> -83;
   trees.push({x,y,z,h,w});anchor=[x,y,z,y+h];
   rings(x,y,z,8,[[-.38,.46,.43],[.21,.31,.71],[1.3,.185,1],[h*.76,.096,.52]],0x89503c,0,0);
   for(let i=0;i<5;i++){
@@ -114,7 +115,7 @@ export function forest(scene,ground){
  finish(54);anchor=[0,-50,0,-40];
  const bushes=[];
  for(let i=0;i<200;i++){
-  const x=7+rand()*19,z=-77+rand()*17,d=hypot(x-15.6,z+68);
+  const x=7+rand()*19,z=-94+rand()*17,d=hypot(x-15.6,z+85);
   if(edge(x,z)<.69||d<4+rand()||d>10.9||x<9)continue;
   const y=surface(x,z),r=.28+.64*rand(),a=rand()*6.28;
   bushes.push([x,z,r]);
@@ -137,8 +138,8 @@ export function forest(scene,ground){
  }
  finish(39);
  for(let i=0;i<1810;i++){
-  const x=9+rand()*14,z=-74.8+rand()*14,d=hypot(x-15.5,z+68),e=edge(x,z);
-  if(e<.02||d>9.6||d<1.6||x<14&&x>11.5&&z> -69&&z< -66||d<3.6&&rand()<.37)continue;
+  const x=9+rand()*14,z=-91.8+rand()*14,d=hypot(x-15.5,z+85),e=edge(x,z);
+  if(e<.02||d>9.6||d<1.6||x<14&&x>11.5&&z> -86&&z< -83||d<3.6&&rand()<.37)continue;
   const y=surface(x,z)-.028,scale=min(1,e+.31)*(.49+.51*rand())*(d<4?.41:.87),h=scale*(.18+.31*rand());
   const c=pick([0x86b45b,0x72a04e,0x8db659,0x9ac368,0x659952,0x83ad61]);
   for(let j=0;j<4;j++){
@@ -156,7 +157,7 @@ export function forest(scene,ground){
   }
  }
  for(let i=0;i<72;i++){
-  const x=9+rand()*14,z=-74+rand()*13,d=hypot(x-15.5,z+68);
+  const x=9+rand()*14,z=-91+rand()*13,d=hypot(x-15.5,z+85);
   if(d<3.6||edge(x,z)<.38)continue;
   const y=surface(x,z);
   for(let j=0;j<6;j++){
@@ -168,35 +169,59 @@ export function forest(scene,ground){
   }
  }
  finish(28);
+ // Screen the lower approach with light, widely spaced firs. Independent
+ // bounds let the whole stand drop out on the close, forward-facing view.
+ const margin=[];
+ for(let i=0;i<320&&margin.length<64;i++){
+  const x=9+rand()*19,z=-76.5+rand()*14.7;
+  if(hypot(x-camp[0]-.4,z-camp[1])<3.12||edge(x,z)<1.92||x>24&&z> -70||hypot(x-17,z+55)<8.7||margin.some(([a,b])=>hypot(a-x,b-z)<1.91))continue;
+  const y=surface(x,z),h=(3.12+rand()*2.9)*(.38+.62*smooth((hypot(x-15,z+76)-2.5)/4)),w=h*(.25+rand()*.07),col=pick([0x36705a,0x498756,0x32745b,0x548751]);
+  anchor=[x,y,z,y+h];margin.push([x,z]);
+  rings(x,y,z,5,[[-.27,.206,.6],[h*.52,.107,.89]],0x684433,0,0);
+  for(let l=0;l<3;l++){
+   const r=w*(1-.23*l);
+   rings(x,y+h*(.18+l*.207),z,8,[[0,r,.68+.15*l,r*.29],[.38*r,r*.78,.95+.14*l],[.41*h,.018,.8+.15*l]],col,.7,.033,.1)
+  }
+ }
+ finish(58);
+ anchor=[0,-50,0,-40];
+ for(let i=0;i<334;i++){
+  const a=rand()*TAU,r=1.3+rand()*2.48,x=camp[0]+cos(a)*r+.41,z=camp[1]+sin(a)*r;
+  if(z> -59&&x>14&&x<17||hypot(x-16.97,z+60.65)<.78||x<16.55&&x>14.15&&z> -62.1&&z< -59.3)continue;
+  const y=surface(x,z),h=.14+rand()*.21;
+  for(let n=0;n<4;n++)leaf(x,y-.025,z,rand()*TAU,h*.86,h,h*.18,n%2?0x76a24d:0x9abd56,.03)
+ }
+ finish(27);
+ meshes.at(-1).userData.camp=true;
  // Bake the path, dappled sun, contact shade and moss into one mipmapped ground wash.
  const tile=document.createElement('canvas');tile.width=tile.height=768;
- const ctx=tile.getContext('2d');ctx.scale(32,32);ctx.translate(-4,80);
+ const ctx=tile.getContext('2d');ctx.scale(32,32);ctx.translate(-4,97);
  function stain(x,z,r,c){
   const f=ctx.createRadialGradient(x,z,0,x,z,r);f.addColorStop(0,c);f.addColorStop(1,'transparent');
   ctx.fillStyle=f;ctx.fillRect(x-r,z-r,r*2,r*2)
  }
- ctx.fillStyle='#3c7955';ctx.fillRect(4,-80,24,24);
- stain(16,-68,9.3,'#b1ce61');stain(16,-66,6,'#a8c654');
- for(let i=0;i<440;i++)stain(4+24*rand(),-80+24*rand(),.5+rand()*1.5,pick(['#91bf5638','#44894847','#f5e27831','#264f4930']));
+ ctx.fillStyle='#3c7955';ctx.fillRect(4,-97,24,24);
+ stain(16,-85,9.3,'#b1ce61');stain(16,-83,6,'#a8c654');
+ for(let i=0;i<440;i++)stain(4+24*rand(),-97+24*rand(),.5+rand()*1.5,pick(['#91bf5638','#44894847','#f5e27831','#264f4930']));
  ctx.beginPath();ctx.moveTo(...walk[0]);
  for(let i=1;i<walk.length-1;i++){let [x,z]=walk[i],[a,b]=walk[i+1];ctx.quadraticCurveTo(x,z,(a+x)/2,(b+z)/2)}
  ctx.lineTo(...walk.at(-1));ctx.lineCap='round';
  for(const [w,c] of [[1.79,'#aaad58'],[1.48,'#c8af68'],[1.18,'#d7b575'],[.82,'#e1bd81']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}
  for(let i=0;i<5300;i++){
-  const x=4+24*rand(),z=-80+24*rand(),e=edge(x,z);
+  const x=4+24*rand(),z=-97+24*rand(),e=edge(x,z);
   ctx.fillStyle=e<0?pick(['#ae724c60','#ffdea677']):pick(['#22523939','#cce67646']);
   ctx.beginPath();ctx.ellipse(x,z,.02+rand()*.114,.017+rand()*.04,rand()*3,0,TAU);ctx.fill()
  }
  for(const {x,z,w} of trees){stain(x+.7,z-.7,2.4*w,'#0c394781');stain(x,z,w,'#0a292da8')}
  for(const [x,z,w] of bushes)stain(x,z,w*1.71,'#143625ba');
- for(const [x,z,r] of [[16,-70,3.7],[15,-70,2.9],[16.4,-67,.86],[12.6,-67,1.8]])stain(x,z,r,'#3e25258a');
+ for(const [x,z,r] of [[16,-87,3.7],[15,-87,2.9],[16.4,-84,.86],[12.6,-84,1.8]])stain(x,z,r,'#3e25258a');
  const tex=new T.CanvasTexture(tile);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const prior=ground.onBeforeCompile;
  ground.onBeforeCompile=function(s,r){
   prior.call(this,s,r);s.uniforms.groveMap={value:tex};
   s.vertexShader='varying vec2 lawn;\n'+s.vertexShader.replace('#include <project_vertex>','lawn=position.xz;\n#include <project_vertex>');
   s.fragmentShader='varying vec2 lawn; uniform sampler2D groveMap;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>',`
-    vec2 at=(lawn-vec2(4.,-80.))/24.;
+    vec2 at=(lawn-vec2(4.,-97.))/24.;
     float blend=1.-smoothstep(.329,.49,length(at-.5));
     vec3 dye=texture2D(groveMap,at).rgb;
     dye*=mix(vec3(.86,1.,1.),vec3(1.5,.76,.63),seasonWeights.z);
@@ -207,8 +232,8 @@ export function forest(scene,ground){
  ground.customProgramCacheKey=()=> 'apothecary-ground-242';
  return (time,s,light,camera,target)=>{
   t.value=time;night.value=light.night;fall.value=s.autumn;snow.value=s.snow;focus.value.copy(target);
-  const d=hypot(camera.position.x-16,camera.position.z+68);
-  const framing=hypot(target.x-16,target.z+68)<14;
-  for(const m of meshes)m.visible=d<m.userData.range||framing&&m.userData.range>=39;
+  const d=hypot(camera.position.x-16,camera.position.z+85);
+  const framing=hypot(target.x-16,target.z+85)<14;
+  for(const m of meshes)m.visible=m.userData.camp?hypot(camera.position.x-camp[0],camera.position.z-camp[1])<27&&!framing:d<m.userData.range||framing&&m.userData.range>=39;
  }
 }
