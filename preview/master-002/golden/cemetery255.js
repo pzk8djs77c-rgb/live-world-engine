@@ -1,7 +1,7 @@
 // C2: bounded cemetery life on the existing estate site. No economy/save writes.
 // Original eight estate markers are untouched; four new grave plots sit beyond them.
 import * as T from '../foundation/vendor/three.module.min.js';
-import {manor} from '../foundation/geography243.js';
+import {manor,secretTrails} from '../foundation/geography243.js';
 import {world} from './world255.js';
 import {floor} from './terrain255.js';
 import {noise} from './village255.js';
@@ -28,6 +28,19 @@ export function cemeteryState(day,f){
   }
   return {...g,x,z,yaw,height,stage,stride,active};
  });
+}
+// Restore the legacy estate night patrol, with a continuous round trip.
+// Alternate nights use the old secret trail instead of a new teleport.
+export function vampireState(day,f){
+ const visit=day%3===2;
+ const path=visit?[[manor[0],manor[1]+2],[manor[0],manor[1]+4],...secretTrails[1].slice(-4).reverse()]:[[manor[0],manor[1]+2],[manor[0],manor[1]+4],[manor[0]+1.65,manor[1]+5],[manor[0]+1.65,manor[1]+6.2]];
+ // Keep patrol local until the secret trail collision/door test is accepted.
+ const points=visit?path.slice(0,3):path;
+ const active=f>=.57&&f<.96,u=clamp((f-.57)/.39),v=(u<=.5?u*2:(1-u)*2)*(points.length-1);
+ const i=Math.min(points.length-2,Math.floor(v)),t=v-i,a=points[i],b=points[i+1];
+ const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,projected=world(x,z);
+ const A=world(...a),B=world(...b),yaw=Math.atan2(B[0]-A[0],B[1]-A[1])+(u>.5?Math.PI:0);
+ return {id:'vampire',name:'Хранитель усадьбы',x,z,projected,yaw,inside:!active,stage:active?'patrol':'home',activity:active?'walk':'home'};
 }
 export function cemetery(scene){
  const origin=world(...manor),group=new T.Group();scene.add(group);
