@@ -10,6 +10,7 @@ import {den,manor} from '../foundation/geography243.js';
 import {world} from './world255.js';
 import {floor} from './terrain255.js';
 import {get} from './art255.js';
+import {regionalLayout} from './regional-layout255.js';
 
 export async function regionalArt(scene,U){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
@@ -49,13 +50,13 @@ export async function regionalArt(scene,U){
  liveHomes.forEach(([x,z,w,h,d,yaw],i)=>house(core,2,i,x,z,w,h*1.35,d,yaw));
  for(const site of sites.filter(s=>s.region!==1)){
   const rec=group(site.key,site.x,site.z);rec.region=site.region;
-  lots.forEach(([x,z],i)=>house(rec,site.region,i,site.x+x,site.z+z,3.35+(i%2)*.22,4.0+(i%3)*.35,3.1+(i%2)*.25,i===0?.049:i===1?-.056:0));
+  for(const h of regionalLayout(site.region).houses)house(rec,site.region,h.i,...h.canonical,h.w,h.h,h.d,h.yaw);
  }
  const cave=group('den',...den);place(cave.g,meshFrom(caveGeometry(),mat),...den);
  const estate=group('manor',...manor);place(estate.g,meshFrom(estateGeometry(),mat),...manor);
  // The original estate's eight grave markers remain in its mesh.
  // Full cemetery expansion and dragon chamber belong to later passes.
- const names=['Bell_Tower','Mill','WallEntrance','Well','MarketStand_1','Bench_1','Crate'];
+ const names=['Bell_Tower','Mill','WallEntrance','Well','MarketStand_1','Bench_1','Crate','TreeStump','Plant_1','WoodLog'];
  const assets=new Map(await Promise.all(names.map(async n=>[n,await get(n)])));
  function fitted(rec,name,x,z,w,h,d,yaw=0){
   const src=assets.get(name).scene.clone(true),wrap=new T.Group();
@@ -75,10 +76,7 @@ export async function regionalArt(scene,U){
  for(const rec of groups.filter(q=>q.region===2||q.region===3)){
   const site=sites.find(s=>s.region===rec.region);
   fitted(rec,rec.region===2?'Mill':'WallEntrance',site.x,site.z-6.93,rec.region===2?3.7:5.8,rec.region===2?6.3:6.7,3.6);
-  fitted(rec,'Well',site.x+2.4,site.z+2.45,1.15,1.45,1.15,.3);
-  fitted(rec,'MarketStand_1',site.x-1.42,site.z+5.07,1.7,2,1.3,Math.PI/2);
-  fitted(rec,'Bench_1',site.x+2.29,site.z-4,1.35,.95,.8,-.1);
-  fitted(rec,'Crate',site.x+3.64,site.z-2.5,.65,.65,.65,.1);
+  for(const s of regionalLayout(rec.region).stations)fitted(rec,s.name,...s.canonical,s.w,s.h,s.d,0);
  }
  return (s,eye)=>{
   let visible=0,homes=0;const details=[];
