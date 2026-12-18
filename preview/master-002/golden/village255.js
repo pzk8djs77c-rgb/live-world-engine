@@ -171,11 +171,13 @@ export function planVillage(people,data,world,history=new Map(),interruption=nul
    // During a full storm day only a rotating watch leaves the houses.
    // An acute interruption instead sends everyone straight to shelter.
    if(!interruption&&a.p.age>=18&&a.p.age<55&&(a.n+day)%3===0){
-    append(a,3+a.wake+noise(a.n,day+13)*18,'shelter','home',{inside:true});
-    const post=walks[cast.indexOf(a)];
-    go(a,post,'check');
-    append(a,2+noise(a.n,5),'check','idle',{yaw:face(post,a.door)});
-    settle(a,'shelter');
+    const post=walks[cast.indexOf(a)],wait=3+a.wake+noise(a.n,day+13)*18,watch=2+noise(a.n,5);
+    const outward=route(a.door,post,a.lane).length/a.pace;
+    const back=route(post,a.door,a.lane).length/(a.pace*1.24);
+    if(wait+outward+watch+back<=HOME_BY){
+     append(a,wait,'shelter','home',{inside:true});
+     go(a,post,'check');append(a,watch,'check','idle',{yaw:face(post,a.door)});settle(a,'shelter');
+    }else{append(a,DAY-a.t,'shelter','home',{inside:true});a.done=true}
    }else {append(a,DAY-a.t,'shelter','home',{inside:true});a.done=true}
    continue;
   }
