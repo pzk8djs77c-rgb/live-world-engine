@@ -34,7 +34,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.locator('#focus').selectOption('witch');await page.waitForFunction(()=>Math.hypot(window.rows.at(-1).target[0],window.rows.at(-1).target[2]-1.52)<.7&&window.rows.at(-1).frontier.pending===0,null,{timeout:90000});
   await page.screenshot({path:'shots/landscape.jpg'});
   assert(observations.some(q=>q.frontier.forest.trees>50),'Insufficient regional forest coverage');
-  const report={observations,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architectureMounted:true,artAccepted:false};
+  const atmosphere=[];
+  for(const [phase,fraction] of [['dawn',.015],['dusk',.51],['night',.75]]){
+   await page.setViewportSize({width:390,height:844});
+   await page.goto('http://127.0.0.1:8765/preview/master-002/hearth-255.html?view=sky&metrics=1&season=summer&start='+phase);
+   await page.waitForFunction(()=>window.rows.length>=3&&window.rows.at(-1)?.lighting?.moonInView!==undefined,null,{timeout:100000});
+   const q=await page.evaluate(()=>window.rows.at(-1));assert(Math.abs(q.dayFraction-fraction)<.00001,'Incorrect clock at '+phase);
+   if(phase==='night'){
+    assert(q.lighting.night>.95&&q.lighting.stars>.5&&q.lighting.moon>.5&&q.lighting.moonInView,'Night sky missing');
+    const ordinary=q.actors.filter(a=>a.region!==undefined||/^R/.test(String(a.id)));assert(ordinary.length>0&&ordinary.every(a=>a.inside),'Ordinary resident outdoors at midnight');
+   }else assert(q.lighting[phase]>.5,'Twilight missing '+phase);
+   await page.screenshot({path:'shots/sky-'+phase+'.jpg',quality:90});
+   if(phase==='night'){await page.locator('#focus').selectOption('world-home');await page.waitForFunction(()=>window.rows.at(-1)?.frontier?.pending===0&&Math.hypot(window.rows.at(-1).target[0]+27,window.rows.at(-1).target[2]-137.5)<2,null,{timeout:90000});await page.screenshot({path:'shots/night-home.jpg',quality:90});}
+   atmosphere.push({phase,fraction:q.dayFraction,lighting:q.lighting,actors:q.actors.length});
+  }
+  console.log('SKY255',JSON.stringify(atmosphere));
+  const report={observations,atmosphere,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architectureMounted:true,artAccepted:false};
   fs.writeFileSync('shots/report.json',JSON.stringify(report,null,2));console.log('REPORT255',JSON.stringify(report));
   assert.equal(report.storage,0);assert.equal(errors.length,0,errors.join('\n'));
  }finally{await browser.close()}
