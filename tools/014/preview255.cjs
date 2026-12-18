@@ -16,9 +16,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   for(const name of ['witch','edge',...Object.keys(stops)]){
    await page.locator('#focus').selectOption(name);
    const target=stops[name]??(name==='witch'?[0,1.52]:[22,36.8]);
-   await page.waitForFunction(([x,z])=>{const r=window.rows.at(-1);return r&&Math.hypot(r.target[0]-x,r.target[2]-z)<.7&&r.frontier.pending===0},target,{timeout:90000});
+   await page.waitForFunction(([x,z])=>{const r=window.rows.at(-1);return r&&Math.hypot(r.target[0]-x,r.target[2]-z)<.7&&r.frontier.pending===0&&(!r.frontier.forest||r.frontier.forest.pending===0)},target,{timeout:90000});
    const r=await page.evaluate(()=>window.rows.at(-1));
    assert(r.clearance>0&&r.frontier.loaded>0&&r.triangles>0);
+   assert(r.frontier.forest&&r.frontier.landmarks,'A3b telemetry missing');
+   const expected={'world-home':'home','world-river':'river-village','world-stone':'stone-village','world-den':'den','world-manor':'manor'}[name];
+   if(expected)assert(r.frontier.regions.sites.some(q=>q.key===expected&&q.visible),'Region not activated: '+expected);
+   const land={'world-gate':'gate','world-ruins':'ruins','world-lodge':'lodge','world-road':'camp-0','world-lake':'lake-landing','world-farms':'farms'}[name];
+   if(land)assert(r.frontier.landmarks.sites.some(q=>q.key===land&&q.visible),'Landmark not activated: '+land);
    observations.push({name,target:r.target,clearance:r.clearance,calls:r.calls,triangles:r.triangles,frontier:r.frontier});
    await page.screenshot({path:'shots/'+name+'.jpg',quality:80});
    console.log('VIEW255',JSON.stringify(observations.at(-1)));
@@ -28,7 +33,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.setViewportSize({width:844,height:390});
   await page.locator('#focus').selectOption('witch');await page.waitForFunction(()=>Math.hypot(window.rows.at(-1).target[0],window.rows.at(-1).target[2]-1.52)<.7&&window.rows.at(-1).frontier.pending===0,null,{timeout:90000});
   await page.screenshot({path:'shots/landscape.jpg'});
-  const report={observations,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architecture:false};
+  assert(observations.some(q=>q.frontier.forest.trees>50),'Insufficient regional forest coverage');
+  const report={observations,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architectureMounted:true,artAccepted:false};
   fs.writeFileSync('shots/report.json',JSON.stringify(report,null,2));console.log('REPORT255',JSON.stringify(report));
   assert.equal(report.storage,0);assert.equal(errors.length,0,errors.join('\n'));
  }finally{await browser.close()}
