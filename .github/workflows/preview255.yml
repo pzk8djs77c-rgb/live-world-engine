@@ -8,6 +8,7 @@ on:
       - 'preview/master-002/golden/*255.mjs'
       - 'tools/014/preview255.cjs'
       - 'tools/014/check-expanse.mjs'
+      - 'tools/014/check-life.mjs'
       - '.github/workflows/preview255.yml'
 permissions:
   contents: read
@@ -28,6 +29,7 @@ jobs:
           node --experimental-default-type=module tools/014/check-map.mjs
           node --experimental-default-type=module tools/014/check-terrain.mjs
           node --experimental-default-type=module tools/014/check-expanse.mjs
+          node --experimental-default-type=module tools/014/check-life.mjs
           python3 -m http.server 8765 > "$RUNNER_TEMP/server.log" 2>&1 &
           trap 'kill $! || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/preview/master-002/hearth-255.html >/dev/null && break; sleep 1; done
