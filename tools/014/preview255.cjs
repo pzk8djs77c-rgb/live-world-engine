@@ -49,7 +49,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    atmosphere.push({phase,fraction:q.dayFraction,lighting:q.lighting,actors:q.actors.length});
   }
   console.log('SKY255',JSON.stringify(atmosphere));
-  const report={observations,atmosphere,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architectureMounted:true,artAccepted:false};
+  const cemetery=[];
+  for(const [phase,fraction] of [['dawn',.015],['graveRise',.60],['night',.75],['graveReturn',.93]]){
+   await page.goto('http://127.0.0.1:8765/preview/master-002/hearth-255.html?view=graveyard&metrics=1&season=summer&start='+phase);
+   await page.waitForFunction(()=>window.rows.length>=3&&window.rows.at(-1)?.frontier?.cemetery?.visible,null,{timeout:100000});
+   const q=await page.evaluate(()=>window.rows.at(-1)),g=q.frontier.cemetery;
+   assert(Math.abs(q.dayFraction-fraction)<.00001&&g.graves===4);
+   if(phase==='dawn')assert(g.active===0);
+   if(phase==='night')assert(g.active>0&&g.actors.some(p=>p.stage==='wander'));
+   const v=q.actors.find(a=>a.id==='vampire'),w=q.actors.find(a=>a.id==='werewolf');assert(v&&w);
+   if(phase==='dawn')assert(v.inside&&w.inside);
+   if(phase==='night')assert(!v.inside&&!w.inside);
+   await page.screenshot({path:'shots/cemetery-'+phase+'.jpg',quality:90});
+   cemetery.push({phase,fraction:q.dayFraction,active:g.active,stages:g.actors.map(p=>p.stage),vampire:v.stage,werewolf:w.stage});
+  }
+  console.log('CEMETERY_BROWSER255',JSON.stringify(cemetery));
+  const report={observations,atmosphere,cemetery,errors,storage:await page.evaluate(()=>localStorage.length),browser:true,device:false,architectureMounted:true,artAccepted:false};
   fs.writeFileSync('shots/report.json',JSON.stringify(report,null,2));console.log('REPORT255',JSON.stringify(report));
   assert.equal(report.storage,0);assert.equal(errors.length,0,errors.join('\n'));
  }finally{await browser.close()}
