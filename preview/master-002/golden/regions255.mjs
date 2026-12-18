@@ -10,7 +10,7 @@ import {den,manor} from '../foundation/geography243.js';
 import {world} from './world255.js';
 import {floor} from './terrain255.js';
 import {get} from './art255.js';
-import {regionalLayout} from './regional-layout255.js';
+import {regionalLayout,coreLayout} from './regional-layout255.js';
 
 export async function regionalArt(scene,U){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
@@ -47,7 +47,7 @@ export async function regionalArt(scene,U){
   place(rec.g,o,x,z,yaw);rec.homes.push(o);
  }
  const core=group('home',-6,1);core.region=0;
- liveHomes.forEach(([x,z,w,h,d,yaw],i)=>house(core,2,i,x,z,w,h*1.35,d,yaw));
+ for(const h of coreLayout(liveHomes.length).houses)house(core,2,h.i,...h.canonical,h.w,h.h,h.d,h.yaw);
  for(const site of sites.filter(s=>s.region!==1)){
   const rec=group(site.key,site.x,site.z);rec.region=site.region;
   for(const h of regionalLayout(site.region).houses)house(rec,site.region,h.i,...h.canonical,h.w,h.h,h.d,h.yaw);
@@ -72,6 +72,7 @@ export async function regionalArt(scene,U){
   wrap.add(src);place(rec.g,wrap,x,z,yaw);return wrap;
  }
  fitted(core,'Bell_Tower',-7.2,-10.3,2.4,7.2,2.4,.18);
+ const coreStations=coreLayout().stations.map(s=>({key:s.key,model:fitted(core,s.name,...s.canonical,s.w,s.h,s.d,0)}));
  // Existing regional landmark anchors (highstreet.js).
  for(const rec of groups.filter(q=>q.region===2||q.region===3)){
   const site=sites.find(s=>s.region===rec.region);
@@ -80,6 +81,7 @@ export async function regionalArt(scene,U){
  }
  return (s,eye)=>{
   let visible=0,homes=0;const details=[];
+  for(const s0 of coreStations)s0.model.visible=s0.key!=='field'||s.farms>0;
   for(const rec of groups){
    const count=rec.region===0?Math.max(0,Math.min(rec.homes.length,Math.floor(s.houses)||0)):
     rec.region===null?0:visualPlan(s.regional.find(q=>q.region===rec.region)).houses;
