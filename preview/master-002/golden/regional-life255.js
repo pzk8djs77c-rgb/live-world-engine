@@ -1,14 +1,15 @@
 // B2: deterministic regional daily presentation plans using real roster/home lots.
 // All schedules exist independent of camera; no economic or save mutations.
 import {visualPlan} from '../foundation/world-art-001a-villages.js';
-import {regionalLayout,navigator} from './regional-layout255.js';
+import {regionalLayout,coreLayout,navigator} from './regional-layout255.js';
 import {noise,DAY,HOME_BY} from './village255.js';
 import {local} from './world255.js';
-const roles={'лесоруб':'wood','плотник':'craft','каменщик':'craft','ремесленник':'craft','фермер':'field','травник':'field','торговец':'market','рыбак':'market','пекарь':'market','портной':'craft'};
+const roles={'лесоруб':'wood','строитель':'craft','плотник':'craft','каменщик':'craft','ремесленник':'craft','фермер':'field','травник':'field','торговец':'market','рыбак':'market','пекарь':'market','портной':'craft'};
 const face=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
 const clamp=t=>Math.max(0,Math.min(1,t));
 export function regionalPlan(region,data,day,weather){
- const roster=visualPlan(data),layout=regionalLayout(region,roster.houses),route=navigator(layout),slots=new Map(),events=[];
+ const roster=region===0?{houses:Math.max(0,Math.min(16,Math.floor(data.houses)||0)),visible:(data.people??[]).map(p=>({...p,homeLot:p.home})).filter(p=>Number.isInteger(p.homeLot))}:visualPlan(data);
+ const layout=region===0?coreLayout(roster.houses,data.farms):regionalLayout(region,roster.houses),route=navigator(layout),slots=new Map(),events=[];
  const cast=roster.visible.filter(p=>layout.houses[p.homeLot]).map(p=>{
   const n=Number(String(p.id).replace(/\D/g,''))||0,random=k=>noise(n+region*1000,k+day*101);
   const door=layout.houses[p.homeLot].door,pace=2.15+.45*noise(n,7);
@@ -24,7 +25,7 @@ export function regionalPlan(region,data,day,weather){
   stay(a,path.length/a.pace,stage,'walk',{path,...extra});a.at=to;
  }
  function home(a){
-  const path=route(a.at,a.door);walk(a,a.door,path,'return');
+  if(a.at!==a.door){const path=route(a.at,a.door);walk(a,a.door,path,'return');}
   stay(a,DAY-a.t,weather==='Буря'?'shelter':'sleep','home',{inside:true});
  }
  for(const a of cast){
@@ -32,7 +33,7 @@ export function regionalPlan(region,data,day,weather){
   if(weather==='Буря'){stay(a,DAY,'shelter','home',{inside:true});continue}
   stay(a,1+5*random(1),'sleep','home',{inside:true});
   const role=p.age<18?'rest':roles[p.job]??'haul';
-  const choices=[role,'water','rest'].map(k=>layout.stations.find(s=>s.key===k));
+  const choices=[role,'water','rest'].map(k=>layout.stations.find(s=>s.key===k)).filter(Boolean);
   for(const s of choices){
    const out=route(a.at,s.work),back=route(s.work,a.door);
    if(!out||!back)continue;
@@ -84,8 +85,8 @@ export function regionalReader(){
  const cache=new Map();
  return s=>{
   const actors=[],events=[];
-  for(const region of [2,3]){
-   const data=s.regional.find(q=>q.region===region),key=JSON.stringify([s.day,s.weather,data?.people?.map(p=>[p.id,p.job,p.age,p.household]),data?.households?.map(h=>h.id)]);
+  for(const region of [0,2,3]){
+   const data=region===0?s:s.regional.find(q=>q.region===region),key=JSON.stringify([s.day,s.weather,data?.houses,data?.farms,data?.people?.map(p=>[p.id,p.job,p.age,p.household,p.home]),data?.households?.map(h=>h.id)]);
    let record=cache.get(region);
    if(record?.key!==key){record={key,plan:regionalPlan(region,data,s.day,s.weather)};cache.set(region,record)}
    actors.push(...record.plan.sample(s.dayFraction));events.push(...record.plan.events.filter(e=>s.dayFraction*DAY>=e.begin&&s.dayFraction*DAY<e.end));
