@@ -56,7 +56,7 @@ function adapter(){
  }
 }
 function clipFor(a,speed){
- if(a.activity==='fauna')return ({feed:'Eating',roam:'Walk',flee:'Gallop',sleep:'Idle_2'})[a.stage]||'Idle';
+ if(a.activity==='fauna')return ({feed:'Eating',roam:'Walk',flee:'Gallop',hunt:'Gallop',sleep:'Idle_2'})[a.stage]||'Idle';
  if(a.activity==='walk')return speed>2.05?'Running_A':'Walking_A';
  if(['gather','pick','place','garden','plant','reap','sort','unload'].includes(a.stage))return 'PickUp';
  if(['drink','mix','eat','chop','draw'].includes(a.stage))return 'Use_Item';
