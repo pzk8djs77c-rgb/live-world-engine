@@ -166,8 +166,8 @@ export function grow(scene,U){
  }`});
  // Spatial groups, fixed GPU buffers and view-frustum culling.
  const buckets=new Map();
- for(const a of rows){const key=Math.floor(a[0]/13)+10*Math.floor(a[2]/13);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(a)}
- for(const group of buckets.values()){
+ for(const a of rows){const key=Math.floor(a[0]/13)+100*Math.floor(a[2]/13);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(a)}
+ function cards(group){
   const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry()),bases=[],kinds=[],colors=[],box=new T.Box3();
   for(const [x,y,z,w,h,i,tint,motion] of group){
    bases.push(x,y,z);kinds.push(w,h,i,motion);colors.push(...new T.Color(tint).toArray());box.expandByPoint(new T.Vector3(x,y,z))
@@ -175,6 +175,9 @@ export function grow(scene,U){
   for(const [n,a,m] of [['base',bases,3],['kind',kinds,4],['ink',colors,3]])g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(a),m));
   g.instanceCount=group.length;g.boundingSphere=box.expandByScalar(6).getBoundingSphere(new T.Sphere());scene.add(new T.Mesh(g,mat))
  }
+ for(const group of buckets.values())cards(group)
+ // Local landmark groups use the same paint, depth and camera fade as the cottage.
+ trees.cluster=group=>{if(group.length)cards(group)};
  trees.garden=meadow(scene,U,mat,trees);trees.updateOuter=outerWood(scene,mat);
  return trees
 }

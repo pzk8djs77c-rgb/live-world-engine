@@ -85,18 +85,18 @@ export function meadow(scene,U,material,approved){
    const hill=y>10,bank=y<.55,dry=x>136&&z<40,village=centres.some(([u,v])=>hypot(x-u,z-v)<10);
    let odds=clamp(.65+.2*field-d*.77+(bank?.26:0)-(hill?.33:dry?.19:0));
    if(rand()>odds)continue;
-   let h=(.19+.45*rand())*(bank?1.42:village?.68:1)*(.92+.11*field);
+   let h=(.24+.54*rand())*(bank?1.42:village?.77:1)*(.92+.11*field);
    const palette=climate(x,z,y),type=rand(),cn=rand()<.5?0:1;
-   if(type<.062&&d<.22&&!village){
-    const r=(.18+rand()**2*.57)*(hill?2.45:bank?1.36:1);
+   if(type<(hill?.049:.022)&&d<.22&&!village){
+    const r=(.115+rand()**2*.47)*(hill?2.45:bank?1.36:1);
     rock(x,y,z,r,hill||dry);continue
    }
-   if(type<.14&&field>.52&&d<.29&&!village&&y>.31){
+   if(type<.127&&field>.52&&d<.23&&!village&&y>.31){
     const r=.55+rand()*.98;
     brush(x,y-.16,z,r*1.47,r*.95,2,palette[3],.03);
     brush(x-.29,y-.14,z+.22,r*.95,r*.7,3,palette[1],.036);
    }else{
-    const flower=field>1&&rand()<.34;
+    const flower=field>.72&&rand()<.41;
     brush(x,y-.04,z,h*(bank?.89:1.55),h,flower?6:type<.28?7:5,flower?palette[2]:palette[cn]);
     if(flower)brush(x+.084,y-.045,z,h*.94,h*.76,5,palette[0]);
    }

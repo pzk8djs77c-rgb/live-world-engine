@@ -9,7 +9,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U){
+export async function landmarks(scene,U,trees){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
@@ -18,13 +18,14 @@ export async function landmarks(scene,U){
  }
  // Irregular, bevelled strata. Layered crowns vary by frost line and substrate.
  function stone(x,y,z,r,h,d,tint,moss=false){
-  const n=7,off=ids.length,a0=rand()*6.28,offset=rand()*.32-.16;
+  const summit=h>3.9&&r>1.12;
+  const n=7,a0=rand()*6.28,offset=rand()*.32-.16;
   let last;
   for(let j=0;j<4;j++){
-   const ring=[],R=[.72,1,.82,.43][j];
+   const ring=[],R=(summit?[1.38,1.16,.54,.11]:[.72,1,.82,.43])[j];
    for(let k=0;k<n;k++){
-    const a=6.283*k/n+a0,w=R*(.88+.23*rand());
-    ring.push(dot(x+(w*cos(a)+offset*j*.43)*r,y+h*([-.31,.26,.81,1][j]+rand()*.128),z+sin(a)*d*w,j===3&&moss?0x859844:tint,.61+.143*j+rand()*.11,j===3&&moss?3:0));
+    const a=6.283*k/n+a0,w=R*(.79+.41*rand());
+    ring.push(dot(x+(w*cos(a)+offset*j*.43)*r,y+h*([-.31,.26,.81,1][j]+rand()*.128),z+sin(a)*d*w,summit&&j===3&&y>12?0xdee3e6:j===3&&moss?0x859844:tint,.61+.143*j+rand()*.11,j===3&&moss?3:0));
    }
    if(j)for(let k=0;k<n;k++){const l=(k+1)%n;ids.push(last[k],ring[k],last[l],last[l],ring[k],ring[l])}
    last=ring
@@ -38,8 +39,18 @@ export async function landmarks(scene,U){
    if(k%3===0)prism(X+.08,y-k*length*.119,Z+.06,.048,.075,.05,0xd66f4c,0,0,5)
   }
  }
+ const crowns=new Map();
  function grove(x,z,w,h,pine=false){
-  put(pine?'PineTree_4':'CommonTree_3',x,z,w,h,w,rand()*3,floor(x,z)-.23,{Green:pine?0x3e7664:0x83a642,DarkGreen:0x397358})
+  const y=floor(x,z),key=Math.floor(x/16)+100*Math.floor(z/16);
+  if(!crowns.has(key))crowns.set(key,[]);
+  const c=crowns.get(key),a=rand()*6.28,colour=pine?0x38836b:x>100?0x749d50:0x84b95f;
+  prism(x,y-.34,z,h*.045,h*.55,h*.048,0x70412f,0,5,7,.38);
+  if(pine)c.push([x,y+.16,z,w*1.41,h,0,colour,.021]);
+  for(let k=0;k<6;k++){
+   const t=k*1.257+a,r=k===5?0:w*(pine?.16:.23);
+   c.push([x+r*cos(t),y+h*(pine?.15:k===5?.46:.27+.076*sin(t*4.)),z+r*sin(t),
+    w*(pine?.83:.91),h*(pine?.55+.116*cos(t*3.):.63),pine?1:2+k%2,colour,.026]);
+  }
  }
  function yard(x,z,r,count){
   for(let k=0;k<count;k++){
@@ -61,12 +72,13 @@ export async function landmarks(scene,U){
   const [u,,v]=p[Math.floor(p.length/2)],group=zone('span'+id,u,v),arched=id===2;
   for(let i=0;i<p.length;i++){
    const [x,y,z]=p[i],q=p[max(i-1,0)],t=p[min(p.length-1,i+1)],a=atan2(t[0]-q[0],t[2]-q[2]),len=hypot(t[0]-q[0],t[2]-q[2])*(i===0||i===p.length-1?1:.5);
-   beam(x,y-.154,z,2.25,.182,len*.958,arched?(i%2?0xa38572:0xb89c84):(i%2?0x985e3a:0xb57646),a);
+   const slope=(t[1]-q[1])/len*(i===0||i===p.length-1?1:.5);
+   beam(x,y-.154,z,2.25,.182,len*.958,arched?(i%2?0xa38572:0xb89c84):(i%2?0x985e3a:0xb57646),a,5,slope);
    for(const side of [-1,1]){
     const X=x+side*1.034*cos(a),Z=z-side*1.034*sin(a);
-    beam(X,y-.33,Z,.22,.52,len*1.07,arched?0x7d6870:0x714734,a);
-    beam(X,y+.67,Z,.155,.132,len*1.09,0x75422d,a);
-    beam(X,y+.29,Z,.08,.08,len*1.08,0x854c36,a);
+    beam(X,y-.33,Z,.22,.52,len*1.07,arched?0x7d6870:0x714734,a,5,slope);
+    beam(X,y+.67,Z,.155,.132,len*1.09,0x75422d,a,5,slope);
+    beam(X,y+.29,Z,.08,.08,len*1.08,0x854c36,a,5,slope);
     if(i%Math.ceil(p.length/6)===0||i===p.length-1){
      const R=arched?.24:.165;
      prism(X,-.55,Z,R,y+1.43,R,arched?0x927c74:0x664131,a,0,6);
@@ -204,6 +216,7 @@ export async function landmarks(scene,U){
   }
   yard(x,z,10.5,28);flush(site)
  }
+ for(const [x,z,r] of [[-25,138,4.2],[-29,131,5.6],[-46,221,5.4],[70,121,5.6],[23,36,6.1]]){yard(x,z,r,14);flush(zone('garden',x,z))}
  const [mx,mz]=world(122,-53),my=floor(mx,mz),estate=zone('manor-gardens',mx,mz);
  for(const s of [-1,1]){
   const X=mx+1.52*s;
@@ -213,6 +226,7 @@ export async function landmarks(scene,U){
   lantern(mx+.84*s,my+1.54,mz+1.69,.13);
   put('BirchTree_Dead_1',mx+s*7.25,mz+1.2,3.1,5.83,3.5,s);
   put('BirchTree_Dead_1',mx+s*8.74,mz+8.4,4.2,5.2,3.81,s*1.8);
+  for(const z of [mz+4.1,mz+7.61])lantern(mx+s*5.18,my+.29,z,.144);
   for(let k=0;k<5;k++){
    const z=mz+2.56+k*1.52;
    put('Fence',mx+8.15*s,z,1.63,.65,.164,PI/2,my,{Wood:0x574049});
@@ -262,7 +276,7 @@ export async function landmarks(scene,U){
     const r=rand(),R=1.02+1.74*r,h=(1.74+r*(high?7.88:warm?3.58:2.64));
     const Y=floor(X,Z);
     stone(X,Y-.61,Z,R,h,R*.91,warm?j%2?0xb15b3b:0xc07d53:high?j%2?0x7d7386:0x706880:0x8e8071,!high&&!warm);
-    if(high&&h>5)stone(X,Y-.51+h*.86,Z,R*.78,h*.24,R*.7,0xdde8ee)
+    if(high&&h>5)stone(X-.53*R,Y-.43,Z+.28*R,R*.91,h*.66,R*.75,0x776b7b)
    }
    if(warm)put('BirchTree_Dead_1',x-3.18,z-.34,3.21,4.6,3,-.24);
    else for(const s of [-1,1])grove(x+4.51*s,z+1.4,3.88,5.73,true)
@@ -283,6 +297,7 @@ export async function landmarks(scene,U){
   }
   yard(x,z,5,21);flush(g)
  }
+ for(const group of crowns.values())trees.cluster(group);
  return (s,eye)=>{
   let visible=0;const sites=[];
   for(const q of groups){q.g.visible=hypot(q.x-eye.position.x,q.z-eye.position.z)<78;if(q.g.visible)visible++;sites.push({key:q.key,visible:q.g.visible})}

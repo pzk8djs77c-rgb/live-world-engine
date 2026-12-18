@@ -20,7 +20,12 @@ export async function cottages(scene,U){
    const P=(u,v)=>[x+cos(a)*u+sin(a)*v,z+cos(a)*v-sin(a)*u];
    const box=(u,v,t,W,H,D,C,K)=>{const [X,Z]=P(u,v);beam(X,y+t,Z,W,H,D,C,a,K)};
    const add=(N,u,v,t,W,H,D,rot=0,st={})=>put(N,...P(u,v),W,H,D,a+rot,y+t,st);
-   box(0,0,-.55,w*.81,.69,d*.78,stone?0x726875:0x926455);
+   const depth=region===0?2.36:.55;
+   box(0,0,-depth,w*.81,depth+.14,d*.78,stone?0x726875:0x926455);
+   if(region===0&&i===0)for(let k=0;k<4;k++){
+    box(0,0,-1.16+.25*k,w*.84,.215,d*.8,k%2?0x78615e:0x967465);
+    box((k-1.5)*.99,d*.4,-1.48,.21,1.58,.23,0x684338)
+   }
    put(name,x,z,w,h,d,a,y,style);
    // Front stoop on the known door axis. Keep the centre free of decoration.
    for(let l=0;l<2;l++)box(0,d*.42+l*.16,-.03,1.02+l*.15,.22-.08*l,.41,0xb38560);
@@ -50,8 +55,8 @@ export async function cottages(scene,U){
     add('Flowers',u,v,.13,.43,.48,.42,k*.9,{all:[0xff815b,0xffc745,0xf5b3cc,0xe68c62][(k+i)%4],role:3})
    }
    for(let k=-5;k<=5;k++){
-    const [X,Z]=P(k*w*.079,d*.49);
-    prism(X,y+h*.54-.22*cos(k*.55),Z,.062,.105,.062,[0xffb431,0xff6242,0x82e8ce][(k+6)%3],0,6,6)
+    const [X,Z]=P(k*w*.079,d*.516);
+    prism(X,y+h*.48-.22*cos(k*.55),Z,.081,.136,.081,[0xffb431,0xff6242,0x82e8ce][(k+6)%3],0,6,6)
    }
    homes.push({mesh:flush(scene),i,region})
   }

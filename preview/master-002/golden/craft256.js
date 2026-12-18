@@ -53,7 +53,7 @@ export function finishMaterial(U){
     outgoingLight*=1.+.045*sin(22.*W.y+sin(W.x*5.+W.z*4.));
    }else if(abs(type-6.)<.1){
     if(cold<.5)discard;
-    outgoingLight=diffuseColor.rgb*(1.45+night);
+    outgoingLight=diffuseColor.rgb*(1.75+night);
    }
    #include <opaque_fragment>
   `)
@@ -90,7 +90,11 @@ export function batch(mat){
    if(q){const a=off+i,b=off+(i+1)%n;ids.push(a,a+n,b,b,a+n,b+n);if(i>0&&i<n-1)ids.push(off+n,b+n,a+n,off,a,b)}
   }
  }
- function beam(x,y,z,w,h,d,c,a=0,k=5){prism(x,y,z,w*.7071,h,d*.7071,c,a,k,4)}
+ function beam(x,y,z,w,h,d,c,a=0,k=5,slope=0){
+  const first=coords.length;
+  prism(x,y,z,w*.7071,h,d*.7071,c,a,k,4);
+  if(slope)for(let i=first;i<coords.length;i+=3)coords[i+1]+=slope*((coords[i]-x)*sin(a)+(coords[i+2]-z)*cos(a))
+ }
  function lantern(x,y,z,r=.16){
   prism(x,y,z,r*1.21,.075,r*1.21,0x532c35);
   prism(x,y+.07,z,r,.31,r,0xffa636,0,4,6);
