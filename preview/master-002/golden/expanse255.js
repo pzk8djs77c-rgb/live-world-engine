@@ -18,9 +18,9 @@ export const outside=(x,z)=>max(0,legacyBounds.minX-x,x-legacyBounds.maxX,legacy
 export const newTrails=[
  [[-76,25],[-101,23],[-126,18],[-143,14],[-166,7],[-190,0],[-208,-18]],
  [[-50,-97],[-73,-113],[-97,-129],[-117,-146],[-133,-167],[-153,-183]],
- [[49,-78],[68,-100],[98,-122],[121,-137],[152,-155],[178,-177]],
+ [[49,-62],[49,-78],[68,-100],[98,-122],[121,-137],[152,-155],[178,-177]],
  [[88,-59],[112,-65],[138,-76],[165,-89],[192,-105],[210,-127]],
- [[-75,85],[-91,104],[-108,121],[-135,140],[-162,155],[-189,157]],
+ [[-53,61],[-75,85],[-91,104],[-108,121],[-135,140],[-162,155],[-189,157]],
  [[81,-10],[101,10],[123,39],[146,62],[164,87],[182,112],[205,145]]
 ];
 export const expansionStops={
@@ -53,25 +53,26 @@ function natural(x,z){
  const bank=shore(x,z),h=hills(x,z);
  return bank<0?max(-1.3,bank*.83):.34+(h-.34)*smooth(bank/5);
 }
+function blendedHeight(x,z){
+ const d=outside(x,z);
+ if(d<=5)return oldSurface(x,z);
+ const cx=min(legacyBounds.maxX+5,max(legacyBounds.minX-5,x));
+ const cz=min(legacyBounds.maxZ+5,max(legacyBounds.minZ-5,z));
+ const legacy=oldSurface(cx,cz),h=natural(x,z);
+ return legacy+(h-legacy)*smooth((d-5)/38);
+}
+// Cache segment elevations once, not for each streamed vertex.
+const grades=newTrails.flatMap(path=>path.slice(1).map((b,i)=>{
+ const a=path[i];return {a,b,A:blendedHeight(...a),B:blendedHeight(...b)};
+}));
 export function extensionHeight(x,z){
  const d=outside(x,z);
  if(d<=5)return oldSurface(x,z);
- // The old outer mountain wall becomes a gradual natural transition.
- // Do not sample its extrapolated mesh far beyond the original bounds.
- const cx=min(legacyBounds.maxX+5,max(legacyBounds.minX-5,x));
- const cz=min(legacyBounds.maxZ+5,max(legacyBounds.minZ-5,z));
- const legacy=oldSurface(cx,cz),h=natural(x,z),blend=smooth((d-5)/38);
- let y=legacy+(h-legacy)*blend;
- // Grade only new terrain, gradually from the old seam; no changes to legacy routes.
- let best=Infinity,grade=y;
- for(const path of newTrails)for(let k=1;k<path.length;k++){
-  const a=path[k-1],b=path[k],{d:dist,t}=segmentDistance(x,z,a,b);
-  if(dist>=best)continue;
-  best=dist;
-  const sample=p=>{const d=outside(...p);if(d<=5)return oldSurface(...p);
-   const X=min(legacyBounds.maxX+5,max(legacyBounds.minX-5,p[0])),Z=min(legacyBounds.maxZ+5,max(legacyBounds.minZ-5,p[1]));
-   const h=oldSurface(X,Z);return h+(natural(...p)-h)*smooth((d-5)/38)};
-  const A=sample(a),B=sample(b);grade=A+(B-A)*t;
+ let y=blendedHeight(x,z),best=Infinity,grade=y;
+ for(const {a,b,A,B} of grades){
+  if(x<min(a[0],b[0])-7||x>max(a[0],b[0])+7||z<min(a[1],b[1])-7||z>max(a[1],b[1])+7)continue;
+  const {d:dist,t}=segmentDistance(x,z,a,b);
+  if(dist<best){best=dist;grade=A+(B-A)*t}
  }
  if(best<7&&shore(x,z)>1.5)y+=(grade-y)*(1-smooth(best/7))*smooth((d-5)/8);
  return y;
