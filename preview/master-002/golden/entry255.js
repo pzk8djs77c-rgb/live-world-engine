@@ -85,7 +85,7 @@ export async function mountValley(read,actions){
 
  const sunsetTint=new T.Color(0xffbb87),mist=new T.Color('#96b5aa'),dusk=new T.Color('#243452'),ice=new T.Color('#b6cad2');
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
- let last=0,n=0,frame=0,loaded=0,storm=0;
+ let last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
  const gl=renderer.getContext();
  const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
  const samples=[];let gpuMs=null;
@@ -109,6 +109,8 @@ export async function mountValley(read,actions){
   hemi.intensity=1.94-night*1.17;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
   hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
   sun.color.lerp(sunsetTint,(celestial.dawn+celestial.dusk)*.36*(1-night));
+  sun.position.set(-6,13,7).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(23),night);
+  if(Math.abs(night-shadowNight)>.24){renderer.shadowMap.needsUpdate=true;shadowNight=night}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
   const terrainStats=stream(eye,focus);
