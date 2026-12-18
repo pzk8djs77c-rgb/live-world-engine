@@ -2,9 +2,9 @@
 // Keep the original 252 sampling lattice around the approved northern area;
 // outside it use the legacy geographic height surface with a smooth transition.
 import * as T from '../foundation/vendor/three.module.min.js';
-import {surface as legacy,shore} from '../foundation/wilds245.js';
+import {extensionHeight as legacy,shore} from './expanse255.js';
 import {floor as northFloor} from './land252.js';
-import {world,local,limits,roads,trails} from './world255.js';
+import {world,local,limits,legacyLimits,roads,trails} from './world255.js';
 const {min,max,abs,hypot,sin,cos,floor:down,ceil}=Math;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v));
 const smooth=v=>(v=clamp(v),v*v*(3-2*v));
@@ -23,8 +23,16 @@ function axis(lo,hi,origin,fineLo,fineHi){
  }
  return out;
 }
-export const X=axis(limits[0]-44,limits[2]+44,-32.5,-12,38);
-export const Z=axis(limits[1]-44,limits[3]+44,-26,-11,57);
+// Extend, never regenerate the old sample lattice: preserves every legacy
+// triangle and the exact approved northern height interpolation.
+function extendAxis(a,lo,hi){
+ const left=[],right=[];
+ for(let x=a[0]-2*step;x>lo-2*step;x-=2*step)left.push(x);
+ for(let x=a.at(-1)+2*step;x<hi+2*step;x+=2*step)right.push(x);
+ return [...left.reverse(),...a,...right];
+}
+export const X=extendAxis(axis(legacyLimits[0]-44,legacyLimits[2]+44,-32.5,-12,38),limits[0]-44,limits[2]+44);
+export const Z=extendAxis(axis(legacyLimits[1]-44,legacyLimits[3]+44,-26,-11,57),limits[1]-44,limits[3]+44);
 export const extent=[X[0],Z[0],X.at(-1),Z.at(-1)];
 export function northWeight(x,z,bank){
  const [a,b,c,d]=protectedArea;
