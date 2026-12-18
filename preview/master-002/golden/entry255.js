@@ -15,7 +15,7 @@ import {build} from './art255.js';
 import {grow} from './wood255.js';
 import {control} from './camera255.js';
 const params=new URLSearchParams(location.search);
-const presets={sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
+const presets={graveyard:mark(122,-47.5,17,.14,.61),sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
 for(const [key,[label,x,z,r,a,p]] of Object.entries(stops))presets['world-'+key]=mark(x,z,r,a,p);
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
@@ -47,7 +47,7 @@ export async function mountValley(read,actions){
  <nav><details class="live-panel"><summary>Мир</summary><p class="status"></p><div class="live-actions"><button class="speed">×1</button><button class="step">+ день</button></div><p><a href="hearth-249?view=witch">Сборка 249</a></p></details><span class="day"></span>
  <select aria-label="Сезон" id="season"><option value="auto">Календарь</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select>
  <button class="pause" aria-label="Пауза">Ⅱ</button></nav>
- <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}</optgroup></select>
+ <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="graveyard">Кладбище усадьбы</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}</optgroup></select>
  <div class="controls"><button id="tilt" aria-label="Наклон">↕</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></footer>
  <output hidden></output><div class="notice">Открываем долину…</div>`;
  document.body.append(root);
