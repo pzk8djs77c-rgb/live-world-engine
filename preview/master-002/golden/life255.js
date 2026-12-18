@@ -1,4 +1,5 @@
 import {familiar} from './familiar.js';
+import {vampireState} from './cemetery255.js';
 import {regionalReader} from './regional-life255.js';
 import {world as projectWorld} from './world255.js';
 import {sites} from '../foundation/world-art-001a-villages.js';
@@ -44,12 +45,13 @@ function adapter(){
    const p=plan.cast[i].p,q=frame.poses[i];
    actors.push({id:p.id,name:p.name,job:p.job,stage:q.stage,activity:q.activity,x:q.x+38,z:q.z-62,yaw:q.yaw,tool:q.tool,progress:q.u,item:q.item,inside:q.inside,caption:q.caption,peer:q.peer,slot:q.slot,needs:q.needs,homeLot:p.homeLot})
   }
-  const deer=animals(null,day*DAY+t,season,{night:night>.5,storm:weather==='Буря'},noDraw,[])[1];
+  const wildlife=animals(null,day*DAY+t,season,{night:night>.5,storm:weather==='Буря'},noDraw,[]),deer=wildlife[1],beast=wildlife[0];
   // Small visual projection of deer 0's existing home range, with a clear verge.
   actors.push({id:'deer-0',name:'Олень',stage:deer.mode,activity:'fauna',
    x:23.85+2.08*Math.tanh((deer.x-deer.hx)*.21),z:-85.28+1.68*Math.tanh((deer.z-deer.hz)*.22),yaw:deer.yaw});
   const steps=actors.find(a=>a.activity==='walk'&&!a.inside),job=actors.find(a=>a.activity==='work'&&!a.inside);
   return sample={version:1,day,fraction:previous,weather,actors,season:season.index,
+   beast:{id:'werewolf',name:'Оборотень',x:beast.x,z:beast.z,projected:projectWorld(beast.x,beast.z),yaw:beast.yaw,stage:beast.mode,activity:'fauna',inside:night<=.5},
    events:frame.active.map(e=>({where:e.where,members:e.members,phase:e.phase})),steps:steps&&[steps.x,steps.z],job:job&&[job.x,job.z]}
  }
 }
@@ -193,6 +195,8 @@ export async function life(scene,eye){
  const regionalSpecs=specs.slice(1,7);
  const regionalCast=regionalSpecs.map((s,i)=>actor(scene,models[i+1],s[1],s[2],shadow,(i*.317)%1,props));
  const readRegional=regionalReader(),centres=[{region:0,x:-6,z:1},...sites.filter(s=>s.region!==1)].map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
+ const vampire=actor(scene,models[1],.72,0x96647b,shadow,.13,[]);
+ const wolf=actor(scene,await get('Wolf'),.62,0x77718b,shadow,.31,[]);
  const cat=await familiar(scene,shadow);
  const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
  return (s,season,dt,night)=>{
@@ -203,7 +207,9 @@ export async function life(scene,eye){
   const remote=readRegional(s),near=centres.map(q=>({...q,d:hypot(eye.position.x-q.p[0],eye.position.z-q.p[1])})).sort((a,b)=>a.d-b.d)[0];
   const roster=near.d<55?remote.actors.filter(a=>a.region===near.region).slice(0,regionalCast.length):[];
   for(let i=0;i<regionalCast.length;i++)regionalCast[i](roster[i]??null,step,cone);
+  const nocturnal=vampireState(s.day,s.dayFraction);
+  vampire(nocturnal,step,cone);wolf(world.beast,step,cone);
   cat(t,step,cone);last=t;
-  return {...world,actors:[...world.actors,...remote.actors],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}
+  return {...world,actors:[...world.actors,...remote.actors,nocturnal,world.beast],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}
  }
 }
