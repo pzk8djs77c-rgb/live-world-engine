@@ -1,0 +1,126 @@
+import * as T from '../foundation/vendor/three.module.min.js';
+import {X,Z,cells,geometry,deckSegments,northWeight,waterLevel} from './terrain255.js';
+import {local} from './world255.js';
+import {shore} from './expanse255.js';
+import {parchment,occlusion} from './parchment256.js';
+export function waterGeometry(g){
+ const p=g.attributes.position,index=g.index.array,out=[],depth=[];
+ for(let k=0;k<index.length;k+=3){
+  const tri=[0,1,2].map(n=>{const i=index[k+n];return [p.getX(i),p.getY(i),p.getZ(i)]});
+  const wet=[];
+  for(let j=0;j<3;j++){
+   const a=tri[j],b=tri[(j+1)%3],inside=a[1]<waterLevel,next=b[1]<waterLevel;
+   if(inside)wet.push([a[0],waterLevel,a[2],waterLevel-a[1]]);
+   if(inside!==next){const t=(waterLevel-a[1])/(b[1]-a[1]);wet.push([a[0]+(b[0]-a[0])*t,waterLevel,a[2]+(b[2]-a[2])*t,0])}
+  }
+  for(let j=1;j+1<wet.length;j++)for(const v of [wet[0],wet[j],wet[j+1]]){out.push(v[0],v[1],v[2]);depth.push(v[3])}
+ }
+ if(!out.length)return null;
+ const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(out,3));result.setAttribute('riverDepth',new T.Float32BufferAttribute(depth,1));result.computeVertexNormals();result.computeBoundingBox();result.computeBoundingSphere();return result;
+}
+export function terrain(scene,U,northMap){
+ const resources=parchment();
+ function ground(north){
+  const mat=new T.MeshLambertMaterial();
+  mat.customProgramCacheKey=()=>north?'north':'outer';
+  mat.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,U,resources,{northMap:{value:northMap}});
+   s.vertexShader='attribute vec3 soil; varying vec3 W,field;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nW=position;field=soil;');
+   s.fragmentShader='uniform sampler2D stroke,tracks,northMap;uniform vec4 season,bounds256;varying vec3 W,field;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 p=W.xz;
+    float wash=texture2D(stroke,p/31.3).r-.5;
+    float grain=texture2D(stroke,(p+vec2(wash*.33))/8.6).r-.5;
+    float stipple=texture2D(stroke,p.yx/4.7).r-.5;
+    float h=wash*.84+grain*.36;
+    float sunlit=clamp(.57+.14*sin(p.x*.44+p.y*.34)+.14*sin(p.y*.77-p.x*.23)+h*1.72-field.z*.68,0.,1.);
+    vec3 grass=mix(vec3(.045,.157,.128),vec3(.445,.611,.136),sunlit);
+    float dry=smoothstep(103.,183.,p.x)*(1.-smoothstep(-52.,9.,p.y));
+    float violet=smoothstep(40.,87.,p.x)*(1.-smoothstep(66.,88.,p.y));
+    grass=mix(grass,vec3(.102,.166,.185)+.45*h,violet*.58);
+    grass=mix(grass,vec3(.60,.34,.125)+h,dry*.78);
+    grass=mix(grass,vec3(.56,.35,.088)+.61*h,season.z*.71);
+    grass*=mix(vec3(1.),vec3(.91,1.14,.91),season.x);
+    vec3 rock=mix(vec3(.155,.12,.17),vec3(.43,.39,.33),clamp(.5+h*1.74,0.,1.));
+    float cliff=smoothstep(.15,.55,field.y+wash*.38+smoothstep(8.,20.,W.y)*.41);
+    vec3 land=mix(grass,rock,cliff);
+    land=mix(land,vec3(.79,.583,.324)+h*.59,1.-smoothstep(.19,.62,W.y+grain*.25));
+    float lane=texture2D(tracks,(p-bounds256.xy+vec2(grain,wash)*.58)*bounds256.zw).r;
+    float path=smoothstep(.12,.87,lane+h*.28);
+    vec3 trail=mix(vec3(.519,.326,.146),vec3(.85,.612,.322),lane)+vec3(.86,.66,.48)*(grain+stipple*.66);
+    vec3 meadow=mix(land,trail,path)*(1.-field.z*.62)*(1.+grain*.51+stipple*.39);
+    ${north?`vec2 uvN=clamp((p+vec2(32.5,26.))/vec2(80.6,93.6),.002,.998);
+    vec3 cover=texture2D(northMap,uvN).rgb;
+    float town=smoothstep(15.,32.,p.y);
+    meadow=mix(meadow,cover*(1.+stipple*.44)*(1.+season.z*vec3(.59,-.23,-.48)),field.x*(1.-town*.63));
+    path=max(path,smoothstep(.05,.4,cover.r-cover.g)*field.x);`:''}
+    float frost=max(season.w*.94,smoothstep(16.,22.,W.y+wash*6.)*.87);
+    vec3 snow=vec3(.7,.82,.96)*(.81+.62*meadow.g-.35*path-.42*field.z-.48*cliff+.5*grain);
+    diffuseColor.rgb=max(vec3(.014),mix(meadow,snow,frost));
+   `);
+  };
+  return mat
+ }
+ const landMat=ground(false),northMat=ground(true);
+ const waterMat=new T.MeshLambertMaterial({side:T.DoubleSide});
+ waterMat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,U,resources);
+  s.vertexShader='attribute float riverDepth; varying vec3 P;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=vec3(position.xz,riverDepth);');
+  s.fragmentShader='varying vec3 P;uniform sampler2D stroke;uniform vec4 season;uniform float tick;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float w=texture2D(stroke,vec2(P.x*.077,P.y*.46+tick*.036)).r;
+   float m=texture2D(stroke,vec2(P.x*.19+tick*.019,P.y*.52-tick*.048)).r;
+   float d=max(0.,P.z+(m+w-1.)*.22);
+   float crest=(1.-smoothstep(.0,.052,abs(d-.044+.018*sin(tick*1.8+P.x*1.7))));
+   vec3 water=mix(vec3(.282,.734,.605),vec3(.034,.32,.399),smoothstep(.0,1.13,d));
+   water+=vec3(.38,.48,.47)*crest+vec3(.27,.53,.47)*(m+w-.93)+smoothstep(.64,.79,m)*.48;
+   diffuseColor.rgb=mix(water,vec3(.5,.71,.83)+.39*(w-.5),season.w*.89);
+  `);
+ };
+ const tiles=[...cells()].map(q=>({...q,x0:X[q.i],x1:X[q.i1],z0:Z[q.j],z1:Z[q.j1],land:null,water:null,seen:0}));
+ let generation=0,live=0;
+ const dist=(q,x,z)=>Math.hypot(Math.max(q.x0-x,0,x-q.x1),Math.max(q.z0-z,0,z-q.z1));
+ function load(q){
+  const g=geometry(q),p=g.attributes.position,w=new Float32Array(p.count*3);let north=false;
+  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);w[3*k]=northWeight(x,z,shore(...local(x,z)));north||=w[3*k]>0;w[3*k+1]=1-g.attributes.normal.getY(k);w[3*k+2]=occlusion(x,z)}
+  g.setAttribute('soil',new T.BufferAttribute(w,3));
+  q.land=new T.Mesh(g,north?northMat:landMat);q.land.receiveShadow=true;scene.add(q.land);
+  const wet=waterGeometry(g);if(wet){q.water=new T.Mesh(wet,waterMat);scene.add(q.water)}
+  live++;
+ }
+ function drop(q){if(!q.land)return;scene.remove(q.land);q.land.geometry.dispose();q.land=null;if(q.water){scene.remove(q.water);q.water.geometry.dispose();q.water=null}live--}
+ // Decks follow the explicit legacy height samples. Shared cross-sections
+ // avoid individual plank gaps. Decorative rails/abutments are later work.
+ const groups=[];
+ for(const seg of deckSegments()){
+  const last=groups.at(-1),p=last?.at(-1);
+  if(p&&Math.hypot(p[0]-seg.a[0],p[2]-seg.a[2],p[1]-seg.a[1])<1e-5)last.push(seg.b);
+  else groups.push([seg.a,seg.b]);
+ }
+ const bridgeMat=new T.MeshLambertMaterial({color:0x95724f,side:T.DoubleSide});
+ for(const points of groups){
+  const v=[],idx=[];
+  for(let i=0;i<points.length;i++){
+   const p=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
+   for(const side of [-1,1])v.push(p[0]+side*dz/l*1.1,p[1],p[2]-side*dx/l*1.1);
+   if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  const mesh=new T.Mesh(g,bridgeMat);mesh.receiveShadow=true;scene.add(mesh)
+ }
+ return (eye,focus,initial=false)=>{
+  generation++;
+  const range=Math.max(50,U.range.value+32),near=[];
+  for(const q of tiles){
+   const d=dist(q,eye.position.x,eye.position.z);
+   const wanted=d<range||dist(q,focus.x,focus.z)<30;
+   if(wanted){q.seen=generation;if(!q.land)near.push({q,d:Math.min(d,dist(q,focus.x,focus.z))})}
+   if(q.land){q.land.visible=wanted;if(q.water)q.water.visible=wanted}
+  }
+  near.sort((a,b)=>a.d-b.d);
+  // Prepare all visible cells at startup; later spread uploads across frames.
+  for(const {q} of near.slice(0,initial?near.length:3))load(q);
+  if(live>90){const stale=tiles.filter(q=>q.land&&q.seen!==generation).sort((a,b)=>a.seen-b.seen);for(const q of stale){if(live<=75)break;drop(q)}}
+  return {loaded:live,pending:Math.max(0,near.length-(initial?near.length:3)),bridges:groups.length}
+ }
+}

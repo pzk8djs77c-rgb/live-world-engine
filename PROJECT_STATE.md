@@ -859,3 +859,8 @@ Owner screenshot confirmed deployment gate 50254948942 failed. Job 154999094056 
 ### MASTER-014D · D0 · Survey Build 255 across the expanded map · 2026-12-18
 
 Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Baseline survey](evidence/master-014-art/before-metrics.json) and 27 matching before-*.jpg frames captured from one summer trip using WebKitGTK software GL and the actual focus selector. The approved cottage has terrain paint and silhouettes absent on outer ground. Several distant views render black ground on this driver. The other villages repeat facades and the estate camera misses its new graves. Next apply continuous paint, fix black fragments and add a view-local forest floor. No device claim or promotion; no new dependencies.
+
+
+### MASTER-014D · D1 · Continuous tracks, soil washes, shoals and canopy shade · 2026-12-18
+
+[WebKit pass](evidence/master-014-art/floor-metrics.json) of the Build 256 fork. Tested seven viewpoints. Previously black soil now rendered in the same software WebKit at fields and far valley. New depth interpolation retains 255 triangles and clipped shoreline, separate material outside painted northern bounds. Shared coverage raster for projected paths. First visual pass still grainy, bridge untrimmed, grass missing. Next tune brush intensity, replace hovering crowns with trunks, build undergrowth and regional plant mixes. No original runtime changes, no device or deployment claim.

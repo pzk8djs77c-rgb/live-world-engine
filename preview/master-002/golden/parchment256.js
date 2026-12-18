@@ -1,0 +1,94 @@
+// One red-channel coverage atlas, shared by the brush scatter and footpath shader.
+// Sample the geographic paths after projection so curved walks follow the traveller.
+import * as T from '../foundation/vendor/three.module.min.js';
+import {rng,clamp,smooth} from './land252.js';
+import {line,world,local,roads,trails,limits,districts} from './world255.js';
+import {generateCell} from './forest255.js';
+import {coreLayout,regionalLayout} from './regional-layout255.js';
+import {lots} from './layout252.js';
+const {floor,min,max,hypot,sin,cos}=Math;
+export const centres=[[-6,1],[38,-62],[-26,54],[81,-10]].map(p=>world(...p));
+const contact=[],cache=new Map();
+export function stand(i,j){
+ const key=i+100*j;
+ if(!cache.has(key)){
+  if(cache.size>=128)cache.delete(cache.keys().next().value);
+  cache.set(key,generateCell(i,j));
+ }
+ return cache.get(key);
+}
+// Spanning neighbours avoid discontinuities in diffuse canopy shade at tile edges.
+export function nearby(x,z){
+ const [a,b]=local(x,z),i=floor(a/18),j=floor(b/18),u=a-18*i,v=b-18*j;
+ const list=[];
+ for(let m=i-(u<7);m<=i+(u>11);m++)for(let n=j-(v<7);n<=j+(v>11);n++)list.push(...stand(m,n).trees);
+ return list
+}
+export function occlusion(x,z){
+ let d=0;
+ for(const t of nearby(x,z)){
+  let u=(x-t.x-.74),v=(z-t.z+.62);
+  const c=max(0,1-(u*u+v*v)/(.52*t.h*t.h));d+=c*c*.54;
+ }
+ for(const [a,b,w,h] of contact){
+  if(Math.abs(x-a)>w||Math.abs(z-b)>h)continue;
+  d+=max(0,1-((x-a)/w)**2-((z-b)/h)**2)*.86;
+ }
+ return min(.78,d)
+}
+let mask;
+const W=1536,H=2048,sx=W/(limits[2]-limits[0]+32),sz=H/(limits[3]-limits[1]+32),X=limits[0]-16,Z=limits[1]-16;
+export function track(x,z){
+ const i=floor((x-X)*sx),j=floor((z-Z)*sz);
+ return i<0||j<0||i>=W||j>=H?0:mask[j*W+i]/255
+}
+export function parchment(){
+ const canvas=document.createElement('canvas'),s=canvas.getContext('2d',{willReadFrequently:true});
+ canvas.width=W;canvas.height=H;
+ s.scale(sx,sz);s.translate(-X,-Z);s.lineJoin=s.lineCap='round';
+ const lines=[...roads.map(q=>[line(q),2.22]),...trails.map(q=>[line(q),1.25])];
+ function draw(q,w=1){lines.push([q.map(p=>world(...p)),w])}
+ draw([[122,-48],[122,-53]],1.95);
+ draw([[118.4,-50],[122,-49],[125.6,-50]],.84);
+ draw([[23,-31],[23,-34],[23,-36]],1.48);
+ draw([[-26,31],[-26,28]],1.37);
+ draw([[-8,4.7],[-2,5.6],[0,3.8]],1.8);
+ draw([[-8,4.7],[-7,-1],[-7.2,-10.3]],1.2);
+ draw([[-13,2],[-17,4.8],[-22,5.3]],1.23);
+ for(const [j,c] of centres.entries()){
+  const layout=j===1?{houses:lots.map(l=>({p:[l.x,l.z],door:[l.x,l.z-l.sign*2.15]})),stations:[]}:j===0?coreLayout():regionalLayout(j);
+  for(const h of layout.houses){
+   const [x,z]=h.p;
+   contact.push([x,z,3.3,3.2]);
+   lines.push([[h.p,h.door,j===0?[h.door[0],c[1]+5]:[x,c[1]]],.95]);
+  }
+  for(const a of layout.stations)contact.push([...a.p,1.43,1.42]);
+ }
+ for(const [u,v,w,d] of [[122,-53,8,7],[76,-110,7,5],[-26,28,4,4],[67,14,7,2],[-7.2,-10.3,3,3],[23,-34,3,3]])contact.push([...world(u,v),w,d]);
+ for(let j=8;j>=0;j--){
+  s.strokeStyle='rgba(255,255,255,'+(.105+(8-j)**2*.008)+')';
+  for(const [p,w] of lines){
+   s.beginPath();s.moveTo(...p[0]);for(let k=1;k<p.length;k++)s.lineTo(...p[k]);
+   s.lineWidth=w*(.62+.166*j);s.stroke()
+  }
+ }
+ const data=s.getImageData(0,0,W,H).data;mask=new Uint8Array(W*H);
+ for(let i=0;i<mask.length;i++)mask[i]=data[i*4+3];
+ const roadsMap=new T.DataTexture(mask,W,H,T.RedFormat);
+ roadsMap.minFilter=T.LinearMipMapLinearFilter;roadsMap.magFilter=T.LinearFilter;roadsMap.generateMipmaps=true;roadsMap.needsUpdate=true;
+ // Wrap brush strokes over all edges. Large washes and pebble marks have separate
+ // scales and mip chains from the geographic mask.
+ const rnd=rng(38766);canvas.width=canvas.height=512;
+ s.fillStyle='#808080';s.fillRect(0,0,512,512);
+ for(let i=0;i<7400;i++){
+  const wide=i<490, r=wide?6+rnd()*40:.5+rnd()**3*6.6;
+  const x=512*rnd(),y=512*rnd(),a=rnd()*3,h=r*(.36+.45*rnd());
+  const ink=wide?(i%2?'#eecc951e':'#143a7725'):(i%3?'#fff5b34d':'#3723504a');
+  for(const u of [x,x<256?x+512:x-512])for(const v of [y,y<256?y+512:y-512]){
+   if(u< -r||u>512+r||v< -r||v>512+r)continue;
+   s.fillStyle=ink;s.beginPath();s.ellipse(u,v,r,h,a,0,6.284);s.fill()
+  }
+ }
+ const brush=new T.CanvasTexture(canvas);brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.anisotropy=4;
+ return {stroke:{value:brush},tracks:{value:roadsMap},bounds256:{value:new T.Vector4(X,Z,sx/W,sz/H)}}
+}
