@@ -3,6 +3,7 @@ import {rng,clamp,sin,cos,hypot,PI,floor,gap as originalGap} from './land.js';
 import {gap} from './land251.js';
 import {floor as newFloor} from './terrain255.js';
 import {project,village} from './layout251.js';
+import {outerWood} from './forest255.js';
 // Alpha-tested brush atlas. Each crown is built in depth, never a flattened scene.
 function atlas(){
  const c=document.createElement('canvas'),s=c.getContext('2d'),rand=rng(78453);c.width=2048;c.height=1024;
@@ -173,6 +174,7 @@ export function grow(scene,U){
   for(const [n,a,m] of [['base',bases,3],['kind',kinds,4],['ink',colors,3]])g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(a),m));
   g.instanceCount=group.length;g.boundingSphere=box.expandByScalar(6).getBoundingSphere(new T.Sphere());scene.add(new T.Mesh(g,mat))
  }
+ trees.updateOuter=outerWood(scene,mat);
  return trees
 }
 const absCabin=(x,z)=>Math.abs(x)<2.2&&z<2.28&&z> -2.44;
