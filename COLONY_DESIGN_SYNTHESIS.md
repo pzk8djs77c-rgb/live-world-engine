@@ -24,3 +24,19 @@ Gemini candidate additions: traveling trader and cart with real visits; messenge
 
 ## Ordering
 Current MASTER-014 remains authoritative and unchanged: integrate all original districts and continuous terrain, restore ordinary village life and night, cemetery; no additional disconnected demo. Then after owner review propose subsequent integrated expansions: castle/knights and connected daily economy, wizard tower and supernatural schedules, cave interior/dragon and werewolf identity, bounded physical evidence/rumor pilot and selected rare events. Exact ordering and scope subject to owner approval and measured dependencies; avoid scope creep. The original owner request and future concept remain documented in COLONY_WORLD_CONCEPT_REVIEW.md.
+
+## Owner-approved enchanted forest and expanded world layout — 2026-12-18
+Owner approves an original ancient magical forest inspired by the mysterious atmosphere of the Forbidden Forest in Harry Potter, without copying its names, characters, creatures, designs or assets. This is a distinct biome, not a reskin of all woodland. Keep the approved witch forest and existing ordinary forests intact. Progression from ordinary woods to the witch's woodland and then deeper magical forest via real navigable routes; exact placement must follow terrain and route checks.
+
+Art and life direction: towering old trees, dense layered canopy, roots, moss, mist, subtle glowing fungi, rare wandering lights, rune-marked stones, an ancient heart-tree, ritual clearing, forest pool and ruined arch. Daytime herb gathering, visits by witch/mages and wildlife; nighttime localized lights, spirits and rare mysteries. Candidate original magical creatures and secret paths remain optional design work. Preserve the existing werewolf identity and habitat; excursions into the new forest may be supported later, not forced relocation. Integrate with the world-memory concept: traces, discovered objects, observations and rumor propagation from actual events, never an omniscient scripted chain. Distinct day/night and seasons, restrained effects and quiet periods; no constantly flashing spectacle or ubiquitous magic.
+
+Provisional geographic plan (not fixed coordinates):
+- Existing central Willow Ford, farms, bridges, River Valley and Stone Edge: unchanged anchors and scale, ordinary life, market and trade.
+- Existing northern witch forest, Moon Lake and Giant's Teeth: preserve, use as transitions to wider wilderness.
+- New northwestern/northern extension: deep enchanted forest, connected to the witch woodland by a natural route and separated from settlements by forest and elevation.
+- New western/southwestern highland: castle and knights, supply road toward settlements, distinct from the magic forest.
+- Separate remote lakeshore/promontory: wizard tower; suitable location near forest ingredients, not inside the witch cottage clearing.
+- Existing eastern/northeastern den and manor: keep werewolf territory and vampire estate; cemetery adjacent to manor, with intervening woods and hills. Dragon chamber at existing cave approach if geometry and narrative allow; if a second chamber is needed, preserve the werewolf den and distinguish the habitats. No destruction or silent relocation of old cave.
+- Expanded borderlands: unhurried natural scenery, roads and camps, future sites reserved. Exact placements subject to terrain, navigation, district spacing and owner review.
+
+Binding size requirement in MASTER-014 A+: at least 2× baseline usable area; proposed design envelope 576 × 474 canonical units (4× bounding rectangle) in stages. Preserve original anchors and scale; no cosmetic stretching. Stream chunks, keep active memory bounded, and measure device performance. Enchanted forest is a later content pass after existing-world recovery and expansion foundation, not a reason to interrupt A3. This record is design only.
