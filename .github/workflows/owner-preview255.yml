@@ -21,7 +21,7 @@ jobs:
         run: npm install --no-save playwright@1.56.1
       - name: Verify published source and public browser
         env:
-          PREVIEW_ORIGIN: https://master-014-world-reintegration.live-world-engine.pages.dev
+          PREVIEW_ORIGIN: https://master-014-world-reintegrati.live-world-engine.pages.dev
         run: node tools/014/check-deployment255.cjs
       - uses: actions/upload-artifact@v4
         if: always()
