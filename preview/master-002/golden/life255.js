@@ -192,7 +192,7 @@ export async function life(scene,eye){
  const cast=specs.map((s,i)=>actor(scene,models[i],s[1],s[2],shadow,(i*.427)%1,props));
  const regionalSpecs=specs.slice(1,7);
  const regionalCast=regionalSpecs.map((s,i)=>actor(scene,models[i+1],s[1],s[2],shadow,(i*.317)%1,props));
- const readRegional=regionalReader(),centres=sites.filter(s=>s.region!==1).map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
+ const readRegional=regionalReader(),centres=[{region:0,x:-6,z:1},...sites.filter(s=>s.region!==1)].map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
  const cat=await familiar(scene,shadow);
  const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
  return (s,season,dt,night)=>{
