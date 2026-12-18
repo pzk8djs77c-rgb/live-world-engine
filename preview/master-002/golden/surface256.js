@@ -33,7 +33,7 @@ export function terrain(scene,U,northMap){
     float grain=texture2D(stroke,(p+vec2(wash*.33))/8.6).r-.5;
     float stipple=texture2D(stroke,p.yx/4.7).r-.5;
     float h=wash*.84+grain*.36;
-    float sunlit=clamp(.57+.14*sin(p.x*.44+p.y*.34)+.14*sin(p.y*.77-p.x*.23)+h*1.72-field.z*.68,0.,1.);
+    float sunlit=clamp(.57+.14*sin(p.x*.44+p.y*.34)+.14*sin(p.y*.77-p.x*.23)+h*1.14-field.z*.68,0.,1.);
     vec3 grass=mix(vec3(.045,.157,.128),vec3(.445,.611,.136),sunlit);
     float dry=smoothstep(103.,183.,p.x)*(1.-smoothstep(-52.,9.,p.y));
     float violet=smoothstep(40.,87.,p.x)*(1.-smoothstep(66.,88.,p.y));
@@ -47,12 +47,12 @@ export function terrain(scene,U,northMap){
     land=mix(land,vec3(.79,.583,.324)+h*.59,1.-smoothstep(.19,.62,W.y+grain*.25));
     float lane=texture2D(tracks,(p-bounds256.xy+vec2(grain,wash)*.58)*bounds256.zw).r;
     float path=smoothstep(.12,.87,lane+h*.28);
-    vec3 trail=mix(vec3(.519,.326,.146),vec3(.85,.612,.322),lane)+vec3(.86,.66,.48)*(grain+stipple*.66);
-    vec3 meadow=mix(land,trail,path)*(1.-field.z*.62)*(1.+grain*.51+stipple*.39);
+    vec3 trail=mix(vec3(.519,.326,.146),vec3(.85,.612,.322),lane)+vec3(.86,.66,.48)*(grain*.52+stipple*.36);
+    vec3 meadow=mix(land,trail,path)*(1.-field.z*.62)*(1.+grain*.33+stipple*.25);
     ${north?`vec2 uvN=clamp((p+vec2(32.5,26.))/vec2(80.6,93.6),.002,.998);
     vec3 cover=texture2D(northMap,uvN).rgb;
     float town=smoothstep(15.,32.,p.y);
-    meadow=mix(meadow,cover*(1.+stipple*.44)*(1.+season.z*vec3(.59,-.23,-.48)),field.x*(1.-town*.63));
+    meadow=mix(meadow,cover*(1.+stipple*.19)*(1.+season.z*vec3(.59,-.23,-.48)),field.x*(1.-town*.63));
     path=max(path,smoothstep(.05,.4,cover.r-cover.g)*field.x);`:''}
     float frost=max(season.w*.94,smoothstep(16.,22.,W.y+wash*6.)*.87);
     vec3 snow=vec3(.7,.82,.96)*(.81+.62*meadow.g-.35*path-.42*field.z-.48*cliff+.5*grain);
@@ -73,7 +73,7 @@ export function terrain(scene,U,northMap){
    float d=max(0.,P.z+(m+w-1.)*.22);
    float crest=(1.-smoothstep(.0,.052,abs(d-.044+.018*sin(tick*1.8+P.x*1.7))));
    vec3 water=mix(vec3(.282,.734,.605),vec3(.034,.32,.399),smoothstep(.0,1.13,d));
-   water+=vec3(.38,.48,.47)*crest+vec3(.27,.53,.47)*(m+w-.93)+smoothstep(.64,.79,m)*.48;
+   water+=vec3(.38,.48,.47)*crest+vec3(.27,.53,.47)*(m+w-.93)*.73+smoothstep(.64,.79,m)*.24;
    diffuseColor.rgb=mix(water,vec3(.5,.71,.83)+.39*(w-.5),season.w*.89);
   `);
  };

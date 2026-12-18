@@ -12,7 +12,7 @@ import {SeasonEngine} from '../foundation/seasons.js';
 import {soundscape} from '../foundation/grove242/sound249.js';
 import {paint,smooth,clamp,sin,cos} from './land252.js';
 import {build} from './art255.js';
-import {grow} from './wood255.js';
+import {grow} from './wood256.js';
 import {control} from './camera255.js';
 const params=new URLSearchParams(location.search);
 const presets={graveyard:mark(122,-47.5,17,.14,.61),sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
@@ -115,6 +115,7 @@ export async function mountValley(read,actions){
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
   const terrainStats=stream(eye,focus);
+  const herbs=trees.garden(eye,focus,pose.r);
   const forestStats=trees.updateOuter(eye,focus,pose.r);
   const landmarkStats=landmarks(s,eye);
   const regionalStats=regions(s,eye);
@@ -147,8 +148,8 @@ export async function mountValley(read,actions){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
    hud.textContent='256  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
- cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
+ cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
 }

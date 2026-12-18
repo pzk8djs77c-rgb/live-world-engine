@@ -53,7 +53,7 @@ export function parchment(){
  draw([[23,-31],[23,-34],[23,-36]],1.48);
  draw([[-26,31],[-26,28]],1.37);
  draw([[-8,4.7],[-2,5.6],[0,3.8]],1.8);
- draw([[-8,4.7],[-7,-1],[-7.2,-10.3]],1.2);
+ draw([[-8,4.7],[-8,-1],[-8,-10.3]],1.2);
  draw([[-13,2],[-17,4.8],[-22,5.3]],1.23);
  for(const [j,c] of centres.entries()){
   const layout=j===1?{houses:lots.map(l=>({p:[l.x,l.z],door:[l.x,l.z-l.sign*2.15]})),stations:[]}:j===0?coreLayout():regionalLayout(j);

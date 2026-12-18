@@ -864,3 +864,8 @@ Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Basel
 ### MASTER-014D · D1 · Continuous tracks, soil washes, shoals and canopy shade · 2026-12-18
 
 [WebKit pass](evidence/master-014-art/floor-metrics.json) of the Build 256 fork. Tested seven viewpoints. Previously black soil now rendered in the same software WebKit at fields and far valley. New depth interpolation retains 255 triangles and clipped shoreline, separate material outside painted northern bounds. Shared coverage raster for projected paths. First visual pass still grainy, bridge untrimmed, grass missing. Next tune brush intensity, replace hovering crowns with trunks, build undergrowth and regional plant mixes. No original runtime changes, no device or deployment claim.
+
+
+### MASTER-014D · D2 · Bounded forest floor, root systems and regional planting · 2026-12-18
+
+[13 browser views](evidence/master-014-art/green-metrics.json) under WebKitGTK portrait. Added camera-local 14 m chunks, deterministic branch/trunk and rock batches, seasonal grass, ferns, blossoms and shore plants from approved atlas. Trunks follow the same sightline mask. Max 56 garden chunks, 128 forest cache entries, distance-based instance count. Verified D1 HTML identical to live branch alias. Next strengthen six ecoregions, improve houses and workshops, trim bridges, frame known landmarks, renew shadows and night. Device performance unverified.
