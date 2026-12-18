@@ -804,3 +804,8 @@ A2b repaired workflow 50188203457 (job 154778414352) succeeded on 4f42d7b: all 1
 ### MASTER-014 · Owner map-size requirement · 2026-12-18
 
 Owner requires at least a twofold increase in map size to separate future districts. Added binding A+ requirement in MASTER_014_WORLD_REINTEGRATION.md (fccb481): baseline 288 × 237 canonical units, minimum 136512 usable square units (2× baseline bounding area), proposed longer-term design envelope 576 × 474 (4× bounding area), staged expansion. Preserve all old site coordinates, local scale, approved northern composition and saves; extend real accessible terrain and routes, not camera zoom or decorative margins. Castle, wizard tower, dragon approach, forest and dark district receive room for natural separation. Exact placement and linear size target remain design proposals. This checkpoint is documentation only; map not expanded yet. A3 legacy recovery and browser gate remain next; no Work used.
+
+
+### COLONY · Owner approves ancient magical forest · 2026-12-18
+
+Owner approves distinct enchanted forest inspired by the atmosphere of Harry Potter's Forbidden Forest, with original assets/design. Added approved forest concept and provisional enlarged world zoning in COLONY_DESIGN_SYNTHESIS.md (eb13fd4). Keep old witch/ordinary forests, legacy sites, same scale; deep magical biome on expanded territory linked via natural routes, rare mysteries and physical event memory. Detailed placement and optional creatures/events are proposals only. No runtime edits or Work usage. Current A3 legacy recovery remains next; map expansion foundation before future biome content.
