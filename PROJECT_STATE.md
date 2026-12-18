@@ -874,3 +874,8 @@ Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Basel
 ### MASTER-014D · D3 · District architecture, lit porches and camera-relative shadows · 2026-12-18
 
 [WebKit test](evidence/master-014-art/town-metrics.json) of the four villages, farms, graveyard, bridge, work, cottage and lake. District buildings use the existing House_1, House_2, Inn and Blacksmith meshes with styled roofs, additions, garden borders and props. Reframed views and added camp presets. Sun shadow cache now follows the observer. Visual findings: one northern lot needs the original fourth shell restored independent of household counts, farm rows and decks still bare, sky edge fog mismatch. Next finish district anchors and outlying geography. No changes to canonical homes, routing or clock.
+
+
+### MASTER-014D · D4 · Fit bridges, grounds and outlying landscapes to the existing map · 2026-12-18
+
+[29-stop WebKit survey](evidence/master-014-art/all-metrics.json) of one continuous world, with representative all-*.jpg frames. Three decks profiled on the original samples. Retained all three camp shelters, four northern lots (housing assignment is still simulation-owned), old sanctuary, cave, graves, farm count and expansion. Added local planting, tools, farm rows, island willow, ward gate, stonework and six regional compositions. No economy write. Review found stepped handrails, abrupt horizon, stone caps and trees to revise. Next finish atmosphere, artistic corrections, four-season and deployment checks. No physical iPhone test or approval.

@@ -69,7 +69,7 @@ export async function cottages(scene,U){
  }
  return s=>{
   const counts=[s.houses,1,2,3].map((r,i)=>i?visualPlan(s.regional.find(q=>q.region===r)).houses:r);
-  for(const h of homes)h.mesh.visible=h.i<counts[h.region];
+  for(const h of homes)h.mesh.visible=h.region===1||h.i<counts[h.region];
   for(const t of sites)t.obj.visible=!t.field||s.farms>0;
   return counts
  }

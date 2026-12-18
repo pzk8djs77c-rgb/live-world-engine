@@ -42,7 +42,9 @@ export function track(x,z){
  const i=floor((x-X)*sx),j=floor((z-Z)*sz);
  return i<0||j<0||i>=W||j>=H?0:mask[j*W+i]/255
 }
+let maps;
 export function parchment(){
+ if(maps)return maps;
  const canvas=document.createElement('canvas'),s=canvas.getContext('2d',{willReadFrequently:true});
  canvas.width=W;canvas.height=H;
  s.scale(sx,sz);s.translate(-X,-Z);s.lineJoin=s.lineCap='round';
@@ -90,5 +92,5 @@ export function parchment(){
   }
  }
  const brush=new T.CanvasTexture(canvas);brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.anisotropy=4;
- return {stroke:{value:brush},tracks:{value:roadsMap},bounds256:{value:new T.Vector4(X,Z,sx/W,sz/H)}}
+ return maps={stroke:{value:brush},tracks:{value:roadsMap},bounds256:{value:new T.Vector4(X,Z,sx/W,sz/H)}}
 }

@@ -2,7 +2,7 @@ import {local,stops,mark,world} from './world255.js';
 import {floor} from './terrain255.js';
 import {terrain} from './surface256.js';
 import {regionalArt} from './regions256.js';
-import {landmarks255} from './landmarks255.js';
+import {landmarks as createLandmarks} from "./landmarks256.js";
 import {life} from './life255.js';
 import {skyState,createSky,createNightLights} from './night255.js';
 import {cemetery} from './cemetery255.js';
@@ -15,18 +15,18 @@ import {build} from './art256.js';
 import {grow} from './wood256.js';
 import {control} from './camera255.js';
 const params=new URLSearchParams(location.search);
-const presets={graveyard:mark(122,-47.5,17,.14,.61),sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
+const presets={graveyard:mark(122,-47.5,17,.14,.61),sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,33,.19,.82],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
 for(const [key,[label,x,z,r,a,p]] of Object.entries(stops))presets['world-'+key]=mark(x,z,r,a,p);
 // Same positions of interest, framed from their front paths in portrait.
 Object.assign(presets,{
  graveyard:mark(122,-49.4,34,.04,.77),
- 'world-farms':mark(-23.3,2.4,17,.47,.59),
+ 'world-farms':mark(-23.8,3,17,.66,.55),
  'world-home':mark(-3,3.8,24,.34,.62),
  'world-river':mark(-26,53,32,.32,.61),
  'world-stone':mark(81,-11.2,32,-.4,.61),
  'world-bridge':mark(5,6.25,22,.95,.43),
  'world-crossing':mark(16.22,46.6,23,1.98,.49),
- 'world-lake':mark(-36,-68.5,26,.42,.48),
+ 'world-lake':mark(-36,-68.5,24,.13,.43),
  'world-gate':mark(67,14,32,.22,.44),
  'world-ruins':mark(23,-34,19,.52,.52),
  'world-manor':mark(122,-52,24,.25,.42),
@@ -103,7 +103,7 @@ export async function mountValley(read,actions){
  scene.add(sun,hemi,warm,sun.target);const centre=new T.Vector3(1e4,0,0),solar=new T.Vector3();
  const graveyard=cemetery(scene),sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),landmarks255(scene,U)]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),createLandmarks(scene,U)]);
  const stream=terrain(scene,U,paint(trees,stamps));
  const blocks=scene.children.filter(m=>m.userData.bounds);
  const frustum=new T.Frustum(),pv=new T.Matrix4();
