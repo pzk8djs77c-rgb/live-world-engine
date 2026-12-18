@@ -1,7 +1,7 @@
 import {familiar} from './familiar.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {visualPlan} from '../foundation/world-art-001a-villages.js';
-import {planVillage,DAY} from '../foundation/grove242/village.js';
+import {planVillage,DAY} from './village255.js';
 import {habitat} from '../foundation/grove242/fauna243.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 import {clone} from './lib/SkeletonUtils.js';
@@ -39,7 +39,7 @@ function adapter(){
    x:16+.61-3.04*a-.58*reach,z:-87+2.94+.28*a+.18*reach,yaw:trade?-.92:walk&&f>=9?1.69:a>.05?-1.42:-.16,item:'wand'});
   for(const i of indices){
    const p=plan.cast[i].p,q=frame.poses[i];
-   actors.push({id:p.id,name:p.name,job:p.job,stage:q.stage,activity:q.activity,x:q.x+38,z:q.z-62,yaw:q.yaw,tool:q.tool,progress:q.u,item:q.item,inside:q.inside,caption:q.caption})
+   actors.push({id:p.id,name:p.name,job:p.job,stage:q.stage,activity:q.activity,x:q.x+38,z:q.z-62,yaw:q.yaw,tool:q.tool,progress:q.u,item:q.item,inside:q.inside,caption:q.caption,peer:q.peer,slot:q.slot,needs:q.needs,homeLot:p.homeLot})
   }
   const deer=animals(null,day*DAY+t,season,{night:night>.5,storm:weather==='Буря'},noDraw,[])[1];
   // Small visual projection of deer 0's existing home range, with a clear verge.
