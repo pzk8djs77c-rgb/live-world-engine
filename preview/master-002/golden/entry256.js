@@ -4,7 +4,7 @@ import {terrain} from './surface256.js';
 import {regionalArt} from './regions256.js';
 import {landmarks as createLandmarks} from "./landmarks256.js";
 import {life} from './life255.js';
-import {skyState,createSky,createNightLights} from './night255.js';
+import {skyState,createSky,createNightLights,atmosphere} from './night256.js';
 import {cemetery} from './cemetery255.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {atmosphereState} from '../foundation/atmosphere249.js';
@@ -101,16 +101,17 @@ export async function mountValley(read,actions){
  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
  scene.add(sun,hemi,warm,sun.target);const centre=new T.Vector3(1e4,0,0),solar=new T.Vector3();
- const graveyard=cemetery(scene),sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
+ const graveyard=cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),createLandmarks(scene,U)]);
  const stream=terrain(scene,U,paint(trees,stamps));
  const blocks=scene.children.filter(m=>m.userData.bounds);
  const frustum=new T.Frustum(),pv=new T.Matrix4();
 
- const sunsetTint=new T.Color(0xffbb87),mist=new T.Color('#96b5aa'),dusk=new T.Color('#243452'),ice=new T.Color('#b6cad2');
+ const sunsetTint=new T.Color(0xffbb87),mist=new T.Color('#96b5aa'),dusk=new T.Color('#283960'),ice=new T.Color('#b6cad2');
+ const peach=new T.Color('#f8c098'),apricot=new T.Color('#e49a86'),cloudTint=new T.Color('#808999');
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
- let last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
+ let lastTwilight=-2,last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
  const gl=renderer.getContext();
  const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
  const samples=[];let gpuMs=null;
@@ -128,13 +129,16 @@ export async function mountValley(read,actions){
    eye.lookAt(skyTarget);eye.updateMatrixWorld(true);
   }
   moonPoint.fromArray(celestial.moon).multiplyScalar(100).add(eye.position).project(eye);
-  const skyStats={...sky(eye,celestial,season),moonInView:Math.abs(moonPoint.x)<1&&Math.abs(moonPoint.y)<1&&moonPoint.z>=-1&&moonPoint.z<=1},lampStats=nightLights(eye,night,s.time);
+  const skyStats={...sky(eye,celestial,season),moonInView:Math.abs(moonPoint.x)<1&&Math.abs(moonPoint.y)<1&&moonPoint.z>=-1&&moonPoint.z<=1},lampStats=nightLights(eye,night,s.time,focus);
   U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
-  U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
-  hemi.intensity=1.94-night*1.17;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
-  hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
-  sun.color.lerp(sunsetTint,(celestial.dawn+celestial.dusk)*.36*(1-night));
-  solar.set(-7,15,8).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(22),night);
+  weatherFX(focus,celestial,storm,season);
+  U.haze.value.copy(mist).lerp(ice,season.snow).lerp(peach,celestial.dawn*.76).lerp(apricot,celestial.dusk*.81).lerp(cloudTint,storm*.68).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
+  hemi.intensity=1.94-night*.88;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
+  hemi.color.setRGB(1.-night*.7,.95-night*.49,.89+night*.13);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
+  const twilight=(celestial.dawn+celestial.dusk)*(1.-night);
+  sun.color.lerp(sunsetTint,twilight);sun.color.g*=1-.31*twilight;sun.color.b*=1.-.4*twilight;
+  hemi.intensity*=1-.18*twilight;scene.fog.near*=1.-.29*celestial.dawn;
+  solar.set(-7+15*celestial.dusk,15-9*twilight,8).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(22),night);
   if(centre.distanceToSquared(focus)>12){
    centre.copy(focus);
    const r=Math.max(11,Math.min(23,pose.r*.69));
@@ -142,7 +146,7 @@ export async function mountValley(read,actions){
    sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
   }
   sun.position.copy(solar).normalize().multiplyScalar(29).add(centre);sun.target.position.copy(centre);
-  if(Math.abs(night-shadowNight)>.24){renderer.shadowMap.needsUpdate=true;shadowNight=night}
+  if(Math.abs(night-shadowNight)>.24||Math.abs(lastTwilight-twilight)>.27){lastTwilight=twilight;renderer.shadowMap.needsUpdate=true;shadowNight=night}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
   const terrainStats=stream(eye,focus);

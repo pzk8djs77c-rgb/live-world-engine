@@ -879,3 +879,8 @@ Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Basel
 ### MASTER-014D · D4 · Fit bridges, grounds and outlying landscapes to the existing map · 2026-12-18
 
 [29-stop WebKit survey](evidence/master-014-art/all-metrics.json) of one continuous world, with representative all-*.jpg frames. Three decks profiled on the original samples. Retained all three camp shelters, four northern lots (housing assignment is still simulation-owned), old sanctuary, cave, graves, farm count and expansion. Added local planting, tools, farm rows, island willow, ward gate, stonework and six regional compositions. No economy write. Review found stepped handrails, abrupt horizon, stone caps and trees to revise. Next finish atmosphere, artistic corrections, four-season and deployment checks. No physical iPhone test or approval.
+
+
+### MASTER-014D · D5 · Seasonal light, horizon, dawn ribbons and moon over the forest · 2026-12-18
+
+Twelve real WebKitGTK portrait captures, including [spring at dawn](evidence/master-014-art/buds-witch.jpg), [summer night](evidence/master-014-art/moon-sky.jpg), [autumn](evidence/master-014-art/ember-trail.jpg), [winter dusk](evidence/master-014-art/snow-world-lodge.jpg). Sky fades to the actual scene haze. Added bounded near-ground mist, snow, fireflies, warm nearest hearth, twilight and moon colour. Asset SHA and Chrome touch/deployment CI added, pending; candidate https://master-014-art.live-world-engine.pages.dev/preview/master-002/hearth-256?view=witch&season=summer&start=trade&v=256. Remaining visual work: shoreline foundation, stepped rails, mountain and grove silhouettes, warm window spill, far occlusion; rerun validation. Do not promote.

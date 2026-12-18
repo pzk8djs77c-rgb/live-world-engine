@@ -1,0 +1,30 @@
+name: MASTER-014D published world
+on:
+  push:
+    branches: [master-014-art]
+    paths:
+      - '.github/workflows/art256.yml'
+      - 'tools/014D/live.cjs'
+      - "preview/master-002/golden/*256.js"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser driver
+        run: npm install --no-save playwright@1.56.1
+      - name: Verify published source and public browser
+        run: node tools/014D/live.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-256
+          path: proof/
+          if-no-files-found: ignore
