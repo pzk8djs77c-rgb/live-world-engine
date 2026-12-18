@@ -854,3 +854,8 @@ C2 CI 50254508882 job 154997638022 completed successfully. CEMETERY255: 120120 s
 ### MASTER-014 · Owner preview URL correction · 2026-12-18
 
 Owner screenshot confirmed deployment gate 50254948942 failed. Job 154999094056 logs: all fourteen expected files returned HTTP 404 in six attempts against the 30-character full branch alias. No public browser launched; local C2 pass is unchanged. Cloudflare Pages branch aliases have a reported 28-character cap (Cloudflare workers-sdk discussion 13547); corrected PREVIEW_ORIGIN to https://master-014-world-reintegrati.live-world-engine.pages.dev in aed652b, rerun 50255411132 pending. This is a plausible URL correction, not yet proof that deployment exists. No runtime edits or Work use; do not merge main. Next verify exact source hashes and public browser, if still 404 inspect Cloudflare deployment status/branch controls and build quotas before another release attempt.
+
+
+### MASTER-014D · D0 · Survey Build 255 across the expanded map · 2026-12-18
+
+Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Baseline survey](evidence/master-014-art/before-metrics.json) and 27 matching before-*.jpg frames captured from one summer trip using WebKitGTK software GL and the actual focus selector. The approved cottage has terrain paint and silhouettes absent on outer ground. Several distant views render black ground on this driver. The other villages repeat facades and the estate camera misses its new graves. Next apply continuous paint, fix black fragments and add a view-local forest floor. No device claim or promotion; no new dependencies.
