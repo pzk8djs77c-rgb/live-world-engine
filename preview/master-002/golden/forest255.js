@@ -36,8 +36,8 @@ function generate(i,j,extended=false){
   const [x,z]=world(u,v);
   // Draw random values unconditionally so exclusion changes are local.
   const roll=rand(),type=rand(),height=rand(),tint=rand(),variation=rand();
-  const b=extended?expandedBounds:bounds;
-  if(u<b.minX||u>b.maxX||v<b.minZ||v>b.maxZ||protectedNorth(x,z)||(extended&&outside(u,v)===0))continue;
+  const regionBounds=extended?expandedBounds:bounds;
+  if(u<regionBounds.minX||u>regionBounds.maxX||v<regionBounds.minZ||v>regionBounds.maxZ||protectedNorth(x,z)||(extended&&outside(u,v)===0))continue;
   if(shore(u,v)<2.1||reserved.some(([a,b,r])=>hypot(u-a,v-b)<r))continue;
   const dist=roadDistance(u,v,extended?lines:oldLines);if(dist<2.1)continue;
   const y=floor(x,z);if(y>15.5||y<.32||abs(floor(x+1.3,z)-y)>1.35||abs(floor(x,z+1.3)-y)>1.35)continue;
