@@ -869,3 +869,8 @@ Isolated branch master-014-art from cd9413c. Build 255 remains unchanged. [Basel
 ### MASTER-014D · D2 · Bounded forest floor, root systems and regional planting · 2026-12-18
 
 [13 browser views](evidence/master-014-art/green-metrics.json) under WebKitGTK portrait. Added camera-local 14 m chunks, deterministic branch/trunk and rock batches, seasonal grass, ferns, blossoms and shore plants from approved atlas. Trunks follow the same sightline mask. Max 56 garden chunks, 128 forest cache entries, distance-based instance count. Verified D1 HTML identical to live branch alias. Next strengthen six ecoregions, improve houses and workshops, trim bridges, frame known landmarks, renew shadows and night. Device performance unverified.
+
+
+### MASTER-014D · D3 · District architecture, lit porches and camera-relative shadows · 2026-12-18
+
+[WebKit test](evidence/master-014-art/town-metrics.json) of the four villages, farms, graveyard, bridge, work, cottage and lake. District buildings use the existing House_1, House_2, Inn and Blacksmith meshes with styled roofs, additions, garden borders and props. Reframed views and added camp presets. Sun shadow cache now follows the observer. Visual findings: one northern lot needs the original fourth shell restored independent of household counts, farm rows and decks still bare, sky edge fog mismatch. Next finish district anchors and outlying geography. No changes to canonical homes, routing or clock.

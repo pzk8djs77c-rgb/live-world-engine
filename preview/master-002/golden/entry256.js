@@ -1,7 +1,7 @@
-import {local,stops,mark} from './world255.js';
+import {local,stops,mark,world} from './world255.js';
 import {floor} from './terrain255.js';
 import {terrain} from './surface256.js';
-import {regionalArt} from './regions255.mjs';
+import {regionalArt} from './regions256.js';
 import {landmarks255} from './landmarks255.js';
 import {life} from './life255.js';
 import {skyState,createSky,createNightLights} from './night255.js';
@@ -11,12 +11,36 @@ import {atmosphereState} from '../foundation/atmosphere249.js';
 import {SeasonEngine} from '../foundation/seasons.js';
 import {soundscape} from '../foundation/grove242/sound249.js';
 import {paint,smooth,clamp,sin,cos} from './land252.js';
-import {build} from './art255.js';
+import {build} from './art256.js';
 import {grow} from './wood256.js';
 import {control} from './camera255.js';
 const params=new URLSearchParams(location.search);
 const presets={graveyard:mark(122,-47.5,17,.14,.61),sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.04,8,.08,.39],wide:[2,4,34,.48,.8],trail:[11,13,19,.63,.74],deer:[7.85,1.72,10,.37,.51],edge:[22,36.8,26,.21,1.07],junction:[9.2,40,18,.4,.82],market:[22,45,17,.22,.85],work:[13.3,36.1,13,.37,.71]};
 for(const [key,[label,x,z,r,a,p]] of Object.entries(stops))presets['world-'+key]=mark(x,z,r,a,p);
+// Same positions of interest, framed from their front paths in portrait.
+Object.assign(presets,{
+ graveyard:mark(122,-49.4,34,.04,.77),
+ 'world-farms':mark(-23.3,2.4,17,.47,.59),
+ 'world-home':mark(-3,3.8,24,.34,.62),
+ 'world-river':mark(-26,53,32,.32,.61),
+ 'world-stone':mark(81,-11.2,32,-.4,.61),
+ 'world-bridge':mark(5,6.25,22,.95,.43),
+ 'world-crossing':mark(16.22,46.6,23,1.98,.49),
+ 'world-lake':mark(-36,-68.5,26,.42,.48),
+ 'world-gate':mark(67,14,32,.22,.44),
+ 'world-ruins':mark(23,-34,19,.52,.52),
+ 'world-manor':mark(122,-52,24,.25,.42),
+ 'world-lodge':mark(-26,29.3,18,.38,.48),
+ 'world-den':mark(76,-108.6,23,.18,.37),
+ 'world-camp':mark(27,-27,15,.43,.48),
+ 'world-pines':mark(-32.25,31.6,16,-.39,.53),
+ 'world-forest':mark(-153,-183,22,.32,.51),
+ 'world-valley':mark(205,145,22,.46,.54),
+ 'world-ridge':mark(178,-177,27,.56,.47),
+ 'world-west':mark(-190,0,23,.39,.61),
+ 'world-south':mark(-189,157,24,.46,.53),
+ 'world-east':mark(210,-127,24,.39,.56)
+});
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
  document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 256';
@@ -47,7 +71,7 @@ export async function mountValley(read,actions){
  <nav><details class="live-panel"><summary>Мир</summary><p class="status"></p><div class="live-actions"><button class="speed">×1</button><button class="step">+ день</button></div><p><a href="hearth-249?view=witch">Сборка 249</a></p></details><span class="day"></span>
  <select aria-label="Сезон" id="season"><option value="auto">Календарь</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select>
  <button class="pause" aria-label="Пауза">Ⅱ</button></nav>
- <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="graveyard">Кладбище усадьбы</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}</optgroup></select>
+ <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="graveyard">Кладбище усадьбы</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}<option value="world-camp">Привал у святилища</option><option value="world-pines">Лесная стоянка</option></optgroup></select>
  <div class="controls"><button id="tilt" aria-label="Наклон">↕</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></footer>
  <output hidden></output><div class="notice">Открываем долину…</div>`;
  document.body.append(root);
@@ -76,7 +100,7 @@ export async function mountValley(read,actions){
  sun.position.set(-6,13,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00043;sun.shadow.normalBias=.021;
  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
- scene.add(sun,hemi,warm);
+ scene.add(sun,hemi,warm,sun.target);const centre=new T.Vector3(1e4,0,0),solar=new T.Vector3();
  const graveyard=cemetery(scene),sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),landmarks255(scene,U)]);
@@ -110,7 +134,14 @@ export async function mountValley(read,actions){
   hemi.intensity=1.94-night*1.17;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
   hemi.color.setRGB(1.-night*.75,.95-night*.56,.89+night*.14);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
   sun.color.lerp(sunsetTint,(celestial.dawn+celestial.dusk)*.36*(1-night));
-  sun.position.set(-6,13,7).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(23),night);
+  solar.set(-7,15,8).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(22),night);
+  if(centre.distanceToSquared(focus)>12){
+   centre.copy(focus);
+   const r=Math.max(11,Math.min(23,pose.r*.69));
+   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:65});
+   sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
+  }
+  sun.position.copy(solar).normalize().multiplyScalar(29).add(centre);sun.target.position.copy(centre);
   if(Math.abs(night-shadowNight)>.24){renderer.shadowMap.needsUpdate=true;shadowNight=night}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
