@@ -1,4 +1,7 @@
 import {familiar} from './familiar.js';
+import {regionalReader} from './regional-life255.js';
+import {world as projectWorld} from './world255.js';
+import {sites} from '../foundation/world-art-001a-villages.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {visualPlan} from '../foundation/world-art-001a-villages.js';
 import {planVillage,DAY} from './village255.js';
@@ -144,8 +147,8 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   if(!a){root.visible=shape.visible=false;return}
   clock+=dt;
   delete a.workContact;
-  let [x,z]=project(a.x-16,a.z+87);
-  const chop=correctAxe?chopPose(a,x,z,clock):null;
+  let [x,z]=a.projected??project(a.x-16,a.z+87);
+  const chop=correctAxe&&!a.projected?chopPose(a,x,z,clock):null;
   if(chop){x=chop.x;z=chop.z}
   const y=floor(x,z);a.y=y;a.visualX=x;a.visualZ=z;
   const travel=last?hypot(last.visualX-x,last.visualZ-z):0;
@@ -155,7 +158,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   root.visible=shape.visible=!a.inside&&cone.intersectsSphere(bound);a.visible=root.visible;
   if(!root.visible){last=a;return}
   if(!last||a.id!==last.id||!was||travel>1.3)heading=a.yaw;
-  else {const [X,Z]=project(a.x-16+.1*sin(a.yaw),a.z+87+.1*cos(a.yaw)),yaw=atan2(X-x,Z-z);heading+=atan2(sin(yaw-heading),cos(yaw-heading))*(1-Math.exp(-dt*13));}
+  else {const [X,Z]=a.projected?[x+.1*sin(a.yaw),z+.1*cos(a.yaw)]:project(a.x-16+.1*sin(a.yaw),a.z+87+.1*cos(a.yaw)),yaw=atan2(X-x,Z-z);heading+=atan2(sin(yaw-heading),cos(yaw-heading))*(1-Math.exp(-dt*13));}
   if(chop)heading+=atan2(sin(chop.yaw-heading),cos(chop.yaw-heading))*chop.blend;
   const prop=a.stage==='trade'?(a.progress>.54?'potion':'herbs'):a.stage==='chop'?'axe':a.tool||a.item;
   for(const name in held)held[name].visible=prop===name;
@@ -185,8 +188,11 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
 export async function life(scene,eye){
  const specs=[['Mage',.628,0xffeee8],['Rogue_Hooded',.661,0xfff6d5],['Barbarian',.652,0xffdec4],['Rogue_Hooded',.611,0xaccaff],['Barbarian',.59,0xffb498],['Rogue_Hooded',.635,0xd3c0ff],['Barbarian',.622,0xc0e2ba],['Deer',.357,0xffffff]];
  const models=await Promise.all(specs.map(s=>get(s[0]))),shadow=shade();
- const props=await Promise.all([['potion','Potion2_Filled',.38,-.31],['herbs','Plant_1',.58,-.03],['axe','Axe_small',.87,.17],['logs','WoodLog',.64,-.09]].map(async([k,n,s,h])=>[k,await get(n),s,h]));
+ const props=await Promise.all([['potion','Potion2_Filled',.38,-.31],['herbs','Plant_1',.58,-.03],['axe','Axe_small',.87,.17],['logs','WoodLog',.64,-.09],['boards','WoodLog',.48,-.09],['harvest','Plant_1',.58,-.03],['basket','Crate',.4,-.14],['bucket','Barrel',.33,-.12]].map(async([k,n,s,h])=>[k,await get(n),s,h]));
  const cast=specs.map((s,i)=>actor(scene,models[i],s[1],s[2],shadow,(i*.427)%1,props));
+ const regionalSpecs=specs.slice(1,7);
+ const regionalCast=regionalSpecs.map((s,i)=>actor(scene,models[i+1],s[1],s[2],shadow,(i*.317)%1,props));
+ const readRegional=regionalReader(),centres=sites.filter(s=>s.region!==1).map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
  const cat=await familiar(scene,shadow);
  const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
  return (s,season,dt,night)=>{
@@ -194,6 +200,10 @@ export async function life(scene,eye){
   cone.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   const step=last===undefined?0:clamp(t-last,0,.4);
   for(let i=0;i<cast.length;i++)cast[i](i===cast.length-1?world.actors.at(-1):i<world.actors.length-1?world.actors[i]:null,step,cone);
-  cat(t,step,cone);last=t;return world
+  const remote=readRegional(s),near=centres.map(q=>({...q,d:hypot(eye.position.x-q.p[0],eye.position.z-q.p[1])})).sort((a,b)=>a.d-b.d)[0];
+  const roster=near.d<55?remote.actors.filter(a=>a.region===near.region).slice(0,regionalCast.length):[];
+  for(let i=0;i<regionalCast.length;i++)regionalCast[i](roster[i]??null,step,cone);
+  cat(t,step,cone);last=t;
+  return {...world,actors:[...world.actors,...remote.actors],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}
  }
 }
