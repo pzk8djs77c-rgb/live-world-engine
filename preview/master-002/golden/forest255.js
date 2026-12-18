@@ -2,11 +2,11 @@
 // Reuses the approved northern brush atlas/shader; no new simulation entities.
 import * as T from '../foundation/vendor/three.module.min.js';
 import {bounds,den,manor,pathDistance} from '../foundation/geography243.js';
-import {shore} from '../foundation/wilds245.js';
+import {shore,expandedBounds,outside} from './expanse255.js';
 import {clear} from '../foundation/routes230.js';
 import {liveHomes} from '../foundation/buildings.js';
 import {farmLots} from '../foundation/live-layout.js';
-import {world,roads,trails,fields,districts} from './world255.js';
+import {world,roads,trails,legacyTrails,fields,districts} from './world255.js';
 import {floor} from './terrain255.js';
 import {rng,clamp} from './land252.js';
 
@@ -17,18 +17,18 @@ const reserved=[...clear,...fields.map(([x,z,r])=>[x,z,r+2]),
  [67,14,12],[-36,-65,7],[-38,-76,4.2],[19,49,7],[23,-34,5],[-26,30,6],
  ...liveHomes.map(([x,z,w,h,d])=>[x,z,hypot(w,d)*.6+1]),
  ...farmLots.map(([x,z,w,d])=>[x,z,hypot(w,d)*.65+1])];
-const lines=[...roads,...trails];
-function roadDistance(x,z){
+const lines=[...roads,...trails],oldLines=[...roads,...legacyTrails];
+function roadDistance(x,z,paths=lines){
  let d=Infinity;
- for(const p of lines)d=min(d,pathDistance(x,z,p));
+ for(const p of paths)d=min(d,pathDistance(x,z,p));
  return d;
 }
 function protectedNorth(x,z){
  // Existing 255 brush rows cover this presentation rectangle.
  return x>=-31&&x<=47&&z>=-25&&z<=69;
 }
-export function generateCell(i,j){
- const rand=rng((Math.imul(i+4096,73856093)^Math.imul(j+4096,19349663)^255801)>>>0);
+function generate(i,j,extended=false){
+ const rand=rng((Math.imul(i+4096,73856093)^Math.imul(j+4096,19349663)^(extended?752561:255801))>>>0);
  const trees=[],rows=[];
  const leaf=(x,y,z,w,h,k,c,m)=>rows.push([x,y,z,w,h,k,c,m]);
  for(let a=0;a<5;a++)for(let b=0;b<5;b++){
@@ -36,9 +36,10 @@ export function generateCell(i,j){
   const [x,z]=world(u,v);
   // Draw random values unconditionally so exclusion changes are local.
   const roll=rand(),type=rand(),height=rand(),tint=rand(),variation=rand();
-  if(u<bounds.minX||u>bounds.maxX||v<bounds.minZ||v>bounds.maxZ||protectedNorth(x,z))continue;
+  const b=extended?expandedBounds:bounds;
+  if(u<b.minX||u>b.maxX||v<b.minZ||v>b.maxZ||protectedNorth(x,z)||(extended&&outside(u,v)===0))continue;
   if(shore(u,v)<2.1||reserved.some(([a,b,r])=>hypot(u-a,v-b)<r))continue;
-  const dist=roadDistance(u,v);if(dist<2.1)continue;
+  const dist=roadDistance(u,v,extended?lines:oldLines);if(dist<2.1)continue;
   const y=floor(x,z);if(y>15.5||y<.32||abs(floor(x+1.3,z)-y)>1.35||abs(floor(x,z+1.3)-y)>1.35)continue;
   const belt=sin(u*.093+v*.12)+cos(v*.145-u*.07);
   const density=clamp(.65+.25*belt+(v<-65?.13:0),.15,.98);
@@ -61,9 +62,17 @@ export function generateCell(i,j){
  }
  return {trees,rows};
 }
+export function generateCell(i,j){
+ const a=generate(i,j),b=generate(i,j,true);
+ // The old random sequence and its trees are preserved except where a new
+ // connecting trail needs clearance. New land uses an independent seed.
+ const excluded=a.trees.filter(t=>roadDistance(t.u,t.v)<2.1);
+ if(excluded.length){a.trees=a.trees.filter(t=>!excluded.includes(t));a.rows=a.rows.filter(r=>!excluded.some(t=>hypot(r[0]-t.x,r[2]-t.z)<3.1))}
+ return {trees:[...a.trees,...b.trees],rows:[...a.rows,...b.rows]};
+}
 export function outerWood(scene,mat){
  const tiles=[];
- for(let j=Math.floor(bounds.minZ/chunk);j<=Math.floor(bounds.maxZ/chunk);j++)for(let i=Math.floor(bounds.minX/chunk);i<=Math.floor(bounds.maxX/chunk);i++){
+ for(let j=Math.floor(expandedBounds.minZ/chunk);j<=Math.floor(expandedBounds.maxZ/chunk);j++)for(let i=Math.floor(expandedBounds.minX/chunk);i<=Math.floor(expandedBounds.maxX/chunk);i++){
   const corners=[world(i*chunk,j*chunk),world((i+1)*chunk,j*chunk),world(i*chunk,(j+1)*chunk),world((i+1)*chunk,(j+1)*chunk)];
   tiles.push({i,j,x0:min(...corners.map(p=>p[0]))-6,x1:max(...corners.map(p=>p[0]))+6,z0:min(...corners.map(p=>p[1]))-6,z1:max(...corners.map(p=>p[1]))+6,mesh:null,seen:0,count:0,ready:false});
  }
