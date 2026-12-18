@@ -5,6 +5,7 @@ import {regionalArt} from './regions255.mjs';
 import {landmarks255} from './landmarks255.js';
 import {life} from './life255.js';
 import {skyState,createSky,createNightLights} from './night255.js';
+import {cemetery} from './cemetery255.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {atmosphereState} from '../foundation/atmosphere249.js';
 import {SeasonEngine} from '../foundation/seasons.js';
@@ -18,7 +19,7 @@ const presets={sky:[0,1.52,34,4.24,.12],witch:[0,1.52,18,.28,.56],close:[.02,3.0
 for(const [key,[label,x,z,r,a,p]] of Object.entries(stops))presets['world-'+key]=mark(x,z,r,a,p);
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 255 · C1';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 255 · C2';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
@@ -76,7 +77,7 @@ export async function mountValley(read,actions){
  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
  scene.add(sun,hemi,warm);
- const sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
+ const graveyard=cemetery(scene),sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),landmarks255(scene,U)]);
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -117,14 +118,14 @@ export async function mountValley(read,actions){
   const forestStats=trees.updateOuter(eye,focus,pose.r);
   const landmarkStats=landmarks(s,eye);
   const regionalStats=regions(s,eye);
-  const world=living(s,season,dt,night);
+  const world=living(s,season,dt,night),graveStats=graveyard(s,eye);
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   // Leave the whole clearing in the first (cached) solar shadow pass.
   for(const block of blocks)block.visible=!frame||frustum.intersectsBox(block.userData.bounds);
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 255 C1 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 255 C2 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -144,9 +145,9 @@ export async function mountValley(read,actions){
   frame++;
   if(meter&&frame%25===0){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
-   hud.textContent='255 C1  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
+   hud.textContent='255 C2  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
