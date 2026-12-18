@@ -4,7 +4,7 @@ import {regionalLayout,clearSegment,clearPoint} from '../../preview/master-002/g
 import {DAY,HOME_BY} from '../../preview/master-002/golden/village255.js';
 const jobs=['лесоруб','плотник','фермер','торговец','рыбак','ремесленник','каменщик','травник'];
 let plans=0,poses=0,paths=0,events=0,working=0,maxArrival=0;
-const stages=new Set();
+const stages=new Set();let corePlans=0,coreWork=0;
 for(const region of [2,3])for(const count of [1,2,3,4])for(let day=1;day<=8;day++)for(const weather of ['Ясно','Дождь','Буря']){
  const households=Array.from({length:count*3},(_,i)=>({id:'H'+i}));
  const people=Array.from({length:count*3},(_,i)=>({id:'R'+(i+1),name:'Resident '+i,age:i%7===6?12:22+i,job:jobs[i%jobs.length],household:households[i].id}));
@@ -27,6 +27,25 @@ for(const region of [2,3])for(const count of [1,2,3,4])for(let day=1;day<=8;day+
   if(i/121>=HOME_BY/DAY)assert(p.inside);
  }
 }
+for(const houses of [2,4,8,16])for(let day=1;day<=8;day++)for(const weather of ['Ясно','Буря']){
+ const people=Array.from({length:houses*4},(_,i)=>({id:i,name:'Core '+i,age:20+i%35,job:jobs[i%jobs.length],home:Math.floor(i/4)}));
+ const plan=regionalPlan(0,{houses,farms:1,people},day,weather);corePlans++;
+ assert.equal(plan.cast.length,people.length);
+ for(const a of plan.cast){
+  const last=a.seq.at(-1);assert(last.inside&&last.start<=HOME_BY+1e-6&&Math.abs(last.end-DAY)<1e-6);
+  assert(Math.hypot(last.at[0]-a.door[0],last.at[1]-a.door[1])<1e-6);
+  for(const q of a.seq){
+   if(q.activity==='work')coreWork++;
+   if(q.path)for(let j=1;j<q.path.points.length;j++)assert(clearSegment(q.path.points[j-1],q.path.points[j],plan.layout.blockers),'Blocked core segment');
+  }
+ }
+ for(let i=0;i<121;i++)for(const p of plan.sample(i/121)){
+  assert(p.projected.every(Number.isFinite));
+  if(!p.inside)assert(clearPoint(p.projected,plan.layout.blockers),'Core resident overlaps blocker');
+  if(i/121>=HOME_BY/DAY)assert(p.inside);
+ }
+}
+assert(coreWork>0);
 assert(paths>100&&working>100&&events>0);
 for(const s of ['chop','garden','repair','sort','return','carry','speak','listen'])assert(stages.has(s),'Missing stage '+s);
-console.log('REGIONAL255 '+JSON.stringify({plans,poses,paths,events,working,maxArrival,stages:[...stages].sort(),fixture:'synthetic-rosters',npcArtAccepted:false,weatherTransitionsAccepted:false}));
+console.log('REGIONAL255 '+JSON.stringify({plans,corePlans,coreWork,poses,paths,events,working,maxArrival,stages:[...stages].sort(),fixture:'synthetic-rosters',npcArtAccepted:false,weatherTransitionsAccepted:false}));
