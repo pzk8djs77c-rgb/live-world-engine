@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Ивовый Брод · Атлас 256</title>
+<style>
+*{box-sizing:border-box}body{background:#102422;color:#f6ead1;max-width:900px;margin:auto;padding:20px 14px 42px;font:15px/1.5 system-ui}a{color:#ffdc91;text-underline-offset:4px}small{color:#a7c7ae;letter-spacing:1.6px;font-size:11px}h1{font:normal clamp(27px,6.6vw,48px) Georgia,serif;margin:6px 0 15px}p{color:#bad0c5;margin:.8em 0}main{display:flex;justify-content:center;gap:8px}figure{margin:0;flex:1;max-width:min(390px,34vh)}figcaption{font-size:13px;margin:6px auto 10px;color:#edcf94}img{display:block;width:100%;border-radius:11px;background:#1a3831;aspect-ratio:390/844}nav{display:flex;gap:6px;margin:12px 0}button,select{border:1px solid #416352;border-radius:12px;background:#1b3c33;color:#fff4d7;padding:0 12px;min-height:44px;font:16px system-ui}select{flex:1;width:0}button{width:46px;font-size:20px}#open{display:block;text-align:center;background:#ffdd9c;color:#182722;text-decoration:none;padding:12px;border-radius:12px;font-weight:bold}aside{font-size:13px;color:#a6c5b7}footer{margin-top:24px}hr{border:none;border-top:1px solid #40574a;margin:22px 0}
+</style>
+<small>LIVE WORLD ENGINE　/　MASTER-014D</small>
+<h1>Ивовый Брод и окрестности</h1>
+<nav><button aria-label="Назад">‹</button><select aria-label="Район"></select><button aria-label="Вперёд">›</button></nav>
+<main></main><a id="open">Открыть в мире</a>
+<p id="info"></p><aside>Кадры WebKitGTK, экран 390 × 844. Нажмите на кадр для просмотра в полном размере. Летний маршрут снят в одном запуске с остановленными игровыми часами. В сборке 256 для части районов изменён ракурс. Чёрные участки на исходных кадрах наблюдались в этом браузере. На iPhone они не подтверждены.</aside>
+<hr><small>СВЕТ И ВРЕМЕНА ГОДА</small>
+<p>Выберите сезонные кадры в конце списка. Они сняты на этапе D5 до финальной правки растительности и перил. Ночные ракурсы открываются на паузе, для запуска нажмите ▶.</p>
+<footer><a href="last-metrics.json">Замеры 256</a>　<a href="before-metrics.json">Замеры 255</a>　<a href="invariants.json">Проверки симуляции</a></footer>
+<script>
+const worlds={bridge:'Каменный мост',home:'Ивовый Брод',edge:'Северное поселение',river:'Речная долина',stone:'Каменный край',farms:'Поля',work:'Мастерские',market:'Площадь',lake:'Лунное озеро',crossing:'Южный мост',gate:'Каменные врата',peaks:'Зубцы великана',road:'Старый тракт',glade:'Оленья поляна',ruins:'Руины святилища',lodge:'Охотничья заимка',camp:'Привал у святилища',pines:'Лесная стоянка',den:'Ущелье оборотня',manor:'Багряная усадьба',graveyard:'Кладбище',west:'Западные предгорья',forest:'Северная чаща',ridge:'Дальние горы',east:'Восточные пустоши',south:'Южные луга',valley:'Дальняя долина',trail:'Лесная тропа',witch:'Дом ведьмы'};
+const names={buds:['Весна · утро','spring','dawn'],moon:['Лето · ночь','summer','night'],ember:['Осень · день','autumn','trade'],snow:['Зима · закат','winter','dusk'],last:['Лето · день','summer','trade']};
+const key=k=>['edge','work','market','trail','witch','graveyard','sky'].includes(k)?k:'world-'+k;
+const list=Object.keys(worlds).map(k=>['last',k]);
+for(const [p,views] of Object.entries({buds:['witch','farms'],moon:['sky','witch','den','graveyard','river'],ember:['trail','bridge'],snow:['edge','lodge','lake']}))for(const v of views)list.push([p,v]);
+const sel=document.querySelector('select'),[back,next]=document.querySelectorAll('button'),main=document.querySelector('main');
+for(let [p,k] of list)sel.add(new Option((p==='last'?'':names[p][0]+' · ')+(worlds[k]||'Луна')));
+function show(i){
+ sel.selectedIndex=(i+list.length)%list.length;
+ const [p,k]=list[sel.selectedIndex],v=key(k),[label,season,start]=names[p];
+ const pair=p==='last'&&k!=='camp'&&k!=='pines';
+ main.replaceChildren();
+ for(const tag of pair?['before',p]:[p]){
+  const file=tag+'-'+v+'.jpg';
+  main.insertAdjacentHTML('beforeend','<figure><figcaption>'+(tag==='before'?'255 · До':p==='last'?'256 · D6':'256 · D5')+'</figcaption><a href="'+file+'"><img alt="'+(worlds[k]||'Луна')+'" src="'+file+'"></a></figure>')
+ }
+ document.querySelector('#info').textContent=label+'　·　'+(sel.selectedIndex+1)+' / '+list.length;
+ document.querySelector('#open').href='../../preview/master-002/hearth-256?view='+v+'&season='+season+'&start='+start+'&v=256';
+ history.replaceState(null,'','#'+p+'-'+v)
+}
+sel.onchange=()=>show(sel.selectedIndex);back.onclick=()=>show(sel.selectedIndex-1);next.onclick=()=>show(sel.selectedIndex+1);
+show(Math.max(0,list.findIndex(([p,k])=>location.hash==='#'+p+'-'+key(k))))
+</script></html>

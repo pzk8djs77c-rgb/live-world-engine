@@ -1,0 +1,23 @@
+{
+  "sameShell": true,
+  "files": {
+    "life255.js": "cd670e2099fbb1262c81872390c4f381288a40c8e4e889190274aaabb234e867",
+    "regional-life255.js": "ad268081851592aaa8546920010bff717c069cdfa145866795b7a7491b2d0fde",
+    "village255.js": "35134dc901dfd5a0cedb8fdbc2283c6bb75322edc482e33f8bb2e6a94c7a25da",
+    "camera255.js": "759725accc85d2b3566ce81e0316179dd28d6de40de8702685b55b6c333f78c4",
+    "world255.js": "f07f98343364d96b0d6639dabde92d3afbcfc383b95cdac3a574aae257a05725",
+    "cemetery255.js": "34b56e1f6329930c32540a241396459d6b1d8f7c08fc4ae4332c1534ff5be578",
+    "terrain255.js": "9955cca3821074b133fe8a3d8e9828ed0ca54a9f2d4027431408f170cacba219",
+    "expanse255.js": "bfa8384406dd9e6b25ddec3ae6b43adcc629c05ed50b430f90fdf74d73c320d1",
+    "actions254.js": "ae32601d859fa34e4d6fad6c165878da9ca58e16fed8cd2c69b29671b2596050",
+    "../foundation/grove242/sound249.js": "32efb5155acd99b387d8cdefe3a1ae7f41140e9cf47913b0dda6fb20ed9b62c2"
+  },
+  "tests": {
+    "map": "{\"n\":54804,\"worst\":3.5704330589399866e-14,\"routes\":24,\"edges\":4,\"stops\":[\"home\",\"bridge\",\"farms\",\"lake\",\"gate\",\"peaks\",\"road\",\"glade\",\"ruins\",\"lodge\",\"crossing\",\"river\",\"stone\",\"den\",\"manor\",\"west\",\"forest\",\"ridge\",\"east\",\"south\",\"valley\"]}",
+    "expanse": "EXPANSION255 {\"legacyArea\":68256,\"expandedArea\":168896,\"ratio\":2.474449132676981,\"samples\":42112,\"error\":5.684341886080802e-14,\"heightError\":0,\"dryArea\":164652,\"newDryArea\":99192,\"walkableArea\":140060,\"newWalkableArea\":88392,\"forestTrees\":6915,\"newTrees\":4626,\"extent\":[-284.0500000000007,-159.2500000000002,258.70000000000067,460.200000000001],\"limits\":[-239,-115,214,416],\"legacyLimits\":[-159,-45,134,304],\"routes\":[{\"id\":0,\"count\":103,\"wet\":0,\"grade\":1.1786743076398463,\"maxStep\":0.8615107295277156,\"lengthNew\":80.91266459851735},{\"id\":1,\"count\":98,\"wet\":0,\"grade\":0.8044924853243208,\"maxStep\":0.5557097365498951,\"lengthNew\":66.51917555233223},{\"id\":2,\"count\":102,\"wet\":0,\"grade\":0.25202024266755424,\"maxStep\":0.17373353066528807,\"lengthNew\":69.9056693897226},{\"id\":3,\"count\":112,\"wet\":0,\"grade\":0.6576386867211546,\"maxStep\":0.45830760744261845,\"lengthNew\":76.53562150798531},{\"id\":4,\"count\":158,\"wet\":0,\"grade\":0.15378377088407136,\"maxStep\":0.14093419588530054,\"lengthNew\":125.0510316884966},{\"id\":5,\"count\":140,\"wet\":0,\"grade\":0.5275745586580918,\"maxStep\":0.514249483744301,\"lengthNew\":135.57143448882394}],\"areaEstimateOnly\":true,\"npcNavigationAccepted\":false,\"device\":false}",
+    "terrain": "TERRAIN255 {\"extent\":[-284.0500000000007,-159.2500000000002,258.70000000000067,460.200000000001],\"lattice\":[460,533],\"cells\":460,\"sampledCells\":21,\"triangles\":24192,\"waterTriangles\":2008,\"geometryError\":0.000005695012362139096,\"wetError\":0.000007904047416712467,\"northSamples\":12376,\"northError\":1.7763568394002505e-14,\"routeSamples\":11504,\"deckSegments\":88,\"maxGrade\":0.4050522427493645,\"deckJoin\":0.1801508648578939,\"wetRoadSamples\":0,\"routeAlignmentAccepted\":false,\"browser\":false,\"device\":false}",
+    "life": "LIFE255 {\"plans\":180,\"poses\":232320,\"activities\":[\"bake\",\"carry\",\"check\",\"chisel\",\"chop\",\"draw\",\"drink\",\"eat\",\"equip\",\"fetch\",\"garden\",\"gather\",\"hurry\",\"listen\",\"meet\",\"offer\",\"pause\",\"pick\",\"place\",\"plane\",\"play\",\"repair\",\"rest\",\"return\",\"sew\",\"shelter\",\"shop\",\"sit\",\"sleep\",\"sort\",\"speak\",\"take\",\"tool\",\"trade\",\"unload\",\"visit\",\"wait\",\"walk\",\"warming\",\"watch\",\"wave\"],\"deliveries\":904,\"events\":546,\"maxArrival\":39.59413788256167,\"deepNight\":0.66,\"fixture\":\"synthetic-rosters\",\"actualBrowser\":false,\"visualAccepted\":false}",
+    "regional": "REGIONAL255 {\"plans\":192,\"corePlans\":64,\"coreWork\":741,\"poses\":174240,\"paths\":3122,\"events\":126,\"working\":1716,\"maxArrival\":38.13974130128816,\"stages\":[\"carry\",\"chop\",\"draw\",\"fetch\",\"garden\",\"listen\",\"meet\",\"place\",\"repair\",\"return\",\"shelter\",\"sit\",\"sleep\",\"sort\",\"speak\",\"wait\"],\"fixture\":\"synthetic-rosters\",\"npcArtAccepted\":false,\"weatherTransitionsAccepted\":false}",
+    "cemetery": "CEMETERY255 {\"samples\":120120,\"graves\":4,\"rising\":3534,\"walking\":25253,\"retreating\":3906,\"vampireWalk\":11700,\"maxDrift\":1.4599999999705267,\"minGround\":5.999999999999998,\"visualAccepted\":false,\"canonicalWrites\":false}"
+  }
+}

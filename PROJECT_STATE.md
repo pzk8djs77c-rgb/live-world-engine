@@ -889,3 +889,8 @@ Twelve real WebKitGTK portrait captures, including [spring at dawn](evidence/mas
 ### MASTER-014D · D6 · Profile the rails, shore foundations and silhouettes · 2026-12-18
 
 Read back D4 b2118ac and D5 02bcdb6. [Bridge](evidence/master-014-art/last-world-bridge.jpg) rails follow individual segment grades. Lowered waterside foundation and added supports. Replaced rigid planted tree canopies with layered cottage brush clusters; fuller grasses, reduced scattered rocks and scalloped snow peaks on the [ridge](evidence/master-014-art/last-world-ridge.jpg). Verify full WebKit trip and live Chrome SHA, update owner gallery/remaining work. Four actual northern building shells preserved independently of occupancy. Preview only.
+
+
+### MASTER-014D · D7 · Review atlas and mechanical regression record · 2026-12-18
+
+[Mobile atlas](evidence/master-014-art/index.html) with WebKitGTK portrait review, 27 district comparisons vs Build 255 (some revised compositions), 2 additional camp views, 12 light and season views. [Final D6 trip](evidence/master-014-art/last-metrics.json) of 29 stops, min eye clearance 4.589, up to 108 draws and 196243 triangles at sampled stops. Clock paused during trip. [Mechanical checks](evidence/master-014-art/invariants.json) via node tools/014D/invariants.mjs passed, includes unchanged simulation HTML apart from release references and original synthetic planner tests. D5 public Chrome CI passed #50260704084. Next confirm exact D6 release on Cloudflare, verify gallery and handover. No physical iPhone measurement or merge.
