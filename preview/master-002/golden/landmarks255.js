@@ -53,7 +53,16 @@ export async function landmarks255(scene,U){
   prop(q,'WoodLog',p[0]+1.8,p[1]+1.1,.95,.45,.65,.8);
  }
  const lodge=zone('lodge',-26,30);
- // Existing lodge site remains, with reused licensed shelter dressing.
+ // Restore the original hunting lodge footprint, log facade and green roof.
+ const [lx,lz]=world(-26,28.26),ly=floor(lx,lz);
+ plank(lodge,lx,ly+1.12,lz,3.2,2.24,2.5,0x895336);
+ for(let j=0;j<7;j++)plank(lodge,lx,ly+.16+.28*j,lz+1.27,3.44,.22,.17,0x754128);
+ for(const side of [-1,1]){
+  const roof=plank(lodge,lx+side*.98,ly+2.53,lz,2.81,.16,3.48,0x3f5546);roof.rotation.z=-.644*side;
+ }
+ for(let j=0;j<6;j++)plank(lodge,lx,ly+2+j*.2,lz,3.32-j*.55,.21,2.47,0x8c4c26);
+ plank(lodge,lx-.56,ly+.88,lz+1.39,.91,1.76,.08,0x432824);
+ for(let j=0;j<4;j++)plank(lodge,lx+.45+j%2*.29,ly+1.08+Math.floor(j/2)*.34,lz+1.39,.13,.15,.043,0xe9b56c);
  prop(lodge,'Bench_1',-26,29.3,1.4,.85,.75,.2);
  prop(lodge,'Cart',-27.9,30.5,1.7,1.45,2.3,.28);
  // Restore lake landing using original dock centreline, over the shared water.
