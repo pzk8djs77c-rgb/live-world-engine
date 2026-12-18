@@ -66,7 +66,7 @@ export async function mountValley(read,actions){
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
  $('#minus').onclick=()=>cam.to.r=Math.min(40,cam.to.r*1.35);
  $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
- const pause=$('.pause'),speed=$('.speed');
+ const pause=$('.pause'),speed=$('.speed');pause.textContent=read().paused?'▶':'Ⅱ';
  pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
  speed.onclick=()=>{actions.speed();speed.textContent='×'+read().speed};$('.step').onclick=actions.step;
  const U={tick:{value:0},night:{value:0},range:{value:18},season:{value:new T.Vector4(0,1,0,0)},focus:{value:focus},haze:{value:new T.Color()}};
@@ -76,7 +76,7 @@ export async function mountValley(read,actions){
  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
  scene.add(sun,hemi,warm);
- const sky=createSky(scene),nightLights=createNightLights(scene);
+ const sky=createSky(scene),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),landmarks255(scene,U)]);
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -97,7 +97,13 @@ export async function mountValley(read,actions){
   storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
   const celestial=skyState(s.dayFraction,storm,season.mist??0);
   const night=celestial.night;
-  const skyStats=sky(eye,celestial,season),lampStats=nightLights(eye,night,s.time);
+  // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.
+  if(picker.value==='sky'&&!cam.manual){
+   skyTarget.set(celestial.moon[0]*30,3.8,celestial.moon[2]*30).add(eye.position);
+   eye.lookAt(skyTarget);eye.updateMatrixWorld(true);
+  }
+  moonPoint.fromArray(celestial.moon).multiplyScalar(100).add(eye.position).project(eye);
+  const skyStats={...sky(eye,celestial,season),moonInView:Math.abs(moonPoint.x)<1&&Math.abs(moonPoint.y)<1&&moonPoint.z>=-1&&moonPoint.z<=1},lampStats=nightLights(eye,night,s.time);
   U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
   U.haze.value.copy(mist).lerp(ice,season.snow).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
   hemi.intensity=1.94-night*1.17;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
