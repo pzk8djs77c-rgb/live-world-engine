@@ -24,6 +24,8 @@ try {
  await p.touchscreen.tap(195,422);
  await p.getByRole('button',{name:'Зажечь звёзды'}).click({timeout:8000});
  await p.waitForFunction(()=>window.probe.scene.getObjectByName('Observatory262').userData.active);
+ await p.waitForFunction(()=>window.probe.scene.getObjectByName('Observatory262').children.find(o=>o.isInstancedMesh).count===72);
+ await p.screenshot({path:'frames259/active-'+phase+'.png'});
  console.log('stats',await p.evaluate(()=>window.stats));
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

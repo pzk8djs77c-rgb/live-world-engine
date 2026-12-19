@@ -74,7 +74,7 @@ export function observatory(scene){
   shape(rock,s*.19,1.86,3,.104,.104,.104,rim);
   for(let i=0;i<9;i++)shape(rock,s*(1.36+.13*cos(i)),3.66-i*.18,2.9,.18,.22,.13,i%2?0x327761:0x52985b);
  }
- for(let i=0;i<6;i++)b(0,-.8,3.2+i*.34,2.81+.16*i,1.57-i*.145,.44,ivory,1);
+ for(let i=0;i<7;i++)b(0,-.8,3.2+i*.34,2.81+.16*i,1.57-i*.142,.44,ivory,1);
  for(let i=0;i<20;i++){
   const x=i*.67,z=5.28+.86*sin(i*.27);
   for(let j=-1;j<2;j++)r(x,ground(x,z+j*.59)-.13,z+j*.59,.4,.19,.38,i%2?0xaf9e95:stone,0,7);
@@ -93,7 +93,7 @@ export function observatory(scene){
  shape(rock,0,5.54,2.68,.35,.35,.14,ice,3);
  // Crystal beds and brass garden lamps.
  for(const s of [-1,1])for(let i=0;i<4;i++){
-  const x=s*(2.5+rnd()*2.5),z=i*1.6+1,y=ground(x,z);
+  const x=s*(2.5+rnd()*2.5),z=s===1&&i===3?8:i*1.6+1,y=ground(x,z);
   if(i===2){
    r(x,y-.16,z,.14,1.39,.075,navy);r(x,y+1.18,z,.21,.45,.26,amber,3,6);r(x,y+1.63,z,.36,.33,.02,blue);
   }else for(let j=-2;j<3;j++){
