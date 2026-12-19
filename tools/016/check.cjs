@@ -62,7 +62,10 @@ try {
  await knock();assert.match(await knock(),/потише/);
  await p.locator('details.live-panel > summary').tap();
  await p.locator('.live-panel details:has(>summary:text("Хроника")) > summary').tap();
- assert.ok(await p.locator('.live-panel details:has(>summary:text("Хроника")) div').first().isVisible());
+ const firstEntry=p.locator('.live-panel details[open]:has(>summary:text("Хроника")) p').first();
+ await firstEntry.waitFor({state:'visible',timeout:12000});
+ console.log('chronicle content',await firstEntry.innerText());
+ await p.screenshot({path:'frames259/chronicle.png'});
  console.log('chronicle ok');
  }else for(const v of process.argv[2]==='stone'?['world-gate','world-stone','world-ridge']:['world-forest','world-valley','witch']){
   const season=v==='world-ridge'||v==='world-forest'?'winter':'summer';
