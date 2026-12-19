@@ -84,8 +84,8 @@ export function terrain(scene,U,northMap){
   const g=geometry(q),p=g.attributes.position,w=new Float32Array(p.count*3);let north=false;
   for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);w[3*k]=northWeight(x,z,shore(...local(x,z)));north||=w[3*k]>0;w[3*k+1]=1-g.attributes.normal.getY(k);w[3*k+2]=occlusion(x,z)}
   g.setAttribute('soil',new T.BufferAttribute(w,3));
-  q.land=new T.Mesh(g,north?northMat:landMat);q.land.receiveShadow=true;scene.add(q.land);
-  const wet=waterGeometry(g);if(wet){q.water=new T.Mesh(wet,waterMat);scene.add(q.water)}
+  q.land=new T.Mesh(g,north?northMat:landMat);q.land.receiveShadow=true;q.land.userData.place="Земля";scene.add(q.land);
+  const wet=waterGeometry(g);if(wet){q.water=new T.Mesh(wet,waterMat);q.water.userData.place="Вода";scene.add(q.water)}
   live++;
  }
  function drop(q){if(!q.land)return;scene.remove(q.land);q.land.geometry.dispose();q.land=null;if(q.water){scene.remove(q.water);q.water.geometry.dispose();q.water=null}live--}
@@ -106,7 +106,7 @@ export function terrain(scene,U,northMap){
    if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
-  const mesh=new T.Mesh(g,bridgeMat);mesh.receiveShadow=true;scene.add(mesh)
+  const mesh=new T.Mesh(g,bridgeMat);mesh.receiveShadow=true;mesh.userData.place="Мост";scene.add(mesh)
  }
  return (eye,focus,initial=false)=>{
   generation++;
