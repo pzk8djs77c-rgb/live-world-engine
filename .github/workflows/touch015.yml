@@ -1,0 +1,20 @@
+name: Check touch preview
+on:
+  push:
+    branches: [master-015-touch]
+    paths: ['preview/master-002/golden/entry256.js', 'tools/015/check.cjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1
+      - run: |
+          python3 -m http.server 8472 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node tools/015/check.cjs
