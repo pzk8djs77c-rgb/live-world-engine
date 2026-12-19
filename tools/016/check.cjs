@@ -57,7 +57,7 @@ try {
  await open('world-home','dawn');
  await p.touchscreen.tap(155,377);
  if(!await btn('Постучать').isVisible())await p.touchscreen.tap(151,410);
- assert.match(await knock(),/Кто там/);
+ assert.match(await knock(),/В доме ещё спят\./);
  console.log('dawn ok');
  await knock();assert.match(await knock(),/потише/);
  await p.locator('details.live-panel > summary').tap();
