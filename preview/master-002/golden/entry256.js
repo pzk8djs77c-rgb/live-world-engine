@@ -43,7 +43,7 @@ Object.assign(presets,{
 });
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 257';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 258';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
@@ -162,7 +162,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 257 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 258 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -175,6 +175,7 @@ export async function mountValley(read,actions){
    }
    if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
   }
+  inspect.world=world;inspect.dark=night>.5;
   inspect();const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
   if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
   if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
@@ -191,6 +192,13 @@ export async function mountValley(read,actions){
 }
 
 // MASTER-015 • transient local interaction state, no simulation writes.
+function answerDoor(world,house,dark){
+ const roster=house.region===1?world.northResidents:world.actors;
+ const occupant=roster.find(a=>a.region===house.region&&a.homeLot===house.i&&a.inside);
+ if(!occupant)return 'Никто не отвечает.';
+ const name=occupant.name||'Голос за дверью';
+ return name+(dark?' шёпотом: «Тише, уже ночь. Приходи утром».':' отвечает: «Кто там? Минутку!»');
+}
 function touchWorld(root,canvas,scene,eye,cam,picker){
  const panel=document.createElement('div');
  panel.style.cssText='position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:min(310px,84vw);background:#102e2aef;color:#fff4d8;border:1px solid #e8d2a462;border-radius:20px;padding:12px;box-shadow:0 6px 24px #081d1940;font:14px system-ui;pointer-events:auto';
@@ -216,7 +224,22 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
   met.set(key,now);selected.until=now+3500;tick()
  };
  let selected=null,following=false,press=null,bookmark=null,option=null;
- const hide=()=>{panel.hidden=true;speech.hidden=true;hello.hidden=true;selected=null;following=false};
+ const knock=document.createElement('button');
+ knock.textContent='Постучать';knock.style.cssText='padding:0 12px;margin:4px';knock.hidden=true;
+ panel.append(knock);
+ detail.setAttribute('aria-live','polite');
+ let timer;
+ knock.onclick=()=>{
+  const visit=selected,house=visit?.node.userData.house;
+  if(!house||!visit.node.visible||knock.disabled)return;
+  knock.disabled=true;detail.textContent='Тук-тук…';
+  timer=setTimeout(()=>{
+   if(selected!==visit||!visit.node.visible)return;
+   detail.textContent=answerDoor(tick.world,house,tick.dark);
+   knock.disabled=false
+  },650)
+ };
+ const hide=()=>{clearTimeout(timer);knock.hidden=true;knock.disabled=false;panel.hidden=true;speech.hidden=true;hello.hidden=true;selected=null;following=false};
  close.onclick=hide;
  const gestures=new Set();
  const verbs={walk:'В пути',work:'За работой',idle:'Отдыхает',fauna:'В лесу',social:'Общается',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'};
@@ -282,6 +305,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
     action.textContent=following?'Остановить слежение':'Следить'
    };tick()
   }else if(house){
+   knock.hidden=false;
    title.textContent='Дом №'+(house.i+1);
    detail.textContent=['Ивовый Брод','Северное поселение','Речная долина','Каменный край'][house.region];
    action.textContent='Рассмотреть';
