@@ -1,0 +1,31 @@
+name: Verify 259 public preview
+on:
+  push:
+    branches: [master-016-unified]
+    paths: ['.github/workflows/preview259.yml','preview/master-002/golden/**']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd preview/master-002
+          root=https://master-016-unified.live-world-engine.pages.dev/preview/master-002
+          for retry in 1 2 3 4 5; do
+            if curl -fsSL --max-time 12 "$root/golden/entry256.js?v=$GITHUB_SHA" -o /tmp/entry && cmp golden/entry256.js /tmp/entry; then break; fi
+            sleep 12
+          done
+          cmp golden/entry256.js /tmp/entry
+          for path in golden/{chronicle259,events259,environment259,intelligence259,intelligence259.adapter,landmarks256,regions256,life255}.js; do
+            curl -fsSL --max-time 15 "$root/$path" -o /tmp/served
+            cmp "$path" /tmp/served
+            echo "OK $path"
+          done
+          curl -fsSL --max-time 15 "$root/hearth-256?view=world-home&season=summer&start=dawn&env259=1&npc259=1&events259=1&v=259" -o /tmp/page
+          grep -q 'golden/entry256.js' /tmp/page
+          echo "Public preview verified"

@@ -15,10 +15,11 @@ try {
  await p.goto('http://127.0.0.1:8472/preview/master-002/hearth-256.html?view='+v+'&metrics=1&season='+season+'&start='+start+'&'+flags);
  await p.waitForFunction(()=>window.probe&&document.querySelector('#valley').dataset.status==='ready',null,{timeout:90000});
  console.log(await p.title(),v,season,flags,await p.evaluate(()=>window.stats));
- assert.equal(await p.locator('.live-panel details').count(),flags.includes('events259=1')?1:0);
+ assert.equal(await p.locator('.live-panel details:has(>summary:text("Хроника"))').count(),flags.includes('events259=1')?1:0);
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
  const btn=name=>p.getByRole('button',{name,exact:true});
+ if(process.argv[2]==='touch'){
  await open('witch');
  const xy=await p.evaluate(()=>{
  const {scene,eye}=window.probe;
@@ -60,10 +61,10 @@ try {
  console.log('dawn ok');
  await knock();assert.match(await knock(),/потише/);
  await p.locator('details.live-panel > summary').tap();
- await p.locator('.live-panel details > summary').tap();
- assert.ok(await p.locator('.live-panel details div').first().isVisible());
+ await p.locator('.live-panel details:has(>summary:text("Хроника")) > summary').tap();
+ assert.ok(await p.locator('.live-panel details:has(>summary:text("Хроника")) div').first().isVisible());
  console.log('chronicle ok');
- for(const v of ['world-gate','world-stone','world-ridge','world-forest','world-valley','witch']){
+ }else for(const v of process.argv[2]==='stone'?['world-gate','world-stone','world-ridge']:['world-forest','world-valley','witch']){
   const season=v==='world-ridge'||v==='world-forest'?'winter':'summer';
   for(const flags of ['env259=0','env259=1&npc259=1&events259=1'])await open(v,'trade',flags,season);
  }
