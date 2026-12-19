@@ -46,6 +46,7 @@ export async function mountValley(read,actions){
  document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 258';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
+ #valley [hidden]{display:none!important}
  #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
  #valley :is(nav,footer)>*{pointer-events:auto}
  #valley :is(select,button,details.live-panel){background:#122c28d9;color:#fff4d8;border:1px solid #f3e7ae4f;border-radius:22px;min-height:44px;font:600 13px system-ui;box-shadow:0 3px 15px #0825242a}
