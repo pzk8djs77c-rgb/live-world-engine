@@ -907,3 +907,14 @@ Branch master-015-touch. Runtime 50a676c. Tap an outdoor villager or witch and c
 
 ### MASTER-015 • Door visits • 258 • 2026-12-19
 master-015-touch runtime 69c0bb9, test 53eee24. Tap a district home then Постучать. After 650 ms, check the current resident plan by region and home lot including the full northern cast. Paused core startup now allocates homes even when movement is suspended. Replies only, no door animation, schedule or save writes. 16 synthetic cases. [Chrome touch run 50493117503](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50493117503) passed with local checkout. House 2 silent during trade, Kai whispered at night and replied at dawn. Witch greeting, follow, focus and bookmark passed. [Branch preview](https://master-015-touch.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&season=summer&start=dawn&v=258) public parity and physical iPhone unverified. Next consider a resident approaching the door.
+
+### MASTER-016 • Unified preview • 259 • 2026-12-19
+
+Branch master-016-unified from master-015-touch a87e25e. Runtime 0eb3b9e. [Open all three features at dawn (paused)](https://master-016-unified.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&season=summer&start=dawn&env259=1&npc259=1&events259=1&v=259) · [Cloudflare asset parity](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50522364858). Use the play button to advance time. Optional query flags, all default off:
+
+* env259=1 enables replacement arches, rock formations, landmark pines and horizon. Use env259=gates,rocks,pines,horizon or a subset for comparison.
+* npc259=1 enables session-only player relationships and speech. Only confirmed door responses count. A witch retains bespoke dialogue. No NPC save writes.
+* events259=1 adds Мир → Хроника. 28 event definitions, 12 multistage chains. Choices affect the chronicle only. Economy proposals remain unapplied and the dragon cave remains disabled. Reload clears player decisions. Catch-up reuses the supplied weather and population. No new 3D actors.
+
+Review note: winter landmark pines render as nearly solid white silhouettes, so use env259=1&env259_pines=0 for owner review pending changes. Six paired views (Chrome SwiftShader 390×844, first frame only) had 43–87 draw calls with all features enabled, with gate +13 and stone +9 versus flags off. These are not iPhone performance measurements.
+[Mobile CI 50522796045](https://github.com/pzk8djs77c-rgb/live-world-engine/actions/runs/50522796045) passed on 20af730. Node 27 tests, Chrome touch with WebGL, six screenshot pairs, greetings, follow, focus, bookmark, empty house, night, sleeping at dawn, repeated knocks and opening the chronicle. Test the public build on physical iPhone before promoting.
