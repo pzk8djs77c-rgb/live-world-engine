@@ -43,7 +43,7 @@ Object.assign(presets,{
 });
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 256i';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 257';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
@@ -162,7 +162,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 256i · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 257 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -198,8 +198,25 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
  panel.setAttribute('role','region');panel.setAttribute('aria-label','Осмотр');
  panel.hidden=true;root.append(panel);
  const [close,action]=panel.querySelectorAll('button'), title=panel.querySelector('strong'), detail=panel.querySelector('div');
+ const hello=document.createElement('button'),met=new Map();
+ hello.textContent='Поздороваться';hello.style.cssText='padding:0 12px;margin:4px';hello.hidden=true;panel.append(hello);
+ const speech=document.createElement('div');
+ speech.style.cssText='position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);background:#fff4d8;color:#21382e;box-shadow:0 3px 14px #0004;font:600 14px system-ui;max-width:min(230px,65vw);border-radius:16px 16px 16px 4px;padding:10px 14px';
+ speech.hidden=true;speech.setAttribute('role','status');root.append(speech);
+ const projected=new T.Vector3();
+ hello.onclick=()=>{
+  if(!selected?.actor||hello.hidden)return;
+  const a=selected.node.userData.person;
+  if(!a||!selected.node.visible||a.inside||a.id!==selected.id)return;
+  const key=JSON.stringify([a.region??1,a.id]),now=performance.now(),last=met.get(key);
+  if(last!==undefined&&now-last<4000)return;
+  const witch=a.id==='witch';
+  speech.textContent=last!==undefined?(witch?'Опять ты? Зелье ещё не готово.':'Снова встретились!') :
+   witch?'Здравствуй! Осторожнее у котла.':a.activity==='work'?'Привет! Дай только закончу.':a.activity==='walk'?'Привет! Я немного спешу.':'Здравствуй! Как хорошо, что ты здесь.';
+  met.set(key,now);selected.until=now+3500;tick()
+ };
  let selected=null,following=false,press=null,bookmark=null,option=null;
- const hide=()=>{panel.hidden=true;selected=null;following=false};
+ const hide=()=>{panel.hidden=true;speech.hidden=true;hello.hidden=true;selected=null;following=false};
  close.onclick=hide;
  const gestures=new Set();
  const verbs={walk:'В пути',work:'За работой',idle:'Отдыхает',fauna:'В лесу',social:'Общается',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'};
@@ -210,6 +227,18 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
   if(!actor)return;
   const a=node.userData.person;
   if(!a||a.id!==selected.id||a.inside){hide();return}
+  const now=performance.now();
+  hello.disabled=now<(selected.until||0)+500&&!!selected.until;
+  speech.hidden=true;
+  if(now<selected.until){
+   projected.copy(node.position);projected.y+=1.95;projected.project(eye);
+   if(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1){
+    const w=canvas.clientWidth;
+    speech.style.left=Math.max(.35*w,Math.min(.65*w,(1+projected.x)*w/2))+'px';
+    speech.style.top=Math.max(126,(1-projected.y)*canvas.clientHeight/2)+'px';
+    speech.hidden=false
+   }
+  }
   const msg=(typeof a.caption==='string'&&a.caption)||verbs[a.stage]||verbs[a.activity]||'На улице';
   if(detail.textContent!==msg)detail.textContent=msg;
   if(following){cam.to.x=node.position.x;cam.to.z=node.position.z}
@@ -243,6 +272,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
   const {node,actor,point}=selected,{person,house,place}=node.userData;
   panel.hidden=false;
   if(actor){
+   hello.hidden=person.activity==='fauna'||person.id==null||/вампир/i.test(person.name||'');
    title.textContent=person.name||'Путник';
    action.textContent='Следить';
    action.onclick=()=>{
