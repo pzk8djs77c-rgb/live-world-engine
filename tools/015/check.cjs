@@ -47,6 +47,11 @@ try {
  await p.touchscreen.tap(155,377);
  if(!await btn('Постучать').isVisible())await p.touchscreen.tap(151,410);
  assert.match(await knock(),/Приходи утром/);
- console.log('night ok')
+ console.log('night ok');
+ await open('world-home','dawn');
+ await p.touchscreen.tap(155,377);
+ if(!await btn('Постучать').isVisible())await p.touchscreen.tap(151,410);
+ assert.match(await knock(),/Кто там/);
+ console.log('dawn ok')
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
