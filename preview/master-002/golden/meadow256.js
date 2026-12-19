@@ -68,7 +68,7 @@ export function meadow(scene,U,material,approved){
   const seen=new Set();
   for(let u=0;u<=2;u++)for(let v=0;v<=2;v++)for(const tree of nearby(a+u*7,b+v*7)){
    const {x,z,y,h}=tree;
-   if(!inTile(x,z)||seen.has(tree))continue;seen.add(tree);
+   if(!inTile(x,z)||seen.has(tree)||scene.userData.graveyardClearing?.(x,z))continue;seen.add(tree);
    const ref=[x,z,y,h],tone=rand()>.84?0xb99572:0x73402b;
    taper(x,y-.34,z,h*.044,h*.71,.055,.04,h*.014,tone,ref);
    for(let k=0;k<3;k++){
@@ -79,6 +79,7 @@ export function meadow(scene,U,material,approved){
   }
   for(let k=0;k<675;k++){
    let x=a+size*rand(),z=b+size*rand(),y=floor(x,z),d=track(x,z);
+   if(scene.userData.graveyardPath?.(x,z))continue;
    if(y<.075||hypot(x,z-2)<8.7||d>.74||x> -11&&x<32&&z> -10&&z<26&&gap(x,z)<.97)continue;
    if(reserve.some(([u,v,s,t])=>x>u&&x<s&&z>v&&z<t))continue;
    const field=sin(x*1.15+z*.44)+sin(z*.85-x*.33)+sin(z*1.64+x*.2);
@@ -86,7 +87,9 @@ export function meadow(scene,U,material,approved){
    let odds=clamp(.65+.2*field-d*.77+(bank?.26:0)-(hill?.33:dry?.19:0));
    if(rand()>odds)continue;
    let h=(.24+.54*rand())*(bank?1.42:village?.77:1)*(.92+.11*field);
-   const palette=climate(x,z,y),type=rand(),cn=rand()<.5?0:1;
+   const yard=scene.userData.graveyardClearing?.(x,z);
+   if(yard)h*=.55;
+   const palette=yard?[0x537264,0x768052,0xb0a3de,0x395548]:climate(x,z,y),type=yard?.5:rand(),cn=rand()<.5?0:1;
    if(type<(hill?.049:.022)&&d<.22&&!village){
     const r=(.115+rand()**2*.47)*(hill?2.45:bank?1.36:1);
     rock(x,y,z,r,hill||dry);continue

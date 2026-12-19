@@ -43,7 +43,7 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const oldYard=params.get('grave261')==='1';
-if(oldYard)presets.graveyard=mark(189,-116,26,.17,.57);
+if(oldYard)presets.graveyard=mark(189,-115,31,.125,.61);
 const dracula=oldYard||params.get('castle260')==='1';
 if(dracula)presets['world-manor']=mark(122,-52,34,.21,.39);
 export async function mountValley(read,actions){

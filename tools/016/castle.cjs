@@ -6,7 +6,7 @@ try {
  const errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.error('page',e.message)});
  p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,2000));if(/shader|webgl/i.test(m.text()))errors.push(m.text())}});
- await p.addInitScript(()=>document.addEventListener('lwe-frame',e=>{const {calls,triangles}=e.detail;window.stats={calls,triangles}}));
+ await p.addInitScript(()=>document.addEventListener('lwe-frame',e=>{const {calls,triangles}=e.detail;window.stats={calls,triangles,active:e.detail.frontier.cemetery.active,f:e.detail.dayFraction}}));
  await p.route('**/entry256.js*',async route=>{
  const res=await route.fetch();
  await route.fulfill({response:res,body:(await res.text()).replace('inspect();const cpu=', 'window.probe={scene,eye};inspect();const cpu=')})

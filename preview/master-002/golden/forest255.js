@@ -81,8 +81,8 @@ export function outerWood(scene,mat){
  const dist=(q,x,z)=>hypot(max(q.x0-x,0,x-q.x1),max(q.z0-z,0,z-q.z1));
  function load(q){
   let {trees,rows}=generateCell(q.i,q.j);
-  if(scene.getObjectByName('OldGraveyard261')){
-   const clear=(x,z)=>abs(x-173)<9&&z>-37&&z<-6;
+  const clear=scene.userData.graveyardClearing;
+  if(clear){
    trees=trees.filter(t=>!clear(t.x,t.z));
    rows=rows.filter(r=>!clear(r[0],r[2]));
   }q.ready=true;q.count=trees.length;

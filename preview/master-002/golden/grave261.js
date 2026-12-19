@@ -8,7 +8,9 @@ const [X,Z]=world(189,-116);
 export const plots=[[-2.35,.2],[-3.4,4],[2.45,1.3],[3.3,4.6]].map(([x,z],i)=>({id:'undead-'+i,x:x+X,z:z+Z,side:Math.sign(x),i}));
 export function oldGraveyard(scene){
  const site=new T.Group(),root=new T.Group();site.name='OldGraveyard261';
- scene.add(site);site.add(root);root.position.set(X,0,Z);
+ scene.add(site);
+ scene.userData.graveyardClearing=(x,z)=>Math.abs(x-X)<9&&z>Z-8&&z<Z+23;
+ scene.userData.graveyardPath=(x,z)=>Math.abs(x-X)<1.32&&z>Z-1&&z<Z+13;site.add(root);root.position.set(X,0,Z);
  let seed=127;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const {block:b,round:r,strut:l,rock,shape,arch,finish}=masonry(root,rnd);
@@ -149,7 +151,7 @@ export function oldGraveyard(scene){
  }
  tick.dispose=()=>{
   const resources=new Set([map]);site.traverse(o=>{if(o.geometry&&!o.isSprite)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});
-  for(const o of resources)o.dispose();site.removeFromParent();
+  for(const o of resources)o.dispose();site.removeFromParent();delete scene.userData.graveyardClearing;delete scene.userData.graveyardPath;
  };
  return tick;
 }
