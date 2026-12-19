@@ -178,7 +178,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   next.timeScale=/Walk|Running/.test(key)?clamp(speed/(key==='Walk'?.48:key==='Walking_A'?1.36:2.86),.5,1.9):.87+seed*.24;
   mixer.update(dt);
   if(retiring&&(fadeLeft-=dt)<=0){retiring.stop();retiring=null}
-  root.position.set(x,y,z);root.rotation.y=heading;root.updateMatrixWorld(true);
+  root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading;root.updateMatrixWorld(true);
   const offset=ground();root.position.y+=offset;
   if(chop&&held.axe.visible){root.updateMatrixWorld(true);a.workContact=correctAxe(chop)}
   shape.position.set(x,y+.016,z);
