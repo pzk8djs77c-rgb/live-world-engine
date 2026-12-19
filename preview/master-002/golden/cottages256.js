@@ -58,7 +58,7 @@ export async function cottages(scene,U){
     const [X,Z]=P(k*w*.079,d*.516);
     prism(X,y+h*.48-.22*cos(k*.55),Z,.081,.136,.081,[0xffb431,0xff6242,0x82e8ce][(k+6)%3],0,6,6)
    }
-   homes.push({mesh:flush(scene),i,region})
+   const mesh=flush(scene);mesh.userData.house={i,region,x,z};homes.push({mesh,i,region})
   }
   for(const s of plan.stations){
    const [x,z]=s.p,y=floor(x,z);
