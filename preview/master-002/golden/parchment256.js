@@ -43,15 +43,45 @@ export function track(x,z){
  return i<0||j<0||i>=W||j>=H?0:mask[j*W+i]/255
 }
 let maps;
-export function parchment(){
+// Curves use rendered metres. Sample the full road centreline in the same
+// projection as the terrain so the shared mask reaches the main trail.
+export function approaches({tower,yard,castle}){
+ const result=[];
+ function stroke(x,z,points,width){
+  const [a,b]=world(x,z);
+  const pts=points.map(([u,v])=>new T.Vector3(a+u,0,b+v));
+  const curve=new T.CatmullRomCurve3(pts);
+  result.push([curve.getPoints(48).map(p=>[p.x,p.z]),width]);
+ }
+ if(tower){
+  const [a,b]=world(192,141),[u,v]=world(203.5,145-1.5*33/23);
+  stroke(192,141,[[0,4.87],[0,5.78],[.68,7.44],[2.5,8.48],[5.25,8.56],[8.2,7.77],[10.23,6.52],[u-a,v-b]],1.72);
+  stroke(192,141,[[-1.38,5.27],[0,5.34],[1.38,5.27]],1.17);
+ }
+ if(yard){
+  const [a,b]=world(189,-116),[u,v]=world(189,-105+3*16/27);
+  stroke(189,-116,[[0,-.45],[.03,1.08],[.34,3.54],[-.18,5.6],[0,7.1],[.5,9.42],[u-a,v-b]],1.5);
+ }
+ if(castle){
+  stroke(122,-53,[[0,3.44],[0,4.86],[-.46,6.66],[-1.75,7.97],[-4,9.6]],1.81);
+  stroke(122,-53,[[-1.12,3.89],[0,4.04],[1.12,3.89]],1.22);
+ }
+ return result;
+}
+export function parchment(sites={}){
  if(maps)return maps;
  const canvas=document.createElement('canvas'),s=canvas.getContext('2d',{willReadFrequently:true});
  canvas.width=W;canvas.height=H;
  s.scale(sx,sz);s.translate(-X,-Z);s.lineJoin=s.lineCap='round';
- const lines=[...roads.map(q=>[line(q),2.22]),...trails.map(q=>[line(q),1.25])];
+ const lines=[...roads.map(q=>[line(q),2.22]),...trails.map(q=>{
+  const end=q.at(-1),trim=sites.castle&&end[0]===122&&end[1]===-48;
+  return [line(trim?q.slice(0,-1):q),1.25]
+ }),...approaches(sites)];
  function draw(q,w=1){lines.push([q.map(p=>world(...p)),w])}
+ if(!sites.castle){
  draw([[122,-48],[122,-53]],1.95);
  draw([[118.4,-50],[122,-49],[125.6,-50]],.84);
+ }
  draw([[23,-31],[23,-34],[23,-36]],1.48);
  draw([[-26,31],[-26,28]],1.37);
  draw([[-8,4.7],[-2,5.6],[0,3.8]],1.8);

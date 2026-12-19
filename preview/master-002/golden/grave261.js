@@ -31,14 +31,6 @@ export function oldGraveyard(scene){
    orb(u,y-.13*i,z,.14,.165,.09,[moss,0x405e56,0x78914d][i%3]);
   }
  }
- // The path meets the eastern trail at local (189,-103.22).
- for(let i=0;i<24;i++){
-  const z=-.08+i*.56;
-  for(let j=-1;j<=1;j++){
-   const x=.35*sin(z*.62)+j*.55+(rnd()-.5)*.11;
-   r(x,ground(x,z)-.12,z,.31,.16+rnd()*.035,.295,[stone,slate,0x9b9792][i%3],0,6);
-  }
- }
  // Crypt. Stone ribs and stepped gable frame a recessed luminous iron gate.
  const y=ground(0,-.8)+.68;
  for(let i=0;i<5;i++)b(0,y-1,-.28-i*.32,3.8-i*.11,.34+.165*i,.4,stone,1);

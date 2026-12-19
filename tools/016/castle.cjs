@@ -18,14 +18,21 @@ try {
  assert.equal(await p.locator('.live-panel details:has(>summary:text("Хроника"))').count(),flags.includes('events259=1')?1:0);
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
- const phase=process.argv[2]==='night'?'night':'trade';
- await open('tower',phase,'tower262=1&env259=1&env259_pines=0&npc259=1');
+ const view=process.argv[2],phase='trade';
+ await open(view,phase,'tower262=1&env259=1&env259_pines=0&npc259=1');
+ const coverage=await p.evaluate(async()=>{
+  const {approaches,track}=await import('/preview/master-002/golden/parchment256.js');
+  return approaches({castle:true,yard:true,tower:true}).map(([pts])=>Math.min(...pts.map(([x,z])=>track(x,z))));
+ });
+ console.log('path coverage',coverage);
+ assert(coverage.length===5&&coverage.every(v=>v>.85));
+ if(view==='tower'){
  assert(await p.evaluate(()=>window.probe.scene.getObjectByName('Observatory262')?.visible));
  await p.touchscreen.tap(195,422);
  await p.getByRole('button',{name:'Зажечь звёзды'}).click({timeout:8000});
  await p.waitForFunction(()=>window.probe.scene.getObjectByName('Observatory262').userData.active);
  await p.waitForFunction(()=>window.probe.scene.getObjectByName('Observatory262').children.find(o=>o.isInstancedMesh).count===72);
- await p.screenshot({path:'frames259/active-'+phase+'.png'});
+ }
  console.log('stats',await p.evaluate(()=>window.stats));
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

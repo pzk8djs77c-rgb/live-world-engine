@@ -1,3 +1,4 @@
+import {parchment} from './parchment256.js';
 import {local,stops,mark,world} from './world255.js';
 import {floor} from './terrain255.js';
 import {terrain} from './surface256.js';
@@ -43,7 +44,10 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const tower262=params.get('tower262')==='1';
-if(tower262)presets.tower=mark(192,141,37,.21,.33);
+if(tower262){
+ presets.tower=mark(192,141,37,.21,.33);
+ presets['tower-path']=mark(197,144.6,24,-.1,.94);
+}
 const oldYard=tower262||params.get('grave261')==='1';
 if(oldYard)presets.graveyard=mark(189,-115,31,.125,.61);
 const dracula=oldYard||params.get('castle260')==='1';
@@ -93,7 +97,7 @@ export async function mountValley(read,actions){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(44,1,.13,130),focus=new T.Vector3(),cam=control(canvas,eye,focus);
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
- if(tower262)picker.add(new Option('Башня магов','tower'));
+ if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
  let npc259=null,previous259=null;
  if(new URLSearchParams(location.search).get('npc259')==='1'){
@@ -135,6 +139,7 @@ export async function mountValley(read,actions){
   if(picker.value==='tower')document.title='Башня магов · 262';
   window.addEventListener('pagehide',e=>{if(!e.persisted)observatory.dispose()});
  }
+ parchment({castle:dracula,yard:oldYard,tower:tower262});
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula})]);
