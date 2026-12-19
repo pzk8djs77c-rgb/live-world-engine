@@ -42,6 +42,8 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
+const dracula=params.get('castle260')==='1';
+if(dracula)presets['world-manor']=mark(122,-52,34,.21,.39);
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
  document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 259';
@@ -110,10 +112,17 @@ export async function mountValley(read,actions){
  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:9,near:.1,far:44});
  const warm=new T.PointLight(0xff8731,2.3,8);warm.position.set(.1,4.51,2.84);
  scene.add(sun,hemi,warm,sun.target);const centre=new T.Vector3(1e4,0,0),solar=new T.Vector3();
- const graveyard=cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
+ const castle=dracula?(await import('./dracula260.js')).castle(scene,U):null;
+ if(castle){
+  picker.querySelector('[value="world-manor"]').textContent='Замок Дракулы';
+  picker.querySelector('[value="graveyard"]').remove();
+  document.title='Замок Дракулы · 260';
+  window.addEventListener('pagehide',e=>{if(!e.persisted)castle.dispose()});
+ }
+ const graveyard=castle?()=>({visible:false,actors:[],graves:0,active:0}):cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U,{envFlags}),createLandmarks(scene,U,trees,{envFlags,envPines})]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -133,6 +142,12 @@ export async function mountValley(read,actions){
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
   const begin=performance.now(),s=read(),season=engine.update(s,now),pose=cam.tick(dt);
   storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
+  if(castle){
+   castle.update(s,eye);
+   const d=Math.hypot(focus.x-111,focus.z-51.2);
+   const lift=Math.max(0,1-d/17)*Math.min(3.9,pose.r*.13);
+   if(lift){eye.position.y+=lift;focus.y+=lift;eye.lookAt(focus);eye.updateMatrixWorld()}
+  }
   const celestial=skyState(s.dayFraction,storm,season.mist??0);
   const night=celestial.night;
   // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.

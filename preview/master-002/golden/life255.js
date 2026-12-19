@@ -108,8 +108,12 @@ function batchSkin(root){
  m.geometry=geo;m.name='BodyAndLegs';
  for(let i=1;i<parts.length;i++)parts[i].removeFromParent()
 }
-function actor(scene,glb,scale,ink,shadow,seed,props){
+function actor(scene,glb,scale,ink,shadow,seed,props,count=false){
  const model=clone(glb.scene),root=new T.Group(),mixer=new T.AnimationMixer(model),clips={};
+ if(count){
+  const mantle=new T.Mesh(new T.CylinderGeometry(.28,.6,1.05,12,1,true,1.1,4.08),new T.MeshLambertMaterial({color:0x71142e,side:T.DoubleSide}));
+  mantle.position.set(0,.84,-.09);mantle.rotation.x=-.17;root.add(mantle)
+ }
  const shape=new T.Mesh(new T.PlaneGeometry(1.34,.93),shadow);
  shape.rotation.x=-Math.PI*.5;model.scale.setScalar(scale);root.add(model);scene.add(root,shape);
  const materials=new Map();
@@ -152,7 +156,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   let [x,z]=a.projected??project(a.x-16,a.z+87);
   const chop=correctAxe&&!a.projected?chopPose(a,x,z,clock):null;
   if(chop){x=chop.x;z=chop.z}
-  const y=floor(x,z);a.y=y;a.visualX=x;a.visualZ=z;
+  const y=floor(x,z)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
   const travel=last?hypot(last.visualX-x,last.visualZ-z):0;
   const speed=dt&&last?travel/dt:a.stage==='visit'?2.4:1.41;
   const key=clipFor(a,speed),was=root.visible;
@@ -187,7 +191,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props){
   last=a
  }
 }
-export async function life(scene,eye){
+export async function life(scene,eye,dracula=false){
  const specs=[['Mage',.628,0xffeee8],['Rogue_Hooded',.661,0xfff6d5],['Barbarian',.652,0xffdec4],['Rogue_Hooded',.611,0xaccaff],['Barbarian',.59,0xffb498],['Rogue_Hooded',.635,0xd3c0ff],['Barbarian',.622,0xc0e2ba],['Deer',.357,0xffffff]];
  const models=await Promise.all(specs.map(s=>get(s[0]))),shadow=shade();
  const props=await Promise.all([['potion','Potion2_Filled',.38,-.31],['herbs','Plant_1',.58,-.03],['axe','Axe_small',.87,.17],['logs','WoodLog',.64,-.09],['boards','WoodLog',.48,-.09],['harvest','Plant_1',.58,-.03],['basket','Crate',.4,-.14],['bucket','Barrel',.33,-.12]].map(async([k,n,s,h])=>[k,await get(n),s,h]));
@@ -195,7 +199,7 @@ export async function life(scene,eye){
  const regionalSpecs=specs.slice(1,7);
  const regionalCast=regionalSpecs.map((s,i)=>actor(scene,models[i+1],s[1],s[2],shadow,(i*.317)%1,props));
  const readRegional=regionalReader(),centres=[{region:0,x:-6,z:1},...sites.filter(s=>s.region!==1)].map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
- const vampire=actor(scene,models[1],.72,0x96647b,shadow,.13,[]);
+ const vampire=actor(scene,models[1],.72,dracula?0xaaa1bd:0x96647b,shadow,.13,[],dracula);
  const wolf=actor(scene,await get('Wolf'),.62,0x77718b,shadow,.31,[]);
  const cat=await familiar(scene,shadow);
  const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
@@ -208,6 +212,7 @@ export async function life(scene,eye){
   const roster=near.d<55?remote.actors.filter(a=>a.region===near.region).slice(0,regionalCast.length):[];
   for(let i=0;i<regionalCast.length;i++)regionalCast[i](roster[i]??null,step,cone);
   const nocturnal=vampireState(s.day,s.dayFraction);
+  if(dracula)nocturnal.name="Граф Дракула";
   vampire(nocturnal,step,cone);wolf(world.beast,step,cone);
   cat(t,step,cone);last=t;
   return {...world,actors:[...world.actors,...remote.actors,nocturnal,world.beast],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}

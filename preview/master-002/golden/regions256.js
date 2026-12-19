@@ -9,7 +9,7 @@ import {floor} from './terrain255.js';
 import {get} from './art255.js';
 import {regionalLayout,coreLayout} from './regional-layout255.js';
 
-export async function regionalArt(scene,U,{envFlags=null}={}){
+export async function regionalArt(scene,U,{envFlags=null,dracula=false}={}){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const houses=await cottages(scene,U);
@@ -34,7 +34,7 @@ export async function regionalArt(scene,U,{envFlags=null}={}){
   const rec=group(site.key,site.x,site.z);rec.region=site.region;
  }
  const cave=group('den',...den);place(cave.g,meshFrom(caveGeometry(),mat),...den);
- const estate=group('manor',...manor);place(estate.g,meshFrom(estateGeometry(),mat),...manor);
+ const estate=group('manor',...manor);if(!dracula)place(estate.g,meshFrom(estateGeometry(),mat),...manor);
  const names=['Bell_Tower','Mill','WallEntrance'];
  const assets=new Map(await Promise.all(names.map(async n=>[n,await get(n)])));
  function fitted(rec,name,x,z,w,h,d,yaw=0){

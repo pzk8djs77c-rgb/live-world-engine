@@ -9,7 +9,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees,{envFlags=null,envPines=null}={}){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
@@ -222,6 +222,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null}={}){
  }
  for(const [x,z,r] of [[-25,138,4.2],[-29,131,5.6],[-46,221,5.4],[70,121,5.6],[23,36,6.1]]){yard(x,z,r,14);flush(zone('garden',x,z))}
  const [mx,mz]=world(122,-53),my=floor(mx,mz),estate=zone('manor-gardens',mx,mz);
+ if(dracula){for(let i=0;i<32;i++)rand()}else{
  for(const s of [-1,1]){
   const X=mx+1.52*s;
   for(const v of [1,2.85]){
@@ -251,6 +252,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null}={}){
   if(k%2===0)prism(mx+.46*cos(a),my+4.89+.47*sin(a),mz+1.61,.069,.11,.058,0xff7652,a,4)
  }
  flush(estate);
+ }
  const [dx,dz]=world(76,-110),dy=floor(dx,dz),den=zone('cave',dx,dz);
  beam(dx,dy+.012,dz-2.2,2.41,2.49,.12,0x241d2a);
  for(const s of [-1,1]){

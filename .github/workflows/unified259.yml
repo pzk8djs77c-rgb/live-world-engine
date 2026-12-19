@@ -1,7 +1,7 @@
-name: Unified world 259
+name: Castle test 260
 on:
   push:
-    branches: [master-016-unified]
+    branches: [master-017-dracula]
     paths: ['preview/**','tools/016/**','.github/workflows/unified259.yml']
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [touch, stone, forest]
+        suite: [day, night]
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +22,10 @@ jobs:
       - run: npm install --no-save playwright@1.56.1
       - run: |
           python3 -m http.server 8472 --bind 127.0.0.1 >/dev/null 2>&1 &
-          node tools/016/check.cjs ${{ matrix.suite }}
+          node tools/016/castle.cjs ${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mobile259-${{ matrix.suite }}
+          name: castle260-${{ matrix.suite }}
           path: frames259/
+
