@@ -27,35 +27,7 @@ function pattern(tile,rnd){
 export function castle(scene,U){
  let seed=123456;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const root=new T.Group();root.name='Dracula260';root.position.set(X,Y,Z);scene.add(root);
- const batches=Array.from({length:4},()=>({p:[],c:[],uv:[]}));
- const tmp=new T.Color(),cube=new T.BoxGeometry(),rock=new T.IcosahedronGeometry(1,0);
- const A=new T.Vector3(),B=new T.Vector3(),up=new T.Vector3(0,1,0),quat=new T.Quaternion();
- function tri(k,a,b,c,color){
-  const dst=batches[k];tmp.set(color);
-  A.fromArray(b).sub(B.fromArray(a));B.fromArray(c).sub(new T.Vector3(...a));A.cross(B).normalize();
-  const vertical=Math.abs(A.y)>.85,side=Math.abs(A.x)>.7;
-  for(const p of [a,b,c]){
-   dst.p.push(...p);dst.c.push(tmp.r,tmp.g,tmp.b);
-   dst.uv.push((side?p[2]:p[0])*.42,(vertical?p[2]:p[1])*.42);
-  }
- }
- function shape(g,x,y,z,w,h,d,col,k=0,q=null){
-  const v=g.attributes.position,idx=g.index?.array,arr=[];
-  for(let i=0;i<v.count;i++){
-   A.fromBufferAttribute(v,i);A.x*=w;A.y*=h;A.z*=d;if(q)A.applyQuaternion(q);
-   arr.push([x+A.x,y+A.y,z+A.z]);
-  }
-  for(let i=0;i<(idx?.length??v.count);i+=3)tri(k,arr[idx?.[i]??i],arr[idx?.[i+1]??i+1],arr[idx?.[i+2]??i+2],col);
- }
- function block(x,y,z,w,h,d,c,k=0){shape(cube,x,y+h/2,z,w,h,d,c,k)}
- function round(x,y,z,r,h,t,c,k=0,n=12){
-  const g=new T.CylinderGeometry(t,r,h,n);shape(g,x,y+h/2,z,1,1,1,c,k);g.dispose();
- }
- function strut(p,q,r,color,t=r){
-  const v=new T.Vector3(...q).sub(new T.Vector3(...p)),h=v.length();
-  const g=new T.CylinderGeometry(t,r,h,6);quat.setFromUnitVectors(up,v.normalize());
-  shape(g,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,1,1,1,color,0,quat);g.dispose();
- }
+ const {block,round,shape,rock,strut,tri,arch,finish}=masonry(root,rnd);
  function asset(name,x,y,z,w,h,d,yaw=0){
   const [v,f]=kit[name],ps=v.map(([a,b,c])=>[x+a*w*cos(yaw)+c*d*sin(yaw),y+b*h,z+c*d*cos(yaw)-a*w*sin(yaw)]);
   const flag=name.startsWith('flag'),rocks=name==='rocks-large';
@@ -63,11 +35,6 @@ export function castle(scene,U){
    const id=f[i],col=flag?(id===8?gold:wine):rocks?(id===4?0x65576b:base):id===10?roof:id===2?lit:edge;
    tri(col===lit?3:col===roof?2:rocks?1:0,ps[f[i+1]],ps[f[i+2]],ps[f[i+3]],col);
   }
- }
- function arch(x,y,z,w,h,c,k){
-  const pt=(s,i)=>[x+s*w*.5*(1-(i/5)**2),y+h*(.68+.32*i/5),z];
-  block(x,y,z,w,h*.685,.026,c,k);
-  for(const s of [-1,1])for(let i=0;i<5;i++)tri(k,[x,y+h*.68,z],pt(s,i),pt(s,i+1),c);
  }
  function windowAt(x,y,z,w,h){
   arch(x,y-.07,z,w+.22,h+.26,ash,0);arch(x,y,z+.03,w+.09,h+.12,edge,0);
@@ -164,21 +131,13 @@ export function castle(scene,U){
    }
   }
  }
- for(const [k,dst] of batches.entries()){
-  const g=new T.BufferGeometry();
-  for(const [key,a,n] of [['position',dst.p,3],['color',dst.c,3],['uv',dst.uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(a,n));
-  g.computeVertexNormals();
-  const options={vertexColors:true,side:T.DoubleSide};
-  if(k===1||k===2)options.map=pattern(k===2,rnd);
-  const m=k===3?new T.MeshBasicMaterial(options):new T.MeshLambertMaterial(options);
-  const obj=new T.Mesh(g,m);obj.receiveShadow=obj.castShadow=k!==3;root.add(obj);
- }
+ finish();
  const wings=new T.BufferGeometry();
  wings.setAttribute('position',new T.Float32BufferAttribute([0,0,0,.2,.1,0,.43,.06,0,.27,-.06,.04,.16,-.1,.07,0,-.08,.06],3));
  wings.setIndex([0,1,2,0,2,3,0,3,4,0,4,5]);
  const bats=new T.InstancedMesh(wings,new T.MeshBasicMaterial({side:T.DoubleSide,color:0x160f26}),16);
  bats.frustumCulled=false;root.add(bats);const o=new T.Object3D();
- cube.dispose();rock.dispose();
+
  return {update(s,eye){
   root.visible=hypot(eye.position.x-X,eye.position.z-Z)<82;
   if(!root.visible)return;
@@ -195,4 +154,54 @@ export function castle(scene,U){
   }
   bats.instanceMatrix.needsUpdate=true;
  },dispose(){root.removeFromParent();bats.dispose();root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}};
+}
+
+export function masonry(root,rnd){
+ const batches=Array.from({length:4},()=>({p:[],c:[],uv:[]}));
+ const tmp=new T.Color(),cube=new T.BoxGeometry(),rock=new T.IcosahedronGeometry(1,0);
+ const A=new T.Vector3(),B=new T.Vector3(),up=new T.Vector3(0,1,0),quat=new T.Quaternion();
+ function tri(k,a,b,c,color){
+  const dst=batches[k];tmp.set(color);
+  A.fromArray(b).sub(B.fromArray(a));B.fromArray(c).sub(new T.Vector3(...a));A.cross(B).normalize();
+  const vertical=Math.abs(A.y)>.85,side=Math.abs(A.x)>.7;
+  for(const p of [a,b,c]){
+   dst.p.push(...p);dst.c.push(tmp.r,tmp.g,tmp.b);
+   dst.uv.push((side?p[2]:p[0])*.42,(vertical?p[2]:p[1])*.42);
+  }
+ }
+ function shape(g,x,y,z,w,h,d,col,k=0,q=null){
+  const v=g.attributes.position,idx=g.index?.array,arr=[];
+  for(let i=0;i<v.count;i++){
+   A.fromBufferAttribute(v,i);A.x*=w;A.y*=h;A.z*=d;if(q)A.applyQuaternion(q);
+   arr.push([x+A.x,y+A.y,z+A.z]);
+  }
+  for(let i=0;i<(idx?.length??v.count);i+=3)tri(k,arr[idx?.[i]??i],arr[idx?.[i+1]??i+1],arr[idx?.[i+2]??i+2],col);
+ }
+ function block(x,y,z,w,h,d,c,k=0){shape(cube,x,y+h/2,z,w,h,d,c,k)}
+ function round(x,y,z,r,h,t,c,k=0,n=12){
+  const g=new T.CylinderGeometry(t,r,h,n);shape(g,x,y+h/2,z,1,1,1,c,k);g.dispose();
+ }
+ function strut(p,q,r,color,t=r){
+  const v=new T.Vector3(...q).sub(new T.Vector3(...p)),h=v.length();
+  const g=new T.CylinderGeometry(t,r,h,6);quat.setFromUnitVectors(up,v.normalize());
+  shape(g,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,1,1,1,color,0,quat);g.dispose();
+ }
+ function arch(x,y,z,w,h,c,k){
+  const pt=(s,i)=>[x+s*w*.5*(1-(i/5)**2),y+h*(.68+.32*i/5),z];
+  block(x,y,z,w,h*.685,.026,c,k);
+  for(const s of [-1,1])for(let i=0;i<5;i++)tri(k,[x,y+h*.68,z],pt(s,i),pt(s,i+1),c);
+ }
+ function finish(){
+ for(const [k,dst] of batches.entries()){
+  const g=new T.BufferGeometry();
+  for(const [key,a,n] of [['position',dst.p,3],['color',dst.c,3],['uv',dst.uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(a,n));
+  g.computeVertexNormals();
+  const options={vertexColors:true,side:T.DoubleSide};
+  if(k===1||k===2)options.map=pattern(k===2,rnd);
+  const m=k===3?new T.MeshBasicMaterial(options):new T.MeshLambertMaterial(options);
+  const obj=new T.Mesh(g,m);obj.receiveShadow=obj.castShadow=k!==3;root.add(obj);
+ }
+ cube.dispose();rock.dispose();
+ }
+ return {block,round,shape,rock,strut,tri,arch,finish};
 }

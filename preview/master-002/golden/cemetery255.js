@@ -10,9 +10,9 @@ export const gravePlots=[[-5.7,3.8],[-5.7,7.3],[5.7,3.8],[5.7,7.3]].map(([x,z],i
  const origin=world(...manor);
  return {id:'undead-'+i,x:origin[0]+x,z:origin[1]+z,side:Math.sign(x),i};
 });
-export function cemeteryState(day,f){
- return gravePlots.map(g=>{
-  const seed=noise(g.i+913,day),active=seed>.27||g.i===day%gravePlots.length;
+export function cemeteryState(day,f,plots=gravePlots){
+ return plots.map(g=>{
+  const seed=noise(g.i+913,day),active=seed>.27||g.i===day%plots.length;
   const rise=.575+.035*noise(g.i,day+13),leave=rise+.038;
   const back=.89+.023*noise(g.i,day+42),end=back+.042;
   let stage='buried',height=0,x=g.x,z=g.z,yaw=0,stride=0;
@@ -42,16 +42,17 @@ export function vampireState(day,f){
  const A=world(...a),B=world(...b),yaw=Math.atan2(B[0]-A[0],B[1]-A[1])+(u>.5?Math.PI:0);
  return {id:'vampire',name:'Хранитель усадьбы',x,z,projected,yaw,inside:!active,stage:active?'patrol':'home',activity:active?'walk':'home'};
 }
-export function cemetery(scene){
- const origin=world(...manor),group=new T.Group();scene.add(group);
+export function cemetery(scene,plots=gravePlots,origin=world(...manor)){
+ const group=new T.Group();scene.add(group);
  const palette=[0x747c70,0x89908a,0x4d5650,0x64584d,0x39464d];
  const stone=new T.MeshLambertMaterial({color:palette[0]}),edge=new T.MeshLambertMaterial({color:palette[1]}),earth=new T.MeshLambertMaterial({color:palette[3]}),dark=new T.MeshLambertMaterial({color:palette[2]});
  const box=new T.BoxGeometry(1,1,1),sphere=new T.IcosahedronGeometry(1,1);
  function part(parent,material,x,y,z,w,h,d,geometry=box){
   const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
  }
- const graves=gravePlots.map(g=>{
+ const graves=plots.map(g=>{
   const y=floor(g.x,g.z),base=new T.Group();base.position.set(g.x,y,g.z);group.add(base);
+  if(plots===gravePlots){
   part(base,earth,0,.035,0,.96,.08,1.56);
   for(const sign of [-1,1])part(base,stone,sign*.49,.10,0,.12,.19,1.66);
   part(base,stone,0,.12,-.78,1.05,.23,.17);
@@ -59,6 +60,7 @@ export function cemetery(scene){
   part(base,edge,0,1.06,-.84,.69,.15,.23);
   part(base,dark,0,.71,-.737,.33,.31,.035);
   part(base,edge,0,.75,-.71,.075,.27,.04);part(base,edge,0,.78,-.71,.21,.067,.04);
+  }
   const lid=part(base,earth,0,.096,0,.76,.08,1.37);
   const actor=new T.Group();group.add(actor);
   const skin=new T.MeshLambertMaterial({color:[0x82916d,0x9ca08a,0x6f8d7e,0x858f77][g.i]});
@@ -83,13 +85,13 @@ export function cemetery(scene){
   actor.visible=false;return {g,base,lid,actor,arms,legs};
  });
  // A few uneven perimeter posts, leave the original central approach open.
- for(const side of [-1,1])for(let i=0;i<6;i++){
+ if(plots===gravePlots)for(const side of [-1,1])for(let i=0;i<6;i++){
   const x=origin[0]+side*8.15,z=origin[1]+1.8+i*1.52;
   part(group,stone,x,floor(x,z)+.33,z,.27,.66,.29);
   part(group,edge,x,floor(x,z)+.72,z,.38,.16,.39);
  }
  return (s,eye)=>{
-  const states=cemeteryState(s.day,s.dayFraction),near=Math.hypot(eye.position.x-origin[0],eye.position.z-origin[1])<65;
+  const states=cemeteryState(s.day,s.dayFraction,plots),near=Math.hypot(eye.position.x-origin[0],eye.position.z-origin[1])<65;
   group.visible=near;
   for(const [i,p] of states.entries()){
    const q=graves[i];q.actor.visible=near&&p.height>.005;

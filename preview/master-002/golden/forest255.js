@@ -80,7 +80,12 @@ export function outerWood(scene,mat){
  let generation=0,live=0;
  const dist=(q,x,z)=>hypot(max(q.x0-x,0,x-q.x1),max(q.z0-z,0,z-q.z1));
  function load(q){
-  const {trees,rows}=generateCell(q.i,q.j);q.ready=true;q.count=trees.length;
+  let {trees,rows}=generateCell(q.i,q.j);
+  if(scene.getObjectByName('OldGraveyard261')){
+   const clear=(x,z)=>abs(x-173)<9&&z>-37&&z<-6;
+   trees=trees.filter(t=>!clear(t.x,t.z));
+   rows=rows.filter(r=>!clear(r[0],r[2]));
+  }q.ready=true;q.count=trees.length;
   if(!rows.length)return;
   const g=new T.InstancedBufferGeometry().copy(plane),bases=[],kinds=[],colors=[],box=new T.Box3();
   for(const [x,y,z,w,h,i,tint,motion] of rows){

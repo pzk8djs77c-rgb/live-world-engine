@@ -19,8 +19,8 @@ try {
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
  const phase=process.argv[2]==='night'?'night':'trade';
- await open('world-manor',phase,'castle260=1&env259=1&env259_pines=0&npc259=1');
- assert(await p.evaluate(()=>window.probe.scene.getObjectByName('Dracula260')?.visible));
+ await open('graveyard',phase,'grave261=1&env259=1&env259_pines=0&npc259=1');
+ assert(await p.evaluate(()=>window.probe.scene.getObjectByName('OldGraveyard261')?.visible));
  console.log('stats',await p.evaluate(()=>window.stats));
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

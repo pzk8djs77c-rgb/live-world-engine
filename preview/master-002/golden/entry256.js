@@ -42,7 +42,9 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const dracula=params.get('castle260')==='1';
+const oldYard=params.get('grave261')==='1';
+if(oldYard)presets.graveyard=mark(189,-116,26,.17,.57);
+const dracula=oldYard||params.get('castle260')==='1';
 if(dracula)presets['world-manor']=mark(122,-52,34,.21,.39);
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
@@ -115,11 +117,16 @@ export async function mountValley(read,actions){
  const castle=dracula?(await import('./dracula260.js')).castle(scene,U):null;
  if(castle){
   picker.querySelector('[value="world-manor"]').textContent='Замок Дракулы';
-  picker.querySelector('[value="graveyard"]').remove();
+  const option=picker.querySelector('[value="graveyard"]');
+  if(oldYard)option.textContent='Старый погост';else option.remove();
   document.title='Замок Дракулы · 260';
   window.addEventListener('pagehide',e=>{if(!e.persisted)castle.dispose()});
  }
- const graveyard=castle?()=>({visible:false,actors:[],graves:0,active:0}):cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
+ const graveyard=oldYard?(await import('./grave261.js')).oldGraveyard(scene):castle?()=>({visible:false,actors:[],graves:0,active:0}):cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
+ if(oldYard){
+  if(picker.value==='graveyard')document.title='Старый погост · 261';
+  window.addEventListener('pagehide',e=>{if(!e.persisted)graveyard.dispose()});
+ }
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula})]);
