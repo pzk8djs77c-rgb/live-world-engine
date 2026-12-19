@@ -43,7 +43,7 @@ Object.assign(presets,{
 });
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 256';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 256i';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley nav{justify-content:space-between;gap:6px;pointer-events:none}
@@ -86,7 +86,8 @@ export async function mountValley(read,actions){
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
- const aim=(snap=false)=>{const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
+ const inspect=touchWorld(root,canvas,scene,eye,cam,picker);
+ const aim=(snap=false)=>{if(!Object.hasOwn(presets,picker.value))return;const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
  aim(true);picker.onchange=()=>aim();picker.onclick=()=>{if(cam.manual)aim()};
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
  $('#minus').onclick=()=>cam.to.r=Math.min(40,cam.to.r*1.35);
@@ -161,7 +162,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 256 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 256i · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -174,7 +175,7 @@ export async function mountValley(read,actions){
    }
    if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
   }
-  const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
+  inspect();const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
   if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
   if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
   if(elapsed>0)times[n++%times.length]=elapsed;
@@ -187,4 +188,99 @@ export async function mountValley(read,actions){
   requestAnimationFrame(render)
  }
  cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
+}
+
+// MASTER-015 • transient local interaction state, no simulation writes.
+function touchWorld(root,canvas,scene,eye,cam,picker){
+ const panel=document.createElement('div');
+ panel.style.cssText='position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:min(310px,84vw);background:#102e2aef;color:#fff4d8;border:1px solid #e8d2a462;border-radius:20px;padding:12px;box-shadow:0 6px 24px #081d1940;font:14px system-ui;pointer-events:auto';
+ panel.innerHTML='<button aria-label="Закрыть" style="float:right;width:44px">×</button><strong></strong><div style="margin:5px 0 10px"></div><button style="padding:0 14px"></button>';
+ panel.setAttribute('role','region');panel.setAttribute('aria-label','Осмотр');
+ panel.hidden=true;root.append(panel);
+ const [close,action]=panel.querySelectorAll('button'), title=panel.querySelector('strong'), detail=panel.querySelector('div');
+ let selected=null,following=false,press=null,bookmark=null,option=null;
+ const hide=()=>{panel.hidden=true;selected=null;following=false};
+ close.onclick=hide;
+ const gestures=new Set();
+ const verbs={walk:'В пути',work:'За работой',idle:'Отдыхает',fauna:'В лесу',social:'Общается',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'};
+ function tick(){
+  if(!selected)return;
+  const {node,actor}=selected;
+  if(!node.visible){hide();return}
+  if(!actor)return;
+  const a=node.userData.person;
+  if(!a||a.id!==selected.id||a.inside){hide();return}
+  const msg=(typeof a.caption==='string'&&a.caption)||verbs[a.stage]||verbs[a.activity]||'На улице';
+  if(detail.textContent!==msg)detail.textContent=msg;
+  if(following){cam.to.x=node.position.x;cam.to.z=node.position.z}
+ }
+ picker.addEventListener('change',()=>{
+  hide();
+  if(option&&picker.value===option.value&&bookmark)cam.aim(...bookmark)
+ });
+ function pick(e){
+  hide();
+  const box=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+  ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},eye);
+  ray.far=85;
+  const hits=[];
+  for(const node of scene.children){
+   if(!node.visible)continue;
+   const data=node.userData;
+   if(data.person){
+    const center=node.position.clone();center.y+=.8;
+    const dist=center.distanceTo(eye.position);
+    const radius=Math.min(.85,.38+dist*.011);
+    const t=ray.ray.closestPointToPoint(center,new T.Vector3());
+    if(t.distanceTo(center)<radius&&dist<85)hits.push({node,actor:true,id:data.person.id,d:dist-.45});
+   }else if(data.house||data.place){
+    const h=ray.intersectObject(node,false)[0];
+    if(h)hits.push({node,d:h.distance,point:h.point})
+   }
+  }
+  selected=hits.sort((a,b)=>a.d-b.d)[0];
+  if(!selected)return;
+  const {node,actor,point}=selected,{person,house,place}=node.userData;
+  panel.hidden=false;
+  if(actor){
+   title.textContent=person.name||'Путник';
+   action.textContent='Следить';
+   action.onclick=()=>{
+    following=!following;
+    if(following&&picker.value==="sky")picker.selectedIndex=-1;
+    if(following)cam.aim(node.position.x,node.position.z,Math.min(cam.pose.r,11),cam.pose.a,.58);
+    action.textContent=following?'Остановить слежение':'Следить'
+   };tick()
+  }else if(house){
+   title.textContent='Дом №'+(house.i+1);
+   detail.textContent=['Ивовый Брод','Северное поселение','Речная долина','Каменный край'][house.region];
+   action.textContent='Рассмотреть';
+   action.onclick=()=>{if(picker.value==="sky")picker.selectedIndex=-1;cam.aim(house.x,house.z,11,cam.pose.a,.55);hide()}
+  }else{
+   title.textContent=place;
+   detail.textContent='Одна закладка до перезагрузки. Вернуться можно через список локаций.';
+   action.textContent=bookmark?'Перенести закладку':'Запомнить место';
+   action.onclick=()=>{
+    bookmark=[point.x,point.z,cam.pose.r,cam.pose.a,cam.pose.p];
+    if(picker.value==='saved-place')picker.selectedIndex=-1;
+    if(!option){option=new Option('★ Моё место','saved-place');picker.add(option)}
+    action.textContent='Место сохранено';action.onclick=hide
+   }
+  }
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  gestures.add(e.pointerId);
+  press=gestures.size===1&&e.button===0?e:null;
+  if(following)hide()
+ });
+ const moved=e=>press&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>7;
+ canvas.addEventListener('pointermove',e=>{if(moved(e)){press=null;hide()}});
+ function end(e){
+  gestures.delete(e.pointerId);
+  const tap=press&&press.pointerId===e.pointerId&&!moved(e)&&e.timeStamp-press.timeStamp<340;
+  press=null;
+  if(tap&&e.type==='pointerup')pick(e)
+ }
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,end);
+ return tick
 }
