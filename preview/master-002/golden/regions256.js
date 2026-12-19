@@ -9,7 +9,7 @@ import {floor} from './terrain255.js';
 import {get} from './art255.js';
 import {regionalLayout,coreLayout} from './regional-layout255.js';
 
-export async function regionalArt(scene,U){
+export async function regionalArt(scene,U,{envFlags=null}={}){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const houses=await cottages(scene,U);
@@ -54,6 +54,7 @@ export async function regionalArt(scene,U){
  // Existing regional landmark anchors (highstreet.js).
  for(const rec of groups.filter(q=>q.region===2||q.region===3)){
   const site=sites.find(s=>s.region===rec.region);
+  if(rec.region===3&&envFlags?.gates)continue;
   fitted(rec,rec.region===2?'Mill':'WallEntrance',site.x,site.z-6.93,rec.region===2?3.7:5.8,rec.region===2?6.3:6.7,3.6);
  }
  return (s,eye)=>{

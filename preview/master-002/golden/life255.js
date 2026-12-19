@@ -50,7 +50,7 @@ function adapter(){
   actors.push({id:'deer-0',name:'Олень',stage:deer.mode,activity:'fauna',
    x:23.85+2.08*Math.tanh((deer.x-deer.hx)*.21),z:-85.28+1.68*Math.tanh((deer.z-deer.hz)*.22),yaw:deer.yaw});
   const steps=actors.find(a=>a.activity==='walk'&&!a.inside),job=actors.find(a=>a.activity==='work'&&!a.inside);
-  return sample={version:1,day,fraction:previous,weather,actors,northResidents:plan.cast.map(({p},i)=>({name:p.name,homeLot:p.homeLot,inside:frame.poses[i].inside,region:1})),season:season.index,
+  return sample={version:1,day,fraction:previous,weather,actors,northResidents:plan.cast.map(({p},i)=>({id:p.id,name:p.name,homeLot:p.homeLot,inside:frame.poses[i].inside,region:1})),season:season.index,
    beast:{id:'werewolf',name:'Оборотень',x:beast.x,z:beast.z,projected:projectWorld(beast.x,beast.z),yaw:beast.yaw,stage:beast.mode,activity:'fauna',inside:night<=.5},
    events:frame.active.map(e=>({where:e.where,members:e.members,phase:e.phase})),steps:steps&&[steps.x,steps.z],job:job&&[job.x,job.z]}
  }

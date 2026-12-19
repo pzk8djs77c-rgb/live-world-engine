@@ -3,6 +3,7 @@ import {floor} from './terrain255.js';
 import {terrain} from './surface256.js';
 import {regionalArt} from './regions256.js';
 import {landmarks as createLandmarks} from "./landmarks256.js";
+import {parseEnv259Flags,createEnvironment259} from './environment259.js';
 import {life} from './life255.js';
 import {skyState,createSky,createNightLights,atmosphere} from './night256.js';
 import {cemetery} from './cemetery255.js';
@@ -43,7 +44,7 @@ Object.assign(presets,{
 });
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 258';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 259';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley [hidden]{display:none!important}
@@ -87,7 +88,13 @@ export async function mountValley(read,actions){
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
- const inspect=touchWorld(root,canvas,scene,eye,cam,picker);
+ let npc259=null,previous259=null;
+ if(new URLSearchParams(location.search).get('npc259')==='1'){
+  const [{createIntelligence},{createAdapter}]=await Promise.all([import('./intelligence259.js'),import('./intelligence259.adapter.js')]);
+  npc259=createAdapter(createIntelligence());
+ }
+ const chronicle259=params.get('events259')==='1'?(await import('./chronicle259.js')).mountChronicle(root):null;
+ const inspect=touchWorld(root,canvas,scene,eye,cam,picker,npc259);
  const aim=(snap=false)=>{if(!Object.hasOwn(presets,picker.value))return;const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
  aim(true);picker.onchange=()=>aim();picker.onclick=()=>{if(cam.manual)aim()};
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
@@ -105,7 +112,10 @@ export async function mountValley(read,actions){
  scene.add(sun,hemi,warm,sun.target);const centre=new T.Vector3(1e4,0,0),solar=new T.Vector3();
  const graveyard=cemetery(scene),sky=createSky(scene,U),weatherFX=atmosphere(scene,U),nightLights=createNightLights(scene),moonPoint=new T.Vector3(),skyTarget=new T.Vector3();
  const trees=grow(scene,U);
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U),createLandmarks(scene,U,trees)]);
+ const envFlags=parseEnv259Flags(location.search),envPines=[];
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye),regionalArt(scene,U,{envFlags}),createLandmarks(scene,U,trees,{envFlags,envPines})]);
+ const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
+ if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
  const blocks=scene.children.filter(m=>m.userData.bounds);
  const frustum=new T.Frustum(),pv=new T.Matrix4();
@@ -156,14 +166,16 @@ export async function mountValley(read,actions){
   const forestStats=trees.updateOuter(eye,focus,pose.r);
   const landmarkStats=landmarks(s,eye);
   const regionalStats=regions(s,eye);
+  if(env259)env259.update(eye);
   const world=living(s,season,dt,night),graveStats=graveyard(s,eye);
+  if(chronicle259)chronicle259(s,world);
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   // Leave the whole clearing in the first (cached) solar shadow pass.
   for(const block of blocks)block.visible=!frame||frustum.intersectsBox(block.userData.bounds);
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 258 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 259 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -175,6 +187,11 @@ export async function mountValley(read,actions){
     gl.deleteQuery(q)
    }
    if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
+  }
+  if(npc259){
+   const seconds=(s.day+s.dayFraction)*60;
+   npc259.tick(previous259===null?0:Math.max(0,seconds-previous259),{night});
+   previous259=seconds;
   }
   inspect.world=world;inspect.dark=night>.5;
   inspect();const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
@@ -193,14 +210,18 @@ export async function mountValley(read,actions){
 }
 
 // MASTER-015 • transient local interaction state, no simulation writes.
-function answerDoor(world,house,dark){
+function answerDoor(world,house,dark,npc259){
  const roster=house.region===1?world.northResidents:world.actors;
  const occupant=roster.find(a=>a.region===house.region&&a.homeLot===house.i&&a.inside);
  if(!occupant)return 'Никто не отвечает.';
+ const reaction=npc259?.onAnswerDoor(world,house,dark).type;
+ if(reaction==='FREQUENT_KNOCK')return 'Из-за двери слышно: «Я уже слышу! Пожалуйста, потише».';
+ if(!dark&&reaction==='UNWILLING')return 'За дверью отвечают: «Сейчас неудобно. Загляни позже».';
+ if(!dark&&reaction==='NIGHT_VISIT')return 'В доме ещё спят.';
  const name=occupant.name||'Голос за дверью';
  return name+(dark?' шёпотом: «Тише, уже ночь. Приходи утром».':' отвечает: «Кто там? Минутку!»');
 }
-function touchWorld(root,canvas,scene,eye,cam,picker){
+function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
  const panel=document.createElement('div');
  panel.style.cssText='position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:min(310px,84vw);background:#102e2aef;color:#fff4d8;border:1px solid #e8d2a462;border-radius:20px;padding:12px;box-shadow:0 6px 24px #081d1940;font:14px system-ui;pointer-events:auto';
  panel.innerHTML='<button aria-label="Закрыть" style="float:right;width:44px">×</button><strong></strong><div style="margin:5px 0 10px"></div><button style="padding:0 14px"></button>';
@@ -222,6 +243,11 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
   const witch=a.id==='witch';
   speech.textContent=last!==undefined?(witch?'Опять ты? Зелье ещё не готово.':'Снова встретились!') :
    witch?'Здравствуй! Осторожнее у котла.':a.activity==='work'?'Привет! Дай только закончу.':a.activity==='walk'?'Привет! Я немного спешу.':'Здравствуй! Как хорошо, что ты здесь.';
+  if(npc259&&!witch){
+   const response=npc259.onHelloClick(a,{dark:tick.dark});
+   const line={IRRITATED:'Дай мне немного тишины, ладно?',UNWILLING:'Давай поговорим чуть позже.',TIRED:'С ног валюсь. До завтра!',MEET_FRIEND:'Вот и ты! Как же я радуюсь нашим встречам.',MEET_ACQUAINTANCE:'Здравствуй! Как прошёл день?'}[response.type];
+   if(line)speech.textContent=line;
+  }
   met.set(key,now);selected.until=now+3500;tick()
  };
  let selected=null,following=false,press=null,bookmark=null,option=null;
@@ -236,7 +262,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker){
   knock.disabled=true;detail.textContent='Тук-тук…';
   timer=setTimeout(()=>{
    if(selected!==visit||!visit.node.visible)return;
-   detail.textContent=answerDoor(tick.world,house,tick.dark);
+   detail.textContent=answerDoor(tick.world,house,tick.dark,npc259);
    knock.disabled=false
   },650)
  };

@@ -9,15 +9,17 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
+ const mute={rocks:!!envFlags?.rocks,gates:!!envFlags?.gates,pines:!!envFlags?.pines};
  function zone(key,x,z){
   const g=new T.Group();scene.add(g);groups.push({key,g,x,z});return g
  }
  // Irregular, bevelled strata. Layered crowns vary by frost line and substrate.
- function stone(x,y,z,r,h,d,tint,moss=false){
+ // PRNG-safe: always consumes identical rand() sequence even when emit=false.
+ function stone(x,y,z,r,h,d,tint,moss=false,emit=true){
   const summit=h>3.9&&r>1.12;
   const n=7,a0=rand()*6.28,offset=rand()*.32-.16;
   let last;
@@ -25,12 +27,13 @@ export async function landmarks(scene,U,trees){
    const ring=[],R=(summit?[1.38,1.16,.54,.11]:[.72,1,.82,.43])[j];
    for(let k=0;k<n;k++){
     const a=6.283*k/n+a0,w=R*(.79+.41*rand());
-    ring.push(dot(x+(w*cos(a)+offset*j*.43)*r,y+h*([-.31,.26,.81,1][j]+rand()*.128),z+sin(a)*d*w,summit&&j===3&&y>12?0xdee3e6:j===3&&moss?0x859844:tint,.61+.143*j+rand()*.11,j===3&&moss?3:0));
+    const rY=rand(),rL=rand();
+    if(emit)ring.push(dot(x+(w*cos(a)+offset*j*.43)*r,y+h*([-.31,.26,.81,1][j]+rY*.128),z+sin(a)*d*w,summit&&j===3&&y>12?0xdee3e6:j===3&&moss?0x859844:tint,.61+.143*j+rL*.11,j===3&&moss?3:0));
    }
-   if(j)for(let k=0;k<n;k++){const l=(k+1)%n;ids.push(last[k],ring[k],last[l],last[l],ring[k],ring[l])}
+   if(emit&&j)for(let k=0;k<n;k++){const l=(k+1)%n;ids.push(last[k],ring[k],last[l],last[l],ring[k],ring[l])}
    last=ring
   }
-  for(let k=1;k<n-1;k++)ids.push(last[0],last[k+1],last[k])
+  if(emit)for(let k=1;k<n-1;k++)ids.push(last[0],last[k+1],last[k])
  }
  function garland(x,y,z,length=1.2,c=0x78913b){
   for(let k=0;k<8;k++){
@@ -44,6 +47,7 @@ export async function landmarks(scene,U,trees){
   const y=floor(x,z),key=Math.floor(x/16)+100*Math.floor(z/16);
   if(!crowns.has(key))crowns.set(key,[]);
   const c=crowns.get(key),a=rand()*6.28,colour=pine?0x38836b:x>100?0x749d50:0x84b95f;
+  if(mute.pines&&pine&&envPines){envPines.push({x,z,w,h});return}
   prism(x,y-.34,z,h*.045,h*.55,h*.048,0x70412f,0,5,7,.38);
   if(pine)c.push([x,y+.16,z,w*1.41,h,0,colour,.021]);
   for(let k=0;k<6;k++){
@@ -94,19 +98,19 @@ export async function landmarks(scene,U,trees){
  const [gx,gz]=world(67,14),gy=floor(gx,gz),gate=zone('gate',gx,gz);
  for(const side of [-1,1]){
   const X=gx+side*5;
-  stone(X,floor(X,gz)-.26,gz,2.31,gy+2.55-floor(X,gz),2.02,0x706773,true);
+  stone(X,floor(X,gz)-.26,gz,2.31,gy+2.55-floor(X,gz),2.02,0x706773,true,!mute.gates);
   for(let k=0;k<7;k++){
    const x=X+side*(1.55+rand()*2.9),z=gz-3+rand()*6;
-   stone(x,floor(x,z)-.17,z,.92+rand(),1.1+3.1*rand(),1.52,0x7f7783,true)
+   stone(x,floor(x,z)-.17,z,.92+rand(),1.1+3.1*rand(),1.52,0x7f7783,true,!mute.gates)
   }
   grove(X+side*1.59,gz-2.65,4.2,8,true);
-  lantern(X-side*1.1,gy+1.94,gz+1.35,.245);
+  if(!mute.gates)lantern(X-side*1.1,gy+1.94,gz+1.35,.245);
  }
  for(let i=0;i<15;i++){
   const a=i/14*PI,x=gx+4.9*cos(a),z=gz+.43*sin(a*2),y=gy+1.01+5.25*sin(a);
-  stone(x,y-.7,z,1.27,1.64,1.5,i%2?0x94877c:0x807980,true);
-  if(i%3===1)garland(x+.16,y+.58,z+1.14,1.43);
-  if(i>4&&i<10)put('Plant_1',x,z,.88,.72,.82,i,y+.95);
+  stone(x,y-.7,z,1.27,1.64,1.5,i%2?0x94877c:0x807980,true,!mute.gates);
+  if(!mute.gates&&i%3===1)garland(x+.16,y+.58,z+1.14,1.43);
+  if(!mute.gates&&i>4&&i<10)put('Plant_1',x,z,.88,.72,.82,i,y+.95);
  }
  yard(gx,gz,7,30);flush(gate);
  const [rx,rz]=world(23,-34),ruins=zone('ruins',rx,rz);
@@ -210,7 +214,7 @@ export async function landmarks(scene,U,trees){
   }else{
    for(let i=0;i<16;i++){
     const a=PI*i/15,X=x+9.26*cos(a),Z=z-11.98-4*sin(a);
-    stone(X,floor(X,Z)-.32,Z,1.91,2.75+rand()*3.24,2.54,i%2?0x686078:0x897681,true)
+    stone(X,floor(X,Z)-.32,Z,1.91,2.75+rand()*3.24,2.54,i%2?0x686078:0x897681,true,!mute.rocks)
    }
    for(const s of [-1,1]){grove(x+s*6.1,z-8.51,3.39,5.1,true);lantern(x+s*1.69,floor(x,z)+1.4,z-9.57)}
   }
@@ -275,8 +279,8 @@ export async function landmarks(scene,U,trees){
     if(track(X,Z)>.16||hypot(X-x,Z-z)<3.15)continue;
     const r=rand(),R=1.02+1.74*r,h=(1.74+r*(high?7.88:warm?3.58:2.64));
     const Y=floor(X,Z);
-    stone(X,Y-.61,Z,R,h,R*.91,warm?j%2?0xb15b3b:0xc07d53:high?j%2?0x7d7386:0x706880:0x8e8071,!high&&!warm);
-    if(high&&h>5)stone(X-.53*R,Y-.43,Z+.28*R,R*.91,h*.66,R*.75,0x776b7b)
+    stone(X,Y-.61,Z,R,h,R*.91,warm?j%2?0xb15b3b:0xc07d53:high?j%2?0x7d7386:0x706880:0x8e8071,!high&&!warm,!(mute.rocks&&high));
+    if(high&&h>5)stone(X-.53*R,Y-.43,Z+.28*R,R*.91,h*.66,R*.75,0x776b7b,false,!(mute.rocks&&high))
    }
    if(warm)put('BirchTree_Dead_1',x-3.18,z-.34,3.21,4.6,3,-.24);
    else for(const s of [-1,1])grove(x+4.51*s,z+1.4,3.88,5.73,true)
