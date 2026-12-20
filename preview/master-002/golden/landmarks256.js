@@ -201,7 +201,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  put('Fence',-31,139,3.95,.87,.15,1.5);put('Fence',-30.5,141.26,1.62,.83,.15,.07);
  put('WoodLog',-30.58,140.06,1.18,.79,1.21,.17);
  if(!restored)put('Cart',-20.34,143.63,1.42,1.44,2.32,.56);
- put('Willow_1',-22.96,132,5.03,6.32,4.74,.61);
+ put('Willow_1',-22.96,restored?126.7:132,5.03,6.32,4.74,.61);
  yard(-25,138,7.15,27);flush(brod);
  for(const k of ['river','stone']){
   const [,u,v]=stops[k],[x,z]=world(u,v),site=zone(k+'-yard',x,z);

@@ -44,7 +44,7 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const village269=params.get('village269')==='1';
-if(village269)presets['world-home']=mark(-2.7,2.3,29,.49,.59);
+if(village269)presets['world-home']=mark(-.5,1.55,33.6,.53,.62);
 const trader268=village269||params.get("trader268")==="1";
 const witch267=trader268||params.get("witch267")==="1";
 if(witch267)presets.witch=[0,2.58,21.5,.02,.41];
@@ -170,7 +170,7 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
- const village=village269?await import('./homestead269.js'):null;
+ const village=village269?await import('./homestead269.js?v=2692'):null;
  if(village)document.title='Ивовый Брод · 269';
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];

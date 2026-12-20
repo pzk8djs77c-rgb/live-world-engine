@@ -5,6 +5,7 @@ import {world} from './world255.js';
 import {liveHomes} from '../foundation/buildings.js';
 import {farmLots,yard} from '../foundation/live-layout.js';
 const {sin,cos,hypot,abs,min,max}=Math;
+const restored=new URLSearchParams(globalThis.location?.search??'').get('village269')==='1';
 export function regionalLayout(region,count=4){
  const site=sites.find(s=>s.region===region);if(!site||region===1)throw Error('Regional layout');
  const houses=lots.slice(0,count).map(([dx,dz],i)=>{
@@ -24,7 +25,7 @@ export function regionalLayout(region,count=4){
   station('craft',6.1,-.1,'Crate',1,.85,1,'repair','mallet','boards',[-.88,0]),
   station('field',-4.9,-4.7,'Plant_1',1.25,.6,1.1,'garden','hoe','harvest',[0,.95]),
   station('market',-1.42,5.07,'MarketStand_1',1.7,2,1.3,'sort',null,'basket',[0,1.2]),
-  station('water',2.4,2.45,'Well',1.15,1.45,1.15,'draw',null,'bucket',[1,0]),
+  station('water',restored?4.65:2.4,2.45,'Well',1.15,1.45,1.15,'draw',null,'bucket',[1,0]),
   station('rest',2.29,-4,'Bench_1',1.35,.95,.8,'sit',null,null,[0,-.8]),
   station('haul',6.2,3.8,'WoodLog',1.25,.55,.9,'unload',null,'logs',[0,.85])
  ];
@@ -42,9 +43,11 @@ export function regionalLayout(region,count=4){
 export function coreLayout(count=2,farms=1){
  const site={region:0,name:'Ивовый Брод',x:-6,z:1};
  const houses=liveHomes.slice(0,count).map(([x,z,w,h,d,yaw],i)=>{
+  if(restored)w=i===0?4.35:max(w,3.14);
   const p=world(x,z),a=abs(cos(yaw))*w/2+abs(sin(yaw))*d/2+.18,b=abs(sin(yaw))*w/2+abs(cos(yaw))*d/2+.18;
+  const reach=restored?max(d/2+.92,min(a/Math.max(.001,abs(sin(yaw))),b/Math.max(.001,abs(cos(yaw))))+.12):d/2+.92;
   return {i,canonical:[x,z],p,w,h:h*1.35,d,yaw,box:[p[0]-a,p[1]-b,p[0]+a,p[1]+b],
-   door:[p[0]+sin(yaw)*(d/2+.92),p[1]+cos(yaw)*(d/2+.92)]};
+   door:[p[0]+sin(yaw)*reach,p[1]+cos(yaw)*reach]};
  });
  const station=(key,canonical,name,w,h,d,stage,tool,item,offset=[0,1])=>{
   const p=world(...canonical);
@@ -52,7 +55,7 @@ export function coreLayout(count=2,farms=1){
  };
  const [fx,fz,fw,fd]=farmLots[0];
  const stations=[
-  station('wood',[-18.5,-4.6],'TreeStump',.9,.55,.9,'chop','axe','logs',[.9,0]),
+  station('wood',[restored?-19.7:-18.5,-4.6],'TreeStump',.9,.55,.9,'chop','axe','logs',[.9,0]),
   station('craft',[yard[0],yard[1]],'Crate',1,.85,1,'repair','mallet','boards',[0,1]),
   ...(farms>0?[station('field',[fx,fz+fd/2+.25],'Plant_1',.8,.55,.65,'garden','hoe','harvest',[0,.85])]:[]),
   station('market',[-2,5.6],'MarketStand_1',1.7,2,1.3,'sort',null,'basket',[0,1.2]),
@@ -62,6 +65,7 @@ export function coreLayout(count=2,farms=1){
  ];
  const [lx,lz]=world(-7.2,-10.3);
  const blockers=[...houses.map(h=>h.box),...stations.map(s=>s.box),[lx-1.4,lz-1.4,lx+1.4,lz+1.4]];
+ if(restored&&count===2)blockers.push(coreLayout(3,farms).houses[2].box);
  const meetings=[world(-6.3,7.5),world(-5,7.5)],storage=world(-16.5,5.8);
  return {region:0,site,houses,stations,blockers,meetings,storage};
 }

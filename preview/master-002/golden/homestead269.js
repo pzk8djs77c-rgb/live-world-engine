@@ -6,14 +6,26 @@ const timber=0x663829,oak=0x975032,edge=0x512d28,brass=0xf0af51;
 export function dimensions(q,region){
  const mill=!region&&!q.i;
  const tall=mill||q.i===2||region===2&&q.i===0||region===3&&q.i===1;
- const w=mill?4.35:region===0?Math.max(q.w,3.14):q.w;
+ const w=region===1?3.48:mill?4.35:region===0?Math.max(q.w,3.14):q.w;
  const eave=mill?4.99:tall?4.47:3.58;
- return {w,d:q.d,eave,rise:w*(region===3?.48:.615),mill,tall,doorWidth:mill?1.52:1.32,doorHeight:2.16};
+ return {w,d:region===1?2.45:q.d,eave,rise:w*(region===3?.48:.615),mill,tall,doorWidth:mill?1.52:1.32,doorHeight:2.16};
 }
 function portal(b,v,width,height,paint,witch=false){
  const {beam:B,prism,lantern}=b;
  const y=witch?.29:.18;
  for(let j=0;j<2;j++)B(0,-.08,v+.16+j*.19,width+.45+j*.14,y+.08-j*.105,.32,0xad8a70,0,0);
+ if(witch){
+  for(let i=-5;i<=5;i++){
+   const h=height-.28*(i/5)**2;
+   B(i*.11,y,v+.09,.109,h,.16,i%2?paint:0x783c28);
+   B(i*.11,y+h,v+.115,.111,.105,.2,i%2?0xa57a60:0xc19674);
+  }
+  for(const s of [-1,1])for(let i=0;i<6;i++)B(s*.68,y+i*.29,v+.09,.16,.28,.21,i%2?0x936b58:0xb18466);
+  for(const h of [.31,1.4])B(-.34,y+h,v+.18,.53,.064,.04,edge);
+  for(let i=0;i<14;i++)B(.28+.09*cos(i*PI/7),y+.86+.1*sin(i*PI/7),v+.215,.041,.046,.048,brass);
+  prism(.28,y+.97,v+.215,.054,.064,.054,brass);
+  return;
+ }
  B(0,y,v,width+.28,height+.15,.23,edge);
  for(let i=0;i<7;i++)B((i-3)*width/7,y,v+.13,width/7-.009,height,.064,paint);
  for(const s of [-1,1]){
@@ -27,7 +39,7 @@ function portal(b,v,width,height,paint,witch=false){
 }
 export function witchDoor(scene,U){
  const b=batch(finishMaterial(U));
- portal(b,0,1.48,2.18,0x71402d,true);
+ portal(b,0,1.21,1.97,0x71402d,true);
  const o=b.flush(scene);o.position.set(0,floor(0,0),1.96);o.name='WitchPortal269';
  return o;
 }
