@@ -46,7 +46,7 @@ Object.assign(presets,{
 const tower262=params.get('tower262')==='1';
 if(tower262){
  presets.tower=mark(192,141,37,.21,.33);
- presets['tower-path']=mark(197,144.6,24,-.1,.94);
+ presets['tower-path']=mark(198,144.6,38,1.05,1.12);
 }
 const oldYard=tower262||params.get('grave261')==='1';
 if(oldYard)presets.graveyard=mark(189,-115,31,.125,.61);
