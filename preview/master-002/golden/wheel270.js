@@ -5,8 +5,8 @@ const {sin,cos,PI}=Math;
 const timber=0x663829,oak=0x975032,edge=0x512d28,brass=0xf0af51;
 export function millWheel(scene,house){
  const root=new T.Group();scene.add(root);root.position.copy(house.position);root.rotation.y=house.rotation.y;
- const wheel=new T.Group();root.add(wheel);wheel.name='MillWheel269';
- wheel.position.set(2.79,.65,0);
+ const wheel=new T.Group();root.add(wheel);wheel.name='MillWheel270';
+ wheel.position.set(2.63,.526,0);
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const b=batch(m);
  const rod=(a,c,r,col)=>{
@@ -17,7 +17,7 @@ export function millWheel(scene,house){
   for(let i=3;i<g.attributes.position.array.length;i+=3)b.dot(...g.attributes.position.array.slice(i,i+3),col);
   for(const n of g.index.array)b.ids.push(k+n);g.dispose();
  };
- rod([-1.01,0,0],[.62,0,0],.31,timber);
+ rod([-1.16,0,0],[.62,0,0],.31,timber);
  for(let j=0;j<16;j++){
   const p=(s,k,r=1.61)=>[s,r*cos(k*PI/8),r*sin(k*PI/8)];
   for(const s of [-.36,.36]){

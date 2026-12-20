@@ -23,7 +23,7 @@ for(const [key,[label,x,z,r,a,p]] of Object.entries(stops))presets['world-'+key]
 Object.assign(presets,{
  graveyard:mark(122,-49.4,36,.04,.72),
  'world-farms':mark(-23.8,3,17,.66,.55),
- 'world-home':mark(-3,3.8,24,.34,.62),
+ 'world-home':mark(-2.2,1.52,34,.59,.56),
  'world-river':mark(-26,53,32,.32,.61),
  'world-stone':mark(81,-11.2,32,-.4,.61),
  'world-bridge':mark(5,6.25,22,.95,.43),
@@ -43,9 +43,9 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const trader268=params.get("trader268")==="1";
+const trader268=true;
 const witch267=trader268||params.get("witch267")==="1";
-if(witch267)presets.witch=[0,2.58,21.5,.02,.41];
+if(witch267)presets.witch=[0,2.48,23,.02,.39];
 const shrine266=witch267||params.get('shrine266')==='1';
 if(shrine266)presets['world-ruins']=mark(23,-34,22,.12,.79);
 const lake264=shrine266||params.get('lake264')==='1';
@@ -61,7 +61,7 @@ const dracula=oldYard||params.get('castle260')==='1';
 if(dracula)presets['world-manor']=mark(122,-52,34,.21,.39);
 export async function mountValley(read,actions){
  const start=performance.now(),root=document.createElement('section');root.id='valley';
- document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 259';
+ document.getElementById('world-build').hidden=true;document.title='Ивовый Брод · 270';
  root.innerHTML=`<style>
  #valley{background:#263e37;user-select:none;-webkit-user-select:none}
  #valley [hidden]{display:none!important}
@@ -90,7 +90,7 @@ export async function mountValley(read,actions){
  <nav><details class="live-panel"><summary>Мир</summary><p class="status"></p><div class="live-actions"><button class="speed">×1</button><button class="step">+ день</button></div><p><a href="hearth-249?view=witch">Сборка 249</a></p></details><span class="day"></span>
  <select aria-label="Сезон" id="season"><option value="auto">Календарь</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select>
  <button class="pause" aria-label="Пауза">Ⅱ</button></nav>
- <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="graveyard">Кладбище усадьбы</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Поселение</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}<option value="world-camp">Привал у святилища</option><option value="world-pines">Лесная стоянка</option></optgroup></select>
+ <footer><select id="focus" aria-label="Ракурс"><option value="sky">Небо над долиной</option><option value="graveyard">Кладбище усадьбы</option><option value="witch">Дом ведьмы</option><option value="close">У котла</option><option value="wide">Весь лес</option><option value="trail">Тропа</option><option value="deer">Олень</option><option value="edge">Северный лес</option><option value="junction">Развилка тракта</option><option value="market">Площадь</option><option value="work">Мастерские</option><optgroup label="География мира">${Object.entries(stops).map(([k,[label]])=>'<option value="world-'+k+'">'+label+'</option>').join('')}<option value="world-camp">Привал у святилища</option><option value="world-pines">Лесная стоянка</option></optgroup></select>
  <div class="controls"><button id="tilt" aria-label="Наклон">↕</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></footer>
  <output hidden></output><div class="notice">Открываем долину…</div>`;
  document.body.append(root);
@@ -113,13 +113,13 @@ export async function mountValley(read,actions){
  if(route)picker.add(new Option("Купеческий тракт","caravan"));
  if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
  if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Алтарь пепла';
- picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
+ picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'world-home';
  let npc259=null,previous259=null;
- if(new URLSearchParams(location.search).get('npc259')==='1'){
+ if(params.get('npc259')!=='0'){
   const [{createIntelligence},{createAdapter}]=await Promise.all([import('./intelligence259.js'),import('./intelligence259.adapter.js')]);
   npc259=createAdapter(createIntelligence());
  }
- const chronicle259=params.get('events259')==='1'?(await import('./chronicle259.js')).mountChronicle(root):null;
+ const chronicle259=params.get('events259')!=='0'?(await import('./chronicle259.js')).mountChronicle(root):null;
  const inspect=touchWorld(root,canvas,scene,eye,cam,picker,npc259);
  const aim=(snap=false)=>{if(!Object.hasOwn(presets,picker.value))return;const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
  aim(true);picker.onchange=()=>aim();picker.onclick=()=>{if(cam.manual)aim()};
@@ -168,8 +168,9 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
+ document.title='Живая долина · 270';
  const trees=grow(scene,U);
- const envFlags=parseEnv259Flags(location.search),envPines=[];
+ const envFlags=parseEnv259Flags(params.has('env259')?location.search:'?env259=1&env259_pines=0'),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
@@ -249,7 +250,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 259 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 270 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){

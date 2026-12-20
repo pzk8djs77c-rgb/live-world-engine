@@ -50,7 +50,7 @@ export async function regionalArt(scene,U,{envFlags=null,dracula=false}={}){
   });
   wrap.add(src);place(rec.g,wrap,x,z,yaw);return wrap;
  }
- fitted(core,'Bell_Tower',-7.2,-10.3,2.4,7.2,2.4,.18);
+
  // Existing regional landmark anchors (highstreet.js).
  for(const rec of groups.filter(q=>q.region===2||q.region===3)){
   const site=sites.find(s=>s.region===rec.region);

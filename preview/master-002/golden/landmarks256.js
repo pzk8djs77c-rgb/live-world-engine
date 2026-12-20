@@ -1,3 +1,4 @@
+import {coreLayout,regionalLayout} from './regional-layout255.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {shelter} from '../foundation/grove242/shelter244.js';
 import {camp} from '../foundation/grove242/path.js';
@@ -56,10 +57,12 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
     w*(pine?.83:.91),h*(pine?.55+.116*cos(t*3.):.63),pine?1:2+k%2,colour,.026]);
   }
  }
+ const keep=[...coreLayout(16).blockers,...regionalLayout(2).blockers,...regionalLayout(3).blockers,[-22.3,132.8,-16,135.2]];
+ function allowed(x,z,r){return !keep.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)}
  function yard(x,z,r,count){
   for(let k=0;k<count;k++){
    const a=k*2.39,w=.65+rand()*.45,X=x+r*cos(a)*w,Z=z+r*sin(a)*w,y=floor(X,Z);
-   if(y<.15||track(X,Z)>.45)continue;
+   if(y<.35||track(X,Z)>.21||!allowed(X,Z,.61))continue;
    if(k%4===0)put('BushBerries_1',X,Z,1.15,.84,1.14,k,y-.1);
    else if(k%4===1)stone(X,y-.04,Z,.59,.56,.47,0x897e70,true);
    else put(k%2?'Flowers':'Plant_1',X,Z,.6,.51,.63,a,y-.06,k%2?{all:0xff9f69}:{})
