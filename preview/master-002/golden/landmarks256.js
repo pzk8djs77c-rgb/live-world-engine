@@ -9,7 +9,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false}={}){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false,village:restored=null}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
@@ -200,7 +200,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  for(let k=0;k<5;k++)grove(-32.8-1.6*sin(k),140-k*3.4,3.48,4.21);
  put('Fence',-31,139,3.95,.87,.15,1.5);put('Fence',-30.5,141.26,1.62,.83,.15,.07);
  put('WoodLog',-30.58,140.06,1.18,.79,1.21,.17);
- put('Cart',-20.34,143.63,1.42,1.44,2.32,.56);
+ if(!restored)put('Cart',-20.34,143.63,1.42,1.44,2.32,.56);
  put('Willow_1',-22.96,132,5.03,6.32,4.74,.61);
  yard(-25,138,7.15,27);flush(brod);
  for(const k of ['river','stone']){
