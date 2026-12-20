@@ -88,7 +88,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
   const phase=scared?'saved':age<2?'fishing':age<9?'warning':age<13?'taken':age<19?'swimming':'quiet';
   group.userData.phase=phase;
   mode=(phase==='warning'||phase==='fishing')?'warn':(phase==='quiet'||(scared&&t-alarm>3))?'watch':'wait';
-  const label=mode==='watch'?'Повторить рыбалку':mode==='warn'?'Ударить в колокол':scared?'Рыбак спасён':phase==='fishing'?'Клюёт…':phase==='taken'?'Чудище схватило рыбака!':'Рыбак плывёт к причалу';
+  const label=mode==='watch'?'Повторить рыбалку':mode==='warn'?'Ударить в колокол':scared?'Рыбак спасён':phase==='fishing'?'Клюёт…':phase==='taken'?'Змей схватил рыбака!':'Рыбак плывёт к причалу';
   if(ctl.textContent!==label)ctl.textContent=label;
   ctl.disabled=mode==='wait';
   for(const m of meshes)m.count=0;
@@ -96,7 +96,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
   const emerge=ease((e-1.6)/2.24)*(1-away),stalk=ease((e-4.1)/3.96),snap=ease((e-8.2)/.88),drag=ease((e-9)/1.62);
   const grab=scared?0:drag,dive=ease((age-10.45)/1.34),swim=ease((age-13)/4.3),climb=ease((age-17.3)/1.7);
   const caught=grab-climb,stroke=sin(t*6.2),paddle=ease((age-12.65)/.63)*(1-climb);
-  const fx=grab*(1-swim)*2.85+.11*paddle*stroke,fy=.73+grab*1.12-3.68*dive+1.23*ease((age-12.36)/.72)+1.33*climb+.061*paddle*sin(12*t);
+  const fx=grab*(1-swim)*2.85+.11*paddle*stroke,fy=.73+grab*1.12-3.68*dive+1.72*ease((age-12.36)/.72)+.84*climb+.061*paddle*sin(12*t);
   const fz=.01-grab*1.72-dive*2.15+swim*3.13+climb*.74;
   // A flared bell and separate clapper pivot on the beam.
   const swing=1.02*sin((t-struck)*13)*Math.exp(-(t-struck)*1.95);
@@ -114,7 +114,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
   // Hips, shoulders, forearms, bent knees and alternate swim strokes.
   const flail=ease((e-8.57)/.5)*(1-paddle)*(scared?1-away:1);
   const turn=PI*ease((age-11.4)/1.65)*(1-climb)*(scared?0:1);
-  const lean=.15+.06*sin(t*2)-.38*flail+.73*paddle+.29*sin(PI*climb);
+  const lean=.15+.06*sin(t*2)-.38*flail+.49*paddle+.29*sin(PI*climb);
   const yaw=turn+.12*sin(2*t)+.23*paddle*stroke;
   const local=(x,y,z)=>[fx+x*cos(yaw)+z*sin(yaw),fy+y,fz-x*sin(yaw)+z*cos(yaw)];
   const torso=(x,y,z)=>local(x,.54+y*cos(lean)+z*sin(lean),z*cos(lean)-y*sin(lean));
@@ -135,7 +135,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
     line(local(side*.135,.52,0),knee,.112,dark);line(knee,foot,.094,dark);draw(ball,wood,...foot,.127,.106,.195,posture);
     const shoulder=torso(side*.238,.396,0),a=t*6.2+side*PI/2;
     const hand=torso(side*(.21+flail*.34+paddle*.28),.24+flail*(.5+.2*sin(a))+paddle*(.1+.45*cos(a))+.09*sin(t*2),-.46+.5*flail+paddle*(.46+.345*sin(a)));
-    const elbow=torso(side*(.38+.17*paddle),.108+.37*flail+paddle*(.22+.24*cos(a)), -.165+.23*flail+.27*paddle);
+    const elbow=torso(side*(.38+.17*paddle),.108+.37*flail+paddle*(.28+.32*cos(a)), -.165+.23*flail+.27*paddle);
     line(shoulder,elbow,.116,teal);draw(ball,teal,...elbow,.116);line(elbow,hand,.086,0xd18c60);draw(ball,0xf3b282,...hand,.111);
     if(side===1&&(!grab||climb===1)){
      const end=torso(.39,1.34+.32*stalk+.12*sin(2*t),-2.03);
@@ -153,7 +153,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
    const my=-1.52+emerge*(3.92+.19*sin(2.42*t)-.87*snap+.96*drag);
    const mz=-5.7+1.6*stalk+1.93*snap-1.74*drag-1.83*away;
    const bend=.34*sin(t*2.35);
-   serpent.pose([[-3,-.93,-6.2],[-2.2,.53*emerge-.31,-5.7],[-.86,-.41,-5.36],[mx+.92+bend,-.53,mz-.66],[mx+.63+bend,my*.46,mz-.78],[mx+.23,my-.25,mz-.48],[mx,my,mz]],[.16,.52,.67,.67,.51,.46,.54]);
+   serpent.pose([[-3.13,-1.03,-6.14],[-2.2,.53*emerge-.31,-5.7],[-.86,-.41,-5.36],[mx+.92+bend,-.53,mz-.66],[mx+.63+bend,my*.46,mz-.78],[mx+.23,my-.25,mz-.48],[mx,my,mz]],[.16,.52,.67,.67,.51,.46,.54]);
    const angle=-.49+.15*sin(t*1.52)-away*1.47,pitch=.15+.22*snap-.4*drag+.32*away;
    const rot=new T.Quaternion().setFromEuler(new T.Euler(pitch,angle,bend*.29,'YXZ'));
    const H=(x,y,z)=>{const a=new T.Vector3(x,y,z).applyQuaternion(rot);return [mx+a.x,my+a.y,mz+a.z]};
@@ -189,7 +189,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
    const reach=ease((e-6.63)/2.37)*(1-away);
    const ax=3.12+(fx-3.12)*reach,ay=-.97+emerge*1.18+(fy+.57-.21)*reach,az=-3.48+(fz+3.48)*reach;
    const wrap=ease((e-8.1)/.92)*(1-away);
-   const coil=[[-.86,-.41,-5.36],[2.65,-.63,-5.1],[3.32,-.08+.31*emerge,-3.56],[ax+.69,ay-.33,az-.49]];
+   const coil=[[-2.2,-1.25,-5.36],[1.69,-1.41,-5.12],[3.32,-.48+.38*emerge,-3.56],[ax+.69,ay-.33,az-.49]];
    for(let j=0;j<=9;j++){
     const a=j*.667*wrap;
     coil.push([ax+.39*cos(a)+(1-wrap)*(.63*cos(j*.46+t)-.6),ay+j*.038+(1-wrap)*j*.122,az+.39*sin(a)+(1-wrap)*j*.124]);

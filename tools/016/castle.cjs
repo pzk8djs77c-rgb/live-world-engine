@@ -34,10 +34,10 @@ try {
    return [b.left+(hit.x+1)*b.width/2,b.top+(1-hit.y)*b.height/2]
   });
   assert(xy[0]>0&&xy[0]<390&&xy[1]<650);
-  await p.touchscreen.tap(...xy);
+  await p.touchscreen.tap(xy[0]+12,xy[1]+8);
   await p.waitForFunction(()=>window.probe.scene.getObjectByName('MoonLake264').userData.phase==='saved',null,{timeout:10000});
   assert.equal(await p.getByRole('region',{name:'Осмотр'}).isVisible(),false);
-  await check(8,'saved');
+  await check(8,'saved');await check(9,'saved');await p.getByRole('button',{name:'Повторить рыбалку'}).tap();await check(13,'warning');await p.getByRole('button',{name:'Ударить в колокол'}).tap();await check(15,'saved');
  }else{
   await check(9.8,'taken');await check(14,'swimming');await check(20,'quiet');
   await p.getByRole('button',{name:'Повторить рыбалку'}).tap({timeout:9000});await check(21,'fishing')
