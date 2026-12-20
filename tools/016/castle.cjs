@@ -27,11 +27,20 @@ try {
  }
  await check(5,'warning');
  if(phase==='night'){
-  await p.getByRole('button',{name:'Ударить в колокол'}).tap({timeout:9000});
+  const xy=await p.evaluate(()=>{
+   const {scene,eye}=window.probe;
+   const hit=scene.getObjectByName('MoonLake264').userData.bell.clone().project(eye);
+   const b=document.querySelector('#valley canvas').getBoundingClientRect();
+   return [b.left+(hit.x+1)*b.width/2,b.top+(1-hit.y)*b.height/2]
+  });
+  assert(xy[0]>0&&xy[0]<390&&xy[1]<650);
+  await p.touchscreen.tap(...xy);
+  await p.waitForFunction(()=>window.probe.scene.getObjectByName('MoonLake264').userData.phase==='saved',null,{timeout:10000});
+  assert.equal(await p.getByRole('region',{name:'Осмотр'}).isVisible(),false);
   await check(8,'saved');
  }else{
-  await check(10,'taken');await check(14,'swimming');await check(18,'quiet');
-  await p.getByRole('button',{name:'Повторить рыбалку'}).tap({timeout:9000});await check(19,'fishing')
+  await check(9.8,'taken');await check(14,'swimming');await check(20,'quiet');
+  await p.getByRole('button',{name:'Повторить рыбалку'}).tap({timeout:9000});await check(21,'fishing')
  }
  console.log('stats',await p.evaluate(()=>window.stats));
  assert.deepEqual(errors,[]);

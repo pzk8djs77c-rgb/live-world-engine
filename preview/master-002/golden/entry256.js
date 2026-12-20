@@ -11,7 +11,7 @@ import {cemetery} from './cemetery255.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {atmosphereState} from '../foundation/atmosphere249.js';
 import {SeasonEngine} from '../foundation/seasons.js';
-import {soundscape} from '../foundation/grove242/sound249.js';
+import {soundscape} from '../foundation/grove242/sound249.js?v=265';
 import {paint,smooth,clamp,sin,cos} from './land252.js';
 import {build} from './art256.js';
 import {grow} from './wood256.js';
@@ -142,9 +142,9 @@ export async function mountValley(read,actions){
   window.addEventListener('pagehide',e=>{if(!e.persisted)observatory.dispose()});
  }
  parchment({castle:dracula,yard:oldYard,tower:tower262});
- const encounter=lake264?(await import('./lake264.js')).lakeEncounter(scene,root,picker,read,pause):null;
+ const encounter=lake264?(await import('./lake264.js?v=265')).lakeEncounter(scene,root,picker,read,pause):null;
  if(encounter){
-  if(picker.value==='world-lake')document.title='Лунное озеро · 264';
+  if(picker.value==='world-lake')document.title='Лунное озеро · 265';
   window.addEventListener('pagehide',e=>{if(!e.persisted)encounter.dispose()});
  }
  const trees=grow(scene,U);
@@ -344,6 +344,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
  function pick(e){
   hide();
   const box=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+  if(scene.userData.tapBell?.(e,eye,box))return;
   ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},eye);
   ray.far=85;
   const hits=[];

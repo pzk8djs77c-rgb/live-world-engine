@@ -77,6 +77,15 @@ export function soundscape(root){
   n.connect(g);const spatialNode=location(g,pan);spatialNode.connect(channels[i]);
   active++;n.onended=()=>{n.disconnect();g.disconnect();spatialNode.disconnect();active--};n.start(t);n.stop(t+secs+.03)
  }
+ root.addEventListener('lake-bell',()=>{
+  if(!enabled||!ctx||document.hidden)return;
+  ctx.resume().catch(()=>{});
+  if(paused){paused=false;update()}
+  for(const [hz,vol,duration] of [[494,.19,2.1],[990,.117,1.48],[1185,.068,1.1],[1497,.044,.79],[2687,.038,.29]]){
+   note(0,hz,hz*.998,duration,vol,-.14);
+   note(0,hz,hz*.998,duration*.72,vol*.52,-.14,.32);
+  }
+ });
  function spatial(x,z,view){
   const dx=x-view.x,dz=z-view.z,d=Math.hypot(dx,dz);
   return [1/(1+d*d*.074),Math.max(-.93,Math.min(.93,(dx*view.c-dz*view.s)/Math.max(d,2)))]
