@@ -61,11 +61,11 @@ export function lakeEncounter(scene,root,picker,read,pause){
   const e=scared?alarm-start:age,retreat=scared?ease((t-alarm)/1.62):ease((age-10.4)/2.1);
   const rise=ease((e-2.1)/2.2)*(1-retreat);
   const approach=ease((e-4.1)/4.5)*(1-retreat);
-  const mx=1.16+.42*sin(t*.71)-.47*approach,mz=-5.4+2.35*approach-1.6*retreat;
+  const mx=1.16+.42*sin(t*.71)-.47*approach,mz=-5.4+2.35*approach-1.6*ease((e-9)/1.24)-1.6*retreat;
   const my=-1.85+rise*(3.25+.13*sin(t*2.7));
   const take=scared?0:ease((age-9)/1.6),dive=ease((age-10.6)/1.6),swim=ease((age-13)/3.3),climb=ease((age-16)/1);
-  const fx=take*(1-swim)*1.12,fy=.73+take*1.52-3.68*dive+.72*ease((age-12.65)/.55)+1.44*climb;
-  const fz=.01-take*3.1-dive*1.55+swim*3.93+climb*.72;
+  const fx=take*(1-swim)*2.95,fy=.73+take*1.52-3.68*dive+.72*ease((age-12.65)/.55)+1.44*climb;
+  const fz=.01-take*1.63-dive*2.15+swim*3.06+climb*.72;
   // Bell post with a swinging brass cup.
   line([-.93,.68,2.38],[-.93,2.78,2.38],.068,wood);
   line([-1.06,2.72,2.38],[-.21,2.72,2.38],.065,wood);
@@ -73,7 +73,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
   line([bx,2.17,2.38],[-.44,2.74,2.38],.22,gold,true);draw(ball,wood,bx,2.12,2.38,.074);
   // Fisher in a straw hat, with articulated legs, sleeves, pole and bobber.
   const panic=take-climb,lift=approach*.55+panic;
-  if(fy> -1.35){
+  if(fy> -1.65){
    draw(ball,teal,fx,fy+.74,fz,.296,.43,.237);
    draw(ball,wood,fx,fy+.52,fz,.298,.092,.247);
    draw(ball,0xf2b27b,fx,fy+1.23,fz,.33,.338,.319);
@@ -127,7 +127,7 @@ export function lakeEncounter(scene,root,picker,read,pause){
     const grab=ease((e-7.5)/1.51)*(1-retreat);
     if(grab>0)arm(t,u=>{
      const h=ease((u-.64)/.36),a=h*PI*1.6;
-     return [mx+(fx-mx)*grab*u+.84*sin(u*PI)+.37*sin(a),my-1.09+(fy+1.85-my)*grab*u+.21*h,mz+.71+(fz-mz-.71)*grab* Math.min(1,u*1.45)-.32*cos(a)];
+     return [mx+(fx-mx)*grab*u+1.21*sin(u*PI)+.37*sin(a),my-1.09+(fy+1.85-my)*grab*u+.21*h,mz+.71+(fz-mz-.71)*grab* Math.min(1,u*1.45)-.32*cos(a)];
     },.29);
     for(let j=0;j<22;j++){
      const a=j*2.4+t*.25,q=(j*.357+t*1.79)%1;

@@ -23,7 +23,7 @@ try {
  async function check(t,expected){
   await p.evaluate(t=>{window.sim=t},t);
   await p.waitForFunction(e=>window.probe.scene.getObjectByName('MoonLake264').userData.phase===e,expected,{timeout:16000});
-  if(['warning','taken','saved'].includes(expected))await p.screenshot({path:'frames259/'+phase+'-'+expected+'.png'});
+  if(['warning','taken','saved','swimming'].includes(expected))await p.screenshot({path:'frames259/'+phase+'-'+expected+'.png'});
  }
  await check(5,'warning');
  if(phase==='night'){

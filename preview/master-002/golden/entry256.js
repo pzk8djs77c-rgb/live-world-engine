@@ -44,7 +44,7 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const lake264=params.get('lake264')==='1';
-if(lake264)presets['world-lake']=mark(-35.6,-69.43,21,.29,.49);
+if(lake264)presets['world-lake']=mark(-36,-69.43,23,.21,.49);
 const tower262=lake264||params.get('tower262')==='1';
 if(tower262){
  presets.tower=mark(192,141,37,.21,.33);
