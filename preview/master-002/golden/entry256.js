@@ -43,7 +43,9 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const lake264=params.get('lake264')==='1';
+const shrine266=params.get('shrine266')==='1';
+if(shrine266)presets['world-ruins']=mark(23,-33.5,23,.17,.48);
+const lake264=shrine266||params.get('lake264')==='1';
 if(lake264)presets['world-lake']=mark(-36,-69.43,23,.21,.49);
 const tower262=lake264||params.get('tower262')==='1';
 if(tower262){
@@ -100,6 +102,7 @@ export async function mountValley(read,actions){
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
+ if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Лунный источник';
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
  let npc259=null,previous259=null;
  if(new URLSearchParams(location.search).get('npc259')==='1'){
@@ -147,9 +150,14 @@ export async function mountValley(read,actions){
   if(picker.value==='world-lake')document.title='Лунное озеро · 265';
   window.addEventListener('pagehide',e=>{if(!e.persisted)encounter.dispose()});
  }
+ const spring=shrine266?(await import('./shrine266.js')).spring(scene,root,read,pause,picker):null;
+ if(spring){
+  if(picker.value==='world-ruins')document.title='Лунный источник · 266';
+  window.addEventListener('pagehide',e=>{if(!e.persisted)spring.dispose()});
+ }
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula})]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -167,7 +175,9 @@ export async function mountValley(read,actions){
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
-  const begin=performance.now(),s=read(),season=engine.update(s,now),pose=cam.tick(dt);
+  const begin=performance.now(),baseState=read(),season=engine.update(baseState,now),pose=cam.tick(dt);
+  const spell=spring?.update(baseState,focus,season);
+  const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;
   storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
   if(castle){
    castle.update(s,eye);
@@ -177,7 +187,7 @@ export async function mountValley(read,actions){
   }
   encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
-  const celestial=skyState(s.dayFraction,storm,season.mist??0);
+  const celestial=skyState(s.dayFraction,storm,spell==='clear'?0:season.mist??0);
   const night=celestial.night;
   // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.
   if(picker.value==='sky'&&!cam.manual){
@@ -187,7 +197,7 @@ export async function mountValley(read,actions){
   moonPoint.fromArray(celestial.moon).multiplyScalar(100).add(eye.position).project(eye);
   const skyStats={...sky(eye,celestial,season),moonInView:Math.abs(moonPoint.x)<1&&Math.abs(moonPoint.y)<1&&moonPoint.z>=-1&&moonPoint.z<=1},lampStats=nightLights(eye,night,s.time,focus);
   U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
-  weatherFX(focus,celestial,storm,season);
+  weatherFX(focus,celestial,storm,season,spell==='clear');
   U.haze.value.copy(mist).lerp(ice,season.snow).lerp(peach,celestial.dawn*.76).lerp(apricot,celestial.dusk*.81).lerp(cloudTint,storm*.68).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
   hemi.intensity=1.94-night*.88;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
   hemi.color.setRGB(1.-night*.7,.95-night*.49,.89+night*.13);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
@@ -205,6 +215,7 @@ export async function mountValley(read,actions){
   if(Math.abs(night-shadowNight)>.24||Math.abs(lastTwilight-twilight)>.27){lastTwilight=twilight;renderer.shadowMap.needsUpdate=true;shadowNight=night}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
+  if(spell==='clear'){scene.fog.near=pose.r+7;scene.fog.far=pose.r+34}
   const terrainStats=stream(eye,focus);
   const herbs=trees.garden(eye,focus,pose.r);
   const forestStats=trees.updateOuter(eye,focus,pose.r);
@@ -347,6 +358,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
   if(scene.userData.tapBell?.(e,eye,box))return;
   ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},eye);
   ray.far=85;
+  if(scene.userData.tapSpring?.(ray))return;
   const hits=[];
   for(const node of scene.children){
    if(!node.visible)continue;

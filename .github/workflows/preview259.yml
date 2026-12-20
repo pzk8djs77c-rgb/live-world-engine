@@ -21,7 +21,7 @@ jobs:
             sleep 12
           done
           cmp golden/entry256.js /tmp/entry
-          for path in golden/{lake264,parchment256,tower262,meadow256,grave261,forest255,cemetery255,kit260,dracula260,environment259,intelligence259,intelligence259.adapter,landmarks256,regions256,life255}.js; do
+          for path in golden/{shrine266,night256,lake264,parchment256,tower262,meadow256,grave261,forest255,cemetery255,kit260,dracula260,environment259,intelligence259,intelligence259.adapter,landmarks256,regions256,life255}.js; do
             curl -fsSL --max-time 15 "$root/$path" -o /tmp/served
             cmp "$path" /tmp/served
             echo "OK $path"

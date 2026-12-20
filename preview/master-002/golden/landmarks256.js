@@ -9,7 +9,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false}={}){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
@@ -306,7 +306,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  for(const group of crowns.values())trees.cluster(group);
  return (s,eye)=>{
   let visible=0;const sites=[];
-  for(const q of groups){q.g.visible=hypot(q.x-eye.position.x,q.z-eye.position.z)<78;if(q.g.visible)visible++;sites.push({key:q.key,visible:q.g.visible})}
+  for(const q of groups){q.g.visible=!(shrine266&&q.key==='ruins')&&hypot(q.x-eye.position.x,q.z-eye.position.z)<78;if(q.g.visible)visible++;sites.push({key:q.key,visible:q.g.visible})}
   const farms=max(0,min(plots.length,Math.floor(s.farms)||0));
   plots.forEach((g,i)=>g.visible=i<farms);
   return {visible,farms,sites};

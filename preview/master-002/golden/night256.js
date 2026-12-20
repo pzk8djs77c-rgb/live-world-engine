@@ -143,8 +143,8 @@ export function atmosphere(scene,U){
  }),25);
  mist.frustumCulled=false;mist.renderOrder=4;scene.add(mist);
  const transform=new T.Matrix4();let key=null;
- return (focus,celestial,storm,season)=>{
-  amount.value=.30*celestial.dawn+.12*celestial.night+.1*storm;
+ return (focus,celestial,storm,season,clear=false)=>{
+  amount.value=clear?0:.30*celestial.dawn+.12*celestial.night+.1*storm;
   gust.value=storm;
   dust.visible=celestial.night>.04||season.snow>.05||storm>.05;
   mist.visible=amount.value>.01;
