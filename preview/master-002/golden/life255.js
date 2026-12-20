@@ -17,7 +17,7 @@ import {selectResidents,chopPose,axeContact} from './actions254.js';
 
 // Read the northern planner as a consumer. Keep all reservations and social pairs
 // in the plan even though the visual budget shows just four of its residents.
-function adapter(){
+function adapter(magic){
  let plan,day,weather,history=new Map(),indices=[],sample,previous;
  const animals=habitat(),noDraw=()=>false;
  return (s,season,night)=>{
@@ -41,6 +41,7 @@ function adapter(){
   const reach=trade?smooth(Math.min(trade.u,1-trade.u)*5):0;
   actors.push({id:'witch',name:'Ведьма',stage:trade?'trade':walk?'walk':a>.95?'gather':'mix',activity:walk?'walk':'work',
    x:16+.61-3.04*a-.58*reach,z:-87+2.94+.28*a+.18*reach,yaw:trade?-.92:walk&&f>=9?1.69:a>.05?-1.42:-.16,item:'wand'});
+  if(magic)actors[0]=magic.flight(actors[0],t);
   for(const i of indices){
    const p=plan.cast[i].p,q=frame.poses[i];
    actors.push({id:p.id,name:p.name,job:p.job,stage:q.stage,activity:q.activity,x:q.x+38,z:q.z-62,yaw:q.yaw,tool:q.tool,progress:q.u,item:q.item,inside:q.inside,caption:q.caption,peer:q.peer,slot:q.slot,needs:q.needs,homeLot:p.homeLot})
@@ -108,7 +109,7 @@ function batchSkin(root){
  m.geometry=geo;m.name='BodyAndLegs';
  for(let i=1;i<parts.length;i++)parts[i].removeFromParent()
 }
-function actor(scene,glb,scale,ink,shadow,seed,props,count=false){
+function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
  const model=clone(glb.scene),root=new T.Group(),mixer=new T.AnimationMixer(model),clips={};
  if(count){
   const mantle=new T.Mesh(new T.CylinderGeometry(.28,.6,1.05,12,1,true,1.1,4.08),new T.MeshLambertMaterial({color:0x71142e,side:T.DoubleSide}));
@@ -147,16 +148,18 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false){
    hand.add(asset);held[key]=asset
   }
  }
+ const ride=magic?.equip(scene,root,model);
  const correctAxe=axeContact(model,held.axe);
  let last=null,running=null,heading=0,clock=0,retiring=null,fadeLeft=0;
  return (a,dt,cone)=>{
+  if(ride){ride.reset();root.rotation.x=root.rotation.z=0}
   if(!a){root.visible=shape.visible=false;return}
   clock+=dt;
   delete a.workContact;
   let [x,z]=a.projected??project(a.x-16,a.z+87);
   const chop=correctAxe&&!a.projected?chopPose(a,x,z,clock):null;
   if(chop){x=chop.x;z=chop.z}
-  const y=floor(x,z)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
+  const y=floor(x,z)+(a.altitude||0)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
   const travel=last?hypot(last.visualX-x,last.visualZ-z):0;
   const speed=dt&&last?travel/dt:a.stage==='visit'?2.4:1.41;
   const key=clipFor(a,speed),was=root.visible;
@@ -169,7 +172,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false){
   const prop=a.stage==='trade'?(a.progress>.54?'potion':'herbs'):a.stage==='chop'?'axe':a.tool||a.item;
   for(const name in held)held[name].visible=prop===name;
   if(cup)cup.visible=a.stage==='eat'||a.stage==='drink';
-  if(wand)wand.visible=a.stage!=='gather';
+  if(wand)wand.visible=!a.ride&&a.stage!=='gather';
   const next=clips[key]||clips.Idle;
   if(running!==next){
    const fade=was&&running?.isRunning() ? .23 : 0;
@@ -183,27 +186,30 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false){
   mixer.update(dt);
   if(retiring&&(fadeLeft-=dt)<=0){retiring.stop();retiring=null}
   root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading;root.updateMatrixWorld(true);
-  const offset=ground();root.position.y+=offset;
+  const offset=a.altitude>0?0:ground();root.position.y+=offset;
+  if(ride){ride.pose(a,a.flightTime);shape.visible=a.altitude<.4||!a.altitude}
   if(chop&&held.axe.visible){root.updateMatrixWorld(true);a.workContact=correctAxe(chop)}
   shape.position.set(x,y+.016,z);
   shape.rotation.order='YXZ';shape.rotation.y=heading;
-  a.clip=key;a.lift=offset;a.prop=wand?.visible?'wand':cup?.visible?'mug':held[prop]?prop:null;
+  a.clip=key;a.lift=offset;a.prop=a.ride?'broom':wand?.visible?'wand':cup?.visible?'mug':held[prop]?prop:null;
   last=a
  }
 }
-export async function life(scene,eye,dracula=false){
+export async function life(scene,eye,dracula=false,magic=null){
  const specs=[['Mage',.628,0xffeee8],['Rogue_Hooded',.661,0xfff6d5],['Barbarian',.652,0xffdec4],['Rogue_Hooded',.611,0xaccaff],['Barbarian',.59,0xffb498],['Rogue_Hooded',.635,0xd3c0ff],['Barbarian',.622,0xc0e2ba],['Deer',.357,0xffffff]];
  const models=await Promise.all(specs.map(s=>get(s[0]))),shadow=shade();
  const props=await Promise.all([['potion','Potion2_Filled',.38,-.31],['herbs','Plant_1',.58,-.03],['axe','Axe_small',.87,.17],['logs','WoodLog',.64,-.09],['boards','WoodLog',.48,-.09],['harvest','Plant_1',.58,-.03],['basket','Crate',.4,-.14],['bucket','Barrel',.33,-.12]].map(async([k,n,s,h])=>[k,await get(n),s,h]));
- const cast=specs.map((s,i)=>actor(scene,models[i],s[1],s[2],shadow,(i*.427)%1,props));
+ const cast=specs.map((s,i)=>actor(scene,models[i],s[1],s[2],shadow,(i*.427)%1,props,false,i===0?magic:null));
  const regionalSpecs=specs.slice(1,7);
  const regionalCast=regionalSpecs.map((s,i)=>actor(scene,models[i+1],s[1],s[2],shadow,(i*.317)%1,props));
  const readRegional=regionalReader(),centres=[{region:0,x:-6,z:1},...sites.filter(s=>s.region!==1)].map(s=>({region:s.region,p:projectWorld(s.x,s.z)}));
  const vampire=actor(scene,models[1],.72,dracula?0xaaa1bd:0x96647b,shadow,.13,[],dracula);
  const wolf=actor(scene,await get('Wolf'),.62,0x77718b,shadow,.31,[]);
  const cat=await familiar(scene,shadow);
- const read=adapter(),cone=new T.Frustum(),pv=new T.Matrix4();let last;
+ const shop=magic?.apothecary(scene);
+ const read=adapter(magic),cone=new T.Frustum(),pv=new T.Matrix4();let last;
  return (s,season,dt,night)=>{
+  if(shop)shop.visible=hypot(eye.position.x,eye.position.z)<65;
   const world=read(s,season,night),t=s.day*DAY+s.dayFraction*DAY;
   cone.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   const step=last===undefined?0:clamp(t-last,0,.4);

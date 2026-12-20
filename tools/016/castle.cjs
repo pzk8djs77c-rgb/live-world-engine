@@ -9,7 +9,7 @@ try {
  await p.addInitScript(()=>document.addEventListener('lwe-frame',e=>{const {calls,triangles}=e.detail;window.stats={calls,triangles,active:e.detail.frontier.cemetery.active,f:e.detail.dayFraction}}));
  await p.route('**/entry256.js*',async route=>{
  const res=await route.fetch();
- await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('function mountValley(read,actions){','function mountValley(source,actions){const read=()=>({...source(),time:window.sim??0});'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm};inspect();const cpu=')})
+ await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('function mountValley(read,actions){','function mountValley(source,actions){const read=()=>({...source(),time:window.sim??0,...(window.phase267==null?{}:{dayFraction:window.phase267})});'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm};inspect();const cpu=')})
  });
  const open=async (v,start='trade',flags='env259=1&npc259=1&events259=1',season='summer')=>{
  await p.goto('http://127.0.0.1:8472/preview/master-002/hearth-256.html?view='+v+'&metrics=1&season='+season+'&start='+start+'&'+flags);
@@ -19,6 +19,22 @@ try {
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
  const phase=process.argv[2];
+ await open('witch',phase,'witch267=1&env259=1&env259_pines=0&npc259=1');
+ const checkRide=async (t,on)=>{
+  await p.evaluate(t=>window.phase267=t/60,t);
+  await p.waitForFunction(([t,on])=>{
+   const scene=window.probe.scene,b=scene.getObjectByName('WitchBroom');
+   return window.stats?.f===t/60&&b?.parent.visible&&b.visible===on&&b.parent.userData.person.id==='witch'&&
+    scene.children.filter(o=>o.userData.person?.id==='witch').length===1&&scene.getObjectByName('Apothecary').visible;
+  },[t,on],{timeout:17000});
+ };
+ await checkRide(45,true);
+ await p.screenshot({path:'frames259/'+phase+'-ride.png'});
+ await checkRide(48,true);
+ await p.screenshot({path:'frames259/'+phase+'-turn.png'});
+ await checkRide(58,false);
+ await checkRide(14,false);
+
  await open('world-ruins',phase,'shrine266=1&env259=1&env259_pines=0&npc259=1');
  const tap=name=>p.getByRole('button',{name,exact:true}).tap({timeout:14000});
  const time=t=>p.evaluate(t=>{window.sim=t},t);

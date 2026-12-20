@@ -43,7 +43,9 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const shrine266=params.get('shrine266')==='1';
+const witch267=params.get("witch267")==="1";
+if(witch267)presets.witch=[0,2.58,20,.10,.41];
+const shrine266=witch267||params.get('shrine266')==='1';
 if(shrine266)presets['world-ruins']=mark(23,-34,22,.12,.79);
 const lake264=shrine266||params.get('lake264')==='1';
 if(lake264)presets['world-lake']=mark(-36,-69.43,23,.21,.49);
@@ -155,9 +157,11 @@ export async function mountValley(read,actions){
   if(picker.value==='world-ruins')document.title='Алтарь пепла · 266.2';
   window.addEventListener('pagehide',e=>{if(!e.persisted)spring.dispose()});
  }
+ const magic=witch267?await import("./witch267.js"):null;
+ if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -298,6 +302,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
   const witch=a.id==='witch';
   speech.textContent=last!==undefined?(witch?'Опять ты? Зелье ещё не готово.':'Снова встретились!') :
    witch?'Здравствуй! Осторожнее у котла.':a.activity==='work'?'Привет! Дай только закончу.':a.activity==='walk'?'Привет! Я немного спешу.':'Здравствуй! Как хорошо, что ты здесь.';
+  if(witch&&a.ride)speech.textContent="Пригнись! Захожу на второй круг!";
   if(npc259&&!witch){
    const response=npc259.onHelloClick(a,{dark:tick.dark});
    const line={IRRITATED:'Дай мне немного тишины, ладно?',UNWILLING:'Давай поговорим чуть позже.',TIRED:'С ног валюсь. До завтра!',MEET_FRIEND:'Вот и ты! Как же я радуюсь нашим встречам.',MEET_ACQUAINTANCE:'Здравствуй! Как прошёл день?'}[response.type];
@@ -324,7 +329,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
  const hide=()=>{clearTimeout(timer);knock.hidden=true;knock.disabled=false;panel.hidden=true;speech.hidden=true;hello.hidden=true;selected=null;following=false};
  close.onclick=hide;
  const gestures=new Set();
- const verbs={walk:'В пути',work:'За работой',idle:'Отдыхает',fauna:'В лесу',social:'Общается',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'};
+ const verbs={flight:'Летит на метле',fly:'В полёте',walk:'В пути',work:'За работой',idle:'Отдыхает',fauna:'В лесу',social:'Общается',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'};
  function tick(){
   if(!selected)return;
   const {node,actor}=selected;
