@@ -709,17 +709,17 @@ export function createEnvironment259(scene, U, { flags, pineCoords = [] } = {}) 
         const px = sx + side * (halfSpan + 0.95);
         const baseFloor = min(floor(px, sz), sy) - 1.1;
         const towerH = 6.2 + (sy - baseFloor);
-        mb.block(px, baseFloor, sz, 1.95, towerH, 3.3, 0x6d6574, 0.95);
-        mb.block(px, sy + 6.15, sz, 2.2, 0.35, 3.55, 0x897e88, 1.0);
+        mb.block(px, baseFloor, sz, 1.95, towerH, 3.3, 0xe0aa66, 0.95);
+        mb.block(px, sy + 6.15, sz, 2.2, 0.35, 3.55, 0xf6d191, 1.0);
         // Battlement merlons
         for (const mz of [-1.2, 0, 1.2]) {
-          mb.block(px, sy + 6.5, sz + mz, 0.72, 0.55, 0.65, 0x7c7382, 0.96);
+          mb.block(px, sy + 6.5, sz + mz, 0.72, 0.55, 0.65, 0xf2c080, 0.96);
         }
         addGateLantern(g, px - side * 1.08, sy + 2.2, sz + 1.65, side, disposables);
       }
       mb.gothicArch(sx, springY, sz, halfSpan, 2.25, 0.85, 2.6, 11, 0);
       // Upper parapet wall above arch
-      mb.block(sx, sy + 5.15, sz, 3.5, 1.1, 2.35, 0x756d7b, 1.0);
+      mb.block(sx, sy + 5.15, sz, 3.5, 1.1, 2.35, 0xecbb73, 1.0);
       const m = mb.flush(g, true);
       if (m) disposables.geometries.push(m.geometry);
     }

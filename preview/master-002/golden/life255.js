@@ -1,3 +1,4 @@
+import {outfit} from './attire270.js';
 import {familiar} from './familiar.js';
 import {vampireState} from './cemetery255.js';
 import {regionalReader} from './regional-life255.js';
@@ -148,6 +149,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
    hand.add(asset);held[key]=asset
   }
  }
+ const dress=!magic&&!count&&scale>.55&&scale<.7?outfit(model,seed):null;
  const ride=magic?.equip(scene,root,model);
  const correctAxe=axeContact(model,held.axe);
  let last=null,running=null,heading=0,clock=0,retiring=null,fadeLeft=0;
@@ -166,6 +168,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
   bound.center.set(x,y+.74,z);
   root.visible=shape.visible=!a.inside&&cone.intersectsSphere(bound);a.visible=root.visible;
   if(!root.visible){last=a;return}
+  if(dress)dress(a.region??1);
   if(!last||a.id!==last.id||!was||travel>1.3)heading=a.yaw;
   else {const [X,Z]=a.projected?[x+.1*sin(a.yaw),z+.1*cos(a.yaw)]:project(a.x-16+.1*sin(a.yaw),a.z+87+.1*cos(a.yaw)),yaw=atan2(X-x,Z-z);heading+=atan2(sin(yaw-heading),cos(yaw-heading))*(1-Math.exp(-dt*13));}
   if(chop)heading+=atan2(sin(chop.yaw-heading),cos(chop.yaw-heading))*chop.blend;

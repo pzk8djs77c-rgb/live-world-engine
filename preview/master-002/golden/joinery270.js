@@ -72,7 +72,7 @@ export function entry(b,a,v,h,stone,paint,wood=oak,trim=0xc39a76,stepped=true){
  if(stepped)for(let i=0;i<2;i++)B(0,-.2,v+.107+i*.28,1.78+i*.18,.2+y-i*.106,.29,trim,0,0);
  return [start,end]
 }
-export function base(b,a,v,h,wall,paint,{wood=oak,stone=0xb38972,depth=.68,stepped=true}={}){
+export function base(b,a,v,h,wall,paint,{wood=oak,stone=0xb38972,depth=.68,stepped=true,screens=false}={}){
  const {B}=b;
  B(0,-depth,0,2*a+.13,depth+scale.sill,2*v+.13,stone,0,0);
  B(0,0,-v+.09,2*a,h,.18,wall,0,0);
@@ -84,6 +84,23 @@ export function base(b,a,v,h,wall,paint,{wood=oak,stone=0xb38972,depth=.68,stepp
   }
  }
  B(0,h-.065,0,2*a+.24,.15,2*v+.24,wood);
+ if(screens){
+  const y=scale.sill,H=scale.spring+scale.rise;
+  B(0,y+H,v-.09,a*2,h-H-y,.18,wall,0,0);
+  for(const s of [-1,1]){
+   B(s*(a+.70)/2,0,v-.09,a-.7,y+H,.18,wall,0,0);
+   B(s*.776,y,v,.156,H,.182,wood)
+  }
+  const start=b.ids.length;
+  for(let s of [-1,1]){
+   B(s*.35,y,v-.057,.7,H,.081,paint);
+   B(s*.35,y+.628,v,.619,1.58,.045,0xffddb4,2);
+   for(let j=1;j<=6;j++)B(s*.35,y+.617+j*.228,v+.044,.651,.036,.038,wood);
+   for(let j=1;j<=2;j++)B(s*j*.231,y+.62,v+.044,.039,1.59,.04,wood);
+   B(s*.082,.706,v+.02,.034,.218,.048,gold)
+  }
+  return [start,b.ids.length]
+ }
  return entry(b,a,v,h,wall,paint,wood,stone,stepped)
 }
 export function casement(b,x,y,z,yaw,paint,w=.77,h=.91,flowers=false,bars=1){

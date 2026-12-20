@@ -36,6 +36,9 @@ export function terrain(scene,U,northMap){
     float sunlit=clamp(.57+.14*sin(p.x*.44+p.y*.34)+.14*sin(p.y*.77-p.x*.23)+h*1.14-field.z*.68,0.,1.);
     vec3 grass=mix(vec3(.045,.157,.128),vec3(.445,.611,.136),sunlit);
     float dry=smoothstep(103.,183.,p.x)*(1.-smoothstep(-52.,9.,p.y));
+    float oasis=1.-smoothstep(10.,30.,length((p-vec2(70.,120.))*vec2(.88,1.))+4.*wash);
+    float tea=1.-smoothstep(9.,23.,length(p-vec2(-47.,222.4))+4.*wash);
+    float grove=1.-smoothstep(7.,23.,length(p-vec2(22.,36.8))+4.*wash);
     float violet=smoothstep(40.,87.,p.x)*(1.-smoothstep(66.,88.,p.y));
     grass=mix(grass,vec3(.102,.166,.185)+.45*h,violet*.58);
     grass=mix(grass,vec3(.60,.34,.125)+h,dry*.78);
@@ -48,6 +51,12 @@ export function terrain(scene,U,northMap){
     float lane=texture2D(tracks,(p-bounds256.xy+vec2(grain,wash)*.58)*bounds256.zw).r;
     float path=smoothstep(.12,.87,lane+h*.28);
     vec3 trail=mix(vec3(.519,.326,.146),vec3(.85,.612,.322),lane)+vec3(.86,.66,.48)*(grain*.52+stipple*.36);
+    land=mix(land,vec3(.11,.29,.103)+.22*h,grove*.68);
+    land=mix(land,vec3(.28,.51,.133)+h*.38,tea*.61);
+    land=mix(land,vec3(.83,.521,.235)+.38*h,oasis);
+    trail=mix(trail,vec3(.48,.237,.099)+.35*h,grove);
+    trail=mix(trail,vec3(.63,.517,.433)+.26*h,tea);
+    trail=mix(trail,vec3(.901,.697,.363)+h*.33,oasis);
     vec3 meadow=mix(land,trail,path)*(1.-field.z*.62)*(1.+grain*.33+stipple*.25);
     ${north?`vec2 uvN=clamp((p+vec2(32.5,26.))/vec2(80.6,93.6),.002,.998);
     vec3 cover=texture2D(northMap,uvN).rgb;
@@ -119,8 +128,12 @@ export function terrain(scene,U,northMap){
   }
   near.sort((a,b)=>a.d-b.d);
   // Prepare all visible cells at startup; later spread uploads across frames.
-  for(const {q} of near.slice(0,initial?near.length:3))load(q);
+  let built=0;
+  for(const {q,d} of near){
+   if(!initial&&built>=3&&d>21)break;
+   load(q);built++
+  }
   if(live>90){const stale=tiles.filter(q=>q.land&&q.seen!==generation).sort((a,b)=>a.seen-b.seen);for(const q of stale){if(live<=75)break;drop(q)}}
-  return {loaded:live,pending:Math.max(0,near.length-(initial?near.length:3)),bridges:groups.length}
+  return {loaded:live,pending:Math.max(0,near.length-built),bridges:groups.length}
  }
 }

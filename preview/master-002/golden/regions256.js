@@ -6,13 +6,15 @@ import {caveGeometry,estateGeometry} from '../foundation/grove242/architecture24
 import {den,manor} from '../foundation/geography243.js';
 import {world} from './world255.js';
 import {floor} from './terrain255.js';
-import {get} from './art255.js';
+import {gardens} from './gardens270.js';
+import {finishMaterial} from './craft256.js';
 import {regionalLayout,coreLayout} from './regional-layout255.js';
 
-export async function regionalArt(scene,U,{envFlags=null,dracula=false}={}){
+export async function regionalArt(scene,U,{trees,dracula=false}={}){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const houses=await cottages(scene,U);
+ gardens(scene,finishMaterial(U),trees);
  function group(key,x,z){
   const [a,b]=world(x,z),g=new T.Group();scene.add(g);
   const rec={key,g,x:a,z:b,homes:[],region:null};groups.push(rec);return rec;
@@ -35,28 +37,6 @@ export async function regionalArt(scene,U,{envFlags=null,dracula=false}={}){
  }
  const cave=group('den',...den);place(cave.g,meshFrom(caveGeometry(),mat),...den);
  const estate=group('manor',...manor);if(!dracula)place(estate.g,meshFrom(estateGeometry(),mat),...manor);
- const names=['Bell_Tower','Mill','WallEntrance'];
- const assets=new Map(await Promise.all(names.map(async n=>[n,await get(n)])));
- function fitted(rec,name,x,z,w,h,d,yaw=0){
-  const src=assets.get(name).scene.clone(true),wrap=new T.Group();
-  src.updateMatrixWorld(true);box.setFromObject(src);box.getSize(size);box.getCenter(center);
-  const sc=Math.min(w/Math.max(.001,size.x),d/Math.max(.001,size.z));
-  const sy=h/Math.max(.001,size.y);
-  src.scale.multiply(new T.Vector3(sc,sy,sc));
-  src.position.add(new T.Vector3(-center.x*sc,-box.min.y*sy,-center.z*sc));
-  src.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;const m=o.material;
-   if(Array.isArray(m))return;
-   o.material=new T.MeshLambertMaterial({color:m.color??0xffffff,map:m.map??null,side:m.side});
-  });
-  wrap.add(src);place(rec.g,wrap,x,z,yaw);return wrap;
- }
-
- // Existing regional landmark anchors (highstreet.js).
- for(const rec of groups.filter(q=>q.region===2||q.region===3)){
-  const site=sites.find(s=>s.region===rec.region);
-  if(rec.region===3&&envFlags?.gates)continue;
-  fitted(rec,rec.region===2?'Mill':'WallEntrance',site.x,site.z-6.93,rec.region===2?3.7:5.8,rec.region===2?6.3:6.7,3.6);
- }
  return (s,eye)=>{
   let visible=0,homes=0;const details=[],counts=houses(s);
   for(const rec of groups){

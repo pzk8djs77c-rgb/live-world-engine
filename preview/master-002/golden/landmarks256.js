@@ -208,18 +208,12 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  yard(-25,138,7.15,27);flush(brod);
  for(const k of ['river','stone']){
   const [,u,v]=stops[k],[x,z]=world(u,v),site=zone(k+'-yard',x,z);
-  if(k==='river'){
-   for(const s of [-1,1]){
-    put('Willow_1',x+s*7.52,z-7.75,4.89,6.31,5.21,s);
-    put('Hay',x+s*3.17,z-9.16,1.4,1.52,1.49,s*.3);
-    put('Fence',x+s*6.59,z+5.33,2.82,.85,.165,1.57)
-   }
-  }else{
+  if(k==='stone'){
    for(let i=0;i<16;i++){
     const a=PI*i/15,X=x+9.26*cos(a),Z=z-11.98-4*sin(a);
     stone(X,floor(X,Z)-.32,Z,1.91,2.75+rand()*3.24,2.54,i%2?0x686078:0x897681,true,!mute.rocks)
    }
-   for(const s of [-1,1]){grove(x+s*6.1,z-8.51,3.39,5.1,true);lantern(x+s*1.69,floor(x,z)+1.4,z-9.57)}
+   for(const s of [-1,1]){beam(x+s*1.69,floor(x,z)-.35,z-9.57,.14,1.75,.14,0x714523);lantern(x+s*1.69,floor(x,z)+1.4,z-9.57)}
   }
   yard(x,z,10.5,28);flush(site)
  }

@@ -9,12 +9,15 @@ const {sin,cos,hypot,abs,min,max}=Math;
 export function regionalLayout(region,count=4){
  const site=sites.find(s=>s.region===region);if(!site||region===1)throw Error('Regional layout');
  const houses=lots.slice(0,count).map(([dx,dz],i)=>{
-  const w=3.35+(i%2)*.22,h=4+(i%3)*.35,d=3.1+(i%2)*.25,yaw=i===0?.049:i===1?-.056:0;
+  const w=region===2?3.92:3.58,h=4+(i%3)*.35,d=region===2?3.84:3.67;
+  const yaw=region===2?[.06,-.063,.196,-.19][i]:[.24,-.26,.46,-.35][i];
+  if(region===3){dx+=i<2?(i?.37:-.62):i===2?-.69:.55;dz+=i===2?.472:i===0?-.44:0}
+  if(region===2){dx+=i===2?-.29:i===3?.29:0;dz+=i===1?-.426:i===2?.23:0}
   const canonical=[site.x+dx,site.z+dz],p=world(...canonical);
   const a=abs(cos(yaw))*w/2+abs(sin(yaw))*d/2+.18;
   const b=abs(sin(yaw))*w/2+abs(cos(yaw))*d/2+.18;
   return {i,canonical,p,w,h,d,yaw,box:[p[0]-a,p[1]-b,p[0]+a,p[1]+b],
-   door:[p[0]+sin(yaw)*(d/2+.4),p[1]+cos(yaw)*(d/2+.4)]};
+   door:[p[0]+sin(yaw)*((b+.18)/cos(yaw)),p[1]+cos(yaw)*((b+.18)/cos(yaw))]};
  });
  const station=(key,dx,dz,name,w,h,d,stage,tool,item,offset=[0,1.1])=>{
   const canonical=[site.x+dx,site.z+dz],p=world(...canonical);
@@ -24,9 +27,9 @@ export function regionalLayout(region,count=4){
   station('wood',-6.1,-.4,'TreeStump',.9,.55,.9,'chop','axe','logs',[.85,0]),
   station('craft',6.1,-.1,'Crate',1,.85,1,'repair','mallet','boards',[-.88,0]),
   station('field',-4.9,-4.7,'Plant_1',1.25,.6,1.1,'garden','hoe','harvest',[0,.95]),
-  station('market',-1.42,5.07,'MarketStand_1',1.7,2,1.3,'sort',null,'basket',[0,1.2]),
-  station('water',4.65,2.45,'Well',1.36,2.13,1.36,'draw',null,'bucket',[1,0]),
-  station('rest',2.29,-4,'Bench_1',1.35,.95,.8,'sit',null,null,[0,-.8]),
+  station('market',-1.42,5.38,'MarketStand_1',2.27,2.72,1.66,'sort',null,'basket',[0,1.2]),
+  station('water',5.36,2.45,'Well',1.36,2.13,1.36,'draw',null,'bucket',[1,0]),
+  station('rest',3.04,-5.24,'Bench_1',1.35,.95,.8,'sit',null,null,[0,-.8]),
   station('haul',6.2,3.8,'WoodLog',1.25,.55,.9,'unload',null,'logs',[0,.85])
  ];
  const [x,z]=world(site.x,site.z);
@@ -36,13 +39,15 @@ export function regionalLayout(region,count=4){
  blockers.push([lx-lw/2-.2,lz-2,lx+lw/2+.2,lz+2]);
  // Market meeting takes place off the route and away from the vendor mesh.
  const meetings=[[x-.72,z+.05],[x+.72,z+.05]];
- const storage=[x+1.6,z+5.1];
+ const storage=[x+.72,z+5.1];
  return {region,site,houses,stations,blockers,meetings,storage};
 }
 
 export function coreLayout(count=2,farms=1){
  const site={region:0,name:'Ивовый Брод',x:-6,z:1};
  const houses=liveHomes.slice(0,count).map(([x,z,w,h,d,yaw],i)=>{
+  if(i===7)x-=.34;
+  if(i===10)x-=.72;
   w=i===0?4.15:max(w,2.94);
   d=i===0?3.58:i%3===2?3.94:max(d,2.86);
   const p=world(x,z),a=abs(cos(yaw))*w/2+abs(sin(yaw))*d/2+.18,b=abs(sin(yaw))*w/2+abs(cos(yaw))*d/2+.18;
