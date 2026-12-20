@@ -9,7 +9,7 @@ try {
  await p.addInitScript(()=>document.addEventListener('lwe-frame',e=>{const {calls,triangles}=e.detail;window.stats={calls,triangles,active:e.detail.frontier.cemetery.active,f:e.detail.dayFraction}}));
  await p.route('**/entry256.js*',async route=>{
  const res=await route.fetch();
- await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('baseState=read()','baseState={...read(),time:window.sim??0}'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm};inspect();const cpu=')})
+ await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('function mountValley(read,actions){','function mountValley(source,actions){const read=()=>({...source(),time:window.sim??0});'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm};inspect();const cpu=')})
  });
  const open=async (v,start='trade',flags='env259=1&npc259=1&events259=1',season='summer')=>{
  await p.goto('http://127.0.0.1:8472/preview/master-002/hearth-256.html?view='+v+'&metrics=1&season='+season+'&start='+start+'&'+flags);
@@ -22,6 +22,9 @@ try {
  await open('world-ruins',phase,'shrine266=1&env259=1&env259_pines=0&npc259=1');
  const tap=name=>p.getByRole('button',{name,exact:true}).tap({timeout:14000});
  const time=t=>p.evaluate(t=>{window.sim=t},t);
+ await p.touchscreen.tap(195,384);
+ await p.getByRole('button',{name:'Дух леса'}).waitFor({state:'hidden',timeout:8000});
+ await p.touchscreen.tap(195,384);
  await tap('Дух леса');await time(1);
  await p.waitForFunction(()=>window.probe.scene.getObjectByName('ForestSpirit').scale.x===1&&window.probe.scene.getObjectByName('ForestSpirit').visible);
  await p.screenshot({path:'frames259/'+phase+'-spirit.png'});

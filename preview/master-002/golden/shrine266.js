@@ -128,7 +128,7 @@ export function spring(scene,root,read,pause,picker){
  const rainFX=new T.LineSegments(drops,new T.LineBasicMaterial({transparent:true,opacity:.43,color:0xceefff,depthWrite:false}));
  rainFX.frustumCulled=false;rainFX.name='SpringRain';scene.add(rainFX);
  const panel=document.createElement('section');panel.hidden=true;
- panel.style.cssText='position:absolute;bottom:calc(79px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(302px,78vw);pointer-events:auto;color:#fff4d8;background:#102e2aef;border:1px solid #e8d2a44a;padding:10px;border-radius:20px;text-align:center;z-index:5;font:600 13px system-ui';
+ panel.style.cssText='position:absolute;bottom:calc(135px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(295px,78vw);pointer-events:auto;color:#fff4d8;background:#102e2aef;border:1px solid #e8d2a44a;padding:10px;border-radius:20px;text-align:center;z-index:5;font:600 13px system-ui';
  panel.innerHTML='<div style="padding:0 0 8px" aria-live="polite"></div><div style="display:flex;gap:5px"><button>Дождь</button><button>Ясно</button><button>Дух леса</button></div>';
  root.append(panel);
  const [rain,clear,summon]=panel.querySelectorAll('button'),status=panel.firstChild;

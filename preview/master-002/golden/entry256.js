@@ -152,7 +152,7 @@ export async function mountValley(read,actions){
  }
  const spring=shrine266?(await import('./shrine266.js')).spring(scene,root,read,pause,picker):null;
  if(spring){
-  if(picker.value==='world-ruins')document.title='Лунный источник · 266';
+  if(picker.value==='world-ruins')document.title='Лунный источник · 266.1';
   window.addEventListener('pagehide',e=>{if(!e.persisted)spring.dispose()});
  }
  const trees=grow(scene,U);
