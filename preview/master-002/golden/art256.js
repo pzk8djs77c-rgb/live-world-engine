@@ -1,3 +1,4 @@
+import {witchGround,raised} from './witchHouse270.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {charms,embers} from './charms.js';
 import {get} from './art255.js';
@@ -19,6 +20,7 @@ export async function build(scene,U,trees){
   root.traverse(o=>{
    if(!o.isMesh)return;
    const g=o.geometry,mat=o.material.name,c=paint??style?.[mat]??(mat==="Stone"&&n===1?0x503954:palette[mat]??o.material.color),off=meta.length;
+   const map=n===0?[]:null;
    for(let j=0;j<g.attributes.position.count;j++){
     v.fromBufferAttribute(g.attributes.position,j).applyMatrix4(o.matrixWorld);
     const X=v.x*s,Y=v.y*sy,Z=v.z*sz;
@@ -26,14 +28,21 @@ export async function build(scene,U,trees){
     if(n===0){
      rise=clamp((Y-2)/2.8)*(.28*(1-cos(Z*1.22))+.12*cos(3*X));
      role=mat==='Windows'?2:mat==='RoofTiles'?1:0;
-     if(x!==0)rise=0;
+     if(v.y<.934)continue;
+     map[j]=meta.length;
+     rise+=raised;
      
      if(role===1)k=.84+.19*sin(17*Z+7*Y);
     }else if(mat==='Green'||mat==='DarkGreen')role=3;
     else if(mat==='Windows'||mat==='Soup'||mat==='Orange')role=2;
     point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,role===1&&x>10&&z>25?(style?.RoofTiles??0xac624a):c,k*(.72+.28*clamp(Y*2+.23)),role)
    }
-   for(let j=0;j<g.index.count;j++)ids.push(g.index.array[j]+off)
+   if(!map){for(const i of g.index.array)ids.push(i+off);return}
+   for(let j=0;j<g.index.count;j+=3){
+    const tri=[0,1,2].map(k=>map[g.index.array[j+k]]);
+    if(tri.includes(undefined))continue;
+    ids.push(...tri)
+   }
   })
  }
  function limb(x,y,z,r,h,dx,dz,b,c,n=7){
@@ -44,11 +53,11 @@ export async function build(scene,U,trees){
    if(q){const j=i-n,l=(j+1)%n;ids.push(k+j,k+l,k+i,k+i,k+l,k+l+n)}
   }
  }
- charms(point,ids,limb);embers(scene,U);
+ charms(point,ids,limb,raised);witchGround(scene,U,floor(0,0));embers(scene,U,raised);
  put(0,0,0,2.38,1.76,1.72,0,-.045);
  for(const s of [-1,1]){
-  put(13,.88*s,1.67,2.52,2.88,2.96,0,2.39);
-  put(8,.88*s,2.07,.59,.63,.54,.21,2.045,0xff7965)
+  put(13,.88*s,1.67,2.52,2.88,2.96,0,2.39+raised);
+  put(8,.88*s,2.07,.59,.63,.54,.21,2.045+raised,0xff7965)
  }
  shadows.push([0,0,4.5],[-1,.1,3],[.4,1.15,2.32]);
  put(1,.52,3.8,3.25);shadows.push([.52,3.8,.89]);

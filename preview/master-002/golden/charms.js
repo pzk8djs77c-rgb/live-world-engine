@@ -1,7 +1,7 @@
 import * as T from '../foundation/vendor/three.module.min.js';
 import {rng,PI,sin,cos,floor} from './land.js';
 // Perched brass crescent, faceted blown glass, rose vines. All fused with the cottage.
-export function charms(point,ids,limb){
+export function charms(point,ids,limb,lift=0){
  const rnd=rng(206);
  const band=(l,k)=>ids.push(l,l+1,k,k,l+1,k+1);
  function lantern(x,y,z,r){
@@ -20,7 +20,7 @@ export function charms(point,ids,limb){
  }
  for(const side of [-1,1]){
   const x=side*1.41;
-  lantern(x,3.89,2.02,.148);
+  if(!lift)lantern(x,3.89,2.02,.148);
   spriteVine(side);
  }
  function spriteVine(side){
@@ -29,7 +29,7 @@ export function charms(point,ids,limb){
    for(let j=0;j<20;j++){
     const t=j/19,z=1.94+.08*cos(t*5+i)+.04*rnd();
     const x=side*([1.78,1.88,1.63,1.76][i]-t*[.66,.08,1.25,1.64][i]+.096*sin(6*t+i));
-    const y=[4.51,4.51,5.75,6.32][i]+[.09*sin(5*t),1.29*t,.25*sin(5*t),.55*sin(4*t)][i]+.06*rnd();
+    const y=lift+[4.51,4.51,5.75,6.32][i]+[.09*sin(5*t),1.29*t,.25*sin(5*t),.55*sin(4*t)][i]+.06*rnd();
     if(last)limb(...last,.014,y-last[1],x-last[0],z-last[2],.013,0x557039,4);
     last=[x,y,z];
     const flower=rnd()<.13;
@@ -45,11 +45,11 @@ export function charms(point,ids,limb){
   }
  }
  const gold=0xffbc53;
- limb(0,8.35,2.12,.032,.91,0,0,.022,0xd19340);
+ limb(0,lift+8.35,2.12,.032,.91,0,0,.022,0xd19340);
  for(let i=0;i<=26;i++){
   const t=i/26,a=2.16*(2*t-1);
-  const k=point(-.35*cos(a),9.28+.35*sin(a),2.13,gold,1,2);
-  point(-.35*cos(a)+.149*sin(t*PI),9.28+.35*sin(a),2.13,gold,1,2);
+  const k=point(-.35*cos(a),lift+9.28+.35*sin(a),2.13,gold,1,2);
+  point(-.35*cos(a)+.149*sin(t*PI),lift+9.28+.35*sin(a),2.13,gold,1,2);
   if(i)band(k-2,k)
  }
  for(let i=0;i<15;i++){
@@ -64,17 +64,17 @@ export function charms(point,ids,limb){
  }
 }
 // A single soft additive pass for wisps, embers and lantern spill.
-export function embers(scene,U){
+export function embers(scene,U,lift=0){
  const rnd=rng(775),pts=[],attrs=[];
  function sprite(x,y,z,w,style){pts.push(x,y,z);attrs.push(w,style,rnd())}
- for(const side of [-1,1])sprite(side*1.41,3.91,2.1,1.28,0);
- for(const s of [-1,1])sprite(.88*s,5.06,2.11,1.57,0);
- sprite(0,6.9,1.88,1.63,0);sprite(.52,3.22,3.8,1.12,2);
+ for(const side of [-1,1])sprite(side*(lift?1.29:1.41),lift?4.22:3.91,lift?1.89:2.1,1.28,0);
+ for(const s of [-1,1])sprite(.88*s,lift+5.06,2.11,1.57,0);
+ sprite(0,lift+6.9,1.88,1.63,0);sprite(.52,3.22,3.8,1.12,2);
  for(let i=0;i<57;i++){
   const x=rnd()*12-6,z=rnd()*10;
   sprite(x,floor(x,z)+.39+rnd()*1.8,z,.055+rnd()*.105,1)
  }
- for(let i=0;i<13;i++)sprite(-.66,8.6,-1.32,.83,3);
+ for(let i=0;i<13;i++)sprite(-.66,lift+8.6,-1.32,.83,3);
  for(let i=0;i<14;i++)sprite(.5+rnd()*.31-.15,3.15,3.8+rnd()*.24-.12,.067+rnd()*.097,4);
  const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry());
  for(const [k,a] of [['base',pts],['particle',attrs]])g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(a),3));
