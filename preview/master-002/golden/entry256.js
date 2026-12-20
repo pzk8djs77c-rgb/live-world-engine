@@ -43,7 +43,8 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const witch267=params.get("witch267")==="1";
+const trader268=params.get("trader268")==="1";
+const witch267=trader268||params.get("witch267")==="1";
 if(witch267)presets.witch=[0,2.58,21.5,.02,.41];
 const shrine266=witch267||params.get('shrine266')==='1';
 if(shrine266)presets['world-ruins']=mark(23,-34,22,.12,.79);
@@ -94,6 +95,12 @@ export async function mountValley(read,actions){
  <output hidden></output><div class="notice">Открываем долину…</div>`;
  document.body.append(root);
  const $=q=>root.querySelector(q),canvas=$('canvas'),notice=$('.notice'),picker=$('#focus'),seasonUI=$('#season'),day=$('.day'),status=$('.status'),hud=$('output');
+ const route=trader268?await import('./trader268.js'):null;
+ if(route){
+  const s=read(),a=route.journey(s.day,s.dayFraction);
+  presets.caravan=[a.x,a.z,14,1.08,.46];
+  if(params.get('view')==='caravan')document.title='Купеческий тракт · 268';
+ }
  const engine=new SeasonEngine({mode:params.get('season')});seasonUI.value=engine.mode;seasonUI.onchange=()=>engine.select(seasonUI.value);
  const mix=soundscape(root);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
@@ -103,6 +110,7 @@ export async function mountValley(read,actions){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(44,1,.13,130),focus=new T.Vector3(),cam=control(canvas,eye,focus);
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
+ if(route)picker.add(new Option("Купеческий тракт","caravan"));
  if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
  if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Алтарь пепла';
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
@@ -159,9 +167,10 @@ export async function mountValley(read,actions){
  }
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
+ const wagon=route?.caravan(scene);
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -179,7 +188,13 @@ export async function mountValley(read,actions){
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
-  const begin=performance.now(),baseState=read(),season=engine.update(baseState,now),pose=cam.tick(dt);
+  const begin=performance.now(),baseState=read(),season=engine.update(baseState,now);
+  const delivery=route?.journey(baseState.day,baseState.dayFraction);
+  if(delivery&&picker.value==='caravan'&&!cam.manual){
+   cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
+  }
+  const pose=cam.tick(dt);
+  if(wagon)wagon(delivery,focus);
   const spell=spring?.update(baseState,focus,season);
   const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;
   storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
@@ -226,7 +241,7 @@ export async function mountValley(read,actions){
   const landmarkStats=landmarks(s,eye);
   const regionalStats=regions(s,eye);
   if(env259)env259.update(eye);
-  const world=living(s,season,dt,night),graveStats=graveyard(s,eye);
+  const world=living(s,season,dt,night,delivery),graveStats=graveyard(s,eye);
   if(chronicle259)chronicle259(s,world);
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   // Leave the whole clearing in the first (cached) solar shadow pass.

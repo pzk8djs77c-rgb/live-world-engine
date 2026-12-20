@@ -9,7 +9,7 @@ try {
  await p.addInitScript(()=>document.addEventListener('lwe-frame',e=>{const {calls,triangles}=e.detail;window.stats={calls,triangles,active:e.detail.frontier.cemetery.active,f:e.detail.dayFraction}}));
  await p.route('**/entry256.js*',async route=>{
  const res=await route.fetch();
- await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('function mountValley(read,actions){','function mountValley(source,actions){const read=()=>({...source(),time:window.sim??0,...(window.phase267==null?{}:{dayFraction:window.phase267})});'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm};inspect();const cpu=')})
+ await route.fulfill({response:res,body:(await res.text().then(s=>s.replace('function mountValley(read,actions){','function mountValley(source,actions){const read=()=>({...source(),time:window.sim??0,...(window.phase267==null?{}:{dayFraction:window.phase267})});'))).replace('inspect();const cpu=', 'window.probe={scene,eye,spell,storm,delivery,cam};inspect();const cpu=')})
  });
  const open=async (v,start='trade',flags='env259=1&npc259=1&events259=1',season='summer')=>{
  await p.goto('http://127.0.0.1:8472/preview/master-002/hearth-256.html?view='+v+'&metrics=1&season='+season+'&start='+start+'&'+flags);
@@ -19,6 +19,15 @@ try {
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
  const phase=process.argv[2];
+ await open('caravan',phase,'trader268=1&env259=1&env259_pines=0&npc259=1');
+ const trip=async(t,stage)=>{
+  await p.evaluate(t=>window.phase267=t/60,t);
+  await p.waitForFunction(([t,stage])=>Math.abs(window.probe?.delivery?.t-t)<.001&&window.probe.delivery.load===stage,[t,stage]);
+  await p.evaluate(()=>{const {cam,delivery:a}=window.probe;cam.aim(a.x,a.z,14,1.08,.46,true)});
+  await p.waitForFunction(()=>window.probe.scene.getObjectByName('Caravan268').visible&&window.probe.delivery.person.visible);
+  await p.screenshot({path:'frames259/'+phase+'-'+stage+'.png'});
+ };
+ await trip(16,'road');await trip(36.8,'unload');await trip(45,'rest');
  await open('witch',phase,'witch267=1&env259=1&env259_pines=0&npc259=1');
  const checkRide=async (t,on)=>{
   await p.evaluate(t=>window.phase267=t/60,t);

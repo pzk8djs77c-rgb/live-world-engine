@@ -191,8 +191,9 @@ export function masonry(root,rnd){
   block(x,y,z,w,h*.685,.026,c,k);
   for(const s of [-1,1])for(let i=0;i<5;i++)tri(k,[x,y+h*.68,z],pt(s,i),pt(s,i+1),c);
  }
- function finish(){
+ function finish(skipEmpty=false){
  for(const [k,dst] of batches.entries()){
+  if(skipEmpty&&!dst.p.length)continue;
   const g=new T.BufferGeometry();
   for(const [key,a,n] of [['position',dst.p,3],['color',dst.c,3],['uv',dst.uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(a,n));
   g.computeVertexNormals();
