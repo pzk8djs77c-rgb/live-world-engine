@@ -5,7 +5,7 @@ const {sin,cos,PI}=Math;
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const position=t=>{
  const phase=(t-45)*PI/5,u=ease((t-34)/3)*ease((57-t)/3);
- return [.61+u*(3.25*sin(phase)-.61),u*(3.3-.91*cos(phase)+.28*sin(phase*2)),2.94+u*(1.85+1.46*cos(phase)),u];
+ return [.61+u*(2.58*sin(phase)-.61),u*(3.3-.91*cos(phase)+.28*sin(phase*2)),2.94+u*(1.85+1.46*cos(phase)),u];
 };
 export function flight(a,t){
  if(t<=32||t>=59||a.stage==='trade')return a;
@@ -26,9 +26,9 @@ function batchAt(parent){
 export function equip(scene,root,model){
  const broom=new T.Group();broom.name='WitchBroom';root.add(broom);
  const {strut,shape,rock,finish}=batchAt(broom);
- strut([0,0,-.96],[0,.12,.87],.048,0x864523,.036);
- strut([0,.12,.87],[0,.21,1.08],.036,0xcb8848,.049);
- shape(rock,0,.225,1.1,.07,.095,.07,0xffbc68,3);
+ strut([0,0,-.96],[0,.32,.87],.048,0x864523,.036);
+ strut([0,.32,.87],[0,.44,1.08],.036,0xcb8848,.049);
+ shape(rock,0,.455,1.1,.07,.095,.07,0xffbc68,3);
  for(let i=0;i<19;i++){
   const a=i*2.4,r=.14+.127*sin(i*1.73);
   const mid=[.7*r*sin(a),.7*r*cos(a),-1.09];
@@ -44,7 +44,7 @@ export function equip(scene,root,model){
   const side=sign<0?'r':'l';
   for(const [joint,end,dx,dy,dz] of [
    ['upperleg','lowerleg',.42,-.45,.89],['lowerleg','foot',.06,-.93,-.46],
-   ['upperarm','lowerarm',.24,-.88,.45],['lowerarm','hand',-.65,-.46,.86]
+   ['upperarm','lowerarm',.13,-.83,.56],['lowerarm','hand',-.72,-.68,.78]
   ]){
    const b=model.getObjectByName(joint+side),tip=model.getObjectByName(end+side);
    if(b&&tip)chains.push({b,tip,dir:new T.Vector3(sign*dx,dy,dz).normalize(),original:b.quaternion.clone()});
@@ -72,7 +72,7 @@ export function equip(scene,root,model){
     b.quaternion.premultiply(q).slerp(original,1-a.ride);
    }
    if(hips)root.worldToLocal(hips.getWorldPosition(broom.position));else broom.position.set(0,.35,0);
-   broom.position.y-=.088;broom.rotation.x=-.25*a.ride;
+   broom.position.y-=.088;broom.rotation.x=-.28*a.ride;
    broom.scale.setScalar(ease(a.ride*2));
    dust.visible=a.altitude>.3;
    if(!dust.visible)return;

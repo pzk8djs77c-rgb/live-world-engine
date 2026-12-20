@@ -44,7 +44,7 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const witch267=params.get("witch267")==="1";
-if(witch267)presets.witch=[0,2.58,20,.10,.41];
+if(witch267)presets.witch=[0,2.58,21.5,.02,.41];
 const shrine266=witch267||params.get('shrine266')==='1';
 if(shrine266)presets['world-ruins']=mark(23,-34,22,.12,.79);
 const lake264=shrine266||params.get('lake264')==='1';
@@ -157,7 +157,7 @@ export async function mountValley(read,actions){
   if(picker.value==='world-ruins')document.title='Алтарь пепла · 266.2';
   window.addEventListener('pagehide',e=>{if(!e.persisted)spring.dispose()});
  }
- const magic=witch267?await import("./witch267.js"):null;
+ const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
