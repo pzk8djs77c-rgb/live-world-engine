@@ -1,4 +1,4 @@
-import {coreLayout,regionalLayout} from './regional-layout255.js';
+import {findSite,legal} from './placement270.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {shelter} from '../foundation/grove242/shelter244.js';
 import {camp} from '../foundation/grove242/path.js';
@@ -10,7 +10,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false,village:restored=true}={}){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];
@@ -57,12 +57,10 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
     w*(pine?.83:.91),h*(pine?.55+.116*cos(t*3.):.63),pine?1:2+k%2,colour,.026]);
   }
  }
- const keep=[...coreLayout(16).blockers,...regionalLayout(2).blockers,...regionalLayout(3).blockers,[-22.3,132.8,-16,135.2]];
- function allowed(x,z,r){return !keep.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)}
  function yard(x,z,r,count){
   for(let k=0;k<count;k++){
    const a=k*2.39,w=.65+rand()*.45,X=x+r*cos(a)*w,Z=z+r*sin(a)*w,y=floor(X,Z);
-   if(y<.35||track(X,Z)>.21||!allowed(X,Z,.61))continue;
+   if(!legal(X,Z,k%4<2?.61:.24,track))continue;
    if(k%4===0)put('BushBerries_1',X,Z,1.15,.84,1.14,k,y-.1);
    else if(k%4===1)stone(X,y-.04,Z,.59,.56,.47,0x897e70,true);
    else put(k%2?'Flowers':'Plant_1',X,Z,.6,.51,.63,a,y-.06,k%2?{all:0xff9f69}:{})
@@ -98,6 +96,20 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
   for(const [x,y,z] of [p[0],p.at(-1)])yard(x,z,3.8,14);
   flush(group)
  }
+ // Signposts stand on the nearest free verge, clear of the swept road.
+ for(const [u,v,angle] of [[-12,6,.83],[14,2,-.63],[14,-26,.46],[30,-60,-.81],[49,-62,1.2],[-13,26,-.77],[-26,48,.58],[67,14,.62],[78,-32,.12],[-50,-97,-.66],[88,-59,.63],[17,42,.61],[81,-4,.71]]){
+  const spot=findSite(...world(u,v),.97,track,.39);if(!spot)continue;
+  const [x,z]=spot,y=floor(x,z),g=zone('sign',x,z);
+  beam(x,y-.145,z,.152,2.389,.155,0x684031,angle);
+  for(const s of [-1,1]){
+   const h=y+1.443+.329*s;
+   beam(x+.316*s*cos(angle),h,z-.316*s*sin(angle),1.162,.258,.139,s<0?0x376b61:0x9c5031,angle);
+   const p=(a,b)=>dot(x+s*a*cos(angle),h+b,z-s*a*sin(angle),0xffbd66);
+   ids.push(p(.87,0),p(1.151,.123),p(.87,.259));
+   for(let j=0;j<3;j++)beam(x+s*.203*j*cos(angle)+.086*sin(angle),h+.101,z-s*.203*j*sin(angle)+.086*cos(angle),.139,.053,.042,0xffd686,angle)
+  }
+  lantern(x,y+2.214,z,.142);flush(g)
+ }
  const [gx,gz]=world(67,14),gy=floor(gx,gz),gate=zone('gate',gx,gz);
  for(const side of [-1,1]){
   const X=gx+side*5;
@@ -130,15 +142,17 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  for(let j=0;j<3;j++)prism(rx,altar+j*.22,rz,1.04-.21*j,.22,1.04-.21*j,0xb89f78,.2);
  lantern(rx,altar+.66,rz,.31);grove(rx-3.98,rz-3,4,6);yard(rx,rz,4,28);flush(ruins);
  for(const [i,p] of [camp,...camps].entries()){
-  const [x,z]=world(...p),q=zone('camp-'+i,x,z),m=shelter(q,p,i);
+  const site=findSite(...world(...p),1.79,track,.33,12);
+  if(!site)continue;
+  const [x,z]=site,q=zone('camp-'+i,x,z),m=shelter(q,p,i);
   m.position.set(x,floor(x,z),z);m.layers.set(0);m.castShadow=true;
-  const X=world(p[0]+1.67,p[1])[0],y=floor(X,z);
+  const dir=legal(x+1.94,z,.77,track)?1:-1,X=x+dir*1.94,y=floor(X,z);
   put('Bonfire_Lit',X,z,.94,.86,.92,0,y,{Orange:0xff9827});
   for(let j=0;j<11;j++)stone(X+.57*cos(.571*j),y-.032,z+.54*sin(.571*j),.18,.19,.15,0x766963);
-  put('Crate',x-1.42,z+.82,.68,.62,.65,.35);put('Bag_Open',x-1.64,z+1.66,.47,.71,.46,.74);
+  put('Crate',x-dir*1.42,z+.82,.68,.62,.65,.35);put('Bag_Open',x-dir*1.64,z+1.66,.47,.71,.46,.74);
   put('WoodLog',X,z+1.27,1.3,.51,.72,.17);
-  put('Barrel',x-1.7,z-.22,.68,.86,.66);
-  put('Bench_1',X+1.3,z,.74,.71,1.42,0);
+  put('Barrel',x-dir*1.7,z-.22,.68,.86,.66);
+  put('Bench_1',X+dir*1.3,z,.74,.71,1.42,0);
   yard(x,z,4,20);flush(q)
  }
  const [lx,lz]=world(-26,28.26),ly=floor(lx,lz),lodge=zone('lodge',lx,lz);
@@ -203,8 +217,9 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
  for(let k=0;k<5;k++)grove(-32.8-1.6*sin(k),140-k*3.4,3.48,4.21);
  put('Fence',-31,139,3.95,.87,.15,1.5);put('Fence',-30.5,141.26,1.62,.83,.15,.07);
  put('WoodLog',-30.58,140.06,1.18,.79,1.21,.17);
- if(!restored)put('Cart',-20.34,143.63,1.42,1.44,2.32,.56);
- put('Willow_1',-22.96,restored?126.7:132,5.03,6.32,4.74,.61);
+ 
+ const willow=findSite(-23.5,128.8,1.73,track,.5);
+ if(willow)put('Willow_1',...willow,4.73,6.03,4.57,.61);
  yard(-25,138,7.15,27);flush(brod);
  for(const k of ['river','stone']){
   const [,u,v]=stops[k],[x,z]=world(u,v),site=zone(k+'-yard',x,z);

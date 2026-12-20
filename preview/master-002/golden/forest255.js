@@ -1,3 +1,4 @@
+import {legal} from './placement270.js';
 // A3b: deterministic, camera-local woodland on the original geographic bounds.
 // Reuses the approved northern brush atlas/shader; no new simulation entities.
 import * as T from '../foundation/vendor/three.module.min.js';
@@ -43,7 +44,7 @@ function generate(i,j,extended=false){
   const y=floor(x,z);if(y>15.5||y<.32||abs(floor(x+1.3,z)-y)>1.35||abs(floor(x,z+1.3)-y)>1.35)continue;
   const belt=sin(u*.093+v*.12)+cos(v*.145-u*.07);
   const density=clamp(.65+.25*belt+(v<-65?.13:0),.15,.98);
-  if(roll>density)continue;
+  if(roll>density||!legal(x,z,.86,null,.72))continue;
   const pine=type<(v<-55||y>7.5?.75:.3),h=(pine?4.7:3.4)+height*(pine?3.5:2.9);
   const palette=pine?[0x428477,0x33786e,0x53886c,0x558a73]:[0x76ad67,0x96b95d,0x5da879,0x8db960];
   const color=palette[Math.floor(tint*palette.length)];

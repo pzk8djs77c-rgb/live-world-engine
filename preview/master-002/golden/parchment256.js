@@ -1,3 +1,4 @@
+import {doorPaths,roundBends,districts270} from './placement270.js';
 // One red-channel coverage atlas, shared by the brush scatter and footpath shader.
 // Sample the geographic paths after projection so curved walks follow the traveller.
 import * as T from '../foundation/vendor/three.module.min.js';
@@ -73,9 +74,9 @@ export function parchment(sites={}){
  const canvas=document.createElement('canvas'),s=canvas.getContext('2d',{willReadFrequently:true});
  canvas.width=W;canvas.height=H;
  s.scale(sx,sz);s.translate(-X,-Z);s.lineJoin=s.lineCap='round';
- const lines=[...roads.map(q=>[line(q),2.22]),...trails.map(q=>{
+ const lines=[...roads.map(q=>[roundBends(q.map(p=>world(...p))),2.12]),...trails.map(q=>{
   const end=q.at(-1),trim=sites.castle&&end[0]===122&&end[1]===-48;
-  return [line(trim?q.slice(0,-1):q),1.25]
+  return [roundBends((trim?q.slice(0,-1):q).map(p=>world(...p))),1.25]
  }),...approaches(sites)];
  function draw(q,w=1){lines.push([q.map(p=>world(...p)),w])}
  if(!sites.castle){
@@ -84,19 +85,20 @@ export function parchment(sites={}){
  }
  draw([[23,-31],[23,-34],[23,-36]],1.48);
  draw([[-26,31],[-26,28]],1.37);
- draw([[-8,4.7],[-2,5.6],[0,3.8]],1.8);
- draw([[-8,4.7],[-8,-1],[-8,-10.3]],1.2);
- draw([[-13,2],[-17,4.8],[-22,5.3]],1.23);
- for(const [j,c] of centres.entries()){
-  const layout=j===1?{houses:lots.map(l=>({p:[l.x,l.z],door:[l.x,l.z-l.sign*2.15]})),stations:[]}:j===0?coreLayout():regionalLayout(j);
-  for(const h of layout.houses){
-   const [x,z]=h.p;
-   contact.push([x,z,3.3,3.2]);
-   lines.push([[h.p,h.door,j===0?[h.door[0],c[1]+5]:[x,c[1]]],.95]);
-  }
-  for(const a of layout.stations)contact.push([...a.p,1.43,1.42]);
+ for(const {h,points} of doorPaths()){
+  contact.push([...h.p,3.3,3.2]);lines.push([points,.94])
  }
- for(const [u,v,w,d] of [[122,-53,8,7],[76,-110,7,5],[-26,28,4,4],[67,14,7,2],[-7.2,-10.3,3,3],[23,-34,3,3]])contact.push([...world(u,v),w,d]);
+ for(const l of districts270)for(const a of l.stations)contact.push([...a.p,1.43,1.42]);
+ for(const [p,w] of [
+  [[[-30.45,131.08],[-29.81,132.13],[-27.98,132.54]],1.12],
+  [[[-21.74,133.95],[-22.74,134.11],[-23.89,136.43],[-24.32,137.56]],1.16],
+  [[[-29,143.52],[-26.22,143.59],[-22.03,144.08],[-20.4,145.05]],2.72],
+  [[[28.86,39.89],[28.33,37.87],[28.25,36.8]],1.07],
+  [[[27.36,44.38],[25.77,45.66],[22,45.16]],1.08],
+  [[[-47,229],[-46.03,231.13],[-43.88,231.32]],1.03],
+  [[[70,125.5],[68.9,127.13],[66,127.82]],1.15]
+ ])lines.push([roundBends(p),w]);
+ for(const [u,v,w,d] of [[122,-53,8,7],[76,-110,7,5],[-26,28,4,4],[67,14,7,2],[-9.45,-3.65,3,3],[23,-34,3,3]])contact.push([...world(u,v),w,d]);
  for(let j=8;j>=0;j--){
   s.strokeStyle='rgba(255,255,255,'+(.105+(8-j)**2*.008)+')';
   for(const [p,w] of lines){

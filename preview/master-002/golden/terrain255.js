@@ -4,7 +4,8 @@
 import * as T from '../foundation/vendor/three.module.min.js';
 import {extensionHeight as legacy,shore} from './expanse255.js';
 import {floor as northFloor} from './land252.js';
-import {world,local,limits,legacyLimits,roads,trails} from './world255.js';
+import {gradePaths} from './grades270.js';
+import {world,line,local,limits,legacyLimits,roads,trails} from './world255.js';
 const {min,max,abs,hypot,sin,cos,floor:down,ceil}=Math;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v));
 const smooth=v=>(v=clamp(v),v*v*(3-2*v));
@@ -43,10 +44,11 @@ export function rawHeight(x,z){
  const [u,v]=local(x,z),bank=shore(u,v),h=legacy(u,v),w=northWeight(x,z,bank);
  return w===0?h:w===1?northFloor(x,z):h+(northFloor(x,z)-h)*w;
 }
+const graded=gradePaths(X,Z,[...trails,...roads].map(line),rawHeight,cell);
 const heights=new Float32Array(X.length*Z.length);heights.fill(NaN);
 export function vertexHeight(i,j){
  const k=j*X.length+i;
- if(Number.isNaN(heights[k]))heights[k]=rawHeight(X[i],Z[j]);
+ if(Number.isNaN(heights[k]))heights[k]=graded.get(k)??rawHeight(X[i],Z[j]);
  return heights[k];
 }
 function cell(a,v){
@@ -122,12 +124,25 @@ export function waterGeometry(g){
 }
 // Legacy routes carry explicit deck heights, which must not be replaced by
 // the riverbed. Keep the deck datum and report approach mismatch for A2 QA.
+// Match the actual bank triangle at both ends and taper back to the original
+// surveyed centre. The gameplay clock and the canonical route are unchanged.
 export function deckSegments(){
  const result=[];
  for(const path of roads)for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i];if(a.length!==3||b.length!==3)continue;
   const [x,z]=world(a[0],a[1]),[u,v]=world(b[0],b[1]);
   if(hypot(u-x,v-z)>1e-8)result.push({a:[x,a[2],z],b:[u,b[2],v]});
+ }
+ const spans=[];
+ for(const seg of result){
+  const prev=spans.at(-1)?.at(-1);
+  if(!prev||hypot(prev[0]-seg.a[0],prev[2]-seg.a[2])>.001)spans.push([seg.a]);
+  else seg.a=prev;
+  spans.at(-1).push(seg.b)
+ }
+ for(const span of spans)for(const edge of [span[0],span.at(-1)]){
+  const delta=floor(edge[0],edge[2])+.026-edge[1];
+  for(const p of span)p[1]+=delta*(1-smooth(hypot(p[0]-edge[0],p[2]-edge[2])/2.18))
  }
  return result;
 }

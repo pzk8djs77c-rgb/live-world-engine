@@ -1,16 +1,10 @@
+import {legal,reserved} from './placement270.js';
 import * as T from '../foundation/vendor/three.module.min.js';
 import {rng,clamp,smooth,gap} from './land252.js';
 import {nearby,track,centres} from './parchment256.js';
 import {floor} from './terrain255.js';
 import {world} from './world255.js';
-import {lots} from './layout252.js';
-import {coreLayout,regionalLayout} from './regional-layout255.js';
-import {liveHomes} from '../foundation/buildings.js';
-import {farmLots} from '../foundation/live-layout.js';
 const {sin,cos,hypot,min,max,abs}=Math;
-const reserve=[...coreLayout(liveHomes.length).blockers,...regionalLayout(2).blockers,...regionalLayout(3).blockers,
- ...lots.map(l=>[l.x-2,l.z-1.95,l.x+2,l.z+1.95]),...farmLots.map(([u,v,w,d])=>{const [x,z]=world(u,v);return [x-w*.54,z-d*.82,x+w*.54,z+d*.82]}),
- [106,48,116,54],[55,-27,65,-21],[-49,178,-45,183]];
 const size=14;
 function climate(x,z,y){
  if(x>136&&z<40)return [0xbbae64,0xd18d59,0xffcb71,0x985e4b]; // rain shadow
@@ -81,7 +75,7 @@ export function meadow(scene,U,material,approved){
    let x=a+size*rand(),z=b+size*rand(),y=floor(x,z),d=track(x,z);
    if(scene.userData.graveyardPath?.(x,z)||(scene.userData.graveyardClearing?.(x,z)&&d>.15))continue;
    if(y<.075||hypot(x,z-2)<8.7||d>.74||x> -11&&x<32&&z> -10&&z<26&&gap(x,z)<.97)continue;
-   if(reserve.some(([u,v,s,t])=>x>u&&x<s&&z>v&&z<t))continue;
+   if(reserved(x,z,.12))continue;
    const field=sin(x*1.15+z*.44)+sin(z*.85-x*.33)+sin(z*1.64+x*.2);
    const hill=y>10,bank=y<.55,dry=x>136&&z<40,village=centres.some(([u,v])=>hypot(x-u,z-v)<10);
    let odds=clamp(.65+.2*field-d*.77+(bank?.26:0)-(hill?.33:dry?.19:0));
@@ -92,10 +86,11 @@ export function meadow(scene,U,material,approved){
    const palette=yard?[0x537264,0x768052,0xb0a3de,0x395548]:climate(x,z,y),type=yard?.5:rand(),cn=rand()<.5?0:1;
    if(type<(hill?.049:.022)&&d<.22&&!village){
     const r=(.115+rand()**2*.47)*(hill?2.45:bank?1.36:1);
-    rock(x,y,z,r,hill||dry);continue
+    if(legal(x,z,r*.81,track,.75))rock(x,y,z,r,hill||dry);continue
    }
    if(type<.127&&field>.52&&d<.23&&!village&&y>.31){
     const r=.55+rand()*.98;
+    if(!legal(x,z,r*.72,track))continue;
     brush(x,y-.16,z,r*1.47,r*.95,2,palette[3],.03);
     brush(x-.29,y-.14,z+.22,r*.95,r*.7,3,palette[1],.036);
    }else{

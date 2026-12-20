@@ -25,7 +25,7 @@ export function regionalLayout(region,count=4){
  };
  const stations=[
   station('wood',-6.1,-.4,'TreeStump',.9,.55,.9,'chop','axe','logs',[.85,0]),
-  station('craft',6.1,-.1,'Crate',1,.85,1,'repair','mallet','boards',[-.88,0]),
+  station('craft',6.1,-1.37,'Crate',1,.85,1,'repair','mallet','boards',[-.88,0]),
   station('field',-4.9,-4.7,'Plant_1',1.25,.6,1.1,'garden','hoe','harvest',[0,.95]),
   station('market',-1.42,5.38,'MarketStand_1',2.27,2.72,1.66,'sort',null,'basket',[0,1.2]),
   station('water',5.36,2.45,'Well',1.36,2.13,1.36,'draw',null,'bucket',[1,0]),
@@ -36,7 +36,7 @@ export function regionalLayout(region,count=4){
  const blockers=[...houses.map(h=>h.box),...stations.map(s=>s.box)];
  // Central landmark at the original highstreet anchor.
  const [lx,lz]=world(site.x,site.z-6.93),lw=region===2?3.7:5.8;
- blockers.push([lx-lw/2-.2,lz-2,lx+lw/2+.2,lz+2]);
+ for(const s of [-1,1]){const cx=lx+s*(region===2?1.31:2.6),a=region===2?.41:1.284;blockers.push([cx-a,lz-1.92,cx+a,lz+1.92])}
  // Market meeting takes place off the route and away from the vendor mesh.
  const meetings=[[x-.72,z+.05],[x+.72,z+.05]];
  const storage=[x+.72,z+5.1];
@@ -65,8 +65,8 @@ export function coreLayout(count=2,farms=1){
   station('craft',[yard[0],yard[1]],'Crate',1,.85,1,'repair','mallet','boards',[0,1]),
   ...(farms>0?[station('field',[fx,fz+fd/2+.25],'Plant_1',.8,.55,.65,'garden','hoe','harvest',[0,.85])]:[]),
   station('market',[-2.65,6.45],'MarketStand_1',2.52,2.76,1.69,'sort',null,'basket',[0,1.2]),
-  station('water',[-5.7,5.8],'Well',1.36,2.13,1.36,'draw',null,'bucket',[1,0]),
-  station('rest',[-9.5,4.7],'Bench_1',1.35,.95,.8,'sit',null,null,[0,-.8]),
+  station('water',[-5.7,6.34],'Well',1.36,2.13,1.36,'draw',null,'bucket',[1,0]),
+  station('rest',[-9.96,3.8],'Bench_1',1.35,.95,.8,'sit',null,null,[0,-.8]),
   station('haul',[-17,4.8],'WoodLog',1.25,.55,.9,'unload',null,'logs',[0,.85])
  ];
  const [lx,lz]=world(-9.45,-3.65);
