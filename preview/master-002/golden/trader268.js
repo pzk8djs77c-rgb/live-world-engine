@@ -6,7 +6,7 @@ const {sin,cos,PI,atan2,hypot}=Math;
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>(t=clamp(t),t*t*(3-2*t));
 // Resample the painted road by distance. Trim the two busy village centres.
-const path=new T.CatmullRomCurve3(line(roads[2]).slice(8,-10).map(([x,z])=>new T.Vector3(x,0,z)));
+const path=new T.CatmullRomCurve3(line(roads[2]).slice(8,-16).map(([x,z])=>new T.Vector3(x,0,z)));
 const length=path.getLength();
 const at=d=>path.getPointAt(clamp(d/length));
 const ramp=t=>t<0?0:t<1?t*t/2:t-.5;
