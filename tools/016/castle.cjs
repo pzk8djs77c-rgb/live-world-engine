@@ -19,20 +19,6 @@ try {
  await p.screenshot({path:'frames259/'+v+'-'+start+'-'+season+'-'+(flags.includes('env259=1')?'on':'off')+'.png'});
  };
  const phase=process.argv[2];
- await open('world-home',phase,'village269=1&env259=1&env259_pines=0&npc259=1');
- const scale=await p.evaluate(()=>{
-  const {scene}=window.probe;
-  const houses=scene.children.filter(m=>m.userData.house||m.userData.record);
-  return [houses.length,houses.every(m=>(m.userData.house??m.userData.record).doorHeight>=2.1),
-   !!scene.getObjectByName('MillWheel269'),!!scene.getObjectByName('WitchPortal269')];
- });
- console.log('scale',scale);assert.deepEqual(scale,[28,true,true,true]);
- for(const key of (phase==='night'?['world-stone','edge']:['witch','world-river'])){
-  await p.locator('#focus').selectOption(key);
-  await p.evaluate(()=>{const {cam}=window.probe;const {x,z,r,a,p}=cam.to;cam.aim(x,z,r,a,p,true)});
-  await p.waitForFunction(()=>Math.abs(window.probe.cam.pose.x-window.probe.cam.to.x)<.02);
-  await p.screenshot({path:'frames259/village-'+key+'.png'});
- }
  await open('caravan',phase,'trader268=1&env259=1&env259_pines=0&npc259=1');
  const trip=async(t,stage)=>{
   await p.evaluate(t=>window.phase267=t/60,t);

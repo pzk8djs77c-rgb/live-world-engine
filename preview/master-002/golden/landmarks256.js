@@ -9,7 +9,7 @@ import {rng} from './land252.js';
 import {batch,collect,finishMaterial} from './craft256.js';
 import {track,parchment} from './parchment256.js';
 const {sin,cos,hypot,atan2,PI,min,max}=Math;
-export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false,village:restored=null}={}){
+export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracula=false,shrine266=false,village:restored=true}={}){
  parchment();
  await collect('Rock_Moss_1 Column Column_Broken Column_Broken2 Bonfire_Lit Bench_1 Crate WoodLog Cart Hay Barrel Fence House_1 Window_2 BirchTree_Dead_1 Willow_1 BushBerries_1 Plant_1 Flowers PineTree_4 CommonTree_3 MarketStand_1 Sawmill Bag_Open');
  const {put,prism,beam,lantern,flush,dot,ids}=batch(finishMaterial(U)),rand=rng(4810),groups=[],plots=[];

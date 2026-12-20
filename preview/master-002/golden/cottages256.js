@@ -7,22 +7,13 @@ import {visualPlan} from '../foundation/world-art-001a-villages.js';
 const {cos,sin,PI}=Math;
 const roofs=[[0x357682,0xb75938,0x5c784c,0x994847],[0x336a73,0x93513c,0x557447,0x405e80],[0x4b8c89,0xc65839,0x556b82,0x907349],[0x4e5e81,0x733e51,0x386069,0x885856]];
 const plans=[['House_2','Blacksmith','House_1','Inn'],['House_1','House_2','Inn','Blacksmith'],['Inn','House_1','Blacksmith','House_2'],['Blacksmith','Inn','House_2','House_1']];
-export async function cottages(scene,U,village=null){
+export async function cottages(scene,U){
  await collect('House_1 House_2 Inn Blacksmith Barrel WoodLog Bag_Open Window_2 Fence Plant_1 Flowers Crate BushBerries_1 MarketStand_1 Well TreeStump Bench_1 Bell_Tower Mill WallEntrance Hay Sawmill');
  const m=finishMaterial(U),{put,beam,lantern,prism,flush}=batch(m),homes=[],sites=[];
- let wheel;
- if(village)village.witchDoor(scene,U);
  for(let region=0;region<4;region++){
   const plan=region===1?{houses:lots.map((l,i)=>({i,p:[l.x,l.z],w:4.04,h:5.54,d:4.02,yaw:l.yaw})),stations:[]}:region===0?coreLayout(liveHomes.length):regionalLayout(region);
   for(const q of plan.houses){
    const {i,p:[x,z],yaw:a,w,d}=q,y=floor(x,z)-.06;
-   if(village){
-    const mesh=village.buildHouse(scene,m,q,region);
-    if(region===0&&i===2)mesh.userData.record=mesh.userData.house;
-    if(region===0&&i===0)wheel=village.millWheel(scene,mesh);
-    homes.push({mesh,i,region});
-    continue;
-   }
    const n=(i+Math.floor(i/4))%4,name=plans[region][n],stone=region===3;
    const h=Math.max(3.92,q.h)*(name==='Inn'?1.025:name==='Blacksmith'?.88:1);
    const style={roof:roofs[region][n],Wood:stone?0x563344:0x774131,Plaster:stone?0xdbb397:region===2?0xffdda1:0xffdeaf,Beige:0xf6d192,Stone:stone?0x746779:0xb68663,bow:.16+.12*(n%2)};
@@ -84,13 +75,6 @@ export async function cottages(scene,U,village=null){
  return s=>{
   const counts=[s.houses,1,2,3].map((r,i)=>i?visualPlan(s.regional.find(q=>q.region===r)).houses:r);
   for(const h of homes)h.mesh.visible=h.region===1||h.i<counts[h.region];
-  if(wheel){
-   const workshop=homes[2].mesh,active=counts[0]===2;
-   workshop.visible=counts[0]>=2;
-   if(active&&!workshop.userData.place){delete workshop.userData.house;workshop.userData.place='Мастерская мельника'}
-   if(!active&&workshop.userData.place){delete workshop.userData.place;workshop.userData.house=workshop.userData.record}
-   wheel(s.time);
-  }
   for(const t of sites)t.obj.visible=!t.field||s.farms>0;
   return counts
  }

@@ -43,9 +43,7 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const village269=params.get('village269')==='1';
-if(village269)presets['world-home']=mark(-.5,1.55,33.6,.53,.62);
-const trader268=village269||params.get("trader268")==="1";
+const trader268=params.get("trader268")==="1";
 const witch267=trader268||params.get("witch267")==="1";
 if(witch267)presets.witch=[0,2.58,21.5,.02,.41];
 const shrine266=witch267||params.get('shrine266')==='1';
@@ -170,11 +168,9 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
- const village=village269?await import('./homestead269.js?v=2692'):null;
- if(village)document.title='Ивовый Брод · 269';
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
- const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{envFlags,dracula,village}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266,village})]);
+ const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
  const env259=envFlags.enabled?createEnvironment259(scene,U,{flags:envFlags,pineCoords:envPines}):null;
  if(env259)window.addEventListener('pagehide',event=>{if(!event.persisted)env259.dispose()});
  const stream=terrain(scene,U,paint(trees,stamps));
@@ -253,7 +249,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · '+(village269?269:259)+' · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 259 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){

@@ -5,7 +5,7 @@ import {world} from './world255.js';
 import {liveHomes} from '../foundation/buildings.js';
 import {farmLots,yard} from '../foundation/live-layout.js';
 const {sin,cos,hypot,abs,min,max}=Math;
-const restored=new URLSearchParams(globalThis.location?.search??'').get('village269')==='1';
+const restored=true;
 export function regionalLayout(region,count=4){
  const site=sites.find(s=>s.region===region);if(!site||region===1)throw Error('Regional layout');
  const houses=lots.slice(0,count).map(([dx,dz],i)=>{

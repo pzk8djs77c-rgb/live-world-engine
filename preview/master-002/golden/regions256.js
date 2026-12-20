@@ -9,10 +9,10 @@ import {floor} from './terrain255.js';
 import {get} from './art255.js';
 import {regionalLayout,coreLayout} from './regional-layout255.js';
 
-export async function regionalArt(scene,U,{envFlags=null,dracula=false,village=null}={}){
+export async function regionalArt(scene,U,{envFlags=null,dracula=false}={}){
  const groups=[],origin=new T.Vector3(),box=new T.Box3(),size=new T.Vector3(),center=new T.Vector3();
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
- const houses=await cottages(scene,U,village);
+ const houses=await cottages(scene,U);
  function group(key,x,z){
   const [a,b]=world(x,z),g=new T.Group();scene.add(g);
   const rec={key,g,x:a,z:b,homes:[],region:null};groups.push(rec);return rec;
@@ -50,7 +50,7 @@ export async function regionalArt(scene,U,{envFlags=null,dracula=false,village=n
   });
   wrap.add(src);place(rec.g,wrap,x,z,yaw);return wrap;
  }
- fitted(core,'Bell_Tower',-7.2,-10.3,village?3.15:2.4,village?9.3:7.2,village?3.15:2.4,.18);
+ fitted(core,'Bell_Tower',-7.2,-10.3,2.4,7.2,2.4,.18);
  // Existing regional landmark anchors (highstreet.js).
  for(const rec of groups.filter(q=>q.region===2||q.region===3)){
   const site=sites.find(s=>s.region===rec.region);
