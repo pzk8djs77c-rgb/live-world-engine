@@ -5,94 +5,119 @@ import {masonry} from './dracula260.js';
 const {sin,cos,hypot,PI}=Math,turn=PI*2;
 const [X,Z]=world(23,-34),Y=floor(X,Z);
 const ground=(x,z)=>floor(X+x,Z+z)-Y;
-const slate=0x456169,deep=0x254652,stone=0x8eaaa0,ivory=0xdfcca1,gold=0xdba557,glint=0xffe6a1,cyan=0x73ffe6;
 export function spring(scene,root,read,pause,picker){
- const site=new T.Group();site.position.set(X,Y,Z);site.name='MoonSpring';scene.add(site);
+ const site=new T.Group();site.position.set(X,Y,Z);site.name='AshAltar';scene.add(site);
  const previous=scene.userData.graveyardClearing;
  scene.userData.graveyardClearing=(x,z)=>previous?.(x,z)||hypot(x-X,z-Z)<5.3;
  let seed=266;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const {shape,rock,strut:l,round:r,finish}=masonry(site,random);
- const stoneTip=new T.OctahedronGeometry(1),globe=new T.IcosahedronGeometry(1,1);
- function jewel(x,y,z,w,h,c=cyan){shape(stoneTip,x,y,z,w,h,w*.66,c,3)}
- function boulder(x,y,z,w,h,d,c){shape(rock,x,y,z,w,h,d,c)}
- function circle(x,y,z,w,f,c,flat=false,k=0){
-  const g=new T.TorusGeometry(w,f,7,52);
-  shape(g,x,y,z,1,1,1,c,k,flat?new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),PI/2):null);g.dispose();
+ const globe=new T.IcosahedronGeometry(1,1);
+ const bone=0xd4bd94,shadow=0x17121c,ash=0x554751,basalt=0x332d39;
+ const lump=(x,y,z,w,h,d,c,k=0)=>shape(globe,x,y,z,w,h,d,c,k);
+ // Fractured basalt. The top plane is reserved for the seal and offerings.
+ for(const [h,w,d,t,c] of [[-1,2.77,1.15,2.72,basalt],[.15,2.68,.22,2.49,ash],[.37,2.31,.45,2.23,basalt],[.82,2.39,.09,2.56,shadow],[.91,2.56,.23,2.56,ash],[1.14,2.56,.08,2.47,0x423742]])r(0,h,0,w,d,t,c,0,20);
+ for(let i=0;i<20;i++){
+  const a=turn*(i+.5)/20;
+  l([2.31*sin(a),.37,2.31*cos(a)],[2.24*sin(a),.83,2.24*cos(a)],.05,ash);
  }
- function ivy(x,y,z,count){
-  for(let j=0;j<count;j++){
-   const a=x+.11*sin(j*.7),h=y-.147*j;
-   if(j)l([x+.11*sin((j-1)*.7),h+.15,z],[a,h,z],.026,0x405636);
-   boulder(a+.082*(j%2?1:-1),h,z,.135,.194,.095,[0x417451,0x568040,0x8aa549][j%3]);
-   if(j%5===1)jewel(a,h-.09,z+.12,.049,.091,glint)
+ function skull(x,y,z,s,horns=false){
+  const piece=(a,b,c,u,v,w,col=bone,k=0)=>lump(x+a*s,y+b*s,z+c*s,u*s,v*s,w*s,col,k);
+  piece(0,.35,0,.37,.35,.32);piece(0,.21,.15,.29,.2,.24);
+  for(const side of [-1,1]){
+   piece(.157*side,.34,.267,.129,.143,.098,shadow);
+   piece(.275*side,.195,.19,.096,.073,.12);
+   if(horns){
+    piece(.157*side,.35,.36,.045,.032,.018,0xff5726,3);
+    const p=i=>[x+side*s*(.26+.73*sin(i*.225)),y+s*(.5+.09*i-.26*sin(i*.53)),z-s*.15*sin(i*.6)];
+    for(let i=0;i<12;i++)l(p(i),p(i+1),s*(12-i)*.016,i%2?0x877059:0xa88964,s*(11.2-i)*.015);
+   }
+  }
+  piece(0,.18,.38,.058,.081,.034,shadow);
+  for(let i=-2;i<=2;i++)piece(i*.065,.066,.309,.031,.065,.044);
+ }
+ function femur(x,y,z,a,len){
+  const p=t=>[x+cos(a)*t,y,z+sin(a)*t];
+  l(p(-len/2),p(len/2),.049,bone,.057);
+  for(const s of [-1,1])for(const q of [-1,1]){
+   const [u,h,v]=p(s*len/2);
+   lump(u-.048*q*sin(a),h,v+.048*q*cos(a),.079,.077,.08,bone);
   }
  }
- // Split stone halo, centred on the water. Each block has its own bevel.
- const origin=3.12;
- for(let j=-9;j<=9;j++){
-  const a=j*.239,x=2.44*sin(a),h=origin+2.44*cos(a);
-  const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-a);
-  const g=new T.BoxGeometry(.535,j===0?1.03:.78,.78);
-  shape(g,x,h,-.97,1,1,1,[stone,slate,0x72918a][Math.abs(j)%3],1,q);g.dispose();
-  const point=(u,v)=>[x+u*cos(a)+v*sin(a),h-u*sin(a)+v*cos(a),-.56];
-  l(point(0,-.214),point(0,.204),.032,gold);
-  for(const s of [-1,1])l(point(0,j%2?.13:-.11),point(.137*s,j%2?-.01:.042),.028,ivory);
-  if(j%3===0)jewel(x,h,-.53,.094,.152);
+ const flames=[];
+ function candle(x,y,z,h){
+  r(x,y,z,.082,h,.072,0xe5ca9d,0,8);
+  for(let j=0;j<3;j++)lump(x+.074*sin(j*2),y+.86*h,z+.074*cos(j*2),.025,.11*h+random()*.09,.026,bone);
+  l([x,y+h,z],[x,y+h+.09,z],.013,shadow);
+  flames.push([x,y+h+.15,z]);
  }
- circle(0,origin,-.97,2.045,.056,gold);
- circle(0,origin,-.98,2.839,.063,deep);
- circle(0,origin,-.975,1.96,.018,cyan,false,3);
+ for(const [x,z,s] of [[-1.42,-1.47,.98],[1.87,.74,.78],[-.83,1.92,.68]])skull(x,1.22,z,s);
+ for(const [x,z,a,n] of [[-2,-.57,1.31,.79],[1.54,-1.4,.74,.89],[.72,1.98,-.38,.83],[-1.65,1.28,.93,.8],[2.08,-.32,1.69,.67]])femur(x,1.3,z,a,n);
+ for(const a of [-1.6,-.53,.03,.48,2.2,3.2,4.27]){
+  for(let j=0;j<3;j++)candle(2.16*sin(a+j*.092),1.22,-2.16*cos(a+j*.092),.14+random()*.42);
+ }
+ // Broken standing stones and the horned guardian above the rear of the slab.
+ for(const [x,z,h,w] of [[0,-3.45,4.06,1.06],[-2.65,-2.72,3.3,.57],[2.7,-2.62,2.66,.68],[-3.4,.25,1.37,.39],[3.3,.57,1.85,.45]]){
+  r(x,-1,z,w*1.35,h+1,w*.75,basalt,0,6);
+  shape(rock,x,h-.05,z,w*.85,.52,w*.78,ash);
+  for(let j=0;j<3;j++){
+   const u=h-.57-j*.59,v=z+w*(.84+j*.09);
+   for(const s of [-1,1])l([x,u-.22,v],[x+.15*s,u+.06,v],.024,0x994431);
+  }
+ }
+ skull(0,2.63,-2.52,1.67,true);
  for(const s of [-1,1]){
-  const x=s*2.08;
-  r(x,-1,-.97,.77,2.88,.56,slate,1,8);
-  r(x,1.76,-.97,.72,.16,.71,ivory,0,8);
-  for(let i=0;i<5;i++)ivy(s*(1.59+i*.197),4.97-i*.23,-.49,4+Math.floor(random()*10));
-  for(let i=0;i<13;i++){
-   const u=s*(2.14+random()*1.25),z=random()*3-1.94,y=ground(u,z);
-   boulder(u,y+.08,z,.4,.32,.5,i%2?slate:stone);boulder(u,y+.31,z,.29,.145,.32,i%3?0x64834d:0x315e51);
+  const branch=(a,b,w,v)=>l([a[0]*s,a[1],a[2]],[b[0]*s,b[1],b[2]],w,0x312426,v);
+  let p=[4.12,-.9,-2.5];
+  for(let i=0;i<5;i++){
+   const q=[4.05+.31*sin(i*2+s),.7+i*.93,-2.65+.24*cos(i)];
+   branch(p,q,.38-i*.069,.304-i*.067);
+   if(i>0){
+    const d=i%2?1:-1,b=[q[0]+d*.82,q[1]+.28,-2.55];
+    branch(q,b,.14,.08);branch(b,[b[0]+d*.34,b[1]+.88,-2.48],.08,.009);
+    branch(b,[b[0]+d*.86,b[1]+.4,-2.7],.07,.008);
+   }
+   p=q;
   }
-  for(const [u,z] of [[3.09,1.46],[2.28,2.33]]){
-   const h=ground(s*u,z);
-   r(s*u,h-.24,z,.326,.99,.213,deep,1,6);r(s*u,h+.74,z,.354,.17,.312,gold,0,6);
-   jewel(s*u,h+1.23,z,.205,.44,glint);
-   for(let j=0;j<4;j++)l([s*u,h+.81,z],[s*u+.29*sin(j*PI/2),h+1.32,z+.29*cos(j*PI/2)],.062,slate,.027);
+  for(let j=0;j<32;j++){
+   const x=s*(2.85+random()*1.24),z=random()*5-3,y=ground(x,z);
+   shape(rock,x,y+.05,z,.18+random()*.31,.11+random()*.29,.36,j%3?basalt:ash);
   }
+  const x=s*2.52,z=1.96,y=ground(x,z);
+  skull(x,y,z,.94);femur(x,y+.075,z+.53,s*.45,.87);
+  for(let j=0;j<4;j++)candle(x+s*.36+j*.14,y-.07,z-j*.19,.39+random()*.51);
  }
- // Basin, fluted lip, spring water and lily leaves.
- for(const [h,w,d,c] of [[-1.05,2.14,1.16,slate],[.11,2,.19,stone],[.3,1.81,.26,deep],[.56,1.93,.11,gold],[.67,1.99,.18,stone]])r(0,h,0,w,d,w,c,1,32);
- r(0,.85,0,1.77,.035,1.77,0x22b4b1,3,44);circle(0,.866,0,1.8,.044,ivory,true);
- for(let i=0;i<18;i++){
-  const a=i*turn/18;
-  jewel(sin(a)*1.84,.414,cos(a)*1.84,.075,.132);
-  if(i%3===1){
-   const x=1.38*sin(a),z=1.38*cos(a);
-   boulder(x,.89,z,.31,.043,.24,0x44875c);
-   for(let j=0;j<6;j++)shape(globe,x+.104*sin(j),.959,z+.104*cos(j),.09,.093,.092,0xffcfda);
-   jewel(x,1.039,z,.065,.09,glint);
-  }
- }
- // A crescent cradles the suspended source.
- for(let i=0;i<30;i++){
-  const p=j=>{const a=-.8+j*(PI+1.6)/30;return [-.83*cos(a-PI/2),3.37-.83*sin(a-PI/2),-.45]};
-  const w=j=>.014+.153*sin(j*PI/30);
-  l(p(i),p(i+1),w(i),gold,w(i+1));
- }
- finish();stoneTip.dispose();globe.dispose();
- const aqua=new T.MeshBasicMaterial({color:cyan}),shine=new T.MeshBasicMaterial({color:glint});
+ finish();globe.dispose();
+ const aqua=new T.MeshBasicMaterial({color:shadow}),shine=new T.MeshBasicMaterial({color:0xffac55});
  function mesh(parent,g,m,x=0,y=0,z=0){
   const o=new T.Mesh(g,m);parent.add(o);o.position.set(x,y,z);return o;
  }
- const source=mesh(site,new T.OctahedronGeometry(.42),aqua,0,3,-.03);
- source.scale.y=1.7;
- const ripples=[0,1,2].map(()=>{const o=mesh(site,new T.TorusGeometry(1,.018,5,50),aqua,0,.9,0);o.rotation.x=PI/2;return o});
- const rocks=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:slate,flatShading:true}),8);
- const sparks=new T.InstancedMesh(new T.OctahedronGeometry(1),shine,100);
+ // Engraved five-point seal. A single textured plane carries the fissures and ember glow.
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const c=canvas.getContext('2d');c.translate(256,256);
+ for(let j=0;j<45;j++){
+  c.rotate(random()*turn);c.beginPath();c.moveTo(0,251);
+  for(let k=1;k<7;k++)c.lineTo((random()-.5)*18,251-k*(8+j%4));
+  c.strokeStyle='#130e17aa';c.lineWidth=1+random()*3;c.stroke();
+ }
+ c.beginPath();
+ for(const radius of [160,186]){c.moveTo(radius,0);c.arc(0,0,radius,0,turn)}
+ for(let j=0;j<=5;j++){const a=j*turn*2/5;c[j?'lineTo':'moveTo'](156*sin(a),-156*cos(a))}
+ for(let i=0;i<30;i++){
+  c.rotate(turn/30);c.moveTo(-5,178);c.lineTo(0,166);c.lineTo(5,178);
+  if(i%2){c.moveTo(-6,171);c.lineTo(6,171)}
+ }
+ for(const [width,color,blur] of [[12,'#150d13',0],[7,'#be1c12',15],[3,'#ff5531',5]]){
+  c.shadowBlur=blur;c.shadowColor='#ff1800';c.strokeStyle=color;c.lineWidth=width;c.stroke();
+ }
+ const seal=mesh(site,new T.PlaneGeometry(4.86,4.86),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false}),0,1.228,0);
+ seal.material.map.colorSpace=T.SRGBColorSpace;seal.rotation.x=-PI/2;
+ const fire=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),shine,flames.length);
+ site.add(fire);fire.frustumCulled=false;
  const obj=new T.Object3D();
- for(const m of [rocks,sparks]){site.add(m);m.frustumCulled=false}
  // A woodland spirit with individually jointed legs and a branching crown.
  const deer=new T.Group();deer.name='ForestSpirit';site.add(deer);
- const pearl=new T.MeshBasicMaterial({color:0xb6fff1}),jade=new T.MeshBasicMaterial({color:0x47cbbd});
+ const pearl=new T.MeshBasicMaterial({color:0xb6a4ad}),jade=new T.MeshBasicMaterial({color:0x453440});
  const sphere=new T.IcosahedronGeometry(1,1),stick=new T.CylinderGeometry(.61,1,1,6);
  function ell(parent,m,x,y,z,w,h,d){const o=mesh(parent,sphere,m,x,y,z);o.scale.set(w,h,d);return o}
  function limb(parent,m,a,b,w){
@@ -128,7 +153,7 @@ export function spring(scene,root,read,pause,picker){
  const rainFX=new T.LineSegments(drops,new T.LineBasicMaterial({transparent:true,opacity:.43,color:0xceefff,depthWrite:false}));
  rainFX.frustumCulled=false;rainFX.name='SpringRain';scene.add(rainFX);
  const panel=document.createElement('section');panel.hidden=true;
- panel.style.cssText='position:absolute;bottom:calc(135px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(295px,78vw);pointer-events:auto;color:#fff4d8;background:#102e2aef;border:1px solid #e8d2a44a;padding:10px;border-radius:20px;text-align:center;z-index:5;font:600 13px system-ui';
+ panel.style.cssText='position:absolute;bottom:calc(135px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(295px,78vw);pointer-events:auto;color:#fff4d8;background:#261920ef;border:1px solid #e8d2a44a;padding:10px;border-radius:20px;text-align:center;z-index:5;font:600 13px system-ui';
  panel.innerHTML='<div style="padding:0 0 8px" aria-live="polite"></div><div style="display:flex;gap:5px"><button>Дождь</button><button>Ясно</button><button>Дух леса</button></div>';
  root.append(panel);
  const [rain,clear,summon]=panel.querySelectorAll('button'),status=panel.firstChild;
@@ -145,7 +170,7 @@ export function spring(scene,root,read,pause,picker){
  function reset(){open=true}
  picker.addEventListener('change',reset);
  scene.userData.tapSpring=(ray)=>{
-  if(!site.visible||!site.children.slice(0,4).some(o=>ray.intersectObject(o,false).length)&&!ray.ray.intersectsSphere(new T.Sphere(new T.Vector3(X,Y+2.7,Z),1.58)))return false;
+  if(!site.visible||!site.children.slice(0,4).some(o=>ray.intersectObject(o,false).length)&&!ray.ray.intersectsSphere(new T.Sphere(new T.Vector3(X,Y+1.4,Z),1.58)))return false;
   open=!open||panel.hidden;return true;
  };
  function update(s,focus,season){
@@ -158,9 +183,9 @@ export function spring(scene,root,read,pause,picker){
   if(!panel.hidden){
    const wet=season.snow>.5?'Снег':'Дождь';
    if(rain.textContent!==wet)rain.textContent=wet;
-   const msg=[weather?(weather==='rain'?wet:'Ясно')+' · '+Math.ceil(end-t)+' с':'',life>0?'Дух леса · '+Math.ceil(life)+' с':''].filter(Boolean).join('   /   ')||'Выбери дар источника';
+   const msg=[weather?(weather==='rain'?wet:'Ясно')+' · '+Math.ceil(end-t)+' с':'',life>0?'Дух леса · '+Math.ceil(life)+' с':''].filter(Boolean).join('   /   ')||'Выбери обряд';
    if(status.textContent!==msg)status.textContent=msg;
-   for(const [b,on] of [[rain,weather==='rain'],[clear,weather==='clear'],[summon,life>0]])if(b.getAttribute('aria-pressed')!==String(on)){b.setAttribute('aria-pressed',on);b.style.background=on?'#347568':'#122c28'}
+   for(const [b,on] of [[rain,weather==='rain'],[clear,weather==='clear'],[summon,life>0]])if(b.getAttribute('aria-pressed')!==String(on)){b.setAttribute('aria-pressed',on);b.style.background=on?'#82382d':'#30212a'}
   }
   rainFX.visible=weather==='rain'&&season.snow<.5;
   if(rainFX.visible){
@@ -172,22 +197,15 @@ export function spring(scene,root,read,pause,picker){
    lines.needsUpdate=true;
   }
   if(site.visible){
-   source.position.y=3+.145*sin(t*1.93);source.rotation.y=t;
-   aqua.color.set(weather==='rain'?0x71cbff:weather==='clear'?0xffdf84:cyan);
-   ripples.forEach((m,i)=>m.scale.setScalar(.08+((t*.91+i*.49)%1.47)));
-   for(let i=0;i<8;i++){
-    const a=turn*i/8+t*.23;
-    obj.position.set(1.38*sin(a),1.85+.22*sin(t*1.6+i*2),1.38*cos(a));obj.rotation.set(i,t*.52,i*.42);obj.scale.set(.153,.239,.167);obj.updateMatrix();rocks.setMatrixAt(i,obj.matrix);
-   }
-   for(let j=0;j<100;j++){
-    const a=j*2.4+t*.6,k=(j*.147+t*.92)%1;
-    if(j<40)obj.position.set(.05*sin(a),2.51-k*1.56,.05*cos(a));
-    else obj.position.set((2.35+.7*cos(j))*sin(a),.59+2.81*((j*.618+t*.13)%1),(2.35+.7*cos(j))*cos(a));
-    obj.rotation.set(0,a,0);obj.scale.setScalar(j<40?.052:.018+.036*(.5+.5*sin(a*3)));obj.scale.y*=1.77;obj.updateMatrix();sparks.setMatrixAt(j,obj.matrix);
-   }
-   rocks.instanceMatrix.needsUpdate=sparks.instanceMatrix.needsUpdate=true;
+   seal.material.opacity=((weather||life>0) ? .94 : .72)+.06*sin(t*2.7);
+   flames.forEach(([x,y,z],i)=>{
+    const a=sin(t*8+i*12)+.4*sin(t*14+i);
+    obj.position.set(x+.019*a,y+.012*a,z);obj.rotation.z=.19*a;
+    obj.scale.set(.061,.144+.029*a,.061);obj.updateMatrix();fire.setMatrixAt(i,obj.matrix);
+   });
+   fire.instanceMatrix.needsUpdate=true;
    if(deer.visible){
-    const a=.48*sin(age*.46),x=3.51*sin(a),z=3.63*cos(a),speed=Math.abs(cos(age*.46));
+    const a=.48*sin(age*.46),x=3.51*sin(a),z=4.08*cos(a),speed=Math.abs(cos(age*.46));
     deer.position.set(x,ground(x,z)+.065+.037*sin(age*7),z);deer.rotation.y=1.53*Math.tanh(5*cos(age*.46))-a;
     deer.scale.setScalar(Math.min(1,age*1.65,life*1.65));
     neck.rotation.x=.09+.17*sin(age*1.36)+.49*(1-speed);body.position.y=.024*sin(age*5);

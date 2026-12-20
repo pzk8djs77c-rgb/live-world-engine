@@ -44,7 +44,7 @@ Object.assign(presets,{
  'world-east':mark(210,-127,24,.39,.56)
 });
 const shrine266=params.get('shrine266')==='1';
-if(shrine266)presets['world-ruins']=mark(23,-33.5,23,.17,.48);
+if(shrine266)presets['world-ruins']=mark(23,-34,22,.12,.79);
 const lake264=shrine266||params.get('lake264')==='1';
 if(lake264)presets['world-lake']=mark(-36,-69.43,23,.21,.49);
 const tower262=lake264||params.get('tower262')==='1';
@@ -102,7 +102,7 @@ export async function mountValley(read,actions){
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
- if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Лунный источник';
+ if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Алтарь пепла';
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'witch';
  let npc259=null,previous259=null;
  if(new URLSearchParams(location.search).get('npc259')==='1'){
@@ -150,9 +150,9 @@ export async function mountValley(read,actions){
   if(picker.value==='world-lake')document.title='Лунное озеро · 265';
   window.addEventListener('pagehide',e=>{if(!e.persisted)encounter.dispose()});
  }
- const spring=shrine266?(await import('./shrine266.js')).spring(scene,root,read,pause,picker):null;
+ const spring=shrine266?(await import('./shrine266.js?v=2662')).spring(scene,root,read,pause,picker):null;
  if(spring){
-  if(picker.value==='world-ruins')document.title='Лунный источник · 266.1';
+  if(picker.value==='world-ruins')document.title='Алтарь пепла · 266.2';
   window.addEventListener('pagehide',e=>{if(!e.persisted)spring.dispose()});
  }
  const trees=grow(scene,U);
