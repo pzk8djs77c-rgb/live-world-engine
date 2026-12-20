@@ -23,7 +23,7 @@ try {
  const trip=async(t,stage)=>{
   await p.evaluate(t=>window.phase267=t/60,t);
   await p.waitForFunction(([t,stage])=>Math.abs(window.probe?.delivery?.t-t)<.001&&window.probe.delivery.load===stage,[t,stage]);
-  await p.evaluate(()=>{const {cam,delivery:a}=window.probe;cam.aim(a.x,a.z,14,1.08,.46,true)});
+  await p.evaluate(()=>{const {cam,delivery:a}=window.probe;cam.aim(a.x+.28,a.z+.66*Math.cos(a.yaw),15.5,1.94,.76,true)});
   await p.waitForFunction(()=>window.probe.scene.getObjectByName('Caravan268').visible&&window.probe.delivery.person.visible);
   await p.screenshot({path:'frames259/'+phase+'-'+stage+'.png'});
  };

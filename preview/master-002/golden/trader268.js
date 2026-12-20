@@ -6,7 +6,7 @@ const {sin,cos,PI,atan2,hypot}=Math;
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>(t=clamp(t),t*t*(3-2*t));
 // Resample the painted road by distance. Trim the two busy village centres.
-const path=new T.CatmullRomCurve3(line(roads[2]).slice(8,-5).map(([x,z])=>new T.Vector3(x,0,z)));
+const path=new T.CatmullRomCurve3(line(roads[2]).slice(8,-10).map(([x,z])=>new T.Vector3(x,0,z)));
 const length=path.getLength();
 const at=d=>path.getPointAt(clamp(d/length));
 const ramp=t=>t<0?0:t<1?t*t/2:t-.5;
@@ -15,19 +15,20 @@ export function journey(day,f){
  const travel=(ramp(t-5)-ramp(t-33))/28;
  const d=length*(forward?travel:1-travel);
  const p=at(d),a=at(d-.85),b=at(d+.85);
- const yaw=atan2(b.x-a.x,b.z-a.z)+(forward?0:PI)-sign*PI*ease((t-41)/6);
+ const tangent=atan2(b.x-a.x,b.z-a.z);
+ const yaw=tangent+(forward?0:PI)-sign*PI*ease((t-41)/6);
  const speed=clamp(t-5)*clamp(34-t);
  const work=t<5?5-t:t-34;
  const unload=ease((work-.9)/2.8);
  const load=work<=0?'road':work<5?(t<5?'load':'unload'):'rest';
  const x=p.x,z=p.z,y=floor(x,z);
 
- const mx=x+1.08*cos(atan2(b.x-a.x,b.z-a.z))+unload*.88;
- const mz=z+-1.08*sin(atan2(b.x-a.x,b.z-a.z));
+ const mx=x+1.08*cos(tangent)+unload*.88;
+ const mz=z-1.08*sin(tangent);
  const packing=load==='load'||load==='unload',rest=load==='rest';
  const destination=forward?'Речная долина':'Ивовый Брод';
  const person={id:'merchant268',region:8,name:'Купец Мирон',job:'торговец',projected:[mx,mz],
-  yaw:packing?(work<2.32?-PI/2:PI/2):rest?PI/2:yaw,
+  yaw:packing?(-PI/2+PI*ease((work-1.05)/1.65)):rest?PI/2:yaw,
   stage:rest?'sit':packing?(work<1||work>3.7?'pick':'haul'):'walk',
   activity:rest?'idle':packing?'work':'walk',
   caption:rest?'Ночует у повозки':packing?(t<5?'Укладывает товар':'Разгружает повозку'):'В пути · '+destination};
@@ -125,7 +126,7 @@ export function caravan(scene){
   legs.push({leg,knee,side,front});
  }
  return (a,focus)=>{
-  const {x,z,y,yaw,d,speed,work,unload,sign}=a;
+  const {x,z,y,yaw,d,speed,work,sign}=a;
   all.visible=hypot(focus.x-x,focus.z-z)<55;
   if(!all.visible)return;
   const sx=sin(yaw),sz=cos(yaw),h=v=>floor(x+v*sx,z+v*sz);
@@ -144,10 +145,13 @@ export function caravan(scene){
   }
   const lift=ease(work/.96),drop=ease((work-3.63)/1.07);
   crate.position.set(x+.51*sx, .625,z+.51*sz);
-  const targetX=x+2.51;
-  crate.position.x+=(x+.71-crate.position.x)*lift+1.8*unload;
-  crate.position.z+=(z-crate.position.z)*lift;
-  crate.position.y=y+.625+lift*(.29+.28*sin(PI*ease(work/.96)))+drop*(floor(targetX,z)-y-.915);
-  crate.rotation.y=yaw*(1-lift);
+  // Swing the cargo around the porter rather than through the torso.
+  const [mx,mz]=a.person.projected;
+  const angle=-PI/2+PI*ease((work-1.05)/1.65);
+  const targetX=mx+.55;
+  crate.position.x+=(mx+.55*sin(angle)-crate.position.x)*lift;
+  crate.position.z+=(mz+.55*cos(angle)-crate.position.z)*lift;
+  crate.position.y=y+.625+lift*(.29+.28*sin(PI*ease(work/.96)))+drop*(floor(targetX,mz)-y-.915);
+  crate.rotation.y=yaw*(1-lift)+lift*(angle-PI/2);
  };
 }

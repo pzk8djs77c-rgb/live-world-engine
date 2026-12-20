@@ -95,10 +95,10 @@ export async function mountValley(read,actions){
  <output hidden></output><div class="notice">Открываем долину…</div>`;
  document.body.append(root);
  const $=q=>root.querySelector(q),canvas=$('canvas'),notice=$('.notice'),picker=$('#focus'),seasonUI=$('#season'),day=$('.day'),status=$('.status'),hud=$('output');
- const route=trader268?await import('./trader268.js'):null;
+ const route=trader268?await import('./trader268.js?v=2681'):null;
  if(route){
   const s=read(),a=route.journey(s.day,s.dayFraction);
-  presets.caravan=[a.x,a.z,14,1.08,.46];
+  presets.caravan=[a.x,a.z,15.5,1.94,.76];
   if(params.get('view')==='caravan')document.title='Купеческий тракт · 268';
  }
  const engine=new SeasonEngine({mode:params.get('season')});seasonUI.value=engine.mode;seasonUI.onchange=()=>engine.select(seasonUI.value);
