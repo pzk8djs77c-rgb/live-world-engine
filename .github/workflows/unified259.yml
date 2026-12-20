@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [tower, tower-path, graveyard, world-manor]
+        suite: [trade, night]
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -28,4 +28,3 @@ jobs:
         with:
           name: castle260-${{ matrix.suite }}
           path: frames259/
-

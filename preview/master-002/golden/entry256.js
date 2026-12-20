@@ -43,7 +43,9 @@ Object.assign(presets,{
  'world-south':mark(-189,157,24,.46,.53),
  'world-east':mark(210,-127,24,.39,.56)
 });
-const tower262=params.get('tower262')==='1';
+const lake264=params.get('lake264')==='1';
+if(lake264)presets['world-lake']=mark(-35.6,-69.43,21,.29,.49);
+const tower262=lake264||params.get('tower262')==='1';
 if(tower262){
  presets.tower=mark(192,141,37,.21,.33);
  presets['tower-path']=mark(198,144.6,38,1.05,1.12);
@@ -140,6 +142,11 @@ export async function mountValley(read,actions){
   window.addEventListener('pagehide',e=>{if(!e.persisted)observatory.dispose()});
  }
  parchment({castle:dracula,yard:oldYard,tower:tower262});
+ const encounter=lake264?(await import('./lake264.js')).lakeEncounter(scene,root,picker,read,pause):null;
+ if(encounter){
+  if(picker.value==='world-lake')document.title='Лунное озеро · 264';
+  window.addEventListener('pagehide',e=>{if(!e.persisted)encounter.dispose()});
+ }
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(location.search),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula),regionalArt(scene,U,{envFlags,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula})]);
@@ -168,6 +175,7 @@ export async function mountValley(read,actions){
    const lift=Math.max(0,1-d/17)*Math.min(3.9,pose.r*.13);
    if(lift){eye.position.y+=lift;focus.y+=lift;eye.lookAt(focus);eye.updateMatrixWorld()}
   }
+  encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
   const celestial=skyState(s.dayFraction,storm,season.mist??0);
   const night=celestial.night;
