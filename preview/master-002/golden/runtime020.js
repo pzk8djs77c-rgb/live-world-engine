@@ -1,0 +1,185 @@
+// The colony calendar is authoritative. No RAF, intervals or storage writes here.
+import {createIntelligence} from './society019/index.js'
+import {createAdapter as bridge,personKey} from './intelligence259.adapter.js'
+import {createCreatureManager,createAdapter,moonPhase} from './creatures019/index.js'
+import {skyState} from './night256.js'
+import {seasons} from '../foundation/seasons.js'
+import {BIOMES_019 as sites,CARAVAN_ROUTES_019 as roads,WORLD019_BOUNDS,ground,mountWorld019} from './world019/index.js'
+
+export const flags020=params=>Object.fromEntries(['world019','society019','creatures019','creatureart019'].map(k=>[k,params.get(k)==='1']))
+const timeOf=s=>(s.day+s.dayFraction)*60
+const nightAt=t=>skyState(t%60/60).night>.5
+const [cx,cz]=sites.dragon_peaks.center
+const {minX,minZ,maxX,maxZ}=WORLD019_BOUNDS.expanded
+const point=([x,z])=>({x,z,y:ground(x,z)})
+export function habitatHeight(x,z){
+ // Surface of the conical treasure heap in the hollow cave.
+ return ground(x,z)+Math.max(0,Math.min(1.85,(3.4-Math.hypot(x-cx,z-cz+9.5))*.67))
+}
+export function populate(manager){
+ const [x,z]=sites.dragon_peaks.center
+ const d=manager.registerCreature('dragon','mountain',{
+   region:'dragon_peaks',home:{x,z:z-9.5,y:habitatHeight(x,z-9.5)},caveEntrance:point([x,z+8])})
+ d.direction=Math.PI/2
+ // The clear centre lines of the last road segments are reserved before scatter.
+ function group(region,kind,n,length,extra={}){
+   const path=roads.find(r=>r.target===region).points
+   const [a,b]=path.at(-1),[u,v]=path.at(-2),dist=Math.hypot(u-a,v-b)
+   const at=t=>point([a+t*(u-a)/dist,b+t*(v-b)/dist])
+   const corridor=[at(.5),at(Math.min(length,dist-1))]
+   for(let i=0;i<n;i++){
+     const home=at(1+i*(length-2)/n)
+     const c=manager.registerCreature(kind,kind+i,{region,home,corridor,patrolRoute:i%2?[...corridor].reverse():corridor,
+      grave:home,tower:corridor[0],graveyard:corridor[1],...extra})
+     if(kind==='mage')c.inside=false
+   }
+ }
+ group('castle_highlands','knight',4,24)
+ group('mage_spire','mage',3,20)
+ group('werewolf_hollow','werewolf',2,16)
+ group('vampire_manor','vampire',1,22)
+ group('old_graveyard','undead',5,24,{traits:{restlessness:.85}})
+ const [a,b]=sites.magic_forest.innerTrails[0].points.slice(-2).map(point)
+ let n=0
+ for(const [kind,count] of [['forest_spirit',5],['fairy_animal',2],['hidden_creature',1],['firefly',12]]){
+  for(let i=0;i<count;i++){
+   const t=(n++*7%20+.5)/20
+   const home=point([b.x+(a.x-b.x)*t,b.z+(a.z-b.z)*t])
+   manager.registerCreature(kind,kind+i,{home,region:'magic_forest',corridor:[a,b]})
+  }
+ }
+}
+
+function bindResidents(ai,s,w,refresh){
+ const people=[...w.northResidents,...w.actors.filter(a=>a.region!=null && a.region!==1 && a.homeLot!=null)]
+ const keys=new Set()
+ for(const a of people){
+   const key=personKey(a)
+   keys.add(key)
+   if(!ai.hasNpc(key))ai.registerNpc(key,{region:a.region})
+   const activity=a.stage==='sleep'||a.inside&&nightAt(timeOf(s))?'sleep':a.stage==='eat'?'eat':a.activity??'idle'
+   ai.syncFromPlanner(key,{activity,region:a.region,needs:a.needs})
+ }
+ if(refresh){
+   ai.pruneNpcs(keys)
+   const family=ai.getFamilySystem()
+   for(const data of [{...s,region:0},...s.regional]){
+     const names=new Map()
+     for(const p of data.people??[]){
+       const id=personKey({id:p.id,region:data.region})
+       if(keys.has(id))names.set(p.name,names.has(p.name)?null:id)
+     }
+     for(const p of data.people??[]){
+       const id=names.get(p.name)
+       if(!id)continue
+       for(const name of p.parents??[])if(names.get(name))family.addChild(names.get(name),id)
+       if(p.partner && names.get(p.partner)) family.setSpouse(id,names.get(p.partner))
+     }
+   }
+ }
+ for(const a of people)if(a.activity==='social'&&a.peer!=null&&!a.inside){
+   const other=personKey({region:a.region,id:a.peer})
+   ai.observe(personKey(a),{type:'NPC_INTERACTION',other})
+ }
+}
+
+export function simulation020(flags,s){
+ let cursor=Math.floor(timeOf(s)*4)/4, day=null, snapshots=[]
+ const ai=flags.society019?createIntelligence({initialTime:cursor,plannerOwnsActivity:true}):null
+ const opts={enabled:true,initialTime:cursor,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
+ const manager=flags.creatures019?createCreatureManager(opts):null
+ const adapter=manager&&createAdapter(manager)
+ const npc=ai&&bridge(ai)
+ if(manager){populate(manager);snapshots=adapter.getVisualSnapshot()}
+ function frame(s,w,season,playerPosition=null){
+   const end=Math.floor(timeOf(s)*4+1e-8)/4
+   if(end<cursor)throw Error('020 calendar reversed')
+   const ctx={season:seasons[season.index],weather:s.weather==='Буря'?'storm':'clear',playerPosition}
+   if(ai&&(end>cursor||day!==s.day))bindResidents(ai,s,w,day!==s.day)
+   day=s.day
+   const before=cursor
+   for(let n=0;n<16&&cursor<end;n++){
+     cursor+=.25
+     ctx.night=nightAt(cursor)
+     ai?.frame(.25,ctx)
+     manager?.frame(.25,ctx)
+   }
+   if(adapter&&cursor!==before)snapshots=adapter.getVisualSnapshot()
+   npc?.setNight(nightAt(cursor))
+   return snapshots
+ }
+ function save(){
+   return JSON.stringify({schema:20,cursor,day,ai:ai?.serialize(),creatures:manager?.serialize()})
+ }
+ function restore(json,state){
+   const v=JSON.parse(json)
+   if(v.schema!==20||v.cursor!==Math.floor(timeOf(state)*4+1e-8)/4||!!ai!==!!v.ai||!!manager!==!!v.creatures)throw Error('020 mismatched calendar or modules')
+   // Validate both snapshots before changing either live simulation.
+   for(const [payload,factory] of [[v.ai,()=>createIntelligence()],[v.creatures,()=>createCreatureManager(opts)]])if(payload){
+     const test=factory()
+     test.deserialize(payload)
+     if(test.getGameTime()!==v.cursor)throw Error('020 invalid clock')
+   }
+   if(ai)ai.deserialize(v.ai)
+   if(manager){manager.deserialize(v.creatures);snapshots=adapter.getVisualSnapshot()}
+   cursor=v.cursor;day=v.day
+ }
+ return {ai,npc,manager,frame,save,restore,now:()=>cursor,dispose:()=>adapter?.dispose()}
+}
+
+export async function mount020(params,scene,root,read,picker,presets){
+ const flags=flags020(params)
+ const sim=simulation020(flags,read())
+ const outer=flags.world019?mountWorld019(scene,{}):null
+ const camera=outer?{floor:ground,limits:[minX,minZ,maxX,maxZ]}:{}
+ if(outer){
+   const add=(id,name,pose)=>{presets[id]=pose;picker.add(new Option(name,id))}
+   for(const b of Object.values(sites))if(!b.protectedReference){
+     add(b.id,b.name,[...b.center,b.id==='castle_highlands'?39:30,.32,.55])
+   }
+   add('hoard','Сокровища дракона',[cx,cz-8.5,8,0,.19])
+   for(const r of roads.slice(0,1))add('watch','Рыцарский дозор',[...sites[r.target].entrance,18,.74,.5])
+ }
+ // A renderer never creates its own creatures. In the absence of the ring the
+ // off-map simulation remains available for diagnostics without ghost models.
+ const art=outer&&flags.creatureart019&&sim.manager?
+   (await import('./creatureart019/index.js')).createCreatureArt019(scene):null
+ const sound=root.querySelector('.mix button')
+ function unlock(){if(sound?.getAttribute('aria-pressed')==='true')art?.audio.unlock()}
+ if(art)root.addEventListener('click',unlock)
+ let stats={},lastTime=null,player=null
+ function update(s,w,season,night,eye,focus,dt){
+   const seconds=timeOf(s)
+   if(player&&seconds>=player.until)player=null
+   const poses=sim.frame(s,w,season,player?.position)
+   const terrain=outer?.update(eye,season,seconds,night)
+   if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
+   const visual=art?.update(poses,eye,seconds===lastTime?0:dt,seconds)
+   lastTime=seconds
+   stats={time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
+     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual}
+ }
+ function tap(ray){
+   if(!art)return
+   for(const h of ray.intersectObjects(art.rootGroup.children,true)){
+     let o=h.object
+     while(o&&o.visible&&o.parent!==art.rootGroup)o=o.parent
+     if(!o?.visible||o.userData.creatureId==null)continue
+     const id=o.userData.creatureId
+     player={position:{x:o.position.x,z:o.position.z},until:timeOf(read())+5}
+     const greeted=sim.manager.interact(id)
+     return {id,greeted,count:sim.manager.getCreature(id).memory.player.encounters}
+   }
+ }
+ scene.userData.creatureTap=tap
+ const api={save:sim.save,restore:v=>sim.restore(v,read()),inspect:()=>structuredClone(stats)}
+ window.liveWorld020=api
+ window.addEventListener('pagehide',e=>{
+   if(e.persisted)return
+   root.removeEventListener('click',unlock)
+   delete window.liveWorld020
+   delete scene.userData.creatureTap
+   sim.dispose();art?.dispose();outer?.dispose()
+ })
+ return {camera,npc:sim.npc,update,outer:!!outer}
+}

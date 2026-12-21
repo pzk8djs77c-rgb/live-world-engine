@@ -146,7 +146,7 @@ export function createWerewolf(id, options = {}) {
 
 export function updateWerewolf(w, now, dt, ctx = {}, move = {}) {
   const moon = moonPhase(now);
-  const night = isNight(now);
+  const night = ctx.night ?? isNight(now);
   const playerDist = ctx.playerDistance ?? Infinity;
   const surfaceFn = move.surfaceHeight;
 
@@ -247,7 +247,7 @@ export function createVampire(id, options = {}) {
 }
 
 export function updateVampire(v, now, dt, ctx = {}, move = {}) {
-  const night = isNight(now);
+  const night = ctx.night ?? isNight(now);
   const df = dayFraction(now);
   const playerDist = ctx.playerDistance ?? Infinity;
   const surfaceFn = move.surfaceHeight;
@@ -340,7 +340,7 @@ export function createUndead(id, options = {}) {
 }
 
 export function updateUndead(u, now, dt, ctx = {}, move = {}) {
-  const night = isNight(now);
+  const night = ctx.night ?? isNight(now);
   const elapsed = now - u.stateSince;
   const surfaceFn = move.surfaceHeight;
   const livingNear = ctx.playerDistance < 8;
@@ -598,7 +598,7 @@ export function createFirefly(id, options = {}) {
 
 export function updateFirefly(f, now, dt, ctx = {}, move = {}) {
   f.glowPhase += dt * 2;
-  const night = isNight(now);
+  const night = ctx.night ?? isNight(now);
   const surfaceFn = move.surfaceHeight;
   if (night) {
     transition(f, 'glowing', now);

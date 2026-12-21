@@ -1,10 +1,10 @@
 import * as T from '../foundation/vendor/three.module.min.js';
 import {groundAnchor} from '../foundation/grove242/camera246.js';
 import {sin,cos,atan2,clamp,hypot} from './land251.js';
-import {floor} from './terrain255.js';
-import {limits} from './world255.js';
+import {floor as legacyFloor} from './terrain255.js';
+import {limits as legacyLimits} from './world255.js';
 import {lots} from './layout251.js';
-export function control(canvas,eye,focus){
+export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits}={}){
  const touches=new Map(),to={x:0,z:1.55,r:17,a:.29,p:.56},pose={...to},at=new T.Vector3(),ctx={};
  let last=null,stamp=0,vx=0,vz=0,manual=false,lag=0;
  function snap(){

@@ -107,22 +107,25 @@ export async function mountValley(read,actions){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));
- const scene=new T.Scene(),eye=new T.PerspectiveCamera(44,1,.13,130),focus=new T.Vector3(),cam=control(canvas,eye,focus);
+ const scene=new T.Scene(),eye=new T.PerspectiveCamera(44,1,.13,130),focus=new T.Vector3();
+ const runtime=['society019','world019','creatures019','creatureart019'].some(k=>params.get(k)==='1')?
+   await (await import('./runtime020.js')).mount020(params,scene,root,read,picker,presets):null;
+ const cam=control(canvas,eye,focus,runtime?.camera);
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  if(route)picker.add(new Option("Купеческий тракт","caravan"));
  if(tower262){picker.add(new Option('Башня магов','tower'));picker.add(new Option('Тропа к башне','tower-path'))}
  if(shrine266)picker.querySelector('[value="world-ruins"]').textContent='Алтарь пепла';
  picker.value=Object.hasOwn(presets,params.get('view'))?params.get('view'):'world-home';
- let npc259=null,previous259=null;
- if(params.get('npc259')!=='0'){
+ let npc259=runtime?.npc??null,previous259=null;
+ if(!npc259&&params.get('npc259')!=='0'){
   const [{createIntelligence},{createAdapter}]=await Promise.all([import('./intelligence259.js'),import('./intelligence259.adapter.js')]);
   npc259=createAdapter(createIntelligence());
  }
  const chronicle259=params.get('events259')!=='0'?(await import('./chronicle259.js')).mountChronicle(root):null;
  const inspect=touchWorld(root,canvas,scene,eye,cam,picker,npc259);
  const aim=(snap=false)=>{if(!Object.hasOwn(presets,picker.value))return;const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
- aim(true);picker.onchange=()=>aim();picker.onclick=()=>{if(cam.manual)aim()};
+ aim(true);picker.onchange=()=>aim(!!runtime?.outer&&Math.hypot(cam.pose.x-presets[picker.value]?.[0],cam.pose.z-presets[picker.value]?.[1])>90);picker.onclick=()=>{if(cam.manual)aim()};
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
  $('#minus').onclick=()=>cam.to.r=Math.min(40,cam.to.r*1.35);
  $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
@@ -250,7 +253,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,'Ивовый Брод · 270 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,runtime?'Долина · 020 · '+s.weather:'Ивовый Брод · 270 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){
@@ -263,7 +266,8 @@ export async function mountValley(read,actions){
    }
    if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
   }
-  if(npc259){
+  runtime?.update(s,world,season,night,eye,focus,dt);
+  if(npc259&&!runtime?.npc){
    const seconds=(s.day+s.dayFraction)*60;
    npc259.tick(previous259===null?0:Math.max(0,seconds-previous259),{night});
    previous259=seconds;
@@ -380,6 +384,12 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
   ray.setFromCamera({x:2*(e.clientX-box.left)/box.width-1,y:1-2*(e.clientY-box.top)/box.height},eye);
   ray.far=85;
   if(scene.userData.tapSpring?.(ray))return;
+  const creature=scene.userData.creatureTap?.(ray);
+  if(creature){
+   panel.hidden=false;title.textContent='Встреча';
+   detail.textContent=creature.greeted?'Существо заметило вас. Встреч за всё время — '+creature.count:'Оно ещё помнит ваше приветствие.';
+   action.textContent='Отойти';action.onclick=hide;return;
+  }
   const hits=[];
   for(const node of scene.children){
    if(!node.visible)continue;

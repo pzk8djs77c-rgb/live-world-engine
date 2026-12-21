@@ -122,9 +122,9 @@ export function createCreatureManager(options = {}) {
     return {
       [EVENT_TYPES.DRAGON_FLIGHT]: (ctx, now) =>
         ctx.dragonCount > 0 && ctx.anyDragonReady && !ctx.hasDragonFlying
-        && !isNight(now) && ctx.weather !== 'storm',
-      [EVENT_TYPES.FULL_MOON]: (ctx, now) => moonPhase(now) > 0.95 && isNight(now),
-      [EVENT_TYPES.GHOST_PROCESSION]: (ctx, now) => isNight(now) && ctx.undeadCount >= 3,
+        && !(options.isNightAt??isNight)(now) && ctx.weather !== 'storm',
+      [EVENT_TYPES.FULL_MOON]: (ctx, now) => moonPhase(now) > 0.95 && (options.isNightAt??isNight)(now),
+      [EVENT_TYPES.GHOST_PROCESSION]: (ctx, now) => (options.isNightAt??isNight)(now) && ctx.undeadCount >= 3,
       [EVENT_TYPES.MAGIC_STORM]: (ctx, now) => ctx.mageCount >= 2 && !ctx.hasMagicStorm,
       [EVENT_TYPES.MAGE_GATHERING]: (ctx, now) => ctx.mageCount >= 3 && !ctx.hasMageGathering,
       [EVENT_TYPES.KNIGHT_PROCESSION]: (ctx, now) => {
@@ -132,7 +132,7 @@ export function createCreatureManager(options = {}) {
         return ctx.knightCount >= 4 && df > 0.3 && df < 0.6;
       },
       [EVENT_TYPES.FOREST_MIGRATION]: (ctx, now) =>
-        ctx.forestSpiritCount >= 5 && !isNight(now) && ctx.weather !== 'storm',
+        ctx.forestSpiritCount >= 5 && !(options.isNightAt??isNight)(now) && ctx.weather !== 'storm',
     };
   }
 
@@ -226,6 +226,7 @@ export function createCreatureManager(options = {}) {
                 weather: context.weather, season: context.season,
                 danger: context.danger,
                 playerDistance: perDist,
+                night:options.isNightAt?.(now),
                 playerPosition: context.playerPosition,
                 caravan: context.caravan,
                 npcNear: context.npcNear,

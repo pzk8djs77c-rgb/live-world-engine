@@ -948,3 +948,6 @@ Parent ad2ef166ae03f39b326d6c2598e562012900a55d. B.2 and live Three scene checks
 
 ### MASTER-020 · P4 Model lifecycle and state mapping
 Parent a4d6e74f942bb09cc9f142210048c0495337eb67. D pure tests plus r179 scene tests PASS, all ten kind snapshots, 40 add/remove cycles. Corrected import depth, inside cave visibility, reverse morph, actual state names, bounded inactive cache, voice triggers. Next single runtime and browser verification.
+
+### MASTER-020 · P5 Bind calendar, residents, outer camera, creatures and renderer
+Parent ffb0420faff669b89e0a0045e8a3d22a670fc9fe. Shared preview runtime on four default-off flags. Preserves planner and confirmed door answer. Local Chromium/SwiftShader hoard and castle rendered, 54 planner residents and 36 creatures. 33/33 tools/016, 3 tools/018 and 12 tools/test-* passed. Next replay, load, framing and deployed preview checks.
