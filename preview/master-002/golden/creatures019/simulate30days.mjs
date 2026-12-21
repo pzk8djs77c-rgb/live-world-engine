@@ -5,7 +5,7 @@ const kinds = ['dragon','werewolf','vampire','undead','knight','mage',
                'forest_spirit','firefly','fairy_animal','hidden_creature'];
 const N = 60;
 for (let i = 0; i < N; i++) {
-  m.registerCreature(kinds[i % kinds.length], 'c_' + i, { region: (i % 4) + 1 });
+  m.registerCreature(kinds[i % kinds.length], 'c_' + i, { region: kinds[i % kinds.length] });
 }
 
 const days = 30;
@@ -39,7 +39,7 @@ for (let d = 0; d < days; d++) {
 
     // Считаем активные события (уникальные)
     for (const ev of m.getActiveEvents()) {
-      const key = ev.type + '@' + Math.floor(m.getGameTime() / DAY_SECONDS);
+      const key = ev.id;
       if (!uniqueEvents.has(key)) {
         uniqueEvents.add(key);
         eventTimeline.push({ type: ev.type, day: Math.floor(m.getGameTime() / DAY_SECONDS), time: m.getGameTime() });
@@ -77,7 +77,7 @@ console.log(`Event timeline:`);
 for (const e of eventTimeline.slice(0, 20)) {
   console.log(`  Day ${e.day} (t=${e.time.toFixed(1)}): ${e.type}`);
 }
-console.log(`Total completed actions (state transitions): ${totalCompleted}`);
+console.log(`State transitions sampled at 1 Hz: ${totalCompleted}`);
 console.log(`Total movement distance (units): ${totalMovement.toFixed(1)}`);
 console.log(`Average movement per creature: ${avgMovement.toFixed(1)}`);
 console.log(`Top 10 behaviors:`);

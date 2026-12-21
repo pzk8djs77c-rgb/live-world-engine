@@ -8,16 +8,15 @@ export function createScheduler(stepFn, options = {}) {
   let totalSteps = 0;
 
   function frame(dt) {
-    if (dt <= 0) return 0;
+    if (!Number.isFinite(dt) || dt < 0) return 0;
     accumulator += dt;
     let steps = 0;
-    while (accumulator >= step && steps < maxSteps) {
+    while (accumulator + 1e-10 >= step && steps < maxSteps) {
       stepFn(step);
-      accumulator -= step;
+      accumulator -= step; if (Math.abs(accumulator)<1e-10) accumulator=0;
       steps++;
       totalSteps++;
     }
-    if (accumulator > step * maxSteps) accumulator = step * maxSteps;
     return steps;
   }
 

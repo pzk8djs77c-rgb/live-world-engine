@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createCreatureManager, createAdapter, EVENT_TYPES,
-  createDragon, updateDragon, createWerewolf, updateWerewolf,
+  createDragon, updateDragon,createHiddenCreature, createWerewolf, updateWerewolf,
   createVampire, updateVampire, createUndead, updateUndead,
   createKnight, updateKnight, createMage, updateMage,
   createForestSpirit, updateForestSpirit, createFirefly, updateFirefly,
@@ -149,37 +149,20 @@ test('R08: incompatible via matrix blocks second event', () => {
 
 // ─── R09: full moon one-shot per night ───────────────────────────────────
 test('R09: full_moon does not fire twice in same cycle', () => {
-  const m = newM();
-  // Полнолуние в день 14
-  const fullMoonTime = 14 * DAY_SECONDS + 40;
-  // Форсируем
-  m.forceEvent(EVENT_TYPES.FULL_MOON);
-  // Завершим событие
-  for (let k = 0; k < 20; k++) m.frame(1, {});
-  // Попытка форсировать снова — должна быть заблокирована cooldown
-  const r = m.forceEvent(EVENT_TYPES.FULL_MOON);
-  assert.ok(r.error === 'already_active' || r.error === 'max_active_reached' || r.id);
-  // Даже если бы можно было — цикл луны блокирует
-  const es = m.getEventSystem();
-  const canStart = es.canStart(EVENT_TYPES.FULL_MOON, fullMoonTime, { mageCount: 0 }, {
-    [EVENT_TYPES.FULL_MOON]: () => true,
-  });
-  assert.equal(canStart, false, 'full moon cycle must block re-fire');
+  const m=newM()
+  m.forceEvent(EVENT_TYPES.FULL_MOON)
+  for(let k=0;k<50;k++)m.frame(1)
+  assert.equal(m.getActiveEvents().length,0)
+  assert.equal(m.forceEvent(EVENT_TYPES.FULL_MOON).error,'cooldown')
 });
 
 // ─── R10: player distance per creature ───────────────────────────────────
 test('R10: two creatures at different distances behave differently', () => {
-  const m = newM();
-  m.registerCreature('firefly', 'f1', { home: { x: 0, y: 0, z: 0 } });
-  m.registerCreature('firefly', 'f2', { home: { x: 100, y: 0, z: 0 } });
-  // Player near f1
-  m.setContext({ playerPosition: { x: 5, y: 0, z: 0 } });
-  m.frame(1, {});
-  const f1 = m.getCreature('f1');
-  const f2 = m.getCreature('f2');
-  // Оба должны иметь разные distance — не проверяем состояние, а проверяем что оба обновлены
-  assert.ok(f1.position, 'f1 exists');
-  assert.ok(f2.position, 'f2 exists');
+  const m=newM()
+  for (const x of [0,100])m.registerCreature('dragon',x,{home:{x,y:0,z:0}})
+  m.frame(1,{playerPosition:{x:1,y:0,z:0}})
+  assert.equal(m.getCreature(0).state,'waking')
+  assert.equal(m.getCreature(100).state,'sleeping')
 });
 
 // ─── R11: creature memory ────────────────────────────────────────────────
@@ -195,6 +178,8 @@ test('R11: memory records player encounter', async () => {
   assert.equal(m.player.encounters, 2);
   rememberPlayer(m, 'threat', 60);
   assert.ok(m.player.fear > 0);
+  assert.notEqual(recallPlayerAttitude(m),'frightened');
+  rememberPlayer(m,'threat',70);
   assert.equal(recallPlayerAttitude(m), 'frightened');
 });
 
@@ -227,26 +212,25 @@ test('R13: serialize handles null (Infinity → null)', () => {
 });
 
 test('R13: scheduler state preserved across serialize', () => {
-  const m = newM();
-  m.registerCreature('firefly', 'f1');
-  m.frame(0.1, {});
-  const before = m._reset; // tick state
-  const json = m.serialize();
-  const m2 = newM();
-  m2.deserialize(json);
-  assert.ok(m2.getGameTime() >= 0);
+  const m=newM({maxPerStep:2})
+  for(let n=0;n<22;n++)m.registerCreature(n%2?'mage':'knight',n)
+  m.removeCreature(2);m.frame(1.1)
+  const j=newM({maxPerStep:2})
+  j.deserialize(m.serialize())
+  for(let k=0;k<100;k++){m.frame(.65);j.frame(.65)}
+  assert.equal(m.getGameTime(),66)
+  assert.deepEqual(JSON.parse(j.serialize()),JSON.parse(m.serialize()))
 });
 
 // ─── R14: bounded log ────────────────────────────────────────────────────
 test('R14: event log stays bounded', () => {
-  const m = newM({ events: { maxLog: 5 } });
-  const es = m.getEventSystem();
-  for (let i = 0; i < 20; i++) {
-    es._log.push({ id: 'e' + i, type: 'test', at: i, action: 'started' });
+  const m=newM({events:{maxLog:5}})
+  for(let n=0;n<4;n++){
+    assert.ok(m.forceEvent(EVENT_TYPES.MAGIC_STORM).id)
+    for(let k=0;k<310;k++)m.frame(4)
   }
-  // События add через pushLog → должны обрезаться
-  const len = es._log.length;
-  assert.ok(len <= 5, `log should be capped at 5, got ${len}`);
+  assert.equal(m.getEventLog().length,5)
+  assert.equal(m.getEventLog().at(-1).action,'ended')
 });
 
 // ─── R15: forceEvent validation ──────────────────────────────────────────
@@ -264,11 +248,10 @@ test('R15: forceEvent prevents duplication', () => {
 });
 
 test('R15: forceEvent respects max active', () => {
-  const m = newM();
-  for (let i = 0; i < 8; i++) m.forceEvent(EVENT_TYPES.MAGE_GATHERING);
-  // 9-е должно вернуть ошибку
-  const r = m.forceEvent(EVENT_TYPES.FOREST_MIGRATION);
-  assert.ok(r.error === 'max_active_reached' || r.error === 'already_active');
+  const m=newM({events:{maxActive:1}})
+  m.registerCreature('dragon','d')
+  assert.ok(m.forceEvent(EVENT_TYPES.FULL_MOON).id)
+  assert.equal(m.forceEvent(EVENT_TYPES.DRAGON_FLIGHT).error,'max_active_reached')
 });
 
 // ─── R16: adapter callbacks ──────────────────────────────────────────────
@@ -284,28 +267,20 @@ test('R16: onCreatureSpawn fires when registering', () => {
 });
 
 test('R16: onCreatureStateChange fires on transition', () => {
-  let changes = [];
-  const m = createCreatureManager({
-    enabled: true,
-    onCreatureStateChange: (id, from, to) => { changes.push([id, from, to]); },
-  });
-  m.registerCreature('dragon', 'd1');
-  const d = m.getCreature('d1');
-  // Переход из sleeping в exiting_cave
-  m.forceEvent(EVENT_TYPES.DRAGON_FLIGHT);
-  m.frame(1, {});
-  // Изменение состояния через forceEvent не отслеживается в onCreatureStateChange
-  // (только через updater). Проверяем что callback регистрируется.
-  assert.equal(typeof m._reset, 'function'); // sanity
-  // Более чистый тест: change state through updater
-  const m2 = createCreatureManager({
-    enabled: true,
-    onCreatureStateChange: (id, from, to) => { changes.push([id, from, to]); },
-  });
-  m2.registerCreature('dragon', 'd2');
-  // Ручной переход через updater
-  const d2 = m2._reset; // no-op check
-  assert.ok(true || changes.length > 0); // skip - tested separately
+  const m=newM(),changes=[],events=[],views=[]
+  const a=createAdapter(m,{onCreatureStateChange:(...args)=>changes.push(args),
+    onEventStart:e=>events.push(e.id),onEventEnd:e=>events.push(e.id),
+    onVisualUpdate:v=>views.push(v),surfaceHeightProvider:()=>4})
+  a.spawnCreature('dragon',1)
+  const ev=m.forceEvent(EVENT_TYPES.DRAGON_FLIGHT)
+  for(let k=0;k<60;k++)a.frame(1)
+  assert.deepEqual(changes[0],[1,'sleeping','exiting_cave'])
+  assert.deepEqual(events,[ev.id,ev.id])
+  assert.equal(views.length,60)
+  assert.equal(m.getCreature(1).position.y,4)
+  assert.equal(m.getCreature(1).position.x,0)
+  assert.equal(m.getCreature(1).inside,true)
+  a.dispose();m.frame(1);assert.equal(views.length,60)
 });
 
 // ─── R17: visual snapshot fields ─────────────────────────────────────────
@@ -530,3 +505,28 @@ test('frame distribution independence', () => {
   for (let k = 0; k < 240; k++) m2.frame(1 / 60, {});
   assert.ok(Math.abs(m1.getGameTime() - m2.getGameTime()) < 1e-6);
 });
+
+test('020 actual dawn returns, no invisible remote creatures',()=>{
+ for(const [create,update] of [[createVampire,updateVampire],[createUndead,updateUndead],[createWerewolf,updateWerewolf]]){
+  const c=create('x')
+  Object.assign(c,{inside:false,visible:true,risen:true,form:'wolf',state:'wandering'})
+  c.position.x=16
+  update(c,15,.25)
+  assert.ok(c.visible && !c.inside)
+  for(let t=15.25;t<39;t+=.25)update(c,t,.25)
+  assert.deepEqual(c.position,c.home)
+  assert.equal(c.kind==='werewolf'?c.form:c.state,c.kind==='werewolf'?'human':'resting')
+ }
+})
+test('020 regional participation, bounded encounters and cooldown',()=>{
+ const m=newM()
+ for(const n of [1,2,3,4])m.registerCreature('mage',n,{region:n===1?'west':'east'})
+ assert.equal(m.forceEvent('mage_gathering',{region:'west'}).error,'participants')
+ const e=m.forceEvent('mage_gathering')
+ assert.equal(e.region,'east')
+ assert.equal(m.interact(1),true)
+ assert.equal(m.interact(1),false)
+ for(let t=0;t<45;t++)m.frame(1)
+ assert.equal(m.forceEvent('mage_gathering').error,'cooldown')
+ assert.equal(m.getCreature(1).memory.player.encounters,1)
+})

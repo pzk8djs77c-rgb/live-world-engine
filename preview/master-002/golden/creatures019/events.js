@@ -62,7 +62,7 @@ const REQUIRES_PARTICIPANT = {
 
 export function createEventSystem(options = {}) {
   const maxActive = options.maxActive ?? LIMITS.maxEventsActive;
-  const maxLog = options.maxLog ?? LIMITS.maxEventLog;
+  const maxLog = Math.max(0,options.maxLog ?? LIMITS.maxEventLog);
   const active = new Map();
   const log = [];
   const cooldowns = new Map();
@@ -120,8 +120,8 @@ export function createEventSystem(options = {}) {
       id, type, stage: 'starting',
       startedAt: now, stageSince: now,
       duration: DURATION[type] ?? 20,
-      participants: participants.map(p => typeof p === 'string' ? { id: p, role: 'participant' } : p),
-      region: ctx.region ?? null,
+      participants: participants.map(p => typeof p !== 'object' ? { id: p, role: 'participant' } : p),
+      region: participants[0]?.region ?? ctx.region ?? null,
       data: { ...(extra.data || {}) },
       resolved: false,
     };
@@ -142,18 +142,18 @@ export function createEventSystem(options = {}) {
       else if (ev.stage === 'ending' && elapsed >= 2) {
         ev.resolved = true;
         active.delete(id);
-        cooldowns.set(ev.type, now);
+        cooldowns.set(ev.type, ev.type===EVENT_TYPES.FULL_MOON?ev.startedAt:now);
         pushLog({ id, type: ev.type, at: now, action: 'ended' });
         if (options.onEnd) options.onEnd(ev);
       }
     }
     // 2. Попытка запуска
     for (const type of Object.values(EVENT_TYPES)) {
-      if (!canStart(type, now, ctx, conditions)) continue;
+      if (!canStart(type, now, ctx, conditions)) {lastCheckedAt.set(type,now);continue;}
+      if (!shouldFire(type, now)) continue;
       if (REQUIRES_PARTICIPANT[type] && !participantResolver) continue;
       const participants = participantResolver ? participantResolver(type, now, ctx) : [];
       if (REQUIRES_PARTICIPANT[type] && participants.length === 0) continue;
-      if (!shouldFire(type, now)) continue;
       const ev = start(type, now, participants, ctx);
       if (options.onStart) options.onStart(ev);
     }
@@ -183,10 +183,12 @@ export function createEventSystem(options = {}) {
       }]),
       log: log.map(l => ({ ...l, participants: l.participants ? [...l.participants] : [] })),
       cooldowns: [...cooldowns.entries()],
-      lastMoonCycle,
+      lastMoonCycle:{...lastMoonCycle},lastCheckedAt:[...lastCheckedAt],
     };
   }
   function deserialize(d) {
+    lastCheckedAt.clear(); lastMoonCycle.cycle=-1;
+    for(const [k,v] of d.lastCheckedAt||[]) lastCheckedAt.set(k,v);
     active.clear(); log.length = 0; cooldowns.clear();
     for (const [k, v] of d.active || []) active.set(k, { ...v, data: { ...(v.data || {}) } });
     for (const l of d.log || []) pushLog({ ...l });
@@ -195,7 +197,7 @@ export function createEventSystem(options = {}) {
   }
 
   return {
-    update, start, isActive, getActive, getActiveEvents, getLog,
+    maxActive,update, start, isActive, getActive, getActiveEvents, getLog,
     canStart, shouldFire, isCompatible, serialize, deserialize,
     _active: active, _log: log,
   };

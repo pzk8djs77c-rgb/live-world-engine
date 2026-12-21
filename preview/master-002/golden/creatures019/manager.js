@@ -2,7 +2,7 @@ import { SCHEMA_VERSION, VERSION, CREATURES_ENABLED, LIMITS, createClock, hashId
 import { CREATURE_FACTORIES, CREATURE_UPDATERS } from './creatures.js';
 import { createEventSystem, EVENT_TYPES } from './events.js';
 import { createScheduler } from './scheduler.js';
-import { decayMemory } from './memory.js';
+import { decayMemory, rememberPlayer, rememberEvent } from './memory.js';
 
 export function createCreatureManager(options = {}) {
   const cfg = {
@@ -34,7 +34,7 @@ export function createCreatureManager(options = {}) {
   };
   let prevActiveEventIds = new Set();
 
-  const callbacks = {
+  const baseHooks = {
     onCreatureSpawn: options.onCreatureSpawn ?? null,
     onCreatureStateChange: options.onCreatureStateChange ?? null,
     onEventStart: options.onEventStart ?? null,
@@ -42,12 +42,28 @@ export function createCreatureManager(options = {}) {
     onVisualUpdate: options.onVisualUpdate ?? null,
   };
 
+  const hooks=new Set([baseHooks]);
+  function subscribe(h){ hooks.add(h); return ()=>hooks.delete(h); }
+  function emit(name,...args){ for(const h of hooks) h[name]?.(...args); }
+  function interact(id,kind='greet'){
+    const c=creatures.get(id);
+    if(!c||!c.visible||!['greet','knock','threat','gift'].includes(kind))return false;
+    const now=clock.now();
+    if(now-(c.cooldowns[kind]??-100)<5)return false;
+    c.cooldowns[kind]=now;
+    rememberPlayer(c.memory,kind,now);
+    rememberEvent(c.memory,kind,now);
+    return true;
+  }
   const scheduler = createScheduler(stepFn, {
     step: cfg.fixedStep,
     maxStepsPerFrame: cfg.maxStepsPerFrame,
   });
 
   function surfaceHeight(x, z) {
+    for(const h of hooks) if(h.surfaceHeightProvider){
+      const y=h.surfaceHeightProvider(x,z); if(Number.isFinite(y))return y;
+    }
     if (cfg.surfaceHeightProvider) {
       const y = cfg.surfaceHeightProvider(x, z);
       if (Number.isFinite(y)) return y;
@@ -121,49 +137,26 @@ export function createCreatureManager(options = {}) {
   }
 
   function findParticipants(type, now, ctx) {
-    const ids = [];
-    switch (type) {
-      case EVENT_TYPES.DRAGON_FLIGHT: {
-        const set = byType.get('dragon');
-        if (set) for (const id of set) {
-          const c = creatures.get(id);
-          if (c && (c.lastFlightAt === null || (now - c.lastFlightAt) > c.flightCooldown) &&
-              (c.state === 'sleeping' || c.state === 'waking' || c.state === 'alert')) {
-            ids.push(id); break;
-          }
-        }
-        break;
-      }
-      case EVENT_TYPES.GHOST_PROCESSION: {
-        const set = byType.get('undead');
-        if (set) for (const id of set) {
-          const c = creatures.get(id);
-          if (c && c.risen) ids.push(id);
-          if (ids.length >= 5) break;
-        }
-        break;
-      }
-      case EVENT_TYPES.MAGE_GATHERING: {
-        const set = byType.get('mage');
-        if (set) for (const id of set) { ids.push(id); if (ids.length >= 5) break; }
-        break;
-      }
-      case EVENT_TYPES.KNIGHT_PROCESSION: {
-        const set = byType.get('knight');
-        if (set) for (const id of set) {
-          const c = creatures.get(id);
-          if (c && c.shift === 'day') ids.push(id);
-          if (ids.length >= 4) break;
-        }
-        break;
-      }
-      case EVENT_TYPES.FOREST_MIGRATION: {
-        const set = byType.get('forest_spirit');
-        if (set) for (const id of set) { ids.push(id); if (ids.length >= 10) break; }
-        break;
-      }
+    const rule={
+      dragon_flight:['dragon',1,1],ghost_procession:['undead',3,5],
+      knight_procession:['knight',4,4],forest_migration:['forest_spirit',5,10],
+      mage_gathering:['mage',3,5]
+    }[type];
+    if(!rule)return [];
+    const [kind,min,max]=rule,groups=new Map();
+    for(const id of byType.get(kind)??[]){
+      const c=creatures.get(id);
+      if(ctx.region!=null && c.region!==ctx.region)continue;
+      if(kind==='dragon' && (!['sleeping','waking','alert'].includes(c.state)||
+         c.lastFlightAt!=null && now-c.lastFlightAt<c.flightCooldown)) continue;
+      if(kind==='undead' && !c.risen)continue;
+      if(kind==='knight' && c.shift!=='day')continue;
+      if(!groups.has(c.region))groups.set(c.region,[]);
+      const list=groups.get(c.region);
+      list.push({id,region:c.region,role:kind});
+      if(list.length===max)return list;
     }
-    return ids;
+    return [...groups.values()].find(g=>g.length>=min)??[];
   }
 
   function handleEventStart(ev) {
@@ -172,6 +165,8 @@ export function createCreatureManager(options = {}) {
     for (const p of ev.participants) {
       const c = creatures.get(p.id);
       if (!c) continue;
+      const before=c.state;
+      rememberEvent(c.memory,ev.type,now,.7);
       if (ev.type === EVENT_TYPES.DRAGON_FLIGHT && c.kind === 'dragon') {
         if (c.state === 'sleeping' || c.state === 'waking' || c.state === 'alert') {
           c.state = 'exiting_cave';
@@ -179,7 +174,7 @@ export function createCreatureManager(options = {}) {
           c.target = { ...c.caveEntrance };
         }
       } else if (ev.type === EVENT_TYPES.GHOST_PROCESSION && c.kind === 'undead') {
-        if (c.risen) { c.state = 'procession'; c.stateSince = now; }
+        if (c.risen) { c.target=null; c.state = 'procession'; c.stateSince = now; }
       } else if (ev.type === EVENT_TYPES.MAGE_GATHERING && c.kind === 'mage') {
         c.state = 'traveling_to_gathering';
         c.stateSince = now;
@@ -194,12 +189,13 @@ export function createCreatureManager(options = {}) {
         c.state = 'patrolling';
         c.stateSince = now;
       }
+      if(c.state!==before)emit('onCreatureStateChange',c.id,before,c.state);
     }
-    if (callbacks.onEventStart) callbacks.onEventStart(ev);
+    emit('onEventStart',structuredClone(ev));
   }
 
   function handleEventEnd(ev) {
-    if (callbacks.onEventEnd) callbacks.onEventEnd(ev);
+    emit('onEventEnd',structuredClone(ev));
   }
 
   // ─── Главный шаг ─────────────────────────────────────────────────────────
@@ -235,13 +231,16 @@ export function createCreatureManager(options = {}) {
                 npcNear: context.npcNear,
                 dangerPosition: context.dangerPosition,
                 magicStorm: eventSystem.isActive(EVENT_TYPES.MAGIC_STORM),
-                mageGatheringActive: eventSystem.isActive(EVENT_TYPES.MAGE_GATHERING),
+                mageGatheringActive: eventSystem.getActive(EVENT_TYPES.MAGE_GATHERING)?.participants.some(p=>p.id===id),
                 gatheringPoint: eventSystem.getActive(EVENT_TYPES.MAGE_GATHERING)?.data?.gatheringPoint ?? null,
               };
+              c.velocity={x:0,z:0};
               updater(c, now, dtSince, ctx, { surfaceHeight });
+              c.animPhase=now-c.spawnAt;
+              if(c.kind==='forest_spirit') c.visible=c.state!=='hiding';
               c.lastUpdatedAt = now;
-              if (c.state !== prevState && callbacks.onCreatureStateChange) {
-                callbacks.onCreatureStateChange(c.id, prevState, c.state);
+              if (c.state !== prevState) {
+                emit('onCreatureStateChange',c.id, prevState, c.state);
               }
               decayMemory(c.memory, now, dtSince);
             }
@@ -261,12 +260,14 @@ export function createCreatureManager(options = {}) {
     const factory = CREATURE_FACTORIES[kind];
     if (!factory) throw new Error(`Unknown creature kind: ${kind}`);
     const c = factory(id, options);
+    c.stateSince=c.spawnAt=clock.now();
+    if(options.corridor)c.corridor=structuredClone(options.corridor);
     c.lastUpdatedAt = clock.now(); // избегаем «голодания» при первом апдейте
     creatures.set(id, c);
     creaturesList.push(id);
     if (!byType.has(kind)) byType.set(kind, new Set());
     byType.get(kind).add(id);
-    if (callbacks.onCreatureSpawn) callbacks.onCreatureSpawn(JSON.parse(JSON.stringify(c)));
+    emit('onCreatureSpawn',structuredClone(c));
     return c;
   }
 
@@ -290,6 +291,13 @@ export function createCreatureManager(options = {}) {
     }
     if (cursor >= creaturesList.length) cursor = 0;
     byType.get(c.kind)?.delete(id);
+    // Keep resolver order identical to the persisted cursor list.
+    byType.clear();
+    for(const key of creaturesList){
+      const k=creatures.get(key).kind;
+      if(!byType.has(k))byType.set(k,new Set());
+      byType.get(k).add(key);
+    }
     return true;
   }
 
@@ -319,6 +327,7 @@ export function createCreatureManager(options = {}) {
     setContext(ctx);
     const scaled = dt * timeScale;
     const steps = scheduler.frame(scaled);
+    if(steps)emit('onVisualUpdate',clock.now());
     return { steps, gameTime: clock.now() };
   }
 
@@ -333,15 +342,18 @@ export function createCreatureManager(options = {}) {
     if (!Object.values(EVENT_TYPES).includes(type)) {
       return { error: 'invalid_type', type };
     }
-    if (eventSystem.isActive(type)) {
+    if(!cfg.enabled)return {error:'disabled'};
+    if (!eventSystem.isCompatible(type)) {
       return { error: 'already_active', type };
     }
-    if (eventSystem._active.size >= LIMITS.maxEventsActive) {
+    if (eventSystem._active.size >= eventSystem.maxActive) {
       return { error: 'max_active_reached' };
     }
     const now = clock.now();
     const mergedCtx = { ...context, ...ctxOverride };
     const participants = findParticipants(type, now, mergedCtx);
+    if(!eventSystem.canStart(type,now,mergedCtx,{[type]:()=>true}))return {error:'cooldown'};
+    if(!participants.length && !['full_moon','magic_storm'].includes(type))return {error:'participants'};
     const ev = eventSystem.start(type, now, participants, mergedCtx, { data: ctxOverride.data || {} });
     handleEventStart(ev);
     return ev;
@@ -353,7 +365,7 @@ export function createCreatureManager(options = {}) {
   // ─── Сериализация (исправление #13) ──────────────────────────────────────
   function serialize() {
     const arr = [];
-    for (const [id, c] of creatures) arr.push({ id, state: JSON.parse(JSON.stringify(c)) });
+    for(const id of creaturesList) arr.push({id,state:creatures.get(id)});
     return JSON.stringify({
       schema: SCHEMA_VERSION,
       version: VERSION,
@@ -398,7 +410,9 @@ export function createCreatureManager(options = {}) {
       if (!c || typeof c !== 'object' || !c.kind) throw new Error('Invalid creature state');
       if (!CREATURE_FACTORIES[c.kind]) throw new Error(`Unknown kind: ${c.kind}`);
       // Восстановление null для lastFlightAt (JSON превращает -Infinity → null)
-      if (c.lastFlightAt === null || c.lastFlightAt === undefined) c.lastFlightAt = null;
+      if(c.id!==id||!c.memory?.player||c.memory.events.length>LIMITS.maxMemoryEvents||
+         ![c.position.x,c.position.y,c.position.z,c.lastUpdatedAt,c.stateSince].every(Number.isFinite))throw Error('Creature payload');
+      c.spawnAt??=0;
       next.set(id, c);
       nextList.push(id);
     }
@@ -438,7 +452,7 @@ export function createCreatureManager(options = {}) {
     setContext, frame,
     setPaused, isPaused, setTimeScale, getTimeScale, getGameTime,
     serialize, deserialize,
-    forceEvent, getActiveEvents, getEventLog,
+    subscribe,interact,forceEvent, getActiveEvents, getEventLog,
     getEventSystem: () => eventSystem,
     _reset() {
       creatures.clear(); creaturesList.length = 0; byType.clear();

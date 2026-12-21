@@ -939,3 +939,6 @@ Isolated master-020-integration from frozen 018 P3 49ff5560c4b524de800d4f7f9e751
 
 ### MASTER-020 · P1 Resident logic and replay
 Parent ba37605458628d85e2b23f5ed326d49155b0a9b1. A 31/31 Node pass including typed identity, family checks, spam and mid-batch replay. 40-agent 30-day run completed, no spontaneous stories. Planner binding pending. Next C.
+
+### MASTER-020 · P2 Creature movement, regional events and callbacks
+Parent f2f082662e4617fa32e177c8931ce38df5b28a8f. Node C 50/50. 60 creatures, 30 days, 15 distinct event IDs, including two flights. Authored movement corridors still need site binding. Next actual terrain.

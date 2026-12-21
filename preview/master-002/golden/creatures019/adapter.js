@@ -60,6 +60,7 @@ export function createAdapter(manager, hooks = {}) {
         glowPhase: c.glowPhase,
         glow: c.kind === 'firefly' ? c.state === 'glowing' : undefined,
         shift: c.shift,
+        hopPhase:c.hopPhase, ritualGlow:c.state==="ritual",
         animPhase: c.animPhase,
       });
     }
@@ -76,16 +77,11 @@ export function createAdapter(manager, hooks = {}) {
     return 0;
   }
 
-  // Регистрируем callbacks в manager (если ещё не зарегистрированы)
-  // ВАЖНО: manager принимает callbacks через options — если adapter получает
-  // уже созданный manager, callbacks не будут вызваны. Рекомендуется создавать
-  // manager с этими callbacks заранее.
-  // Здесь мы предоставляем «обёртку» для случая, когда adapter — единственный
-  // потребитель callbacks.
-  const callbacks = { onCreatureSpawn, onCreatureStateChange, onEventStart, onEventEnd, onVisualUpdate };
-
+  const callbacks={onCreatureSpawn,onCreatureStateChange,onEventStart,onEventEnd,surfaceHeightProvider,
+    onVisualUpdate:onVisualUpdate ? t=>onVisualUpdate(getVisualSnapshot(),t):null};
+  const dispose=manager.subscribe(callbacks);
   return {
-    syncContext, frame, spawnCreature,
+    dispose, syncContext, frame, spawnCreature,
     getVisualSnapshot, getEventSnapshot,
     surfaceHeight,
     callbacks,

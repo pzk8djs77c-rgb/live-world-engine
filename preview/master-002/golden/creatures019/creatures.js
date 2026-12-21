@@ -63,12 +63,6 @@ export function updateDragon(d, now, dt, ctx = {}, move = {}) {
       if (d.breathTimer > 4) { d.breathTimer = 0; d.pose = d.pose === 'curled' ? 'sprawled' : 'curled'; }
       if (playerDist < 8) { transition(d, 'waking', now); break; }
       if (elapsed > 30 && rngNext(d, now) < 0.03) { transition(d, 'waking', now); break; }
-      // Редкий полёт
-      const ready = d.lastFlightAt === null || (now - d.lastFlightAt) > d.flightCooldown;
-      if (ready && ctx.weather !== 'storm' && rngNext(d, now) < 0.01) {
-        transition(d, 'exiting_cave', now);
-        d.target = { ...d.caveEntrance };
-      }
       break;
     }
     case 'waking': {
@@ -96,7 +90,8 @@ export function updateDragon(d, now, dt, ctx = {}, move = {}) {
       break;
     }
     case 'taking_off': {
-      if (elapsed > 1.5) { transition(d, 'flying', now); }
+      d.position.y=(surfaceFn?.(d.position.x,d.position.z)??d.home.y)+d.flyHeight*clamp01(elapsed/1.5);
+      if (elapsed >= 1.5) { transition(d, 'flying', now); }
       break;
     }
     case 'flying': {
@@ -109,7 +104,8 @@ export function updateDragon(d, now, dt, ctx = {}, move = {}) {
     case 'landing': {
       if (!d.target) d.target = { ...d.caveEntrance };
       const arrived = moveToward(d, d.target, dt, surfaceFn, 0);
-      if (arrived) { transition(d, 'entering_cave', now); }
+      d.position.y+=d.flyHeight*clamp01(Math.hypot(d.position.x-d.caveEntrance.x,d.position.z-d.caveEntrance.z)/12);
+      if (arrived) { transition(d, 'entering_cave', now); d.target={...d.home}; }
       break;
     }
     case 'entering_cave': {
@@ -119,7 +115,7 @@ export function updateDragon(d, now, dt, ctx = {}, move = {}) {
         transition(d, 'sleeping', now);
         d.inside = true;
         d.lastFlightAt = now;
-        d.pose = 'curled';
+        d.target=null; d.pose = 'curled';
       }
       break;
     }
@@ -173,7 +169,7 @@ export function updateWerewolf(w, now, dt, ctx = {}, move = {}) {
     w.transformProgress = clamp01(since / 2);
     if (w.transformProgress >= 1) {
       if (w.form === 'transforming') { w.form = 'wolf'; transition(w, 'waking', now); }
-      else { w.form = 'human'; transition(w, 'idle', now); }
+      else { w.form = 'human'; w.huntTarget=null; transition(w, 'returning', now); }
       w.transformProgress = 0;
       w.transformStartAt = null;
     }
@@ -183,6 +179,10 @@ export function updateWerewolf(w, now, dt, ctx = {}, move = {}) {
   const elapsed = now - w.stateSince;
   switch (w.form) {
     case 'human': {
+      if(w.state==='returning'){
+        if(moveToward(w,w.home,dt,surfaceFn)) transition(w,'idle',now);
+        break;
+      }
       if (playerDist < 6) transition(w, 'cautious', now);
       else if (elapsed > 8) transition(w, 'idle', now);
       break;
@@ -254,14 +254,14 @@ export function updateVampire(v, now, dt, ctx = {}, move = {}) {
   const elapsed = now - v.stateSince;
 
   // Днём — возврат домой и отдых (исправление #3)
-  if (!night) {
+  if (!night || v.state==="returning") {
     if (v.state !== 'returning' && v.state !== 'resting') {
       transition(v, 'returning', now);
-      v.target = { ...v.home };
+      v.target = { ...v.home }; v.batSwarm=false;
     }
     if (v.state === 'returning') {
       const arrived = moveToward(v, v.home, dt, surfaceFn, 0);
-      if (arrived || elapsed > 8) {
+      if (arrived) {
         transition(v, 'resting', now);
         v.inside = true;
         v.batSwarm = false;
@@ -273,7 +273,7 @@ export function updateVampire(v, now, dt, ctx = {}, move = {}) {
 
   // Ночью
   if (night && v.state === 'resting' && elapsed > 2) {
-    transition(v, 'waking', now);
+    transition(v, 'waking', now); return v;
   }
 
   switch (v.state) {
@@ -350,7 +350,7 @@ export function updateUndead(u, now, dt, ctx = {}, move = {}) {
     if (rngNext(u, now) < 0.02) {
       u.risen = true;
       u.visible = true;
-      transition(u, 'rising', now);
+      transition(u, 'rising', now); return u;
     }
   }
   // Возврат до рассвета
@@ -373,10 +373,6 @@ export function updateUndead(u, now, dt, ctx = {}, move = {}) {
         transition(u, 'reacting', now);
         u.target = ctx.playerPosition ? { ...ctx.playerPosition } : null;
       }
-      if (night && (now - u.processionCooldown) > 300 && rngNext(u, now) < 0.02) {
-        transition(u, 'procession', now);
-        u.processionCooldown = now;
-      }
       break;
     }
     case 'reacting': {
@@ -395,7 +391,7 @@ export function updateUndead(u, now, dt, ctx = {}, move = {}) {
     }
     case 'returning': {
       const arrived = moveToward(u, u.grave, dt, surfaceFn, 0);
-      if (arrived || elapsed > 5) {
+      if (arrived) {
         transition(u, 'resting', now);
         u.risen = false;
         u.visible = false;
@@ -451,6 +447,7 @@ export function updateKnight(k, now, dt, ctx = {}, move = {}) {
     case 'idle': if (elapsed > 3) transition(k, 'patrolling', now); break;
     case 'changing_shift': if (elapsed > 4) transition(k, 'idle', now); break;
     case 'patrolling': {
+      if(ctx.caravan?.position){transition(k,'escorting',now); break;}
       const target = k.patrolRoute[k.patrolIndex % k.patrolRoute.length];
       if (moveToward(k, target, dt, surfaceFn, 0)) k.patrolIndex++;
       if (elapsed > 30) transition(k, 'resting', now);
@@ -525,7 +522,7 @@ export function updateMage(m, now, dt, ctx = {}, move = {}) {
     case 'observing_storm': if (!ctx.magicStorm && elapsed > 5) transition(m, 'studying', now); break;
     case 'traveling_to_gathering': {
       const arrived = moveToward(m, m.target || m.tower, dt, surfaceFn, 0);
-      if (arrived || !ctx.mageGatheringActive || elapsed > 30) transition(m, 'studying', now);
+      if (!ctx.mageGatheringActive) transition(m, 'studying', now);
       break;
     }
   }
@@ -568,7 +565,7 @@ export function updateForestSpirit(f, now, dt, ctx = {}, move = {}) {
     }
     case 'hiding': {
       f.visible = false;
-      if (playerDist > 15 && ctx.weather !== 'rain' && elapsed > 10) {
+      if (playerDist > 15 && ctx.weather !== 'rain' && ctx.season!=='winter' && elapsed > 10) {
         transition(f, 'visible', now);
         f.visible = true;
       }
@@ -668,7 +665,7 @@ export function updateFairyAnimal(a, now, dt, ctx = {}, move = {}) {
       break;
     }
   }
-  return a;
+  a.visible=a.state!=='hiding'; return a;
 }
 
 // ─── HIDDEN CREATURE ─────────────────────────────────────────────────────
@@ -708,7 +705,7 @@ export function updateHiddenCreature(h, now, dt, ctx = {}, move = {}) {
       break;
     }
   }
-  return h;
+  h.visible=h.state!=='vanished'; return h;
 }
 
 function rngNext(creature, now) {
