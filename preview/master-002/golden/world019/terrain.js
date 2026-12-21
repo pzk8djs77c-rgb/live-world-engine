@@ -1,0 +1,150 @@
+// world019/terrain.js
+// LIVE WORLD ENGINE — MASTER-019B.2
+// Non-Overlapping Rectilinear Outer-Ring Terrain Streamer with LOD Edge Stitching
+// & Per-Frame Chunk Creation Budget (maxChunksPerFrame).
+
+import * as T from '../foundation/vendor/three.module.min.js';
+import {
+  TERRAIN_X_CUTS,
+  TERRAIN_Z_CUTS,
+  isCoreCell,
+  coreOutsideDistance,
+  expansionHeight019,
+  stitchEdgeHeights
+} from './math.js';
+
+export {
+  TERRAIN_X_CUTS,
+  TERRAIN_Z_CUTS,
+  isCoreCell,
+  coreOutsideDistance,
+  expansionHeight019,
+  stitchEdgeHeights
+};
+
+const { hypot, max } = Math;
+
+export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
+  const mat = new T.MeshLambertMaterial({ vertexColors: true });
+  const chunks = new Map();
+  const color = new T.Color();
+  const maxXIdx = TERRAIN_X_CUTS.length - 2;
+  const maxZIdx = TERRAIN_Z_CUTS.length - 2;
+
+  function cellCenter(ix, iz) {
+    return [
+      (TERRAIN_X_CUTS[ix] + TERRAIN_X_CUTS[ix + 1]) * 0.5,
+      (TERRAIN_Z_CUTS[iz] + TERRAIN_Z_CUTS[iz + 1]) * 0.5
+    ];
+  }
+
+  function desiredLod(ix, iz, ex, ez) {
+    if (ix < 0 || ix > maxXIdx || iz < 0 || iz > maxZIdx || isCoreCell(ix, iz)) return 0;
+    const [mx, mz] = cellCenter(ix, iz);
+    const d = hypot(mx - ex, mz - ez);
+    if (d > 220) return 0;
+    return d < 110 ? 16 : 8;
+  }
+
+  function buildChunk(ix, iz, seg, mask) {
+    const x0 = TERRAIN_X_CUTS[ix], x1 = TERRAIN_X_CUTS[ix + 1];
+    const z0 = TERRAIN_Z_CUTS[iz], z1 = TERRAIN_Z_CUTS[iz + 1];
+    const w = x1 - x0, d = z1 - z0;
+    const g = new T.PlaneGeometry(w, d, seg, seg);
+    g.rotateX(-Math.PI * 0.5);
+    g.translate(x0 + w * 0.5, 0, z0 + d * 0.5);
+
+    const pos = g.attributes.position;
+    const gridY = new Float32Array(pos.count);
+    for (let k = 0; k < pos.count; k++) {
+      gridY[k] = expansionHeight019(pos.getX(k), pos.getZ(k), legacyHeightFn);
+    }
+    if (seg === 16 && mask) stitchEdgeHeights(gridY, seg, mask);
+
+    const col = new Float32Array(pos.count * 3);
+    for (let k = 0; k < pos.count; k++) {
+      const py = gridY[k];
+      pos.setY(k, py);
+      color.setHex(py > 15 ? 0x706978 : py > 8.5 ? 0x567256 : 0x386b56);
+      col[k * 3] = color.r; col[k * 3 + 1] = color.g; col[k * 3 + 2] = color.b;
+    }
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+
+    const mesh = new T.Mesh(g, mat);
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.name = `world019-terrain-${ix}_${iz}`;
+    return mesh;
+  }
+
+  function update(eye) {
+    const ex = eye.position.x, ez = eye.position.z;
+    const active = new Set();
+    const pending = [];
+
+    for (let ix = 0; ix <= maxXIdx; ix++) {
+      for (let iz = 0; iz <= maxZIdx; iz++) {
+        const lod = desiredLod(ix, iz, ex, ez);
+        if (!lod) continue;
+        const key = `${ix},${iz}`;
+        active.add(key);
+
+        let mask = 0;
+        if (lod === 16) {
+          if (desiredLod(ix, iz - 1, ex, ez) === 8) mask |= 1;
+          if (desiredLod(ix, iz + 1, ex, ez) === 8) mask |= 2;
+          if (desiredLod(ix - 1, iz, ex, ez) === 8) mask |= 4;
+          if (desiredLod(ix + 1, iz, ex, ez) === 8) mask |= 8;
+        }
+
+        const rec = chunks.get(key);
+        if (!rec || rec.lod !== lod || rec.mask !== mask) {
+          const [mx, mz] = cellCenter(ix, iz);
+          pending.push({ key, ix, iz, lod, mask, dist: hypot(mx - ex, mz - ez) });
+        }
+      }
+    }
+
+    pending.sort((a, b) => a.dist - b.dist);
+    let builtThisFrame = 0;
+    for (const job of pending) {
+      if (builtThisFrame >= maxChunksPerFrame) break;
+      const old = chunks.get(job.key);
+      if (old) {
+        scene.remove(old.mesh);
+        old.mesh.geometry.dispose();
+      }
+      const mesh = buildChunk(job.ix, job.iz, job.lod, job.mask);
+      scene.add(mesh);
+      chunks.set(job.key, { mesh, lod: job.lod, mask: job.mask });
+      builtThisFrame++;
+    }
+
+    for (const [key, rec] of chunks.entries()) {
+      if (!active.has(key)) {
+        scene.remove(rec.mesh);
+        rec.mesh.geometry.dispose();
+        chunks.delete(key);
+      }
+    }
+
+    return {
+      activeChunks: chunks.size,
+      builtThisFrame,
+      pendingChunks: max(0, pending.length - builtThisFrame)
+    };
+  }
+
+  function dispose() {
+    for (const rec of chunks.values()) {
+      scene.remove(rec.mesh);
+      rec.mesh.geometry.dispose();
+    }
+    chunks.clear();
+    mat.dispose();
+  }
+
+  return { update, dispose };
+}

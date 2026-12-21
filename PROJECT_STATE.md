@@ -933,3 +933,6 @@ Three or more silhouettes per region. The four plans retain their original popul
 
 ### P3 • Connected streets, slopes and placement
 Paths share the presented height lattice. Added switchbacks, graded shoulders, signposts, landing ramps, graph-derived door approaches, obstacle-aware scatter and a search for clear camp sites. Revised regional market/work offsets and steering approaches. tools/018/paths.mjs verifies 28 linked entrance paths, work and storage points, non-overlapping padded lots in core/river/stone, six physical bridge ends within .026 m, 2,549 dry trail samples and 7,200 swept wagon samples against core and river blockers. Maximum rise/run in this survey .538 on a short northern spur and .434 in the six outer routes. These are sample bounds, not exhaustive collision guarantees. North uses a separate schedule. The old routeHeight function reads the previous deck datum; the displayed rails and decks use corrected deckSegments. Next final camera QA, controls, performance and evidence.
+
+## MASTER-020 · 2026-12-21 · P0
+Isolated master-020-integration from frozen 018 P3 49ff5560c4b524de800d4f7f9e75100969b4bfd4. No entry changes. Raw A.1/C.1 from full source transfers in MASTER_020_INPUTS, B.2/D verified against the separate archives. Node 24.24 A 23/28, C 38/48. B/D math suites pass. Next repair logic before binding.

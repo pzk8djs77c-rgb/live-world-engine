@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>LIVE WORLD ENGINE • MASTER-019D • Creature Viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b2a2e;color:#fff4d8;font:13px system-ui,-apple-system,sans-serif;touch-action:none}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+  .hud>*{pointer-events:auto;background:#122826dd;color:#fff4d8;border:1px solid #f3e7ae45;border-radius:16px;padding:7px 11px;min-height:38px;font:600 12px system-ui}
+  .fps{position:fixed;bottom:12px;right:12px;background:#0e1d1cdd;padding:6px 10px;border-radius:10px;font:600 12px monospace}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <select id="kind"></select>
+  <select id="state"></select>
+  <button id="dayNight">День / Ночь</button>
+  <select id="lod">
+    <option value="auto">LOD: Авто</option>
+    <option value="0">LOD 0 (Full)</option>
+    <option value="1">LOD 1 (Med)</option>
+    <option value="2">LOD 2 (Low)</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:6px">Дист.<input id="dist" type="range" min="4" max="45" value="10" /></label>
+  <button id="sound">Звук</button>
+</div>
+<div class="fps" id="fps">-- FPS</div>
+<script type="module">
+import * as T from '../foundation/vendor/three.module.min.js';
+import { CREATURE_KINDS_019D, CREATURE_STATES_019D, createCreatureArt019 } from './index.js';
+
+const canvas = document.getElementById('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new T.Scene();
+scene.background = new T.Color(0x6e8fa3);
+const camera = new T.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 220);
+
+const hemi = new T.HemisphereLight(0xfff6e5, 0x3b4d47, 1.4);
+const sun = new T.DirectionalLight(0xffe4b0, 1.9);
+sun.position.set(8, 14, 10);
+scene.add(hemi, sun);
+
+const ground = new T.Mesh(new T.CylinderGeometry(16, 16, 0.4, 24), new T.MeshLambertMaterial({ color: 0x3a6152 }));
+ground.position.y = -0.2;
+scene.add(ground);
+
+const art = createCreatureArt019(scene);
+const kindSel = document.getElementById('kind');
+const stateSel = document.getElementById('state');
+const lodSel = document.getElementById('lod');
+const distInp = document.getElementById('dist');
+const fpsEl = document.getElementById('fps');
+
+for (const k of CREATURE_KINDS_019D) kindSel.add(new Option(k, k));
+function syncStates() {
+  stateSel.innerHTML = '';
+  for (const s of CREATURE_STATES_019D[kindSel.value]) stateSel.add(new Option(s, s));
+}
+kindSel.onchange = syncStates;
+syncStates();
+
+let night = false, yaw = 0.4, pitch = 0.35, drag = null;
+document.getElementById('dayNight').onclick = () => {
+  night = !night;
+  scene.background.setHex(night ? 0x162238 : 0x6e8fa3);
+  sun.intensity = night ? 0.55 : 1.9;
+  hemi.intensity = night ? 0.75 : 1.4;
+};
+document.getElementById('sound').onclick = () => {
+  art.audio.unlock();
+  const map = { dragon: 'dragon_breath', werewolf: 'werewolf_howl', vampire: 'cloak_rustle', knight: 'armor_clink', mage: 'magic_chime' };
+  art.audio.play(map[kindSel.value] || 'spirit_whisper', [0, 1, 0], [camera.position.x, camera.position.y, camera.position.z]);
+};
+
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw -= (e.clientX - drag.x) * 0.008;
+  pitch = Math.max(0.1, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.006));
+  drag = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerup', () => { drag = null; });
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight, false);
+}
+addEventListener('resize', resize);
+resize();
+
+let last = performance.now(), frames = 0, fpsAt = last;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const t = now * 0.001;
+  const r = Number(distInp.value);
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * r, Math.sin(pitch) * r + 1.2, Math.cos(yaw) * Math.cos(pitch) * r);
+  camera.lookAt(0, 1.2, 0);
+
+  const kind = kindSel.value, state = stateSel.value;
+  const sample = [{
+    id: 'demo_1', kind, state,
+    position: [0, 0, 0], velocity: [0, 0, 0], direction: 0, speed: state === 'walk' ? 1.5 : state === 'run' ? 3.5 : 0,
+    inside: false, visible: true, animPhase: t,
+    form: state === 'transform' ? 'wolf' : 'human',
+    transformProgress: state === 'transform' ? (0.5 + 0.5 * Math.sin(t * 1.4)) : (state === 'howl' ? 1 : 0),
+    batSwarm: state === 'bat_swarm' ? (0.5 + 0.5 * Math.sin(t * 1.8)) : 0,
+    risen: state === 'emerge' ? (0.5 + 0.5 * Math.sin(t * 1.5)) : state === 'submerged' ? 0 : 1,
+    glowPhase: t, glow: 0.9, shift: 0
+  }];
+
+  const forcedLod = lodSel.value === 'auto' ? null : Number(lodSel.value);
+  art.update(sample, camera, dt, t, forcedLod);
+  renderer.render(scene, camera);
+
+  frames++;
+  if (now - fpsAt >= 500) {
+    fpsEl.textContent = `${Math.round(frames * 1000 / (now - fpsAt))} FPS`;
+    frames = 0; fpsAt = now;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
