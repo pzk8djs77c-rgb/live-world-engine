@@ -942,3 +942,6 @@ Parent ba37605458628d85e2b23f5ed326d49155b0a9b1. A 31/31 Node pass including typ
 
 ### MASTER-020 · P2 Creature movement, regional events and callbacks
 Parent f2f082662e4617fa32e177c8931ce38df5b28a8f. Node C 50/50. 60 creatures, 30 days, 15 distinct event IDs, including two flights. Authored movement corridors still need site binding. Next actual terrain.
+
+### MASTER-020 · P3 Outer terrain and site coordinates
+Parent ad2ef166ae03f39b326d6c2598e562012900a55d. B.2 and live Three scene checks passed. Measured 542.75 × 619.45 → 1170 × 1300. Preserved boundary samples via fixed shared triangles instead of dynamic edge masks, max two chunks/frame. Max sampled rise/run .385, seven waystations. Roads meet the protected border or another spur, no legacy street edits. Pending camera and site binding. Next art.

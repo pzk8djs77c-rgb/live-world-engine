@@ -37,9 +37,9 @@ assert.equal(expansionHeight019(0, 0, () => 4.25), 4.25, 'Core height must remai
 // 3. Protect entire existing world core INCLUDING object radius & graveyard strictly outside core
 const sp = new SpatialPlacement019(24);
 assert.equal(sp.canPlace(0, 0, 4), false, 'Center of core must be rejected');
-assert.equal(sp.canPlace(224, 0, 8), false, 'Object overlapping core edge via radius must be rejected');
-assert.equal(sp.canPlace(476, 0, 8), false, 'Object extending outside expanded world bounds must be rejected');
-assert.deepEqual(BIOMES_019.old_graveyard.center, [315, -210], 'Graveyard must be moved outside core');
+assert.equal(sp.canPlace(262, 0, 8), false, 'Object overlapping core edge via radius must be rejected');
+assert.equal(sp.canPlace(566, 0, 8), false, 'Object extending outside expanded world bounds must be rejected');
+assert.deepEqual(BIOMES_019.old_graveyard.center, [420, -275], 'Graveyard must be moved outside core');
 
 for (const [id, b] of Object.entries(BIOMES_019)) {
   if (b.protectedReference) continue;
@@ -85,7 +85,7 @@ assert.equal(sp.canPlace(-338, 30, 4), false, 'Small object overlapping large 20
 assert.equal(sp.canPlace(-390, -250, 3), true, 'Valid outer magic forest placement away from trails & ruins');
 sp.register('test_tree', -390, -250, 3);
 assert.equal(sp.canPlace(-391, -250, 3), false, 'Must prevent overlapping footprints');
-assert.equal(sp.canPlace(-318, -268, 2), false, 'Must prevent placement directly on magic forest inner trail');
+assert.equal(sp.canPlace(-428, -333, 2), false, 'Must prevent placement directly on magic forest inner trail');
 
 // 7. Terrain grid: zero core overlap & exact LOD edge stitching (0.000m crack)
 for (let ix = 0; ix < TERRAIN_X_CUTS.length - 1; ix++) {
@@ -116,3 +116,32 @@ assert.ok(cave.openingWidth >= 5.0 && cave.interiorHeight >= 4.5 && cave.interio
 assert.ok(cave.hoardLocalPos[2] < -4.0, 'Hoard must sit deep inside hollow cavern');
 
 console.log('ALL MASTER-019B.2 TESTS PASSED');
+
+import {mountWorld019,ground,isWorld019Enabled} from './index.js'
+import {Scene} from '../../foundation/vendor/three.module.min.js'
+import {extent,X,Z,floor} from '../terrain255.js'
+const {core:b,expanded:e}=WORLD019_BOUNDS
+assert.deepEqual([b.minX,b.minZ,b.maxX,b.maxZ],extent)
+assert.ok(e.maxZ-e.minZ>=2*(b.maxZ-b.minZ))
+assert.equal(isWorld019Enabled(''),false)
+const scene=new Scene(),ring=mountWorld019(scene,{})
+for(const x of X)for(const z of [Z[0],Z.at(-1)])assert.equal(ground(x,z),floor(x,z))
+for(const z of Z)for(const x of [X[0],X.at(-1)])assert.equal(ground(x,z),floor(x,z))
+assert.equal(ring.placement.items.filter(i=>i.kind==='waystation').length,7)
+let grade=0
+for(const r of CARAVAN_ROUTES_019){
+ const [x,z]=BIOMES_019[r.target].center
+ const eye={position:{x,y:20,z}}
+ for(let k=0;k<12;k++)assert.ok(ring.update(eye,{},k).builtThisFrame<=2)
+ for(let i=1;i<r.points.length;i++){
+  const [a,b]=r.points[i-1],[c,d]=r.points[i],l=Math.hypot(c-a,d-b)
+  let prev=ground(a,b)
+  for(let n=1;n<=400;n++){
+    const h=ground(a+(c-a)*n/400,b+(d-b)*n/400)
+    grade=Math.max(grade,Math.abs(h-prev)*400/l); prev=h
+  }
+ }
+}
+ring.dispose()
+assert.equal(scene.children.length,0)
+console.log('020 ring PASS, max sampled grade',grade)

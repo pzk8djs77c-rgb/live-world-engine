@@ -49,7 +49,9 @@ export function isWorld019Enabled(search = typeof location !== 'undefined' ? loc
   return v === '1' || v === 'true';
 }
 
-export function mountWorld019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
+import {ground} from './lattice020.js'
+export {ground}
+export function mountWorld019(scene, U, { legacyHeightFn = ground, maxChunksPerFrame = 2 } = {}) {
   const placement = new SpatialPlacement019(24);
   const terrain = createTerrainStreamer019(scene, U, { legacyHeightFn, maxChunksPerFrame });
   const gothicSites = createGothicSites019(scene, U, placement, legacyHeightFn);

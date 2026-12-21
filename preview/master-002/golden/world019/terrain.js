@@ -3,7 +3,7 @@
 // Non-Overlapping Rectilinear Outer-Ring Terrain Streamer with LOD Edge Stitching
 // & Per-Frame Chunk Creation Budget (maxChunksPerFrame).
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import {
   TERRAIN_X_CUTS,
   TERRAIN_Z_CUTS,
@@ -22,6 +22,7 @@ export {
   stitchEdgeHeights
 };
 
+import {XX,ZZ,sample} from './lattice020.js'
 const { hypot, max } = Math;
 
 export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
@@ -42,25 +43,20 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
     if (ix < 0 || ix > maxXIdx || iz < 0 || iz > maxZIdx || isCoreCell(ix, iz)) return 0;
     const [mx, mz] = cellCenter(ix, iz);
     const d = hypot(mx - ex, mz - ez);
-    if (d > 220) return 0;
-    return d < 110 ? 16 : 8;
+    return d>170?0:1;
   }
 
   function buildChunk(ix, iz, seg, mask) {
     const x0 = TERRAIN_X_CUTS[ix], x1 = TERRAIN_X_CUTS[ix + 1];
     const z0 = TERRAIN_Z_CUTS[iz], z1 = TERRAIN_Z_CUTS[iz + 1];
-    const w = x1 - x0, d = z1 - z0;
-    const g = new T.PlaneGeometry(w, d, seg, seg);
-    g.rotateX(-Math.PI * 0.5);
-    g.translate(x0 + w * 0.5, 0, z0 + d * 0.5);
-
-    const pos = g.attributes.position;
-    const gridY = new Float32Array(pos.count);
-    for (let k = 0; k < pos.count; k++) {
-      gridY[k] = expansionHeight019(pos.getX(k), pos.getZ(k), legacyHeightFn);
+    const xs=XX.filter(x=>x>=x0&&x<=x1),zs=ZZ.filter(z=>z>=z0&&z<=z1)
+    const g=new T.PlaneGeometry(1,1,xs.length-1,zs.length-1)
+    const pos=g.attributes.position,gridY=new Float32Array(pos.count)
+    let k=0
+    for(const z of zs)for(const x of xs){
+      pos.setXYZ(k,x,0,z)
+      gridY[k++]=sample(x,z)
     }
-    if (seg === 16 && mask) stitchEdgeHeights(gridY, seg, mask);
-
     const col = new Float32Array(pos.count * 3);
     for (let k = 0; k < pos.count; k++) {
       const py = gridY[k];
@@ -91,18 +87,13 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
         const key = `${ix},${iz}`;
         active.add(key);
 
-        let mask = 0;
-        if (lod === 16) {
-          if (desiredLod(ix, iz - 1, ex, ez) === 8) mask |= 1;
-          if (desiredLod(ix, iz + 1, ex, ez) === 8) mask |= 2;
-          if (desiredLod(ix - 1, iz, ex, ez) === 8) mask |= 4;
-          if (desiredLod(ix + 1, iz, ex, ez) === 8) mask |= 8;
-        }
-
+        const mask=0;
         const rec = chunks.get(key);
         if (!rec || rec.lod !== lod || rec.mask !== mask) {
           const [mx, mz] = cellCenter(ix, iz);
-          pending.push({ key, ix, iz, lod, mask, dist: hypot(mx - ex, mz - ez) });
+          pending.push({key,ix,iz,lod,mask,dist:hypot(
+            max(0,TERRAIN_X_CUTS[ix]-ex,ex-TERRAIN_X_CUTS[ix+1]),
+            max(0,TERRAIN_Z_CUTS[iz]-ez,ez-TERRAIN_Z_CUTS[iz+1]))});
         }
       }
     }

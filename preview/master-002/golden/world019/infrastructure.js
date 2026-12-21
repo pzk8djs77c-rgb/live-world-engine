@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019B.2
 // Visible 3D Caravan Roads with Curbs, Angled Signposts & Real Caravan Waystation Stops.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { CARAVAN_ROUTES_019 } from './biomes.js';
 import { expansionHeight019 } from './math.js';
 
@@ -36,7 +36,7 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
     const pts = [];
     for (let i = 1; i < route.points.length; i++) {
       const [ax, az] = route.points[i - 1], [bx, bz] = route.points[i];
-      const steps = Math.max(2, Math.ceil(hypot(bx - ax, bz - az) / 4));
+      const steps = Math.max(2, Math.ceil(hypot(bx - ax, bz - az) / .8));
       for (let s = (i === 1 ? 0 : 1); s <= steps; s++) {
         const t = s / steps;
         pts.push([ax + (bx - ax) * t, az + (bz - az) * t]);
@@ -100,8 +100,8 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
     const [sx, sz] = route.points[0];
     const [nx, nz] = route.points[1];
     const yaw = atan2(nx - sx, nz - sz);
-    const px = sx - cos(yaw) * (route.width * 0.5 + 1.1);
-    const pz = sz + sin(yaw) * (route.width * 0.5 + 1.1);
+    const px = sx + 8*sin(yaw) - cos(yaw) * (route.width * 0.5 + 1.1);
+    const pz = sz + 8*cos(yaw) + sin(yaw) * (route.width * 0.5 + 1.1);
     const py = expansionHeight019(px, pz, legacyHeightFn);
 
     const signGrp = new T.Group();
@@ -112,6 +112,7 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
     board.rotation.y = yaw;
     signGrp.add(post, board);
     group.add(signGrp);
+    placement.register(route.id,px,pz,.45,"sign");
     signposts.push({ routeId: route.id, x: px, z: pz });
 
     const ws = route.waystation;

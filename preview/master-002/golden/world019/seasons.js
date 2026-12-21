@@ -3,7 +3,7 @@
 // Complete 4-Season Visual Realization (Spring blossoms, Summer fireflies,
 // Autumn falling leaves, Winter snowflakes + Positioned Festive Garlands with setMatrixAt/setColorAt).
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { CARAVAN_ROUTES_019 } from './biomes.js';
 import { expansionHeight019 } from './math.js';
 
@@ -115,6 +115,7 @@ export function createSeasonController019(scene, U, { legacyHeightFn = null } = 
     festive.visible = mode === 'winter';
     blossoms.visible = mode === 'spring';
 
+    particles.visible=!!eye && (eye.position.x < -284.05 || eye.position.x>258.7 || eye.position.z < -159.25 || eye.position.z>460.2);
     if (eye) {
       particles.position.set(eye.position.x, Math.max(0, eye.position.y - 6), eye.position.z);
     }
@@ -143,6 +144,7 @@ export function createSeasonController019(scene, U, { legacyHeightFn = null } = 
   }
 
   function dispose() {
+    group.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
     scene.remove(group);
     disposables.geos.forEach(g => g.dispose());
     disposables.mats.forEach(m => m.dispose());

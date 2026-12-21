@@ -3,7 +3,7 @@
 // Detailed Batched Cozy-Gothic Architecture (createSiteBatch)
 // + True Hollow Dragon Cave Geometry (hollowCaveVault) with Walkable Interior & Gold Hoard.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { BIOMES_019 } from './biomes.js';
 import { expansionHeight019, getDragonCaveSpec } from './math.js';
 

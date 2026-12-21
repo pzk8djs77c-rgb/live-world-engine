@@ -3,7 +3,7 @@
 // Dedicated Magic Forest: Ancient Multi-Lobe Trees, Glowing Mushrooms,
 // Real Abandoned Gothic Ruins, Visible Winding Forest Trails (innerTrails) & Animated Wisps.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { BIOMES_019 } from './biomes.js';
 import { expansionHeight019 } from './math.js';
 
@@ -197,6 +197,7 @@ export function createMagicForest019(scene, U, placement, legacyHeightFn = null)
   }
 
   function dispose() {
+    group.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
     scene.remove(group);
     disposables.geos.forEach(g => g.dispose());
     disposables.mats.forEach(m => m.dispose());

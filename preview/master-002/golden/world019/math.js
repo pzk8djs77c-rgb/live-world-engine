@@ -8,10 +8,12 @@ const { sin, cos, exp, hypot, min, max } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
 
-// Exact rectilinear grid aligned to CORE [-220..220, -190..190] and EXPANDED [-480..480, -420..420].
-// Cells with ix in [4..7] AND iz in [4..7] form the protected core and are NEVER generated.
-export const TERRAIN_X_CUTS = Object.freeze([-480, -415, -350, -285, -220, -110, 0, 110, 220, 285, 350, 415, 480]);
-export const TERRAIN_Z_CUTS = Object.freeze([-420, -362.5, -305, -247.5, -190, -95, 0, 95, 190, 247.5, 305, 362.5, 420]);
+const {core:c,expanded:e}=WORLD019_BOUNDS
+function cuts(a,b,d,f){
+  return Object.freeze([a,b,d].flatMap((x,i)=>[0,1,2,3].map(k=>x+([b,d,f][i]-x)*k/4)).concat(f))
+}
+export const TERRAIN_X_CUTS=cuts(e.minX,c.minX,c.maxX,e.maxX)
+export const TERRAIN_Z_CUTS=cuts(e.minZ,c.minZ,c.maxZ,e.maxZ)
 
 export function isCoreCell(ix, iz) {
   return ix >= 4 && ix <= 7 && iz >= 4 && iz <= 7;
@@ -30,6 +32,7 @@ function segmentDist(px, pz, ax, az, bx, bz) {
 }
 
 export function expansionHeight019(x, z, legacyHeightFn = null) {
+  if(legacyHeightFn?.terrain020)return legacyHeightFn(x,z);
   const e = WORLD019_BOUNDS.expanded;
   const cx = clamp(x, e.minX, e.maxX);
   const cz = clamp(z, e.minZ, e.maxZ);
@@ -46,17 +49,14 @@ export function expansionHeight019(x, z, legacyHeightFn = null) {
     h += (b.elevation.base + detail - 2.6) * w;
   }
 
-  for (const route of CARAVAN_ROUTES_019) {
-    const pts = route.points;
-    for (let i = 1; i < pts.length; i++) {
-      const [ax, az] = pts[i - 1], [bx, bz] = pts[i];
-      const d = segmentDist(cx, cz, ax, az, bx, bz);
-      if (d < route.width * 2.2) {
-        const blend = 1 - smooth((d - route.width * 0.6) / (route.width * 1.6));
-        const graded = min(h, 14.5);
-        h += (graded - h) * blend * 0.65;
-      }
-    }
+  for(const b of Object.values(BIOMES_019)){
+    if(b.protectedReference)continue;
+    const d=hypot(cx-b.center[0],cz-b.center[1]);
+    h+=(b.elevation.base-h)*(1-smooth((d-b.siteRadius-5)/35));
+  }
+  for(const {waystation:s} of CARAVAN_ROUTES_019) {
+    const d=hypot(cx-s.x,cz-s.z);
+    if(d<15 && s.height!=null)h+=(s.height-h)*(1-smooth((d-7)/8));
   }
 
   const blendOut = smooth(out / 38);
