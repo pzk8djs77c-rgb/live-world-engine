@@ -111,7 +111,6 @@ export async function mountValley(read,actions){
  const runtime=['society019','world019','creatures019','creatureart019'].some(k=>params.get(k)==='1')?
    await (await import('./runtime020.js')).mount020(params,scene,root,read,picker,presets):null;
  const cam=control(canvas,eye,focus,runtime?.camera);
- if(runtime)document.title='Живая долина · MASTER-020';
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  if(route)picker.add(new Option("Купеческий тракт","caravan"));
@@ -172,7 +171,7 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
- document.title='Живая долина · 270';
+ document.title=runtime?'Живая долина · MASTER-020':'Живая долина · 270';
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(params.has('env259')?location.search:'?env259=1&env259_pines=0'),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{trees,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
@@ -212,7 +211,7 @@ export async function mountValley(read,actions){
   encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
   const celestial=skyState(s.dayFraction,storm,spell==='clear'?0:season.mist??0);
-  if(runtime?.npc||runtime?.outer)celestial.moonGlow*=.6+.4*runtime.phase()
+  if(runtime?.moon)celestial.phase=runtime.phase()
   const night=celestial.night;
   // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.
   if(picker.value==='sky'&&!cam.manual){
@@ -282,9 +281,9 @@ export async function mountValley(read,actions){
   frame++;
   if(meter&&frame%25===0){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
-   hud.textContent='270  '+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
+   hud.textContent=(runtime?'020  ':'270  ')+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-floor(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)

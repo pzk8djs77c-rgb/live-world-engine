@@ -20,8 +20,8 @@ export function createIntelligence(options = {}) {
     ...options,
   };
 
-  const clock = createClock();
-  clock.set(options.initialTime);
+  const clock = options.calendar??createClock();
+  if(!options.calendar)clock.set(options.initialTime);
   let cursor=0, ids=[];
   const budget=options.maxPerStep ?? 64;
   const npcs = new Map();
@@ -41,7 +41,7 @@ export function createIntelligence(options = {}) {
   const scheduler = createScheduler(stepFn, { step: cfg.fixedStep, maxStepsPerFrame: cfg.maxStepsPerFrame });
 
   function stepFn(dt) {
-    clock.advance(dt);
+    if(!options.calendar)clock.advance(dt);
     const now = clock.now();
 
     // 1. Per-NPC вычисления
@@ -297,12 +297,21 @@ export function createIntelligence(options = {}) {
   }
 
   // ─── Единственный путь тика — через scheduler ────────────────────────────
+  // Calendar clients bypass the standalone accumulator and cannot advance time.
+  function setContext(ctx){
+    for(const k of ['weather','season','danger','night'])if(ctx[k]!=null)context[k]=ctx[k];
+  }
+  function stepFromCalendar(ctx){
+    if(!options.calendar)throw Error('No external calendar');
+    if(paused || cfg.enabled===false)return;
+    setContext(ctx);
+    stepFn(cfg.fixedStep);
+  }
+
   function frame(dt, ctx = {}) {
+    if(options.calendar)throw Error('Time is driven by the calendar');
     if (paused) return { steps: 0 };
-    if (ctx.weather != null) context.weather = ctx.weather;
-    if (ctx.season != null) context.season = ctx.season;
-    if (ctx.danger != null) context.danger = ctx.danger;
-    if (ctx.night != null) context.night = !!ctx.night;
+    setContext(ctx);
     const scaled = dt * timeScale;
     const steps = scheduler.frame(scaled);
     return { steps, gameTime: clock.now() };
@@ -353,6 +362,7 @@ export function createIntelligence(options = {}) {
     let data;
     try { data = typeof json === 'string' ? JSON.parse(json) : json; }
     catch (e) { throw new Error('Invalid JSON: ' + e.message); }
+    if(options.calendar && data?.gameTime!==clock.now())throw Error('Calendar mismatch');
     if (!data || typeof data !== 'object') throw new Error('Invalid payload');
     if (data.schema !== SCHEMA_VERSION) throw new Error(`Schema mismatch: ${data.schema} != ${SCHEMA_VERSION}`);
     if (data.version !== VERSION) throw new Error(`Version mismatch: ${data.version} != ${VERSION}`);
@@ -414,7 +424,7 @@ export function createIntelligence(options = {}) {
     ids=[...next.keys()]; cursor=data.cursor??0;
     scheduler.deserialize(data.scheduler||{});
     if (data.context) context={...data.context};
-    clock.set(data.gameTime);
+    if(!options.calendar)clock.set(data.gameTime);
     paused = !!data.paused;
     timeScale = Number.isFinite(data.timeScale) && data.timeScale >= 0 ? data.timeScale : 1;
     regionalIndex.deserialize(data.regional || {});
@@ -427,7 +437,7 @@ export function createIntelligence(options = {}) {
   function detectStories() { return storyEngine.detect(socialGraph, familySystem, clock.now()); }
 
   return {
-    version: VERSION, schema: SCHEMA_VERSION, DAY_SECONDS,
+    version: VERSION, schema: SCHEMA_VERSION, DAY_SECONDS,stepFromCalendar,
     registerNpc, hasNpc, getNpc, getRelationship, listNpcs, pruneNpcs,
     syncFromPlanner, observe, decide, frame,
     setPaused, isPaused, setTimeScale, getTimeScale, getGameTime,
@@ -446,7 +456,7 @@ export function createIntelligence(options = {}) {
     getFamilySystem: () => familySystem,
     getRegionalIndex: () => regionalIndex,
     _reset() {
-      ids=[]; cursor=0; npcs.clear(); clock.reset(); paused = false; timeScale = 1;
+      ids=[]; cursor=0; npcs.clear(); clock.reset?.(); paused = false; timeScale = 1;
       regionalIndex.deserialize({}); socialGraph.deserialize({});
       rumorSystem.deserialize({}); familySystem.deserialize([]); storyEngine.deserialize({});
       scheduler.reset();

@@ -182,10 +182,27 @@ export function createMagicForest019(scene, U, placement, legacyHeightFn = null)
   const cAutumn = new T.Color(0xc98a3b);
   const cWinter = new T.Color(0xa8c9d9);
 
-  function update(eye, season, night, time = 0) {
+  const matrices=trunks.instanceMatrix.array.slice()
+  const occluded=new Set()
+  function update(eye, season, night, time = 0,focus=null) {
     const d = hypot(eye.position.x - cx, eye.position.z - cz);
     group.visible = d < biome.radius + 140;
     if (!group.visible) return;
+    if(focus){
+      const dx=focus.x-eye.position.x,dz=focus.z-eye.position.z
+      for(let i=0;i<treePts.length;i++){
+        const {x,z,s}=treePts[i]
+        const t=Math.max(0,Math.min(1,((x-eye.position.x)*dx+(z-eye.position.z)*dz)/(dx*dx+dz*dz||1)))
+        const y=eye.position.y+(focus.y-eye.position.y)*t
+        const hide=y<matrices[16*i+13]+11*s &&
+          hypot(x-eye.position.x-t*dx,z-eye.position.z-t*dz)<5.5*s
+        if(occluded.has(i)===hide)continue
+        if(hide)occluded.add(i);else occluded.delete(i)
+        dummy.matrix.fromArray(matrices,16*i)
+        if(hide)dummy.matrix.elements[13]-=60
+        for(const m of [trunks,crowns]){m.setMatrixAt(i,dummy.matrix);m.instanceMatrix.needsUpdate=true}
+      }
+    }
     wispMat.opacity = 0.25 + night * 0.70;
     mRune.position.y = 2.45 + sin(time * 2.0) * 0.22;
     mRune.rotation.y = time * 0.9;

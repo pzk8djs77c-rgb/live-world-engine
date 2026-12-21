@@ -15,7 +15,7 @@ export function createCreatureManager(options = {}) {
     ...options,
   };
 
-  const clock = createClock(options.initialTime ?? 0);
+  const clock = options.calendar??createClock(options.initialTime ?? 0);
   const creatures = new Map();
   const creaturesList = []; // persistent array (used by cursor)
   let cursor = 0;
@@ -200,7 +200,7 @@ export function createCreatureManager(options = {}) {
 
   // ─── Главный шаг ─────────────────────────────────────────────────────────
   function stepFn(dt) {
-    clock.advance(dt);
+    if(!options.calendar)clock.advance(dt);
     const now = clock.now();
     const total = creaturesList.length;
 
@@ -323,7 +323,16 @@ export function createCreatureManager(options = {}) {
     if (ctx.dangerPosition !== undefined) context.dangerPosition = ctx.dangerPosition;
   }
 
+  // Calendar clients bypass the standalone accumulator and cannot advance time.
+  function stepFromCalendar(ctx){
+    if(!options.calendar)throw Error('No external calendar');
+    if(paused || cfg.enabled===false)return;
+    setContext(ctx);
+    stepFn(cfg.fixedStep);
+  }
+
   function frame(dt, ctx = {}) {
+    if(options.calendar)throw Error('Time is driven by the calendar');
     if (!cfg.enabled || paused || dt <= 0) return { steps: 0 };
     setContext(ctx);
     const scaled = dt * timeScale;
@@ -392,6 +401,7 @@ export function createCreatureManager(options = {}) {
     let data;
     try { data = typeof json === 'string' ? JSON.parse(json) : json; }
     catch (e) { throw new Error('Invalid JSON: ' + e.message); }
+    if(options.calendar && data?.gameTime!==clock.now())throw Error('Calendar mismatch');
     if (!data || typeof data !== 'object') throw new Error('Invalid payload');
     if (data.schema !== SCHEMA_VERSION) throw new Error(`Schema mismatch: ${data.schema} != ${SCHEMA_VERSION}`);
     if (data.version !== VERSION) throw new Error(`Version mismatch: ${data.version} != ${VERSION}`);
@@ -428,7 +438,7 @@ export function createCreatureManager(options = {}) {
       byType.get(c.kind).add(id);
     }
     cursor = Number.isInteger(data.cursor) && data.cursor >= 0 ? data.cursor % Math.max(1, creaturesList.length) : 0;
-    clock.set(data.gameTime);
+    if(!options.calendar)clock.set(data.gameTime);
     paused = !!data.paused;
     timeScale = Number.isFinite(data.timeScale) && data.timeScale >= 0 ? data.timeScale : 1;
     scheduler.deserialize(data.scheduler || {});
@@ -446,7 +456,7 @@ export function createCreatureManager(options = {}) {
   }
 
   return {
-    version: VERSION, schema: SCHEMA_VERSION, DAY_SECONDS,
+    version: VERSION, schema: SCHEMA_VERSION, DAY_SECONDS,stepFromCalendar,
     enabled: cfg.enabled,
     registerCreature, hasCreature, getCreature, listCreatures, listByKind,
     removeCreature, pruneCreatures,
@@ -457,7 +467,7 @@ export function createCreatureManager(options = {}) {
     getEventSystem: () => eventSystem,
     _reset() {
       creatures.clear(); creaturesList.length = 0; byType.clear();
-      cursor = 0; clock.reset(); paused = false; timeScale = 1; scheduler.reset();
+      cursor = 0; clock.reset?.(); paused = false; timeScale = 1; scheduler.reset();
       eventSystem.deserialize({});
       context = { weather: 'clear', season: 'summer', danger: 0, playerPosition: null,
                   playerDistance: Infinity, caravan: null, npcNear: false, dangerPosition: null };

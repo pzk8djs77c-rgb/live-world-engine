@@ -21,14 +21,14 @@ export function skyState(f,storm=0,mist=0){
 }
 export function createSky(scene,light){
  const top=new T.Color(),horizon=new T.Color(),twilightColor=new T.Color(),moonDir=new T.Vector3();
- const U={mist:light.haze,time:light.tick,top:{value:top},horizon:{value:horizon},twilightColor:{value:twilightColor},moonDir:{value:moonDir},stars:{value:0},moonGlow:{value:0},twilight:{value:0},cloud:{value:0}};
+ const U={mist:light.haze,time:light.tick,top:{value:top},horizon:{value:horizon},twilightColor:{value:twilightColor},moonDir:{value:moonDir},stars:{value:0},phase:{value:-1},moonGlow:{value:0},twilight:{value:0},cloud:{value:0}};
  const mat=new T.ShaderMaterial({
   uniforms:U,side:T.BackSide,depthWrite:false,depthTest:false,toneMapped:false,
   vertexShader:`varying vec3 ray;
   void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 ray;
   uniform vec3 mist;uniform float time;uniform vec3 top,horizon,twilightColor,moonDir;
-  uniform float stars,moonGlow,twilight,cloud;
+  uniform float stars,moonGlow,twilight,cloud,phase;
   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){
    vec3 d=normalize(ray);float up=clamp(d.y,0.,1.);
@@ -45,6 +45,11 @@ export function createSky(scene,light){
    float halo=pow(max(0.,1.-md/.235),2.);
    float texture=.90+.055*sin(d.x*327.+sin(d.z*141.)*2.)+.035*cos(d.y*187.);
    col+=vec3(.35,.48,.8)*halo*moonGlow*.36;
+   if(phase>=0.){
+    vec3 side=normalize(cross(moonDir,vec3(0.,1.,0.)));
+    float terminator=dot(d,side)/.044;
+    disk*=.22+.78*smoothstep(-.06,.06,terminator+2.*phase-1.);
+   }
    col=mix(col,vec3(.96,.93,.79)*texture,disk*moonGlow);
    float clouds=smoothstep(.35,.7,sin(d.x*13.+d.z*9.+time*.015)*.30+sin(d.z*23.-d.x*7.)*.2+.5);
    col=mix(col,horizon,cloud*clouds*.42*smoothstep(.03,.24,d.y));
@@ -60,7 +65,7 @@ export function createSky(scene,light){
   mesh.position.copy(eye.position);top.copy(dayTop).lerp(nightTop,q.night);
   horizon.copy(dayHorizon).lerp(winter,(season.snow??0)*.45).lerp(nightHorizon,q.night);
   twilightColor.copy(dawnTint).lerp(duskTint,q.dusk/(q.dawn+q.dusk+.00001));
-  moonDir.fromArray(q.moon);U.stars.value=q.stars;U.moonGlow.value=q.moonGlow;U.twilight.value=q.dawn+q.dusk;U.cloud.value=q.cloud;
+  U.phase.value=q.phase??-1;moonDir.fromArray(q.moon);U.stars.value=q.stars;U.moonGlow.value=q.moonGlow;U.twilight.value=q.dawn+q.dusk;U.cloud.value=q.cloud;
   return {stars:q.stars,moon:q.moonGlow,moonDirection:q.moon};
  };
 }

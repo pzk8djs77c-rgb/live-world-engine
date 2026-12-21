@@ -59,11 +59,11 @@ export function mountWorld019(scene, U, { legacyHeightFn = ground, maxChunksPerF
   const magicForest = createMagicForest019(scene, U, placement, legacyHeightFn);
   const seasons = createSeasonController019(scene, U, { legacyHeightFn });
 
-  function update(eye, season, time = 0, night = 0) {
+  function update(eye, season, time = 0, night = 0, focus = null) {
     const tStats = terrain.update(eye);
     const gStats = gothicSites.update(eye, time);
     const iStats = infrastructure.update(eye);
-    magicForest.update(eye, season, night, time);
+    magicForest.update(eye, season, night, time,focus);
     const sStats = seasons.update(season, night, eye);
     return { ...tStats, ...gStats, ...iStats, ...sStats };
   }

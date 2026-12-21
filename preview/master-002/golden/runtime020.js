@@ -94,9 +94,10 @@ function bindResidents(ai,s,w,refresh){
 }
 
 export function simulation020(flags,s){
- let cursor=Math.floor(timeOf(s)*4)/4, day=null, snapshots=[]
- const ai=flags.society019?createIntelligence({initialTime:cursor,plannerOwnsActivity:true}):null
- const opts={enabled:true,initialTime:cursor,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
+ let cursor=Math.floor(timeOf(s)*4+1e-8)/4, day=null, snapshots=[]
+ const calendar={now:()=>cursor}
+ const ai=flags.society019?createIntelligence({calendar,plannerOwnsActivity:true}):null
+ const opts={enabled:true,calendar,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
  const manager=flags.creatures019?createCreatureManager(opts):null
  const adapter=manager&&createAdapter(manager)
  const npc=ai&&bridge(ai)
@@ -111,8 +112,8 @@ export function simulation020(flags,s){
    for(let n=0;n<16&&cursor<end;n++){
      cursor+=.25
      ctx.night=nightAt(cursor)
-     ai?.frame(.25,ctx)
-     manager?.frame(.25,ctx)
+     ai?.stepFromCalendar(ctx)
+     manager?.stepFromCalendar(ctx)
    }
    if(adapter&&cursor!==before)snapshots=adapter.getVisualSnapshot()
    npc?.setNight(nightAt(cursor))
@@ -125,7 +126,7 @@ export function simulation020(flags,s){
    const v=JSON.parse(json)
    if(v.schema!==20||v.cursor!==Math.floor(timeOf(state)*4+1e-8)/4||!!ai!==!!v.ai||!!manager!==!!v.creatures)throw Error('020 mismatched calendar or modules')
    // Validate both snapshots before changing either live simulation.
-   for(const [payload,factory] of [[v.ai,()=>createIntelligence()],[v.creatures,()=>createCreatureManager(opts)]])if(payload){
+   for(const [payload,factory] of [[v.ai,()=>createIntelligence()],[v.creatures,()=>createCreatureManager({...opts,calendar:null})]])if(payload){
      const test=factory()
      test.deserialize(payload)
      if(test.getGameTime()!==v.cursor)throw Error('020 invalid clock')
@@ -143,14 +144,14 @@ export async function mount020(params,scene,root,read,picker,presets){
  const outer=flags.world019?mountWorld019(scene,{}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
-   if(picker.value==='mage_spire')return 7
+   if(picker.value==='mage_spire')return 8
    if(picker.value==='castle_highlands')return 3.4
    return 0
  },limits:[minX,minZ,maxX,maxZ]}:{}
  if(outer){
    const add=(id,name,pose)=>{presets[id]=pose;picker.add(new Option(name,id))}
    for(const b of Object.values(sites))if(!b.protectedReference){
-     add(b.id,b.id==='mage_spire'?'Башня магов · нагорье':b.name,[...b.center,b.id==='castle_highlands'?54:35,b.id==='castle_highlands'?1.31:.32,.55])
+     add(b.id,b.id==='mage_spire'?'Башня магов · нагорье':b.name,[...b.center,b.id==='castle_highlands'?54:b.id==='mage_spire'?43:35,b.id==='castle_highlands'?1.31:.32,b.id==='magic_forest'?.94:.55])
    }
    add('hoard','Сокровища дракона',[cx,cz-8.8,10.6,.18,.17])
    add('watch','Рыцарский дозор',[-427,129,19,1.3,.5])
@@ -171,7 +172,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
    const poses=sim.frame(s,w,season,player?.position)
-   const terrain=outer?.update(eye,season,seconds,night)
+   const terrain=outer?.update(eye,season,seconds,night,focus)
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update(poses,eye,seconds===lastTime?0:dt,seconds)
    lastTime=seconds
@@ -191,7 +192,15 @@ export async function mount020(params,scene,root,read,picker,presets){
    }
  }
  scene.userData.creatureTap=tap
- const api={save:sim.save,restore:v=>sim.restore(v,read()),inspect:()=>structuredClone(stats)}
+ const api={
+   save:()=>JSON.stringify({simulation:sim.save(),player}),
+   restore:value=>{
+     const sidecar=JSON.parse(value)
+     sim.restore(sidecar.simulation,read())
+     player=sidecar.player
+   },
+   inspect:()=>structuredClone(stats)
+ }
  window.liveWorld020=api
  window.addEventListener('pagehide',e=>{
    if(e.persisted)return
@@ -200,5 +209,5 @@ export async function mount020(params,scene,root,read,picker,presets){
    delete scene.userData.creatureTap
    sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
+ return {camera,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

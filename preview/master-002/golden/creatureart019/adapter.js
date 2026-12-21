@@ -63,7 +63,7 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
   function update(creatures = [], eye = null, dt = 0.016, time = 0, forcedLod = null) {
     const ex = eye?.position?.x ?? 0;
     const ez = eye?.position?.z ?? 0;
-    const seen = new Set();
+    const seen = new Set(), liveIds=new Set(creatures.map(c=>c.id));
     let fireflyCount = 0;
     let renderedCount = 0;
 
@@ -106,7 +106,7 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
       const lod = forcedLod !== null ? forcedLod : selectLodLevel(dist, entry.lod);
 
       if (lod < 3) {
-        animateCreatureInstance(entry, snap, dt, time, lod === 0 ? particles : null);
+        animateCreatureInstance(entry, snap, dt, time, lod === 0 && dt>0 ? particles : null);
         if(dt>0 && entry.action!==snap.state && cues[snap.state] && (snap.state!=='waking'||snap.kind==='dragon')){
           audio.play(cues[snap.state],snap.position,[ex,eye?.position?.y??0,ez]);
         }
@@ -121,11 +121,11 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
       if(!seen.has(id)){
         rootGroup.remove(entry.model.root);
         activeModels.delete(id);
-        if(creatures.some(c=>c.id===id))retired.set(id,entry);
+        if(liveIds.has(id))retired.set(id,entry);
       }
     }
 
-    for(const id of retired.keys())if(!creatures.some(c=>c.id===id))retired.delete(id);
+    for(const id of retired.keys())if(!liveIds.has(id))retired.delete(id);
     while(retired.size>24) retired.delete(retired.keys().next().value);
     fireflies.count = fireflyCount;
     fireflies.instanceMatrix.needsUpdate = true;

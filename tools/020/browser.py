@@ -20,7 +20,9 @@ with sync_playwright() as pw:
     page.screenshot(path='/tmp/020-hoard.jpg')
     page.touchscreen.tap(188,387)
     page.wait_for_timeout(800)
-    print('touch',page.get_by_role('region',name='Осмотр').text_content(),flush=True)
+    assert 'Встреч за всё время' in page.get_by_role('region',name='Осмотр').inner_text()
+    page.get_by_role('button',name='Отойти').click()
+    print('touch ok',flush=True)
     page.evaluate('liveWorld020.restore(liveWorld020.save())')
     for view in ['castle_highlands','watch','mage_spire','old_graveyard','dragon_peaks','vampire_manor','werewolf_hollow','magic_forest','forest-path','crossing','witch','world-home']:
         page.locator('#focus').select_option(view)
@@ -34,5 +36,11 @@ with sync_playwright() as pw:
     start('world-home','')
     assert page.evaluate('typeof liveWorld020')=='undefined'
     page.screenshot(path='/tmp/020-off.jpg')
+    page.goto(base+'golden/creatureart019/demo.html')
+    page.wait_for_function('document.querySelector("#kind").options.length===10')
+    for kind in page.locator('#kind option').all_text_contents():
+        page.locator('#kind').select_option(kind)
+        page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+    print("viewer 10 kinds",errors,flush=True)
     assert not errors,errors
     browser.close()
