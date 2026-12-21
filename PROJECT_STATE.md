@@ -945,3 +945,6 @@ Parent f2f082662e4617fa32e177c8931ce38df5b28a8f. Node C 50/50. 60 creatures, 30 
 
 ### MASTER-020 · P3 Outer terrain and site coordinates
 Parent ad2ef166ae03f39b326d6c2598e562012900a55d. B.2 and live Three scene checks passed. Measured 542.75 × 619.45 → 1170 × 1300. Preserved boundary samples via fixed shared triangles instead of dynamic edge masks, max two chunks/frame. Max sampled rise/run .385, seven waystations. Roads meet the protected border or another spur, no legacy street edits. Pending camera and site binding. Next art.
+
+### MASTER-020 · P4 Model lifecycle and state mapping
+Parent a4d6e74f942bb09cc9f142210048c0495337eb67. D pure tests plus r179 scene tests PASS, all ten kind snapshots, 40 add/remove cycles. Corrected import depth, inside cave visibility, reverse morph, actual state names, bounded inactive cache, voice triggers. Next single runtime and browser verification.

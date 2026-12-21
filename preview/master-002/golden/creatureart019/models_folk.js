@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Detailed Cozy-Gothic Models: Undead (3 variants), Knights (varied armor/heraldry), Mages (robes/staffs/books).
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { createPart } from './materials.js';
 import { hashCreatureId } from './spec.js';
 

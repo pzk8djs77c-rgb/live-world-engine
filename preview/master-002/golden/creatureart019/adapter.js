@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Read-Only MASTER-019C.1 Integration Adapter with 3-Level LOD, Model Pools & Resource Cleanup.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { normalizeCreatureSnapshot, selectLodLevel } from './spec.js';
 import { ResourcePool019D } from './materials.js';
 import { buildDragonModel, buildWerewolfModel, buildVampireModel } from './models_hero.js';
@@ -30,6 +30,10 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
   const particles = new ParticlePool019D(rootGroup, pool, maxParticles);
   const audio = new CreatureAudio019D({ maxVoices: 6 });
 
+  const retired=new Map();
+  const cues={sleeping:'dragon_breath',waking:'dragon_breath',taking_off:'wing_flap',
+    howling:'werewolf_howl',bat_swarm:'cloak_rustle',patrolling:'armor_clink',
+    ritual:'magic_chime',migrating:'spirit_whisper'};
   const activeModels = new Map();
   const dummy = new T.Object3D();
   const tmpCol = new T.Color();
@@ -51,7 +55,7 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
     entry.model.root.visible = lod < 3;
     // LOD1/LOD2 simplify subtle secondary details without sudden popping
     const p = entry.model.parts;
-    if (p.hoard) p.hoard.visible = lod <= 1 && p.hoard.visible;
+    if (p.hoard && lod>1) p.hoard.visible=false;
     if (p.book) p.book.visible = lod === 0 && p.book.visible;
   }
 
@@ -65,7 +69,10 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
 
     for (let i = 0; i < creatures.length; i++) {
       const snap = normalizeCreatureSnapshot(creatures[i]);
-      if (!snap.visible || snap.inside) continue;
+      if (!snap.visible || (snap.inside && snap.kind!=='dragon' && snap.kind!=='mage'))continue;
+      if(hypot(snap.position[0]-ex,snap.position[2]-ez)>155 && forcedLod===null)continue;
+      if(!Array.isArray(creatures[i].position))snap.direction=Math.PI/2-snap.direction;
+      if(snap.kind==='firefly' && creatures[i].glow===false)continue;
 
       if (snap.kind === 'firefly') {
         if (fireflyCount < maxFireflies) {
@@ -81,30 +88,45 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
         continue;
       }
 
-      seen.add(snap.id);
-      let entry = activeModels.get(snap.id);
+      const key=creatures[i].id;
+      seen.add(key);
+      let entry = activeModels.get(key);
       if (!entry || entry.kind !== snap.kind) {
         if (entry) rootGroup.remove(entry.model.root);
-        const model = buildByKind(snap.kind, snap.id);
+        const model = retired.get(key)?.kind===snap.kind?retired.get(key).model:buildByKind(snap.kind,snap.id);
+        retired.delete(key);
+        model.root.userData.creatureId=key;
+        if(snap.kind==='dragon')model.root.scale.setScalar(.66);
         rootGroup.add(model.root);
         entry = { id: snap.id, kind: snap.kind, model, lod: 0, initialized: false };
-        activeModels.set(snap.id, entry);
+        activeModels.set(key, entry);
       }
 
       const dist = hypot(snap.position[0] - ex, snap.position[2] - ez);
       const lod = forcedLod !== null ? forcedLod : selectLodLevel(dist, entry.lod);
-      applyLod(entry, lod);
+
       if (lod < 3) {
         animateCreatureInstance(entry, snap, dt, time, lod === 0 ? particles : null);
+        if(dt>0 && entry.action!==snap.state && cues[snap.state] && (snap.state!=='waking'||snap.kind==='dragon')){
+          audio.play(cues[snap.state],snap.position,[ex,eye?.position?.y??0,ez]);
+        }
+        entry.action=snap.state;
         renderedCount++;
       }
+      applyLod(entry,lod)
     }
 
     // Hide stale entries not in current frame
     for (const [id, entry] of activeModels.entries()) {
-      if (!seen.has(id)) entry.model.root.visible = false;
+      if(!seen.has(id)){
+        rootGroup.remove(entry.model.root);
+        activeModels.delete(id);
+        if(creatures.some(c=>c.id===id))retired.set(id,entry);
+      }
     }
 
+    for(const id of retired.keys())if(!creatures.some(c=>c.id===id))retired.delete(id);
+    while(retired.size>24) retired.delete(retired.keys().next().value);
     fireflies.count = fireflyCount;
     fireflies.instanceMatrix.needsUpdate = true;
     if (fireflies.instanceColor) fireflies.instanceColor.needsUpdate = true;
@@ -122,7 +144,7 @@ export function createCreatureArt019(scene, { maxFireflies = 128, maxParticles =
     particles.dispose(rootGroup);
     audio.dispose();
     scene.remove(rootGroup);
-    activeModels.clear();
+    activeModels.clear(); retired.clear(); fireflies.dispose();rootGroup.clear();
     pool.dispose();
   }
 

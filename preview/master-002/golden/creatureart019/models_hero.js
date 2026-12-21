@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Detailed Articulated Cozy-Gothic Models: Dragon, Werewolf (continuous morph), Vampire.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { createPart } from './materials.js';
 import { hashCreatureId } from './spec.js';
 

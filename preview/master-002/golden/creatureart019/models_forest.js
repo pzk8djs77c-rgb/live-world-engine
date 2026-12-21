@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Magic Forest Creatures: Forest Spirit, Firefly (InstancedMesh), Fairy Animal, Hidden Creature.
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import { createPart } from './materials.js';
 
 const { PI } = Math;

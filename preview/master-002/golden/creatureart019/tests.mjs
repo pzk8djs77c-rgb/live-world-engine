@@ -53,3 +53,23 @@ assert.equal(norm.id, 'dr1');
 assert.deepEqual(norm.position, [10, 2, -5]);
 
 console.log('ALL MASTER-019D TESTS PASSED');
+import {createCreatureArt019} from './index.js'
+import {Scene,REVISION} from '../../foundation/vendor/three.module.min.js'
+import {createCreatureManager,createAdapter} from '../creatures019/index.js'
+const scene=new Scene(),art=createCreatureArt019(scene)
+const m=createCreatureManager({enabled:true}),a=createAdapter(m)
+for(const kind of CREATURE_KINDS_019D)a.spawnCreature(kind,kind)
+a.frame(1)
+const actors=a.getVisualSnapshot(),copy=structuredClone(actors)
+art.update(actors,null,.016,1)
+assert.ok(scene.getObjectByName('dragon_dragon').visible)
+assert.deepEqual(actors,copy)
+for(const c of actors){c.visible=true;c.inside=false}
+for(let n=0;n<40;n++){
+ assert.equal(art.update(actors,null,.016,2+n).renderedModels,9)
+ art.update([])
+ assert.equal(art.rootGroup.children.length,2)
+}
+art.dispose()
+assert.equal(scene.children.length,0)
+console.log('Three r'+REVISION+' teardown and read-only snapshots PASS')

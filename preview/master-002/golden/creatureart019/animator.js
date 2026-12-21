@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Smooth Animation State Machine, Motion Interpolation & Pooled Particle Emitter (InstancedMesh).
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 import {
   phaseOffsetForId,
   werewolfMorphWeights,
@@ -67,14 +67,19 @@ export class ParticlePool019D {
   }
 
   dispose(scene) {
-    scene.remove(this.mesh);
+    scene.remove(this.mesh); this.mesh.dispose();
   }
 }
 
+const actions={sleeping:'sleep',waking:'wake',flying:'fly',landing:'land',taking_off:'takeoff',
+ exiting_cave:'walk',entering_cave:'walk',hunting:'hunt',stalking:'walk',returning:'walk',
+ training:'train',patrolling:'patrol',escorting:'walk',responding:'run',roaming:'walk',
+ howling:'howl',wandering:'walk',procession:'walk',walking:'walk',studying:'read',
+ traveling_to_gathering:'gather',playing:'bound',vanished:'hide',resting:'rest'}
 export function animateCreatureInstance(entry, snap, dt, time, particles) {
   const { root, parts } = entry.model;
   const offset = entry.phaseOffset ?? (entry.phaseOffset = phaseOffsetForId(snap.id, snap.kind));
-  const ph = (snap.animPhase || time) + offset;
+  const ph = time + offset;
 
   // Smooth motion interpolation between logic updates (never mutates snap)
   const alpha = 1 - Math.exp(-Math.min(0.1, dt) * 12);
@@ -90,12 +95,12 @@ export function animateCreatureInstance(entry, snap, dt, time, particles) {
     root.rotation.y += dYaw * alpha;
   }
 
-  const st = snap.state;
+  const st = actions[snap.state]??snap.state;
 
   if (snap.kind === 'dragon') {
     const isSleep = st === 'sleep';
     const isFly = st === 'fly' || st === 'takeoff' || st === 'land';
-    parts.hoard.visible = isSleep;
+    parts.hoard.visible = isSleep && !snap.inside;
     const targetY = isSleep ? 0.72 : isFly ? 2.8 + sin(ph * 3.2) * 0.45 : 1.35;
     parts.body.position.y += (targetY - parts.body.position.y) * alpha;
     const breath = sin(ph * (isSleep ? 1.4 : 2.6));
@@ -116,7 +121,9 @@ export function animateCreatureInstance(entry, snap, dt, time, particles) {
       );
     }
   } else if (snap.kind === 'werewolf') {
-    const m = werewolfMorphWeights(snap.transformProgress, snap.form);
+    const goal=snap.form==='wolf'?1:snap.form==='reverting'?1-snap.transformProgress:snap.transformProgress;
+    entry.morph=(entry.morph??goal)+(goal-(entry.morph??goal))*alpha;
+    const m=werewolfMorphWeights(entry.morph,snap.form);
     const isHowl = st === 'howl';
     parts.spine.rotation.x = isHowl ? -0.35 : m.spineHunch;
     parts.head.rotation.x = isHowl ? -0.78 : -m.spineHunch * 0.5;

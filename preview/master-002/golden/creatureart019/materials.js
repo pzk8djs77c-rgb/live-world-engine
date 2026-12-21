@@ -2,7 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019D
 // Shared Geometry & Material Pool (iPhone Safari 60 FPS budget) + Clean dispose().
 
-import * as T from '../foundation/vendor/three.module.min.js';
+import * as T from '../../foundation/vendor/three.module.min.js';
 
 export class ResourcePool019D {
   constructor() {
