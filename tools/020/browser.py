@@ -42,5 +42,19 @@ with sync_playwright() as pw:
         page.locator('#kind').select_option(kind)
         page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
     print("viewer 10 kinds",errors,flush=True)
+    page.evaluate("""async () => {
+      const {CreatureAudio019D} = await import('./audio.js')
+      window.audioTest = new CreatureAudio019D()
+      document.addEventListener('click',()=>audioTest.unlock(),{once:true})
+    }""")
+    page.mouse.click(180,400)
+    page.wait_for_function("window.audioTest.ctx?.state==='running'",timeout=5000)
+    assert page.evaluate("""() => {
+      const play = x=>audioTest.play('magic_chime',[x,0,0],[0,0,0])
+      return [play(85),...Array.from({length:7},()=>play(2))]
+    }""")==[False]+[True]*6+[False]
+    page.wait_for_function('audioTest.activeVoices===0',timeout=8000)
+    assert page.evaluate('() => {audioTest.dispose(); return audioTest.ctx===null}')
+    print('WebAudio cap, range and teardown OK',flush=True)
     assert not errors,errors
     browser.close()

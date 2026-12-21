@@ -960,3 +960,6 @@ Parent ccf59f794c39139f1e216055f27e41efc48322f9. Parsed 55 modules. Node 114/114
 
 ### MASTER-020 · P8 Keep dragon flight active up to return and correct demo morph
 Parent ad8279e56aa3dc100409946fa8174f7c267fe8a0. Verified both dragon landings at the exact hoard coordinates. Held storm lock until return. Full verify.sh passed, 55 parsed and 114/114, 17 complete integrated events, 74177-character test snapshot and identical replay. Next verify preview delivery and record handoff.
+
+### MASTER-020 · P9 Verified preview and technical handoff
+Parent 8ba897f78920509232ae6becd625252ba81feee4. Checkpoint MASTER-020, preview branch, default flags OFF. Gameplay tree P8. Remote Chromium reported 54 residents, 36 creatures and a visible dragon. Eight HTTP payloads match the source, local rerun including WebAudio range, six-voice cap and teardown passed. See MASTER_020_HANDOFF.md for reproduction, rollback, persistence limits, remaining artwork, path coverage and physical Safari QA. No MASTER-021 changes.
