@@ -111,6 +111,7 @@ export async function mountValley(read,actions){
  const runtime=['society019','world019','creatures019','creatureart019'].some(k=>params.get(k)==='1')?
    await (await import('./runtime020.js')).mount020(params,scene,root,read,picker,presets):null;
  const cam=control(canvas,eye,focus,runtime?.camera);
+ if(runtime)document.title='Живая долина · MASTER-020';
  const resize=()=>{const w=root.clientWidth,h=root.clientHeight;eye.aspect=w/h;eye.fov=w<h?46:37;eye.updateProjectionMatrix();renderer.setSize(w,h,false)};
  resize();window.addEventListener('resize',resize);
  if(route)picker.add(new Option("Купеческий тракт","caravan"));
@@ -211,6 +212,7 @@ export async function mountValley(read,actions){
   encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
   const celestial=skyState(s.dayFraction,storm,spell==='clear'?0:season.mist??0);
+  if(runtime?.npc||runtime?.outer)celestial.moonGlow*=.6+.4*runtime.phase()
   const night=celestial.night;
   // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.
   if(picker.value==='sky'&&!cam.manual){

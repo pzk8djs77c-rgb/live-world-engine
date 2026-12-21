@@ -3,7 +3,7 @@
 // Visible 3D Caravan Roads with Curbs, Angled Signposts & Real Caravan Waystation Stops.
 
 import * as T from '../../foundation/vendor/three.module.min.js';
-import { CARAVAN_ROUTES_019 } from './biomes.js';
+import { CARAVAN_ROUTES_019,spurs020 } from './biomes.js';
 import { expansionHeight019 } from './math.js';
 
 const { hypot, atan2, cos, sin } = Math;
@@ -31,7 +31,7 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
   const cCenter = new T.Color(0xc2a174);
   const cEdge = new T.Color(0x8a755c);
 
-  for (const route of CARAVAN_ROUTES_019) {
+  for (const route of [...CARAVAN_ROUTES_019,...spurs020]) {
     const hw = route.width * 0.5;
     const pts = [];
     for (let i = 1; i < route.points.length; i++) {

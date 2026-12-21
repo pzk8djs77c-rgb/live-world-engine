@@ -171,3 +171,25 @@ export function getBiomeAt(x, z) {
   }
   return best;
 }
+
+// Presentation-space junctions surveyed against world255.line and placement270.
+// Only a removable surface ribbon crosses the unoccupied outer margin.
+export const links020={
+ castle_highlands:[-229,107.2],magic_forest:[-169,-96],mage_spire:[194,368],
+ vampire_manor:[194,-40],dragon_peaks:[194,-40],werewolf_hollow:[156.91304347826087,-85.69565217391303]
+}
+export const approaches020={
+ castle_highlands:[[ -453,130],[-455,130]],
+ dragon_peaks:[[485,-401]],
+ mage_spire:[[449,677]],
+ vampire_manor:[[446,65],[460,68],[460,65]],
+ old_graveyard:[[410,-263],[420,-264]],
+ werewolf_hollow:[[40,-368]]
+}
+export const spurs020=CARAVAN_ROUTES_019.flatMap(r=>{
+ const links=[],b=sitesForRoute(r)
+ if(links020[r.target])links.push({width:1.55,points:[links020[r.target],r.points[0]],legacy:true})
+ if(approaches020[r.target])links.push({width:1.8,points:[b.entrance,...approaches020[r.target]]})
+ return links
+})
+function sitesForRoute(r){return BIOMES_019[r.target]}

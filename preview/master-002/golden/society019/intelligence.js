@@ -198,7 +198,12 @@ export function createIntelligence(options = {}) {
     }
     if (Number.isFinite(state.energy)) s.needs.fatigue = clamp01(1 - state.energy);
     if (Number.isFinite(state.social)) s.needs.company = clamp01(1 - state.social);
-    if (state.activity != null) s.activity = state.activity;
+    if (state.activity != null) {
+      const activity=state.stage==='sleep'?'sleep':state.activity;
+      if(options.plannerOwnsActivity && s.activity && s.activity!==activity && clock.now()-s.intentSince>=.75)
+        satisfyNeed(s.needs,s.activity);
+      s.activity=activity;
+    }
     if (state.region != null && state.region !== s.region) {
       regionalIndex.remove(id);
       s.region = state.region;
@@ -272,7 +277,9 @@ export function createIntelligence(options = {}) {
       return playerModel.decideGreet(s.player, s.personality, now, { ...ctx, isNight });
     }
     if (ctx.event === 'KNOCK') {
-      return playerModel.decideKnock(s.player, s.personality, now, { ...ctx, isNight });
+      const response=playerModel.decideKnock(s.player,s.personality,now,{ ...ctx,isNight });
+      if(s.activity==='sleep' && response.type!=='FREQUENT_KNOCK')return {type:'NIGHT_VISIT'};
+      return response;
     }
     const dayFraction = (now % DAY_SECONDS) / DAY_SECONDS;
     return decisionEngine.decide({

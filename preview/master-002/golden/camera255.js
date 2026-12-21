@@ -4,7 +4,7 @@ import {sin,cos,atan2,clamp,hypot} from './land251.js';
 import {floor as legacyFloor} from './terrain255.js';
 import {limits as legacyLimits} from './world255.js';
 import {lots} from './layout251.js';
-export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits}={}){
+export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,raise}={}){
  const touches=new Map(),to={x:0,z:1.55,r:17,a:.29,p:.56},pose={...to},at=new T.Vector3(),ctx={};
  let last=null,stamp=0,vx=0,vz=0,manual=false,lag=0;
  function snap(){
@@ -49,7 +49,7 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits}
   const f=1-Math.exp(-dt*(touches.size?28:manual?14:6));
   for(const key of ['x','z','r','p','a'])pose[key]+=(to[key]-pose[key])*f;
   const {x,z,r,a,p}=pose;
-  const h=floor(x,z)+1.16+.42*clamp((r-8)/9);
+  const h=floor(x,z)+(manual?0:raise?.(x,z)??0)+1.16+.42*clamp((r-8)/9);
   focus.set(x,h,z);
   at.set(x+sin(a)*cos(p)*r,h+sin(p)*r,z+cos(a)*cos(p)*r);
   // Lift the actual eye to keep every point along the sightline above the same grid.

@@ -951,3 +951,6 @@ Parent a4d6e74f942bb09cc9f142210048c0495337eb67. D pure tests plus r179 scene te
 
 ### MASTER-020 · P5 Bind calendar, residents, outer camera, creatures and renderer
 Parent ffb0420faff669b89e0a0045e8a3d22a670fc9fe. Shared preview runtime on four default-off flags. Preserves planner and confirmed door answer. Local Chromium/SwiftShader hoard and castle rendered, 54 planner residents and 36 creatures. 33/33 tools/016, 3 tools/018 and 12 tools/test-* passed. Next replay, load, framing and deployed preview checks.
+
+### MASTER-020 · P6 Connect old junctions, anchor habitats and exercise integration
+Parent ade7ae5a1741014f061eab4c1c465fa2e93efc42. Node 30-day integrated clock, 12 planner residents with 36 creatures. 259200 height and speed samples. 17 events ended, 2 flights, 4 story log entries, byte-identical replay from tick 3271. 8016 approach samples, max grade .471. Load checks 50/100/250/500. WebGL mobile emulation 13 flagged views and old home without flags, tap on dragon and same-time restore. Forest canopy obscures one preset. Next clipping, old touch flow and final verification.

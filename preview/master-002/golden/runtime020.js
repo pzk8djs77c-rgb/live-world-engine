@@ -29,16 +29,26 @@ export function populate(manager){
    const corridor=[at(.5),at(Math.min(length,dist-1))]
    for(let i=0;i<n;i++){
      const home=at(1+i*(length-2)/n)
-     const c=manager.registerCreature(kind,kind+i,{region,home,corridor,patrolRoute:i%2?[...corridor].reverse():corridor,
+     manager.registerCreature(kind,kind+i,{region,home,corridor,patrolRoute:i%2?[...corridor].reverse():corridor,
       grave:home,tower:corridor[0],graveyard:corridor[1],...extra})
-     if(kind==='mage')c.inside=false
+
    }
  }
  group('castle_highlands','knight',4,24)
- group('mage_spire','mage',3,20)
+ for(let i=0;i<3;i++){
+   const home=point([445+i*3,674-i*1.6]),tower=point([449,677])
+   manager.registerCreature('mage','mage'+i,{home,tower,region:'mage_spire',corridor:[home,tower]}).inside=false
+ }
  group('werewolf_hollow','werewolf',2,16)
- group('vampire_manor','vampire',1,22)
- group('old_graveyard','undead',5,24,{traits:{restlessness:.85}})
+ const door=point([460,65]),gate=point([460,81])
+ manager.registerCreature('vampire','vampire0',{home:door,region:'vampire_manor',corridor:[door,gate],graveyard:gate})
+ // Radial paths start in front of actual gravestones 1–5, clear of the crypt.
+ for(let i=1;i<=5;i++){
+   const a=i*Math.PI/7
+   const radial=r=>point([420+9.5*Math.cos(a)*r,-275+8.2*Math.sin(a)*r])
+   const grave=radial(.87)
+   manager.registerCreature('undead','undead'+i,{grave,region:'old_graveyard',corridor:[grave,radial(.24)],traits:{restlessness:.85}})
+ }
  const [a,b]=sites.magic_forest.innerTrails[0].points.slice(-2).map(point)
  let n=0
  for(const [kind,count] of [['forest_spirit',5],['fairy_animal',2],['hidden_creature',1],['firefly',12]]){
@@ -131,14 +141,23 @@ export async function mount020(params,scene,root,read,picker,presets){
  const flags=flags020(params)
  const sim=simulation020(flags,read())
  const outer=flags.world019?mountWorld019(scene,{}):null
- const camera=outer?{floor:ground,limits:[minX,minZ,maxX,maxZ]}:{}
+ const camera=outer?{floor:ground,raise:(x,z)=>{
+   if(picker.value==='hoard')return 1.08
+   if(picker.value==='mage_spire')return 7
+   if(picker.value==='castle_highlands')return 3.4
+   return 0
+ },limits:[minX,minZ,maxX,maxZ]}:{}
  if(outer){
    const add=(id,name,pose)=>{presets[id]=pose;picker.add(new Option(name,id))}
    for(const b of Object.values(sites))if(!b.protectedReference){
-     add(b.id,b.name,[...b.center,b.id==='castle_highlands'?39:30,.32,.55])
+     add(b.id,b.id==='mage_spire'?'Башня магов · нагорье':b.name,[...b.center,b.id==='castle_highlands'?54:35,b.id==='castle_highlands'?1.31:.32,.55])
    }
-   add('hoard','Сокровища дракона',[cx,cz-8.5,8,0,.19])
-   for(const r of roads.slice(0,1))add('watch','Рыцарский дозор',[...sites[r.target].entrance,18,.74,.5])
+   add('hoard','Сокровища дракона',[cx,cz-8.8,10.6,.18,.17])
+   add('watch','Рыцарский дозор',[-427,129,19,1.3,.5])
+   add('forest-path','Тропа духов',[-441,-343,14,1.12,.51])
+   add('manor-gate','Ворота особняка',[460,68,17,.15,.46])
+   add('wolf-trail','Следы оборотней',[43,-348,18,.1,.59])
+   add('crossing','Стоянка караванов',[-378,128,19,.4,.6])
  }
  // A renderer never creates its own creatures. In the absence of the ring the
  // off-map simulation remains available for diagnostics without ghost models.
@@ -181,5 +200,5 @@ export async function mount020(params,scene,root,read,picker,presets){
    delete scene.userData.creatureTap
    sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,npc:sim.npc,update,outer:!!outer}
+ return {camera,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

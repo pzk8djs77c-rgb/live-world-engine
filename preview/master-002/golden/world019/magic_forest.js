@@ -39,7 +39,7 @@ export function createMagicForest019(scene, U, placement, legacyHeightFn = null)
   const altarGeo = new T.BoxGeometry(1.6, 1.1, 1.1);
   const runeGeo = new T.OctahedronGeometry(0.42, 0);
   const colGeo = new T.CylinderGeometry(0.42, 0.50, 4.2, 8);
-  const archSpanGeo = new T.BoxGeometry(3.6, 0.55, 0.75);
+  const archSpanGeo = new T.BoxGeometry(8.6, 0.55, 0.75);
   disposables.geos.push(dais1, dais2, altarGeo, runeGeo, colGeo, archSpanGeo);
 
   const mD1 = new T.Mesh(dais1, ruinsMat); mD1.position.y = 0.25;
@@ -51,14 +51,14 @@ export function createMagicForest019(scene, U, placement, legacyHeightFn = null)
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * PI * 2;
     const colMesh = new T.Mesh(colGeo, ruinsMat);
-    const broken = i === 1 || i === 4;
+    const broken = i === 2 || i === 5;
     colMesh.scale.y = broken ? 0.52 : 1.0;
     colMesh.position.set(cos(a) * 8.2, broken ? 1.05 : 2.1, sin(a) * 8.2);
     ruinsGroup.add(colMesh);
   }
-  for (const ang of [0.5, 3.6]) {
+  for (const ang of [PI/6, 7*PI/6]) {
     const lintel = new T.Mesh(archSpanGeo, ruinsMat);
-    lintel.position.set(cos(ang) * 8.2, 4.25, sin(ang) * 8.2);
+    lintel.position.set(cos(ang) * 7.1, 4.25, sin(ang) * 7.1);
     lintel.rotation.y = -ang + PI * 0.5;
     ruinsGroup.add(lintel);
   }
@@ -108,9 +108,9 @@ export function createMagicForest019(scene, U, placement, legacyHeightFn = null)
   disposables.mats.push(trunkMat, crownMat);
 
   const treePts = [];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 610; i++) {
     const a = rand() * PI * 2;
-    const r = 18 + Math.sqrt(rand()) * (biome.radius - 24);
+    const r = 14 + rand() * (biome.radius - 20);
     const x = cx + cos(a) * r, z = cz + sin(a) * r;
     if (!placement.canPlace(x, z, 3.6)) continue;
     placement.register(`mf_tree_${i}`, x, z, 3.4, 'ancient_tree');

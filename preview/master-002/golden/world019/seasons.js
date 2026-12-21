@@ -34,8 +34,9 @@ export function createSeasonController019(scene, U, { legacyHeightFn = null } = 
     const wy = expansionHeight019(ws.x, ws.z, legacyHeightFn);
     for (let k = 0; k < 8; k++) {
       const f = k / 7 - 0.5;
-      const gx = ws.x + f * 3.4;
-      const gz = ws.z + 1.25;
+      const [[x,z],[a,b]]=route.points, yaw=Math.atan2(a-x,b-z);
+      const gx=ws.x+f*3.4*cos(yaw)+1.25*sin(yaw);
+      const gz=ws.z-f*3.4*sin(yaw)+1.25*cos(yaw);
       const gy = wy + 2.55 - (1 - (f * 2) ** 2) * 0.35;
       garlandPositions.push({ x: gx, y: gy, z: gz, color: festiveColors[k % festiveColors.length] });
     }
