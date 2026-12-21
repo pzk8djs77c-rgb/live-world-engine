@@ -139,7 +139,7 @@ export function createEventSystem(options = {}) {
       const elapsed = now - ev.stageSince;
       if (ev.stage === 'starting' && elapsed >= 1) { ev.stage = 'active'; ev.stageSince = now; }
       else if (ev.stage === 'active' && elapsed >= ev.duration) { ev.stage = 'ending'; ev.stageSince = now; }
-      else if (ev.stage === 'ending' && elapsed >= 2) {
+      else if (ev.stage === 'ending' && elapsed >= 2 && !options.deferEnd?.(ev)) {
         ev.resolved = true;
         active.delete(id);
         cooldowns.set(ev.type, ev.type===EVENT_TYPES.FULL_MOON?ev.startedAt:now);

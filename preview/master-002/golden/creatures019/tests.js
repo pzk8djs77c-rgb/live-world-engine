@@ -273,7 +273,10 @@ test('R16: onCreatureStateChange fires on transition', () => {
     onVisualUpdate:v=>views.push(v),surfaceHeightProvider:()=>4})
   a.spawnCreature('dragon',1)
   const ev=m.forceEvent(EVENT_TYPES.DRAGON_FLIGHT)
-  for(let k=0;k<60;k++)a.frame(1)
+  for(let k=0;k<60;k++){
+    a.frame(1)
+    if(events.length===2)assert.equal(m.getCreature(1).inside,true)
+  }
   assert.deepEqual(changes[0],[1,'sleeping','exiting_cave'])
   assert.deepEqual(events,[ev.id,ev.id])
   assert.equal(views.length,60)

@@ -957,3 +957,6 @@ Parent ade7ae5a1741014f061eab4c1c465fa2e93efc42. Node 30-day integrated clock, 1
 
 ### MASTER-020 · P7 Share one clock, clear forest view and verify mobile controls
 Parent ccf59f794c39139f1e216055f27e41efc48322f9. Parsed 55 modules. Node 114/114, B and D including Three r179 teardown, tools 014 (6), 018 (3), test-* (12) passed. Local mobile Chromium software WebGL 13 integrated views and old home, 10 demo kinds, dragon tap and restore. Legacy touch flow passed both variants. Same replay statistics as P6. No physical device profiling. Next deployed checks and handoff.
+
+### MASTER-020 · P8 Keep dragon flight active up to return and correct demo morph
+Parent ad8279e56aa3dc100409946fa8174f7c267fe8a0. Verified both dragon landings at the exact hoard coordinates. Held storm lock until return. Full verify.sh passed, 55 parsed and 114/114, 17 complete integrated events, 74177-character test snapshot and identical replay. Next verify preview delivery and record handoff.

@@ -20,7 +20,13 @@ export function createCreatureManager(options = {}) {
   const creaturesList = []; // persistent array (used by cursor)
   let cursor = 0;
   const byType = new Map();
-  const eventSystem = createEventSystem({ ...(options.events || {}), onStart: handleEventStart, onEnd: handleEventEnd });
+  const eventSystem = createEventSystem({ ...(options.events || {}), onStart: handleEventStart, onEnd: handleEventEnd,
+    // Keep incompatible storms blocked through landing and the walk to the hoard.
+    deferEnd: ev => ev.type === EVENT_TYPES.DRAGON_FLIGHT && ev.participants.some(({id}) => {
+      const dragon=creatures.get(id);
+      return dragon && (dragon.lastFlightAt === null || dragon.lastFlightAt < ev.startedAt);
+    })
+  });
   let paused = false;
   let timeScale = 1;
   let context = {

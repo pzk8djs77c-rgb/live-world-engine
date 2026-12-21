@@ -38,6 +38,7 @@ const sim=simulation020(flags,state)
 let restored,plan,meetings=0,samples=0
 const ids=sim.manager.listCreatures()
 const prev=new Map()
+let returned=0,previousFlight=null
 for(let tick=0;tick<7200;tick++){
  state.day=1+Math.floor(tick/240);state.dayFraction=tick%240/240
  if(tick%240===0)plan=regionalPlan(0,state,state.day,state.weather)
@@ -54,6 +55,15 @@ for(let tick=0;tick<7200;tick++){
    assert.equal(sim.ai.getFamilySystem().isAncestorOf(id,personKey(world.actors[1])),true)
  }
  for(const c of creatures){
+   if(c.kind==='dragon'){
+     const d=sim.manager.getCreature(c.id)
+     if(!d.inside||d.state==='exiting_cave')assert.ok(sim.manager.getActiveEvents().some(e=>e.type==='dragon_flight'))
+     if(d.lastFlightAt!==previousFlight){
+       assert.deepEqual(d.position,d.home)
+       previousFlight=d.lastFlightAt
+       returned++
+     }
+   }
    const {x,y,z}=c.position
    assert.equal(circleIntersectsRect(x,z,.3,WORLD019_BOUNDS.core),false)
    assert.ok(Number.isFinite(y)&&y>=ground(x,z)-.0001)
@@ -72,7 +82,9 @@ assert.equal(sim.now(),sim.ai.getGameTime())
 assert.equal(sim.now(),sim.manager.getGameTime())
 assert.ok(sim.save()===restored.save(),'replay mismatch')
 const log=sim.manager.getEventLog(500)
-console.log({samples,meetings,edges:sim.ai.getSocialGraph()._edges.size,stories:sim.ai.getStoryEngine().chronicle.length,
+assert.ok(returned>=1&&returned<=3)
+assert.equal(returned,log.filter(e=>e.type==='dragon_flight'&&e.action==='ended').length)
+console.log({returned,samples,meetings,edges:sim.ai.getSocialGraph()._edges.size,stories:sim.ai.getStoryEngine().chronicle.length,
  starts:log.filter(e=>e.action==='started').length,ends:log.filter(e=>e.action==='ended').length,
  flights:log.filter(e=>e.type==='dragon_flight'&&e.action==='started').length,bytes:sim.save().length})
 const kinds=Object.keys(CREATURE_FACTORIES)

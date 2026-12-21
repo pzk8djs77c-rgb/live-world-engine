@@ -107,7 +107,7 @@ function loop(now) {
     id: 'demo_1', kind, state,
     position: [0, 0, 0], velocity: [0, 0, 0], direction: 0, speed: state === 'walk' ? 1.5 : state === 'run' ? 3.5 : 0,
     inside: false, visible: true, animPhase: t,
-    form: state === 'transform' ? 'wolf' : 'human',
+    form: state === 'transform' ? 'transforming' : (state === 'howl' || state === 'hunt') ? 'wolf' : 'human',
     transformProgress: state === 'transform' ? (0.5 + 0.5 * Math.sin(t * 1.4)) : (state === 'howl' ? 1 : 0),
     batSwarm: state === 'bat_swarm' ? (0.5 + 0.5 * Math.sin(t * 1.8)) : 0,
     risen: state === 'emerge' ? (0.5 + 0.5 * Math.sin(t * 1.5)) : state === 'submerged' ? 0 : 1,

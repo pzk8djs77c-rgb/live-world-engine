@@ -11,7 +11,7 @@ echo "Parsed $n modules"
 node --test "$g"/society019/tests.js "$g"/creatures019/tests.js tools/016/*.mjs
 node "$g"/world019/tests.mjs
 node "$g"/creatureart019/tests.mjs
-for f in tools/018/*.mjs tools/test-*.mjs;do node "$f";done
+for f in tools/014/check-*.mjs tools/018/*.mjs tools/test-*.mjs;do node "$f";done
 for mod in society019 creatures019; do
   node "$g/$mod/benchmark.js"
   node "$g/$mod/simulate30days.mjs"
