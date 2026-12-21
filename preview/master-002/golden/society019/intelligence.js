@@ -16,11 +16,14 @@ export function createIntelligence(options = {}) {
     maxMemoriesShort: options.maxMemoriesShort ?? 16,
     maxMemoriesLong: options.maxMemoriesLong ?? 64,
     fixedStep: options.fixedStep ?? 0.25,
-    maxStepsPerFrame: options.maxStepsPerFrame ?? 16,
+    maxStepsPerFrame: options.maxStepsPerFrame ?? 64,
     ...options,
   };
 
   const clock = createClock();
+  clock.set(options.initialTime);
+  let cursor=0, ids=[];
+  const budget=options.maxPerStep ?? 64;
   const npcs = new Map();
   const regionalIndex = createRegionalIndex();
   const socialGraph = createSocialGraph();
@@ -42,7 +45,11 @@ export function createIntelligence(options = {}) {
     const now = clock.now();
 
     // 1. Per-NPC вычисления
-    for (const s of npcs.values()) {
+    for (let n=0; n<Math.min(budget,ids.length); n++) {
+      const s=npcs.get(ids[cursor]);
+      cursor=(cursor+1)%ids.length;
+      const dt=now-s.lastUpdatedAt;
+      s.lastUpdatedAt=now;
       const activity = s.currentIntent?.type ?? 'idle';
       updateNeeds(s.needs, activity, dt, { danger: context.danger, weather: context.weather });
       updateEmotions(s.emotions, s.personality, s.needs, dt, { danger: context.danger });
@@ -59,6 +66,7 @@ export function createIntelligence(options = {}) {
         nearbySocial: s._nearbySocial ?? 0,
         isNight: context.night || dayFraction >= 0.66 || dayFraction < 0.22,
       };
+      ctx.preview=!!(s.activity && options.plannerOwnsActivity);
       const decision = decisionEngine.decide({
         personality: s.personality,
         needs: s.needs,
@@ -67,7 +75,10 @@ export function createIntelligence(options = {}) {
         routine: s.routine,
       }, ctx, now);
 
-      if (decision.switched) {
+      if (s.activity && options.plannerOwnsActivity) {
+        if (s.currentIntent?.type !== s.activity) s.intentSince=now;
+        s.currentIntent={type:s.activity,duration:DAY_SECONDS,score:1};
+      } else if (decision.switched) {
         s.currentIntent = { type: decision.type, duration: decision.duration, score: decision.score };
         s.intentSince = now;
       }
@@ -86,10 +97,10 @@ export function createIntelligence(options = {}) {
   function processSocialStep(now) {
     const tickId = scheduler.getTotalSteps();
     const rng = createRngFromSeed(tickId);
-    const ids = [...npcs.keys()];
+    if (options.plannerOwnsActivity) return;
     if (ids.length === 0) return;
     // Выбираем 5% NPC за шаг для социальных действий (детерминированно)
-    const sampleSize = Math.min(ids.length, Math.max(1, Math.floor(ids.length / 20)));
+    const sampleSize = Math.min(budget,ids.length, Math.max(1, Math.floor(ids.length / 20)));
     for (let k = 0; k < sampleSize; k++) {
       const id = ids[Math.floor(rng() * ids.length)];
       const npc = npcs.get(id);
@@ -148,6 +159,8 @@ export function createIntelligence(options = {}) {
       activity: null, region: overrides.region ?? 1,
       _nearbySocial: 0,
     };
+    state.lastUpdatedAt=clock.now();
+    ids.push(id);
     npcs.set(id, state);
     regionalIndex.add(id, state.region);
     return state;
@@ -171,6 +184,7 @@ export function createIntelligence(options = {}) {
     const valid = validIds instanceof Set ? validIds : new Set(validIds);
     const removed = [];
     for (const id of npcs.keys()) if (!valid.has(id)) { npcs.delete(id); regionalIndex.remove(id); removed.push(id); }
+    ids=[...npcs.keys()]; cursor %= ids.length || 1;
     return removed;
   }
 
@@ -207,7 +221,7 @@ export function createIntelligence(options = {}) {
           weight: obs.repeated ? 0.2 : 0.5,
         }, now);
         s.emotions.joy = clamp01(s.emotions.joy + (obs.repeated ? -0.05 : 0.05));
-        s.needs.company = clamp01(s.needs.company + (obs.repeated ? 0.005 : 0.04));
+        s.needs.company = clamp01(s.needs.company + (obs.repeated ? 0.005 : -0.04));
         return { type: 'GREET_OBSERVED', ...obs };
       }
       case 'PLAYER_KNOCK': {
@@ -218,8 +232,21 @@ export function createIntelligence(options = {}) {
       }
       case 'NPC_INTERACTION': {
         const other = event.other;
-        if (other != null && other !== npcId) {
-          socialGraph.modify(npcId, other, { familiarity: 0.05, trust: 0.02 }, now);
+        const t=npcs.get(other);
+        if (t && other!==npcId && t.region===s.region) {
+          const prev=socialGraph.get(npcId,other);
+          if (prev && now-prev.lastInteraction<5) return null;
+          const argument=event.conflict ?? (s.mood+t.mood<-.25 && s.personality.traits.agreeableness<.5);
+          socialGraph.modify(npcId,other,argument
+            ? {rivalry:.22, resentment:.2, trust:-.08}
+            : {familiarity:.09,trust:.05, affection:.05, resentment:-.12,rivalry:-.1},now);
+          for (const a of [s,t]) {
+            const emotion=argument?'anger':'joy';
+            a.emotions[emotion]=clamp01(a.emotions[emotion]+.1);
+            a.memory.add({type:argument?'negative':'positive',subject:a===s?other:npcId,weight:.5},now);
+            if (!argument) satisfyNeed(a.needs,'social');
+          }
+          if (argument) rumorSystem.add({subject:other, origin:npcId, content:'quarrel',now});
         }
         return { type: 'NPC_INTERACTION_OBSERVED' };
       }
@@ -255,7 +282,7 @@ export function createIntelligence(options = {}) {
       intentSince: s.intentSince,
       routine: s.routine,
     }, {
-      weather: ctx.weather ?? context.weather,
+      preview:true, weather: ctx.weather ?? context.weather,
       timeOfDay: ctx.dayFraction ?? dayFraction,
       danger: ctx.danger ?? context.danger,
       nearbySocial: ctx.nearbySocial ?? 0,
@@ -283,7 +310,7 @@ export function createIntelligence(options = {}) {
   // ─── Сериализация ────────────────────────────────────────────────────────
   function cloneState(s) {
     return JSON.parse(JSON.stringify({
-      id: s.id,
+      id: s.id,lastUpdatedAt:s.lastUpdatedAt,
       personality: s.personality,
       routine: s.routine,
       needs: s.needs,
@@ -305,7 +332,7 @@ export function createIntelligence(options = {}) {
       schema: SCHEMA_VERSION,
       version: VERSION,
       gameTime: clock.now(),
-      paused, timeScale,
+      paused, timeScale, cursor,context,scheduler:scheduler.serialize(),
       npcs: arr,
       regional: regionalIndex.serialize(),
       social: socialGraph.serialize(),
@@ -326,6 +353,7 @@ export function createIntelligence(options = {}) {
     if (data.npcs.length > cfg.maxNpcs) throw new Error(`Too many NPCs: ${data.npcs.length} > ${cfg.maxNpcs}`);
     if (!Number.isFinite(data.gameTime) || data.gameTime < 0) throw new Error('Invalid gameTime');
 
+    if (data.cursor!=null && (!Number.isInteger(data.cursor)||data.cursor<0||data.cursor>=Math.max(data.npcs.length,1))) throw Error('cursor');
     const next = new Map();
     const seenIds = new Set();
     for (const entry of data.npcs) {
@@ -353,11 +381,12 @@ export function createIntelligence(options = {}) {
         shortTermCapacity: cfg.maxMemoriesShort,
         longTermCapacity: cfg.maxMemoriesLong,
       });
-      memory.deserialize(st.memory || {});
+      if (!st.routine || st.id!==id || st.memory.shortTerm.length>cfg.maxMemoriesShort || st.memory.longTerm.length>cfg.maxMemoriesLong) throw Error('NPC payload');
+      memory.deserialize(st.memory);
 
       next.set(id, {
         id,
-        personality: st.personality,
+        personality: st.personality,lastUpdatedAt:st.lastUpdatedAt??data.gameTime,
         routine: st.routine,
         needs: st.needs,
         emotions: st.emotions || createEmotions(),
@@ -375,6 +404,9 @@ export function createIntelligence(options = {}) {
     // Атомарная замена после валидации
     npcs.clear();
     for (const [id, s] of next) npcs.set(id, s);
+    ids=[...next.keys()]; cursor=data.cursor??0;
+    scheduler.deserialize(data.scheduler||{});
+    if (data.context) context={...data.context};
     clock.set(data.gameTime);
     paused = !!data.paused;
     timeScale = Number.isFinite(data.timeScale) && data.timeScale >= 0 ? data.timeScale : 1;
@@ -394,15 +426,22 @@ export function createIntelligence(options = {}) {
     setPaused, isPaused, setTimeScale, getTimeScale, getGameTime,
     serialize, deserialize,
     detectStories,
+    reputation(region) {
+      let sum=0,n=0;
+      for(const s of npcs.values()) if(s.region===region && s.player.firstMet) {
+        sum+=s.player.trust-.35-s.player.annoyance*.5; n++;
+      }
+      return n?sum/n:0;
+    },
     getSocialGraph: () => socialGraph,
     getStoryEngine: () => storyEngine,
     getRumorSystem: () => rumorSystem,
     getFamilySystem: () => familySystem,
     getRegionalIndex: () => regionalIndex,
     _reset() {
-      npcs.clear(); clock.reset(); paused = false; timeScale = 1;
+      ids=[]; cursor=0; npcs.clear(); clock.reset(); paused = false; timeScale = 1;
       regionalIndex.deserialize({}); socialGraph.deserialize({});
-      rumorSystem.deserialize({}); familySystem.deserialize({}); storyEngine.deserialize({});
+      rumorSystem.deserialize({}); familySystem.deserialize([]); storyEngine.deserialize({});
       scheduler.reset();
     },
   };

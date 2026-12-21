@@ -31,7 +31,6 @@ export function createPlayerModel(options = {}) {
       p.affection = clamp01(p.affection + 0.015 * personality.traits.extraversion);
       p.annoyance = clamp01(p.annoyance - 0.02);
     } else {
-      p.familiarity = clamp01(p.familiarity + 0.002);
       p.annoyance = clamp01(p.annoyance + 0.12 * (1 - personality.traits.agreeableness * 0.6));
     }
     p.lastGreetingAt = now;
@@ -43,7 +42,7 @@ export function createPlayerModel(options = {}) {
     p.knockStreak = recent ? p.knockStreak + 1 : 1;
     p.knockCount++;
     p.totalInteractions++;
-    p.familiarity = clamp01(p.familiarity + 0.03);
+    if (!recent) p.familiarity = clamp01(p.familiarity + 0.03);
     if (p.knockStreak > 1) {
       p.annoyance = clamp01(p.annoyance + 0.15 * (0.5 + 0.5 * personality.traits.neuroticism));
       if (p.knockStreak >= cfg.knockAnnoyThreshold) p.annoyance = clamp01(p.annoyance + 0.2);

@@ -6,8 +6,7 @@ const MAX_FAMILIES = 500;
 const MAX_NEIGHBORS = 12;
 
 function pairKey(a, b) {
-  const sa = String(a), sb = String(b);
-  return sa < sb ? sa + '|' + sb : sb + '|' + sa;
+  return JSON.stringify(JSON.stringify(a)<JSON.stringify(b)?[a,b]:[b,a]);
 }
 
 export function createRelationship() {
@@ -93,7 +92,7 @@ export function createSocialGraph() {
   }
 
   function ensure(a, b) {
-    if (String(a) === String(b)) return null;
+    if (a === b) return null;
     const k = pairKey(a, b);
     let edge = edges.get(k);
     if (!edge) {
@@ -105,7 +104,7 @@ export function createSocialGraph() {
           if (s < worstScore) { worstScore = s; worstKey = key; }
         }
         if (worstKey) {
-          const [ea, eb] = worstKey.split('|');
+          const [ea, eb] = JSON.parse(worstKey);
           edges.delete(worstKey);
           _dropAdj(ea, eb);
           evicted++;
@@ -139,7 +138,7 @@ export function createSocialGraph() {
     }
   }
 
-  function forEachEdge(fn) { for (const [k, r] of edges) { const [a, b] = k.split('|'); fn(a, b, r, k); } }
+  function forEachEdge(fn) { for (const [k, r] of edges) { const [a, b] = JSON.parse(k); fn(a, b, r, k); } }
 
   function serialize() {
     return { edges: [...edges.entries()], adjacency: [...adjacency.entries()].map(([k, v]) => [k, [...v]]) };
@@ -214,14 +213,26 @@ export function createFamilySystem() {
     return false;
   }
 
+  function related(a,b) {
+    function ancestors(id,set=new Set()) {
+      if (!set.has(id)) {
+        set.add(id);
+        for (const p of families.get(id)?.parents??[]) ancestors(p,set);
+      }
+      return set;
+    }
+    const group=ancestors(a);
+    return [...ancestors(b)].some(x=>group.has(x));
+  }
+
   function setSpouse(a, b) {
     if (a === b) return false;
     const fa = ensure(a), fb = ensure(b);
     if (!fa || !fb) return false;
     // нельзя жениться на родственнике по прямой линии
-    if (isAncestorOf(a, b) || isAncestorOf(b, a)) return false;
-    if (fa.spouse && fa.spouse !== b) return false;
-    if (fb.spouse && fb.spouse !== a) return false;
+    if (related(a,b)) return false;
+    if (fa.spouse!=null && fa.spouse !== b) return false;
+    if (fb.spouse!=null && fb.spouse !== a) return false;
     fa.spouse = b; fb.spouse = a;
     return true;
   }
@@ -231,6 +242,10 @@ export function createFamilySystem() {
     const fp = ensure(parent), fc = ensure(child);
     if (!fp || !fc) return false;
     if (isAncestorOf(child, parent)) return false; // нельзя стать родителем своего предка
+    if (fp.children.includes(child)) return true;
+    if (fc.parents.length>=2 || fc.siblings.includes(parent) || fp.siblings.includes(child)) return false;
+    fc.parents.push(parent);
+    for(const [id,f] of families) if(f.spouse!=null && related(id,f.spouse)) { fc.parents.pop(); return false; }
     if (!fp.children.includes(child)) fp.children.push(child);
     if (!fc.parents.includes(parent)) fc.parents.push(parent);
     // siblings
@@ -249,5 +264,5 @@ export function createFamilySystem() {
     for (const [k, v] of d || []) families.set(k, { ...v, parents: [...v.parents], children: [...v.children], siblings: [...v.siblings] });
   }
 
-  return { setSpouse, addChild, get, isAncestorOf, serialize, deserialize };
+  return { related, setSpouse, addChild, get, isAncestorOf, serialize, deserialize };
 }

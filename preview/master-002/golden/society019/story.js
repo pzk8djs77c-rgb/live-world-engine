@@ -10,18 +10,14 @@ export function createStoryEngine(options = {}) {
   const activeKeys = new Map();   // key -> createdAt (для cooldown)
 
   function makeKey(type, participants, bucket) {
-    const sorted = [...participants].map(String).sort();
-    return `${type}|${sorted.join(',')}|${bucket}`;
+    return JSON.stringify([type,...participants.map(id=>JSON.stringify(id)).sort()]);
   }
 
   function add({ type, participants, cause, consequence, now, weight = 0.5, lifecycle = 'active' }) {
     const bucket = Math.floor(now / storyCooldown);
     const key = makeKey(type, participants, bucket);
-    // Дедупликация: та же история в том же бакете → не создаём
-    if (stories.has(key)) return stories.get(key);
-    // Cooldown: та же история в соседнем бакете → не создаём
-    const prevBucketKey = makeKey(type, participants, bucket - 1);
-    if (stories.has(prevBucketKey) && stories.get(prevBucketKey).status === 'active') return null;
+    const previous=stories.get(key);
+    if(previous && (previous.status==='active'||now-previous.resolvedAt<storyCooldown)) return null;
     // Ограничение количества
     if (stories.size >= MAX_STORIES) {
       // Удаляем oldest resolved
@@ -60,6 +56,11 @@ export function createStoryEngine(options = {}) {
   function detect(graph, family, now) {
     const created = [];
     graph.forEachEdge((a, b, r) => {
+      if (r.rivalry<=.6 || r.resentment<=.5) resolve(makeKey('quarrel',[a,b]),'settled',now);
+      if (r.trust>.65 && r.affection>.6 && r.resentment<.3) {
+        const f=add({type:'friendship',participants:[a,b],cause:'shared time',consequence:'friends',now});
+        if(f) created.push(f);
+      } else resolve(makeKey('friendship',[a,b]),'drifted apart',now);
       if (r.rivalry > 0.6 && r.resentment > 0.5) {
         const s = add({ type: 'quarrel', participants: [a, b],
           cause: 'rivalry and resentment', consequence: 'open conflict', now, weight: 0.7 });
@@ -67,7 +68,7 @@ export function createStoryEngine(options = {}) {
       }
       if (r.affection > 0.7 && r.trust > 0.7 && r.romantic < 0.3) {
         // Проверка: не родственники
-        if (!family.isAncestorOf(a, b) && !family.isAncestorOf(b, a)) {
+        if (!family.related(a,b) && family.get(a)?.spouse==null && family.get(b)?.spouse==null && r.romantic>0) {
           const s = add({ type: 'courtship', participants: [a, b],
             cause: 'mutual affection', consequence: 'romantic interest', now, weight: 0.6 });
           if (s) created.push(s);

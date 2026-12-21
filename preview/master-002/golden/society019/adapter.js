@@ -18,18 +18,18 @@ export function createAdapter(intel, hooks = {}) {
     ];
     const houseLot = house.homeLot ?? house.lot ?? null;
     const houseId = house.id ?? null;
-    const houseRegion = house.region ?? null;
+    let mismatch; const houseRegion = house.region ?? null;
     for (const arr of arrays) {
       if (!Array.isArray(arr)) continue;
       for (const r of arr) {
         if (houseLot != null && (r.homeLot === houseLot || r.lot === houseLot)) {
-          if (houseRegion != null && r.region != null && r.region !== houseRegion) return null;
+          if (houseRegion != null && r.region != null && r.region !== houseRegion) { mismatch=r; continue; }
           return r;
         }
         if (houseId != null && r.id === houseId) return r;
       }
     }
-    return null;
+    return mismatch;
   }
   const _resolve = resolveResident || defaultResolve;
 

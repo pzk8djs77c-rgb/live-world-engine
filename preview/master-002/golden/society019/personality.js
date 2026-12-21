@@ -92,7 +92,7 @@ export function createNeeds(overrides = {}) {
 }
 
 export function updateNeeds(needs, activity, dt, ctx = {}) {
-  const r = dt / 60;
+  const r = dt;
   const { danger = 0, weather = 'clear' } = ctx;
   needs.hunger = clamp01(needs.hunger + 0.004 * r);
   const fatDelta = activity === 'sleep' ? -0.02
@@ -143,7 +143,7 @@ export function updateEmotions(em, personality, needs, dt, ctx = {}) {
 }
 
 export function computeMood(personality, needs, em) {
-  const ns = ((1 - needs.hunger) + (1 - needs.fatigue) + (1 - needs.company) + needs.fun + needs.safety) / 5;
+  const ns = ((1 - needs.hunger) + (1 - needs.fatigue) + (1 - needs.company) + (1 - needs.fun) + needs.safety) / 5;
   const es = (em.joy - em.sadness - em.anger - em.fear + em.trust) / 5;
   return clamp((ns - 0.5) * 1.2 + es * 0.6, -1, 1);
 }

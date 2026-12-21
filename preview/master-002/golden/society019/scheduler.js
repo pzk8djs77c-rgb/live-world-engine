@@ -1,5 +1,5 @@
-const FIXED_STEP = 0.25;          // игровых секунд
-const MAX_STEPS_PER_FRAME = 16;   // защита от spiral of death
+const FIXED_STEP = 0.25;
+const MAX_STEPS_PER_FRAME = 16;
 
 export function createScheduler(stepFn, options = {}) {
   const step = options.step ?? FIXED_STEP;
@@ -7,27 +7,28 @@ export function createScheduler(stepFn, options = {}) {
   let accumulator = 0;
   let totalSteps = 0;
 
-  // dt — игровые секунды. Возвращает количество обработанных шагов.
-  // Детерминированность: при одинаковом суммарном dt мы обработаем одинаковое
-  // число шагов (если не сработал cap). Распределение по кадрам не влияет.
   function frame(dt) {
-    if (dt <= 0) return 0;
+    if (!Number.isFinite(dt) || dt < 0) return 0;
     accumulator += dt;
     let steps = 0;
-    while (accumulator >= step && steps < maxSteps) {
+    while (accumulator + 1e-10 >= step && steps < maxSteps) {
       stepFn(step);
-      accumulator -= step;
+      accumulator -= step; if (Math.abs(accumulator)<1e-10) accumulator=0;
       steps++;
       totalSteps++;
     }
-    // Если cap сработал, отбрасываем лишнее, чтобы избежать роста
-    if (accumulator > step * maxSteps) accumulator = step * maxSteps;
     return steps;
   }
 
-  function getAccumulator() { return accumulator; }
-  function getTotalSteps() { return totalSteps; }
-  function reset() { accumulator = 0; totalSteps = 0; }
+  const getAccumulator = () => accumulator;
+  const getTotalSteps = () => totalSteps;
+  const reset = () => { accumulator = 0; totalSteps = 0; };
+  function serialize() { return { accumulator, totalSteps }; }
+  function deserialize(d) {
+    if (!d) return;
+    accumulator = Number.isFinite(d.accumulator) ? d.accumulator : 0;
+    totalSteps = Number.isFinite(d.totalSteps) ? d.totalSteps : 0;
+  }
 
-  return { frame, getAccumulator, getTotalSteps, reset, step, maxSteps };
+  return { frame, getAccumulator, getTotalSteps, reset, step, maxSteps, serialize, deserialize };
 }

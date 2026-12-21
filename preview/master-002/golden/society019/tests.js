@@ -86,7 +86,7 @@ test('fix-7: completing eat activity satisfies hunger', () => {
   for (let k = 0; k < 10; k++) i.frame(1);
   const after = i.getNpc('a');
   // Голод должен упасть (через satisfyNeed)
-  assert.ok(after.needs.hunger < 0.9 || after.currentIntent?.type !== 'eat');
+  assert.ok(after.needs.hunger < 0.9);
 });
 
 // ── 8. Recomputed current intent score ───────────────────────────────────
@@ -125,7 +125,7 @@ test('fix-10: social interaction increases joy and trust', () => {
   const joyBefore = i.getNpc('a').emotions.joy;
   for (let k = 0; k < 20; k++) i.frame(1);
   const joyAfter = i.getNpc('a').emotions.joy;
-  assert.ok(joyAfter >= joyBefore, 'joy should not decrease from social');
+  assert.ok(joyAfter > joyBefore, 'joy should not decrease from social');
 });
 
 // ── 11. Limits on rumors/edges/families ──────────────────────────────────
@@ -224,7 +224,7 @@ test('fix-17: cannot be own parent', () => {
   const fa = fam.get('a'), fb = fam.get('b');
   // Проверяем цикл
   assert.ok(fam.isAncestorOf('a', 'b'), 'a is ancestor of b');
-  assert.ok(!fam.isAncestorOf('b', 'a') || true, 'no cyclic ancestry');
+  assert.ok(!fam.isAncestorOf('b', 'a'), 'no cyclic ancestry');
 });
 
 // ── 18. Russian replies ──────────────────────────────────────────────────
@@ -308,3 +308,41 @@ test('reg-08: different regions with same id', () => {
   assert.equal(i.hasNpc(personKey({ region: 1, id: 42 })), true);
   assert.equal(i.hasNpc(personKey({ region: 2, id: 42 })), true);
 });
+test('020 family protects siblings, cousins & later links',()=>{
+ const i=newInt(),f=i.getFamilySystem()
+ for(const [a,b] of [[0,1],[0,2],[1,3],[2,4]]) assert.ok(f.addChild(a,b))
+ assert.equal(f.setSpouse(1,2),false)
+ assert.equal(f.setSpouse(3,4),false)
+ assert.ok(f.setSpouse(5,6))
+ assert.ok(f.addChild(0,5))
+ assert.equal(f.addChild(0,6),false)
+ i.getSocialGraph().modify(3,4,{romantic:.2,affection:.9,trust:.9})
+ assert.ok(!i.detectStories().some(s=>s.type==='courtship'))
+})
+test('020 spam, memory cap and deterministic continuation',()=>{
+ const i=newInt({maxPerStep:2})
+ for(const id of [1,'1','2|1','3']) i.registerNpc(id)
+ i.observe(1,{type:'PLAYER_GREET'})
+ const p=i.getRelationship(1)
+ for(let n=0;n<60;n++)i.observe(1,{type:'PLAYER_GREET'})
+ assert.equal(i.getRelationship(1).trust,p.trust)
+ assert.equal(i.getNpc(1).memory.shortTerm.length,16)
+ i.frame(.35)
+ assert.equal(i.getNpc('3').lastUpdatedAt,0)
+ const j=newInt({maxPerStep:2})
+ j.deserialize(i.serialize())
+ for(let n=0;n<100;n++){i.frame(.4);j.frame(.4)}
+ assert.deepEqual(JSON.parse(j.serialize()),JSON.parse(i.serialize()))
+})
+test('020 recurring conflicts resolve and respect cooldown',()=>{
+ const i=newInt()
+ i.registerNpc('a');i.registerNpc('b')
+ for(let n=0;n<4;n++){
+  i.observe('a',{type:'NPC_INTERACTION',other:'b',conflict:true})
+  i.frame(6)
+ }
+ assert.equal(i.detectStories()[0].type,'quarrel')
+ i.getSocialGraph().modify('a','b',{resentment:-1})
+ i.detectStories()
+ assert.equal(i.getStoryEngine().chronicle.at(-1).type,'resolved:quarrel')
+})

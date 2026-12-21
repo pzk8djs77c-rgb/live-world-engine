@@ -936,3 +936,6 @@ Paths share the presented height lattice. Added switchbacks, graded shoulders, s
 
 ## MASTER-020 · 2026-12-21 · P0
 Isolated master-020-integration from frozen 018 P3 49ff5560c4b524de800d4f7f9e75100969b4bfd4. No entry changes. Raw A.1/C.1 from full source transfers in MASTER_020_INPUTS, B.2/D verified against the separate archives. Node 24.24 A 23/28, C 38/48. B/D math suites pass. Next repair logic before binding.
+
+### MASTER-020 · P1 Resident logic and replay
+Parent ba37605458628d85e2b23f5ed326d49155b0a9b1. A 31/31 Node pass including typed identity, family checks, spam and mid-batch replay. 40-agent 30-day run completed, no spontaneous stories. Planner binding pending. Next C.

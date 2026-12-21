@@ -1,4 +1,4 @@
-import { createIntelligence, DAY_SECONDS } from './intelligence.js';
+import { createIntelligence, DAY_SECONDS } from './index.js';
 
 const intel = createIntelligence({ maxNpcs: 60 });
 const N = 40;

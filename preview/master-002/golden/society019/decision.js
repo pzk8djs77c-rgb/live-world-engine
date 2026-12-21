@@ -44,9 +44,9 @@ export function createDecisionEngine(options = {}) {
     // Бонус от распорядка: «естественные» занятия приоритетнее
     if (routine) {
       const natural = routineSlot(routine, timeOfDay);
-      if (natural === need || (natural === 'work' && need === 'work')) s += 0.25;
-      else if (natural === 'sleep' && need === 'sleep') s += 0.3;
-      else if (natural === 'eat' && need === 'eat') s += 0.25;
+      if (need === natural) s += natural === 'sleep' ? .85 : .55;
+      if (need === 'work' && natural !== 'work') s *= .24;
+      if (need === 'eat' && needs.hunger >= .85) s += 1.5;
     }
     return s;
   }
@@ -64,6 +64,7 @@ export function createDecisionEngine(options = {}) {
   // ─── Главный вход: пересчитывает score текущего намерения каждый раз ────
   function decide(state, ctx = {}, now) {
     const { personality, needs, currentIntent, intentSince, routine } = state;
+    ctx = {...ctx,routine};
     const elapsed = now - intentSince;
     const danger = ctx.danger ?? 0;
 
@@ -78,13 +79,14 @@ export function createDecisionEngine(options = {}) {
       ? scoreOf(currentType, personality, needs, ctx) * 0.95 // лёгкий бонус инерции
       : -1;
 
-    const candidate = chooseBest(personality, needs, ctx);
+    
 
     // Проверка: пора ли завершить текущее занятие?
     const currentDuration = currentIntent?.duration ?? ACTIVITY_DURATION[currentType] ?? 3;
     if (currentIntent && elapsed >= currentDuration) {
       // Завершение — удовлетворяем потребность!
-      satisfyNeed(needs, currentType);
+      if (!ctx.preview) satisfyNeed(needs, currentType);
+      const candidate = chooseBest(personality,needs,ctx);
       return {
         type: candidate.need, score: candidate.score,
         duration: ACTIVITY_DURATION[candidate.need] ?? 5,
@@ -94,7 +96,8 @@ export function createDecisionEngine(options = {}) {
     }
 
     // Проверка на переключение
-    const canSwitch = elapsed >= switchCooldown;
+    const candidate = chooseBest(personality,needs,ctx);
+    const canSwitch = !currentIntent || needs.hunger >= .85 || elapsed >= switchCooldown;
     if (canSwitch && candidate.score > currentScore + switchThreshold) {
       return {
         type: candidate.need, score: candidate.score,
