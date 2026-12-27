@@ -110,5 +110,5 @@ export function treasury(parent,mat){
   gem(x,h+1.98,z,.313,0x25dadd)
  }
  b.bake(g,mat,'Treasures · crown · gems · silver · orreries')
- return {count,coins,update(z){g.visible=z<12;coins.count=z<1?count:Math.floor(mix(count,1800,smooth((z-1)/7)))}}
+ return {count,coins,update(z){g.visible=z<24;coins.count=z<1?count:Math.floor(mix(count,1800,smooth((z-1)/7)))}}
 }

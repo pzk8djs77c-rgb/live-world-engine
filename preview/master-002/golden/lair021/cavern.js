@@ -30,7 +30,7 @@ export function cave(parent,mat){
  }
  b.grid(40,68,vault,0x50516a,ROCK,true)
  b.grid(40,1,(u,v)=>{const a=vault(u,1);a[1]=mix(-.5,a[1],v);return a},0x434056,ROCK)
- b.grid(50,82,(u,v)=>{const x=(u-.5)*24,z=14-v*37;return [x,.144+.046*sin(x*2+z)+.042*sin(z*1.4)+.011*sin(8*x),z]},0x474456,ROCK,true)
+ b.grid(50,82,(u,v)=>{const x=(u-.5)*24,z=14-v*37;return [x,.177+.039*sin(x*2+z)+.036*sin(z*1.4)+.011*sin(8*x),z]},0x474456,ROCK,true)
  for(let i=0;i<370;i++){
   const z=13.8-35*rand(),s=rand()<.5?1:-1,r=.5+rand()*1.41
   const y=rand()*height(z)*.86

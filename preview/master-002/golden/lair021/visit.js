@@ -1,3 +1,6 @@
+import {motion} from './flight.js'
+import {acoustics} from './echo.js'
+import {atmosphere} from './atmosphere.js'
 import {dragon} from './dragon.js'
 import {treasury} from './treasury.js'
 import {T,V,clamp,smooth,mix,root,dispose,materials} from './atelier.js'
@@ -16,28 +19,36 @@ export function visit(scene,host,picker,sound,manager){
  </style><button></button><button>Выйти</button>`
  const [go,back]=panel.querySelectorAll('button')
  panel.hidden=true;host.append(panel)
- let t=0,dir=0,kit,group,rig,angle=.12,tilt=.19,r=7.65,az=angle,el=tilt,radius=r,local=false,pending,unload=0,hover=false
+ let t=0,dir=0,kit,group,rig,angle=.12,tilt=.19,r=7.65,az=angle,el=tilt,radius=r,local=false,pending,unload=0
  let enabled=false,ready=false,focusFrame=null,clock=0,awake=0,selected=false
- let model,loot,fx,voice
+ let model,loot,fx,voice,shell,actor,retired=false,armed=false,moonDust
+ function prepare(){
+  if(!loot){loot=treasury(group,kit.mat);return}
+  if(!model){model=dragon(group,kit.mat);rig=motion(model,kit.uniforms);ready=true}
+ }
+ function putAway(){
+  if(model)dispose(model.body)
+  if(loot)dispose(loot.coins.parent)
+  model=rig=loot=null;ready=false;retired=true
+ }
+
  const canvas=host.querySelector('canvas'),points=new Map()
  const offsets=V(),target=V(),look=V(),pos=V()
  function load(){
   kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
-  cave(group,kit.mat)
-  loot=treasury(group,kit.mat)
-  model=dragon(group,kit.mat)
-  ready=true
+  shell=cave(group,kit.mat);fx=atmosphere(group,kit);voice=acoustics()
+  moonDust=scene.getObjectByName('world019-season-particles');retired=false
  }
  function release(){
   if(!group)return
-  if(rig)rig.dispose?.()
+  voice.dispose();actor=null;focusFrame=null
   dispose(group);kit.dispose()
   model=rig=loot=fx=voice=kit=group=null;ready=false;unload=0
  }
  const set=(e,v)=>{if(e.textContent!==v)e.textContent=v}
  function begin(){
-  if(!ready)return
-  if(t===0)dir=1
+  if(!ready){retired=false;armed=true;return}
+  if(t===0){dir=1;armed=false}
   else if(dir)dir=0
   else if(t<1)dir=1
   else {az=az>.66?-.55:az<-.3?.14:1.26;radius=7.43}
@@ -73,7 +84,12 @@ export function visit(scene,host,picker,sound,manager){
   if(e==='pointerup'&&a.d<6){
    if(t===0)begin()
    else if(t<1)dir=dir?0:1
-   else if(model){manager.interact('mountain');awake=5}
+   else if(model&&lastEye){
+    const bounds=canvas.getBoundingClientRect()
+    const hit=new T.Raycaster()
+    hit.setFromCamera({x:(ev.clientX-bounds.left)/bounds.width*2-1,y:1-(ev.clientY-bounds.top)/bounds.height*2},lastEye)
+    if(hit.intersectObject(model.body,true).length){manager.interact('mountain');awake=5}
+   }
   }
  })
  bind(canvas,'wheel',e=>{if(enabled){stop(e);radius=clamp(radius+e.deltaY*.008,4.91,8.36)}})
@@ -82,10 +98,14 @@ export function visit(scene,host,picker,sound,manager){
   if(d)radius=clamp(radius+d,4.91,8.36)
   else el=el>.39?.096:.56
  })
+ let lastEye=null
  function camera(eye,focus,dt,pose){
+  lastEye=eye
   const close=Math.hypot(pose.x-485,pose.z+405)
   selected=site(picker.value)
   if((selected||close<97)&&!group)load()
+  else if(group&&!ready&&((!retired&&close<54)||armed||actor?.travel>.02))prepare()
+  if(armed&&ready)begin()
   if(group){
    group.visible=close<103||selected
    if(close>115&&!selected){unload+=dt;if(unload>2)release()}else unload=0
@@ -93,7 +113,7 @@ export function visit(scene,host,picker,sound,manager){
   enabled=selected&&!!group
   panel.hidden=!enabled
   if(!enabled){
-   if(local){eye.fov=eye.aspect<1?46:37;eye.updateProjectionMatrix();local=false}
+   if(local){points.clear();armed=false;focusFrame=null;eye.fov=eye.aspect<1?46:37;eye.updateProjectionMatrix();local=false}
    return
   }
   local=true
@@ -104,6 +124,7 @@ export function visit(scene,host,picker,sound,manager){
   if(t===1&&dir===1)dir=0
   if(!t&&dir===-1){
    dir=0
+   if(!actor?.travel)putAway()
    if(pending){picker.value=pending;pending=null;picker.dispatchEvent(new Event('change'))}
   }
   angle=mix(angle,az,f);tilt=mix(tilt,el,f);r=mix(r,radius,f)
@@ -114,25 +135,47 @@ export function visit(scene,host,picker,sound,manager){
   const length=(outer*(1-clamp(run/.31)))*mix(.26+r*.74/7.65,1,entry)
   pos.set(center(lane)+Math.sin(a)*length,2.54+.34*Math.cos(.53*lane)+v*(1.46+Math.sin(tilt)*length),lane+length*Math.cos(a))
   look.set(center(lane-3.68)*.83,2.37+1.79*v,lane-5.31)
-  const R=r+(portrait?1.15:0),y=2.23+Math.sin(tilt)*R
+  const alert=actor?.awake||0
+  const R=r+(portrait?1.25:0)+alert*.44,y=2.51+Math.sin(tilt)*R+alert*.61
   offsets.set(Math.sin(angle)*R*Math.cos(tilt),y,-9.5+Math.cos(angle)*R*Math.cos(tilt))
-  target.set(-.37,2.52,-9.13)
+  target.set(-.23-.68*smooth((7.7-r)/2.8),2.79+.72*alert,-9.13)
   pos.lerp(offsets,hall);look.lerp(target,hall)
+  if(actor?.travel>.01){
+   // Move onto the ledge beside the procession. Keep a fixed side through the turn.
+   const dz=actor.z-pos.z, proximity=smooth((10-Math.abs(dz))/6)*actor.travel
+   if(proximity>0&&pos.z>-6&&pos.z<16){
+    pos.x=mix(pos.x,center(pos.z)-2.84,proximity)
+    pos.y=mix(pos.y,3.8,proximity)
+    look.lerp(V(actor.x,actor.y+2.6,actor.z),proximity*.57)
+   }
+   if(actor.y>0&&t<.31)look.lerp(V(actor.x,actor.y+2.72,actor.z),smooth(actor.y/5)*(1-entry))
+  }
   eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
-  eye.fov=portrait?mix(58,69,entry):mix(43,54,entry)-hall*6
+  eye.fov=portrait?mix(58,69,entry):mix(43,54,entry)-hall*2
   eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
-  kit.uniforms.iris.value=entry;pose.r=Math.max(11,eye.position.distanceTo(focus))
-  set(go,!ready?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
+  kit.uniforms.iris.value=entry
+  set(go,!ready&&!retired?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
   back.hidden=t===0
   focusFrame={progress:t,direction:dir,eye:pos.toArray(),look:look.toArray(),angle,radius:r}
  }
  function update(d,s,dt,night,eye,audio){
   if(!group)return
   kit.uniforms.night.value=night
-  loot.update(eye.position.z+405)
+  const z=eye.position.z+405
+  if(moonDust&&t>.08)moonDust.visible=false
+  if(!group.visible){voice.update(audio,d.state,clock,0,false);return {ready:false,visible:false}}
+  if(!ready&&retired&&d.state!=='sleeping')prepare()
+  loot?.update(z)
+  shell.children[1].visible=z>-.94||!enabled
+
+  kit.uniforms.clock.value=clock
   if(!s.paused){clock+=dt;awake=Math.max(0,awake-dt)}
-  model.animate(d,s.paused?0:dt,clock)
-  return {...focusFrame,ready,clock,state:d?.state}
+  if(model){
+   actor=rig(d,s.paused?0:dt,clock)
+   model.body.visible=actor.travel>0||z<24
+   voice.update(audio,d.state,clock,clamp(1-eye.position.distanceTo(offsets.copy(model.body.position).add(origin))/37),t>.65)
+  }else voice.update(audio,d.state,clock,0,false)
+  return {...focusFrame,ready,clock,state:d?.state,actor,coins:loot?.coins.count||0,detail:!!model}
  }
  return {camera,update,position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
  dispose(){events.abort();panel.remove();release()}}
