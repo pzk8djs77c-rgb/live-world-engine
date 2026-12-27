@@ -978,3 +978,6 @@ Original indexed mesh assemblies for the emerald dragon. Sculpted nostrils, eyel
 
 ### MASTER-021A · P4 · Calendar, audio and camera
 The 019 snapshot now drives a curved projection of the 17.5 m simulation leg, including takeoff, flight, banking, descent and return. Local wake on close approach or hit-test. No duplicate dragon or private RAF. The original sound toggle unlocks the existing WebAudio context and voice budget. Filtered breath, wing strokes, rare growl, coins and feedback delay. Local shafts and suspended dust. Staged shell, treasure and character load. Detailed resources are released on exit and the remaining shell is released outside the region. Original 114 Node tests passed. Next review the exterior, exercise touch through the full transition, check motion geometry and compare the published scene.
+
+### MASTER-021B · P0 Preserve 021A baseline
+Parent 3bf395d4901a83033ab03bc0b113aec96f08210f. Verified the source branch and the complete tree e9aa3ccd7032d4ef33790602b5c7ea8b4cb17937, history and P0–P4. The unmodified parent remains the rollback point. Next finish lair framing, validate motion, then build only castle_highlands behind castle021=1.
