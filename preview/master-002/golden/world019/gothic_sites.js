@@ -159,6 +159,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 1. Medieval Castle with Curtain Walls, Battlements, Gatehouse & Keep
   {
     const g = makeSite('castle_highlands');
+    if(!U?.castle021){
     sb.taperedBox(0, -1.2, 0, 12.4, 2.2, 10.8, 0x726d78, 0.96);
     sb.taperedBox(0, 1.0, 0, 11.4, 8.6, 9.8, 0x8a8590, 0.97);
     for (let k = -4; k <= 4; k += 2) {
@@ -184,6 +185,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
     const m1 = sb.flush(g, true), m2 = gb.flush(g, false);
     if (m1) disposables.geos.push(m1.geometry);
     if (m2) disposables.geos.push(m2.geometry);
+    }
   }
 
   // 2. Mage Tower with Flying Buttresses, Observatory Balcony & Floating Arcane Crystal

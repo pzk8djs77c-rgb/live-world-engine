@@ -32,6 +32,7 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
   const cEdge = new T.Color(0x8a755c);
 
   for (const route of [...CARAVAN_ROUTES_019,...spurs020]) {
+    if(U?.castle021&&route.points[0][0]===-435&&route.points[0][1]===130)continue
     const hw = route.width * 0.5;
     const pts = [];
     for (let i = 1; i < route.points.length; i++) {

@@ -142,7 +142,8 @@ export async function mount020(params,scene,root,read,picker,presets){
  const flags=flags020(params)
  const sim=simulation020(flags,read())
  const enhanced=params.get('lair021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
- const outer=flags.world019?mountWorld019(scene,{lair021:enhanced}):null
+ const castle021=params.get('castle021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
+ const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
    if(picker.value==='mage_spire')return 8
@@ -167,6 +168,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    (await import('./creatureart019/index.js')).createCreatureArt019(scene):null
  const sound=root.querySelector('.mix button')
  const lair=enhanced?(await import('./lair021/visit.js')).visit(scene,root,picker,sound,sim.manager):null
+ const fortress=castle021?(await import('./castle021/castle.js')).castle(scene,root,picker,presets):null
  function unlock(){if(sound?.getAttribute('aria-pressed')==='true')art?.audio.unlock()}
  if(art)root.addEventListener('click',unlock)
  let stats={},lastTime=null,player=null
@@ -178,9 +180,10 @@ export async function mount020(params,scene,root,read,picker,presets){
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update(lair?poses.filter(p=>p.kind!=='dragon'):poses,eye,seconds===lastTime?0:dt,seconds)
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
+   const fort=fortress?.update(s,poses,night,season,eye,dt,art.audio)
    lastTime=seconds
    stats={time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
-     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(lair?{lair:cavern}:{} )}
+     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
  }
  function tap(ray){
    if(!art)return
@@ -210,7 +213,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    root.removeEventListener('click',unlock)
    delete window.liveWorld020
    delete scene.userData.creatureTap
-   lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
+   fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,lair,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
+ return {camera,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }
