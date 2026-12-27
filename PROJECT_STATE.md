@@ -987,3 +987,6 @@ Parent 82e626a4ff6a4028f969a2c0c60e5c32a0818991. Retained Vesper. Increased port
 
 ### MASTER-021B · P2 · Kestrel crag, rising road and citadel
 Parent 27d3bcfc1902fa36f3dfd9148a95a982b1d1679d. Independent castle021=1 with world019, creatures019, creatureart019. The old west road meets one continuous curve (max measured centre grade 0.304 over 1000 samples). Terraces, lookout and camp, drawbridge, gate with portcullis, curtains, tower gallery, heraldry, local surface atlas and seasonal shader. Reviewed Chromium WebGL day, night and winter. Reworked the retaining face after the first pass. Next P3 furnish the courtyard and keep a clear gate axis.
+
+### MASTER-021B · P3 · Working court and garden
+Parent 5c4ffebf1686f1f6c234471a7d94d2f2f273a479. West stair and barracks, horses and stalls, workshops, smith hearth, weapons and range, mess table, well, garden, cart and instanced barrels. Added local contact shading and shifted the forge camera after a tree occluded the first WebGL inspection. Next P4 equip the original four knights.

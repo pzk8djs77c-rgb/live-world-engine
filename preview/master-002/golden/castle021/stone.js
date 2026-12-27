@@ -26,7 +26,22 @@ export function finish(){
   data.set([r()*255,124+57*Math.sin(u*2+Math.cos(v*4))+41*Math.cos(v*4+u*5)+29*r(),130+110*Math.sin(13*u+2*Math.cos(v)+Math.sin(5*v)),r()*128+90],(i+n*j)*4)
  }
  const atlas=new T.DataTexture(data,n,n);atlas.wrapS=atlas.wrapT=T.RepeatWrapping;atlas.minFilter=T.LinearMipmapLinearFilter;atlas.magFilter=T.LinearFilter;atlas.generateMipmaps=true;atlas.needsUpdate=true
- const U={t:{value:0},night:{value:0},season:{value:new T.Vector4(0,1,0,0)},atlas:{value:atlas}}
+ // Diffuse contact shadows on the paving, shared by every material.
+ const ao=new Uint8Array(256*256).fill(255)
+ function soft(x,z,w,d,a){
+  for(let i=0;i<256;i++)for(let j=0;j<256;j++){
+   const h=((i/8-16-x)/w)**2+((j/8-16-z)/d)**2
+   if(h<2)ao[i+j*256]*=1-a*Math.exp(-h*1.72)
+  }
+ }
+ for(const p of [[-4,1,1.79,1.69],[-5.47,5.12,2.4,2.77],[-4.8,9,2.24,2.13],[8.49,-3.49,1.15,.85],[11.74,6.62,.82,.83],[8.6,.59,1.36,1.95],[-7,.33,1.66,1.74],[11,9.43,1.7,1.6],[5.3,10.48,3.8,1.91],[7,2.1,1.34,.82],[9.45,2.1,1.34,.82],[0,-3.73,3.75,2.65]])soft(...p,.58)
+ for(const x of [-1,1]){
+  soft(x*5.72,-1.7,2.96,2.24,.57);soft(x*11,0,5.43,13.2,.51)
+  soft(0,x*13,23,2.35,.59);soft(x*3.661,12,3,3.6,.74)
+ }
+ const shadeMap=new T.DataTexture(ao,256,256,T.RedFormat)
+ shadeMap.magFilter=shadeMap.minFilter=T.LinearFilter;shadeMap.needsUpdate=true
+ const U={shadeMap:{value:shadeMap},t:{value:0},night:{value:0},season:{value:new T.Vector4(0,1,0,0)},atlas:{value:atlas}}
  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,vertexShader:`
  attribute vec3 tint;attribute float kind;uniform float t;
  varying vec3 P,C,N;varying float K;varying vec2 coord;
@@ -43,12 +58,13 @@ export function finish(){
    float f=sin(t*3.1+w.y*1.1-w.z*2.9);
    w.x+=.34*f*uv.x;w.y+=.14*sin(w.z*3.1+t*4.)*uv.x;C*=.9+.105*f;
   }
+  if(kind==13.){float a=sin(1.37*t+floor(w.x)*3.1);if(w.z<140.)w.y+=.038*a;else w.x+=.145*a*max(0.,24.88-w.y);}
   N=normalize((vec4(normalMatrix*n,0.)*viewMatrix).xyz);
   P=vec3(130.-w.z,w.y-23.5,w.x+465.);
   gl_Position=projectionMatrix*viewMatrix*w;
  }`,fragmentShader:`
  varying vec3 P,C,N;varying float K;varying vec2 coord;
- uniform float t,night;uniform vec4 season;uniform sampler2D atlas;
+ uniform float t,night;uniform vec4 season;uniform sampler2D atlas,shadeMap;
  float rnd(vec2 p){return fract(sin(dot(mod(p,91.),vec2(23.231,17.81)))*451.73);}
  float halo(vec3 p,float s){return exp(-dot(p,p)*s);}
  void main(){
@@ -77,7 +93,7 @@ export function finish(){
    c*=.83+.23*rnd(floor(st))+.16*q.y-.19*(1.-smoothstep(.0,.11,abs(slate)));
    gloss=.11;
   }
-  if(k==4.)c*=.79+detail.b*.23+detail.r*.12;
+  if(k==4.)c*=(.79+detail.b*.23+detail.r*.12)*(.76+.24*smoothstep(.0,.052,fract(uv.x*3.49)));
   if(k==7.){c*=.75+.41*detail.g+detail.r*.1;n=normalize(n+.17*(detail.rgb-.5));}
   if(k==9.)c=mix(c,c*vec3(1.81,.87,.41)+vec3(.18,.05,.01),season.z)*mix(1.,1.16,season.x);
   if(k==12.){c*=.61+.28*abs(cos(uv.x*106.)*sin(uv.y*123.));gloss=.23;}
@@ -103,6 +119,8 @@ export function finish(){
     shade+=halo((P-vec3(14.*s,0.,13.))*vec3(.23,1.,.18),1.);
    }
    shade+=halo((P-vec3(.5,0.,-7.))*vec3(.15,1.,.24),1.)+halo((P-vec3(-4.,0.,1.))*.54,1.);
+   shade+=halo((P-vec3(11.,0.,-3.))*vec3(.27,1.,.165),1.)+halo((P-vec3(-11.,0.,0.))*vec3(.266,1.,.101),1.);
+   if(k==11.)ambient*=.25+.75*texture2D(shadeMap,.5+P.xz/32.).r;
    ambient*=clamp(1.-shade*.33,.55,1.);
   }
   vec3 col=c*(mix(diffuse,moon,night)*ambient+vec3(1.,.47,.11)*fires*(night+.27));
@@ -113,5 +131,5 @@ export function finish(){
   gl_FragColor=vec4(mix(col,mix(vec3(.75,.775,.855),vec3(.142,.19,.33),night),depth),1.);
  }`})
  mat.userData.shared=true
- return {U,mat,dispose(){mat.dispose();atlas.dispose()}}
+ return {U,mat,dispose(){mat.dispose();atlas.dispose();shadeMap.dispose()}}
 }

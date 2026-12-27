@@ -84,6 +84,13 @@ function keep(b){
  }
  for(const s of [-1,1])b.frame(5.831*s,-8,s*pi/2,q=>{for(let j=-1;j<2;j++)for(const y of [5.66,10.36])windowArch(q,2.28*j,y,0,.81,2.56)})
  windowArch(b,0,.882,-4.175,2.551,3.5,true)
+ for(const s of [-1,1]){
+  b.ring([s*.31,2.28,-4.027],.146,.041,gold,3)
+  for(const y of [1.71,3.281])for(let i=0;i<4;i++)b.oval([s*(.23+i*.296),y,-4.033],[.04,.04,.055],gold,3,[],6)
+  b.post(s*1.7,2.24,-3.93,.137,.58,light,5,.205,6)
+  b.post(s*1.7,2.81,-3.93,.249,.236,iron,3,.023,6)
+ }
+ b.box(0,.914,-4.085,.054,3.38,.05,black,4)
  for(let j=0;j<6;j++)b.box(0,j*.15,-2.69-.279*j,3.72,.16,.3,trim)
  b.box(0,5.02,-3.779,6.53,.39,1.65,trim)
  for(let i=-6;i<=6;i++)b.post(i*.491,5.4,-3.02,.083,1.11,cream)
