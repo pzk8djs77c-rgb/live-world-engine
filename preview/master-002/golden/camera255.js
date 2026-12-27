@@ -4,21 +4,26 @@ import {sin,cos,atan2,clamp,hypot} from './land251.js';
 import {floor as legacyFloor} from './terrain255.js';
 import {limits as legacyLimits} from './world255.js';
 import {lots} from './layout251.js';
-export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,raise}={}){
+export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,raise,maxRange=40,barrierAt}={}){
  const touches=new Map(),to={x:0,z:1.55,r:17,a:.29,p:.56},pose={...to},at=new T.Vector3(),ctx={};
  let last=null,stamp=0,vx=0,vz=0,manual=false,lag=0;
+ const pitch=(p,r)=>p+(Math.max(p,1.04)-p)*clamp((r-35)/77)
  function snap(){
   const [a,b]=touches.values();
   return b?{x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,d:hypot(b.x-a.x,b.y-a.y),a:atan2(b.y-a.y,b.x-a.x)}:a
  }
  function anchor(q){
   ctx.width=canvas.clientWidth;ctx.height=canvas.clientHeight;ctx.fov=eye.fov;
-  return groundAnchor(q,ctx,to.a,to.r,to.p)
+  return groundAnchor(q,ctx,to.a,to.r,pitch(to.p,to.r))
  }
  function move(p,q){
   const prev=anchor(p);
   if(p.d>10&&q.d>10){
-   to.r=clamp(to.r*p.d/q.d,6.1,40);to.a+=atan2(sin(q.a-p.a),cos(q.a-p.a))
+   const turn=atan2(sin(q.a-p.a),cos(q.a-p.a))
+   // A twist with a small finger separation must not collapse the radius.
+   const change=clamp(Math.log(p.d/q.d),-.16,.16)
+   if(Math.abs(change)>.27*Math.abs(turn))to.r=clamp(to.r*Math.exp(change),6.1,maxRange)
+   to.a+=turn
   }
   const next=anchor(q),now=performance.now(),dt=clamp((now-stamp)*.001,.01,.095);
   const x=prev[0]-next[0],z=prev[1]-next[1];
@@ -48,15 +53,15 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
   to.x=clamp(to.x,limits[0]+5,limits[2]-5);to.z=clamp(to.z,limits[1]+5,limits[3]-5);
   const f=1-Math.exp(-dt*(touches.size?28:manual?14:6));
   for(const key of ['x','z','r','p','a'])pose[key]+=(to[key]-pose[key])*f;
-  const {x,z,r,a,p}=pose;
-  const h=floor(x,z)+(manual?0:raise?.(x,z)??0)+1.16+.42*clamp((r-8)/9);
+  const {x,z,r,a}=pose,p=pitch(pose.p,r);
+  const h=floor(x,z)+(barrierAt?.(x,z)??0)+(manual?0:raise?.(x,z)??0)+1.16+.42*clamp((r-8)/9);
   focus.set(x,h,z);
   at.set(x+sin(a)*cos(p)*r,h+sin(p)*r,z+cos(a)*cos(p)*r);
   // Lift the actual eye to keep every point along the sightline above the same grid.
   let height=at.y;
   for(let j=1;j<=48;j++){
    const u=j/48,X=x+u*(at.x-x),Z=z+u*(at.z-z);
-   const land=floor(X,Z)+.28+u*.58;
+   const land=floor(X,Z)+(barrierAt?.(X,Z)??0)+.28+u*.58;
    const cottage=2.48+6.78*clamp((4.25-hypot(X,Z*.95))/1.85);
    let hamlet=0;for(const l of lots)hamlet=Math.max(hamlet,3.3+5.7*clamp((3.0-hypot(X-l.x,Z-l.z))/1.65));
    const roof=hypot(X,Z)<65?Math.max(cottage,hamlet):0;
@@ -65,5 +70,5 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
   }
   eye.position.copy(at);eye.position.y=height;eye.lookAt(focus);eye.updateMatrixWorld();return pose
  }
- return {aim,tick,to,pose,get manual(){return manual},get input(){return stamp}}
+ return {aim,tick,to,pose,maxRange,get manual(){return manual},get input(){return stamp}}
 }

@@ -1006,3 +1006,6 @@ Parent 8494d47869dbd32aac67287f94b92a5bd3d7b9bb. Eased routes, orbit, pinch, tap
 
 ### MASTER-021B · P7 · Ship the highlands and WebGL gallery
 Parent 63331b061645dc936e9f97c53116f5f4d1d4b083. Reviewed 29 engine captures. Distance culling and courtyard occlusion, textured flames, layered mountains, camp dressing, revised camera and snapshot migration. Reran controller disposal (112/112), touch, mixed audio, guard and dragon tests. 020 verification passed, 114 tests. See MASTER_021B_HANDOFF.md for evidence and rollback. Next validation within 021B is real iPhone Safari profiling and acceptance of the artwork. No hardware FPS claim. No work on 021C.
+
+### MASTER-021B · P8 · Free-roam entry and wider camera
+Parent a10bc0e18f6a6d124911e674260345f5a6071da2. Follow-up to iPhone field report on a10bc0e. Keep the existing one-finger pan. Raise wide radius 40 to 144 for the expanded build, retain pivot under pinch and twist, add overview and near-site actions even without a menu selection. Range test reached 144 with stable centre. Integration runs are in progress. Next fix dragon articulation and liftoff.

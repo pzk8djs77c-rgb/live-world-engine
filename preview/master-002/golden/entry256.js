@@ -125,9 +125,9 @@ export async function mountValley(read,actions){
  const chronicle259=params.get('events259')!=='0'?(await import('./chronicle259.js')).mountChronicle(root):null;
  const inspect=touchWorld(root,canvas,scene,eye,cam,picker,npc259);
  const aim=(snap=false)=>{if(!Object.hasOwn(presets,picker.value))return;const [x,z,r,a,p]=presets[picker.value];cam.aim(x,z,r*(eye.aspect>1?.77:1),a,p,snap)};
- aim(true);picker.onchange=()=>aim(!!runtime?.outer&&Math.hypot(cam.pose.x-presets[picker.value]?.[0],cam.pose.z-presets[picker.value]?.[1])>90);picker.onclick=()=>{if(cam.manual)aim()};
+ aim(true);picker.onchange=()=>aim(!!runtime?.outer&&Math.hypot(cam.pose.x-presets[picker.value]?.[0],cam.pose.z-presets[picker.value]?.[1])>90);picker.onclick=()=>{if(cam.manual&&picker.value!=='free021')aim()};
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
- $('#minus').onclick=()=>cam.to.r=Math.min(40,cam.to.r*1.35);
+ $('#minus').onclick=()=>cam.to.r=Math.min(cam.maxRange,cam.to.r*1.35);
  $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
  const pause=$('.pause'),speed=$('.speed');pause.textContent=read().paused?'▶':'Ⅱ';
  pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
@@ -198,6 +198,11 @@ export async function mountValley(read,actions){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
   const pose=cam.tick(dt);
+  if(runtime?.travel){
+   const far=Math.max(130,pose.r*1.84+40)
+   if(Math.abs(eye.far-far)>.75){eye.far=far;eye.updateProjectionMatrix()}
+   runtime.travel(eye,focus,dt,cam)
+  }
   runtime?.lair?.camera(eye,focus,dt,{...pose});
   runtime?.fortress?.camera(eye,focus,dt);
   if(wagon)wagon(delivery,focus);

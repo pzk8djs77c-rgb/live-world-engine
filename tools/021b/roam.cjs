@@ -1,0 +1,17 @@
+process.env.VIEW='pass021'
+require('./browser.cjs')(async(p,url)=>{
+ await p.goto(url)
+ await p.waitForFunction(()=>window.liveWorld020?.inspect().lair?.ready)
+ const wait=async q=>p.waitForFunction('('+q.replaceAll('@','liveWorld020.inspect().lair')+')',null,{timeout:390000})
+ await p.touchscreen.tap(155,353)
+ await p.locator('.visit-site').tap()
+ await wait('@.progress>.025')
+ console.log('entry',await p.locator('#focus').inputValue())
+ await p.locator('.dragon-controls button:first-of-type').tap()
+ await wait('@.direction===0')
+ await p.locator('.dragon-controls button:last-of-type').tap()
+ await wait('@.progress===0')
+ await p.locator('.dragon-controls button:last-of-type').tap()
+ await p.waitForFunction(()=>document.querySelector('#focus').value==='pass021')
+ console.log('PASS free approach and return')
+},true)

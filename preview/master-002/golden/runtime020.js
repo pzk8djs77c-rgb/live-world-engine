@@ -143,8 +143,9 @@ export async function mount020(params,scene,root,read,picker,presets){
  const flags=flags020(params)
  const enhanced=params.get('lair021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
  const castle021=params.get('castle021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
+ const roaming=(castle021||enhanced)&&params.get('paths021')!=='0'
  const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
- const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021}):null
+ const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
    if(picker.value==='mage_spire')return 8
@@ -165,6 +166,13 @@ export async function mount020(params,scene,root,read,picker,presets){
  }
  // A renderer never creates its own creatures. In the absence of the ring the
  // off-map simulation remains available for diagnostics without ghost models.
+ let navigation
+ if(roaming){
+  const {travel,barrier}=await import('./paths021/navigation.js')
+  camera.maxRange=144
+  camera.barrierAt=(x,z)=>barrier(x,z,enhanced,castle021)
+  navigation=travel(root,picker,presets,enhanced,castle021)
+ }
  const art=outer&&flags.creatureart019&&sim.manager?
    (await import('./creatureart019/index.js')).createCreatureArt019(scene):null
  const sound=root.querySelector('.mix button')
@@ -214,7 +222,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    root.removeEventListener('click',unlock)
    delete window.liveWorld020
    delete scene.userData.creatureTap
-   fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
+   navigation?.dispose();fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
+ return {camera,travel:navigation?.frame,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

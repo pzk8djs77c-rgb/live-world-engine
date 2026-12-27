@@ -3,7 +3,7 @@ import {acoustics} from './echo.js'
 import {atmosphere} from './atmosphere.js'
 import {dragon} from './dragon.js'
 import {treasury} from './treasury.js'
-import {T,V,clamp,mix,root,dispose,materials} from './atelier.js'
+import {T,V,clamp,mix,smooth,root,dispose,materials} from './atelier.js'
 import {framing} from './framing.js'
 import {cave} from './cavern.js'
 const origin=V(485,19.5,-405)
@@ -46,18 +46,29 @@ export function visit(scene,host,picker,sound,manager){
   model=rig=loot=fx=voice=kit=group=null;ready=false;unload=0
  }
  const set=(e,v)=>{if(e.textContent!==v)e.textContent=v}
+ let approach=null
  function begin(){
+  if(approach){approach.paused=!approach.paused;return}
   if(!ready){retired=false;armed=true;return}
   if(t===0){dir=1;armed=false}
   else if(dir)dir=0
   else if(t<1)dir=1
   else {az=az>.66?-.55:az<-.3?.14:1.26;radius=7.43}
  }
- function exit(){if(t>0){dir=-1;az=.12;el=.19;radius=7.65}}
+ function exit(){
+  if(!t&&picker.querySelector('[value="pass021"]')){
+   approach=null;armed=false;dir=0;picker.value='pass021';picker.dispatchEvent(new Event('change'));return
+  }
+  if(t>0){dir=-1;az=.12;el=.19;radius=7.65}}
  go.onclick=begin;back.onclick=exit
  const events=new AbortController()
  const bind=(o,k,f)=>o.addEventListener(k,f,{capture:true,passive:false,signal:events.signal})
+ bind(host,'lair-arrive',e=>{
+  approach={...e.detail,u:0,paused:false}
+  armed=true;retired=false
+ })
  bind(picker,'change',e=>{
+  if(!site(picker.value)&&!t){approach=null;armed=false}
   if(t>0&&!site(picker.value)){
    pending=picker.value;picker.value='hoard';e.stopImmediatePropagation();exit()
   }
@@ -105,7 +116,7 @@ export function visit(scene,host,picker,sound,manager){
   selected=site(picker.value)
   if((selected||close<97)&&!group)load()
   else if(group&&!ready&&((!retired&&close<54)||armed||actor?.travel>.02))prepare()
-  if(armed&&ready)begin()
+  if(armed&&ready&&!approach)begin()
   if(group){
    group.visible=close<103||selected
    if(close>115&&!selected){unload+=dt;if(unload>2)release()}else unload=0
@@ -131,10 +142,20 @@ export function visit(scene,host,picker,sound,manager){
   const {entry,fov}=framing(t,angle,tilt,r,portrait,actor,pos,look)
   eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
   eye.fov=fov
+  if(approach){
+   const a=approach
+   if(!a.paused)a.u=clamp(a.u+dt/2.2)
+   const f=smooth(a.u)
+   eye.position.lerp(a.eye,1-f)
+   if(a.eye.z< -378)eye.position.y+=Math.sin(Math.PI*f)*23
+   focus.lerp(a.focus,1-f);eye.fov=mix(a.fov,fov,f)
+   if(a.u===1)approach=null
+  }
   eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
   kit.uniforms.iris.value=entry
-  set(go,!ready&&!retired?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
-  back.hidden=t===0
+  set(go,approach?(approach.paused?'Продолжить':'Остановить'):!ready&&!retired?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
+  set(back,t?'Выйти':'К дороге')
+  back.hidden=!t&&!picker.querySelector('[value="pass021"]')
   focusFrame={progress:t,direction:dir,eye:pos.toArray(),look:look.toArray(),angle,radius:r}
  }
  function update(d,s,dt,night,eye,audio){
