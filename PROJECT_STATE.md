@@ -990,3 +990,6 @@ Parent 27d3bcfc1902fa36f3dfd9148a95a982b1d1679d. Independent castle021=1 with wo
 
 ### MASTER-021B · P3 · Working court and garden
 Parent 5c4ffebf1686f1f6c234471a7d94d2f2f273a479. West stair and barracks, horses and stalls, workshops, smith hearth, weapons and range, mess table, well, garden, cart and instanced barrels. Added local contact shading and shifted the forge camera after a tree occluded the first WebGL inspection. Next P4 equip the original four knights.
+
+### MASTER-021B · P4 · Four articulated harnesses
+Parent 5cb9fd3f61bc81ac58b8b584f2c812bbf50ad070. Commander, lancer, patrol and bowman bind to knight0–3. Curved plate, mail, brass fittings, coats of arms, layered gait and job channels. Dry run exercised all four rigs for 450 frames, 18,236 triangles in total. Original art stays in the flag-off path. Next P5 route those IDs on existing simulation ticks.

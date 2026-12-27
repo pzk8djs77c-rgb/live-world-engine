@@ -178,7 +178,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    const poses=sim.frame(s,w,season,lair?.position()??player?.position)
    const terrain=outer?.update(eye,season,seconds,night,focus)
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
-   const visual=art?.update(lair?poses.filter(p=>p.kind!=='dragon'):poses,eye,seconds===lastTime?0:dt,seconds)
+   const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
    const fort=fortress?.update(s,poses,night,season,eye,dt,art.audio)
    lastTime=seconds
