@@ -58,7 +58,7 @@ function harness(parent,m,i){
   h.post(u,.355,0,.054,.142,rim,3)
  }
  const head=h.bake(body,m,'Helm');head.position.y=.763
- const arms=[],legs=[]
+ const arms=[],legs=[],gear=[]
  for(const s of [-1,1]){
   const l=new Mason()
   l.bone([0,0,0],[0,-.481,.054],.133,.101,mail,12)
@@ -74,25 +74,31 @@ function harness(parent,m,i){
   a.post(0,-.097,0,.189,.051,rim,3,.193,10)
   a.bone([s*.081,-.267,.044],[s*.062,-.432,.309],.12,.081,iron,3)
   a.oval([s*.061,-.447,.311],[.107,.11,.107],oak,4,[],8)
+  const weapon=new Mason()
   if(archer&&s===-1){
-   a.tube([[-.064,-1.16,.19],[-.064,-.97,.429],[-.064,-.46,.332],[-.064,.044,.429],[-.064,.266,.19]],[.012,.029,.041,.029,.012],wood,4,15,6)
-   a.bar([-.064,-1.16,.19],[-.064,.266,.19],.007,cream,6)
+   weapon.tube([[-.064,-1.16,.19],[-.064,-.97,.429],[-.064,-.46,.332],[-.064,.044,.429],[-.064,.266,.19]],[.012,.029,.041,.029,.012],wood,4,15,6)
+   weapon.bar([-.064,-1.16,.19],[-.064,.266,.19],.007,cream,6)
   }else if(!archer&&s===-1){
-   a.oval([-.044,-.472,.398],[.355,.408,.069],iron,3,[],10)
-   crest(a,-.048,-.464,.468,.677)
+   weapon.oval([-.044,-.472,.398],[.355,.408,.069],iron,3,[],10)
+   crest(weapon,-.048,-.464,.468,.677)
   }else if(!archer){
    if(i===1){
-    a.bar([.058,-1.189,.325],[.058,.923,.325],.032,wood)
-    a.post(.058,.859,.325,.098,.429,silver,3,.002,4)
-    a.post(.058,.769,.325,.054,.113,gold,3)
+    weapon.bar([.058,-1.189,.325],[.058,.923,.325],.032,wood)
+    weapon.post(.058,.859,.325,.098,.429,silver,3,.002,4)
+    weapon.post(.058,.769,.325,.054,.113,gold,3)
    }else{
-    a.bar([.067,-.535,.319],[.067,-.284,.319],.041,black)
-    a.bar([-.127,-.313,.319],[.244,-.313,.319],.033,rim,3)
-    a.bone([.067,-.294,.319],[.067,.524,.546],.076,.042,silver,3,4)
-    a.bone([.067,.524,.546],[.067,.749,.611],.043,.001,silver,3,4)
+    weapon.bar([.067,-.535,.319],[.067,-.284,.319],.041,black)
+    weapon.bar([-.127,-.313,.319],[.244,-.313,.319],.033,rim,3)
+    weapon.bone([.067,-.294,.319],[.067,.524,.546],.076,.042,silver,3,4)
+    weapon.bone([.067,.524,.546],[.067,.749,.611],.043,.001,silver,3,4)
    }
   }
   const arm=a.bake(body,m,'Pauldron · gauntlet');arm.position.set(.325*s,.564,0);arms.push(arm)
+  if(weapon.p.length){
+   const item=weapon.bake(arm,m,'Equipment')
+   item.geometry.translate(-s*.061,.447,-.311);item.position.set(s*.061,-.447,.311)
+   gear.push(item)
+  }
  }
  const t=new Mason()
  t.post(0,0,0,.034,.516,oak,4);t.post(0,.482,0,.078,.203,iron,3,.102);t.post(0,.67,0,.112,.361,light,5,.001)
@@ -129,6 +135,8 @@ function harness(parent,m,i){
   head.rotation.x=(wave||eat)?.181*sin(phase*.51):.039*breathe
   arms[0].rotation.x=draw?-.947:step*.26
   arms[1].rotation.x=draw?-1.07-.52*smooth(u*1.29):chop?-.22+1.031*sin(phase*.47):strike?-.62+.71*cos(t*4):wave||eat?-.83+.33*sin(t*3+i):-.27*step
+  for(const item of gear)item.visible=!strike&&!eat&&job!=='feeding'
+  if(archer){gear[0].rotation.x=-arms[0].rotation.x;arms[0].rotation.z=.62*(draw?1:0)}
   arms[1].rotation.z=chop?.41*cos(phase*.47):draw?-.75:0
   legs.forEach((leg,j)=>{leg.rotation.x=(j?1:-1)*.477*step;leg.position.y=.82+.073*Math.max(0,cos(phase)*(j?1:-1))*(walk?1:0)})
   torch.visible=night>.43;torch.scale.y=1+.035*sin(t*12)

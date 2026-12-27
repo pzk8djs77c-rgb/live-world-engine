@@ -16,7 +16,7 @@ export function habitatHeight(x,z){
  // Surface of the conical treasure heap in the hollow cave.
  return ground(x,z)+Math.max(0,Math.min(1.85,(3.4-Math.hypot(x-cx,z-cz+9.5))*.67))
 }
-export function populate(manager){
+export function populate(manager,garrison){
  const [x,z]=sites.dragon_peaks.center
  const d=manager.registerCreature('dragon','mountain',{
    region:'dragon_peaks',home:{x,z:z-9.5,y:habitatHeight(x,z-9.5)},caveEntrance:point([x,z+8])})
@@ -34,7 +34,8 @@ export function populate(manager){
 
    }
  }
- group('castle_highlands','knight',4,24)
+ if(garrison)garrison.register(manager)
+ else group('castle_highlands','knight',4,24)
  for(let i=0;i<3;i++){
    const home=point([445+i*3,674-i*1.6]),tower=point([449,677])
    manager.registerCreature('mage','mage'+i,{home,tower,region:'mage_spire',corridor:[home,tower]}).inside=false
@@ -93,15 +94,15 @@ function bindResidents(ai,s,w,refresh){
  }
 }
 
-export function simulation020(flags,s){
+export function simulation020(flags,s,garrison=null){
  let cursor=Math.floor(timeOf(s)*4+1e-8)/4, day=null, snapshots=[]
  const calendar={now:()=>cursor}
  const ai=flags.society019?createIntelligence({calendar,plannerOwnsActivity:true}):null
- const opts={enabled:true,calendar,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
+ const opts={knightRoutine:garrison?.advance,enabled:true,calendar,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
  const manager=flags.creatures019?createCreatureManager(opts):null
  const adapter=manager&&createAdapter(manager)
  const npc=ai&&bridge(ai)
- if(manager){populate(manager);snapshots=adapter.getVisualSnapshot()}
+ if(manager){populate(manager,garrison);snapshots=adapter.getVisualSnapshot()}
  function frame(s,w,season,playerPosition=null){
    const end=Math.floor(timeOf(s)*4+1e-8)/4
    if(end<cursor)throw Error('020 calendar reversed')
@@ -140,9 +141,9 @@ export function simulation020(flags,s){
 
 export async function mount020(params,scene,root,read,picker,presets){
  const flags=flags020(params)
- const sim=simulation020(flags,read())
  const enhanced=params.get('lair021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
  const castle021=params.get('castle021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
+ const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
  const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08

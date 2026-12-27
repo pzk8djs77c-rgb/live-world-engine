@@ -224,7 +224,7 @@ export function createCreatureManager(options = {}) {
         if (c) {
           const dtSince = now - (c.lastUpdatedAt ?? 0);
           if (dtSince > 0) {
-            const updater = CREATURE_UPDATERS[c.kind];
+            const updater = (c.kind==='knight' && options.knightRoutine) || CREATURE_UPDATERS[c.kind];
             if (updater) {
               const prevState = c.state;
               const perDist = creaturePlayerDistance(c, context);

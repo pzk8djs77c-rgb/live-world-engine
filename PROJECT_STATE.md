@@ -993,3 +993,6 @@ Parent 5c4ffebf1686f1f6c234471a7d94d2f2f273a479. West stair and barracks, horses
 
 ### MASTER-021B · P4 · Four articulated harnesses
 Parent 5cb9fd3f61bc81ac58b8b584f2c812bbf50ad070. Commander, lancer, patrol and bowman bind to knight0–3. Curved plate, mail, brass fittings, coats of arms, layered gait and job channels. Dry run exercised all four rigs for 450 frames, 18,236 triangles in total. Original art stays in the flag-off path. Next P5 route those IDs on existing simulation ticks.
+
+### MASTER-021B · P5 · Single-clock guard rotations and station paths
+Parent 260fa05805b2fbfe0b9b82cfb3998fc7a9db4b8c. Optional knight routine runs inside creatures019, route cursors stored with the original four creatures. Ten simulated days, 9600 actor samples, 11 states, maximum step 0.453 m, exact roundtrip. Corrected the well bypass and sentry wait. Sampled checks cover the arch, principal buildings, well and targets, not all prop or actor collisions. Next P6 camera, seasons and local audio.

@@ -23,7 +23,7 @@ export function castle(scene,host,picker,presets){
   if(group&&distance>158)release()
   if(!group)return
   kit.U.t.value=(s.day+s.dayFraction)*60
-  hammer.rotation.x=-.64+.64*Math.cos(kit.U.t.value*4)
+  hammer.rotation.x=poses.some(p=>p.kind==='knight'&&p.state==='smithing')?-.64+.64*Math.cos(kit.U.t.value*4):0
   watch.paint(poses,kit.U.t.value,dt,night)
   kit.U.night.value=night;kit.U.season.value.fromArray(season.weights)
   return {view:picker.value,distance}

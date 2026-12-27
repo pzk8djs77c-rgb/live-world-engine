@@ -126,10 +126,10 @@ export function courtyard(group,m){
   for(const x of [-.26,.24])q.oval([x,.953,0],[.35,.32,.678],cream,6,[],7)
  })
  // The west stair lands on the inner lip of the walk.
- for(let i=0;i<24;i++)b.box(-14.352,0,-6.98+i*.339,1.693,(i+1)*4.78/24,.347,wall)
- b.box(-14.73,0,1.604,2.47,4.78,1.175,trim)
- b.bar([-13.601,.98,-7.07],[-13.601,5.75,1.42],.075,oak)
- for(let j=0;j<7;j++)b.post(-13.601,j*.784,-6.876+j*1.336,.079,1.083,wood,4)
+ for(let i=0;i<24;i++)b.box(-14.352,0,1.122-i*.339,1.693,(i+1)*4.78/24,.347,wall)
+ b.box(-14.73,0,-7.46,2.47,4.78,1.175,trim)
+ b.bar([-13.601,.98,1.26],[-13.601,5.75,-7.29],.075,oak)
+ for(let j=0;j<7;j++)b.post(-13.601,j*.784,1.178-j*1.336,.079,1.083,wood,4)
  for(const x of [-6.6,-4.32])b.box(x,0,5.11,.48,.478,2.34,wood,4)
  b.box(-5.425,0,5.11,1.225,.834,2.99,oak,4)
  for(let i=0;i<5;i++){
@@ -150,7 +150,7 @@ export function courtyard(group,m){
   b.post(x,.29,z,.167,2.16,oak,4,.098)
   for(let i=0;i<9;i++)b.oval([x+.724*cos(2*i),2.37+r(),z+.577*sin(2*i)],[.877,.732,.826],i%2?0x789e42:0x367739,9,[],8)
  }
- for(const [x,z] of [[-8.72,-.44],[8.65,.066],[8.62,.991],[-7.32,9.855]]){
+ for(const [x,z] of [[-10.32,-.59],[8.65,.066],[8.62,.991],[-7.32,9.855]]){
   b.box(x,0,z,.862,.851,.84,wood,4)
   for(const s of [-1,1])b.bar([x-s*.382,.037,z+.438],[x+s*.383,.817,z+.438],.068,oak)
  }
@@ -163,7 +163,7 @@ export function courtyard(group,m){
  const keg=new Mason()
  keg.post(0,0,0,.298,.513,oak,4,.396);keg.post(0,.513,0,.396,.529,wood,4,.287)
  for(const y of [.133,.514,.9])keg.post(0,y,0,y===.514?.407:.345,.062,iron,3)
- const sites=[[7.153,-6.96],[7.25,-7.8],[7.133,-8.6],[-7.42,.08],[-6.58,.043],[-7,1.024],[-6.47,9.13],[10.61,9.51],[11.52,9.61],[10.7,10.38]]
+ const sites=[[7.153,-6.96],[7.25,-7.8],[7.133,-8.6],[-5.96,.3],[-6.58,.043],[-11,-.32],[-6.47,9.13],[10.61,9.51],[11.52,9.61],[10.7,10.38]]
  const barrels=new T.InstancedMesh(keg.geometry(),m,sites.length)
  sites.forEach(([x,z],i)=>barrels.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,z)))
  group.add(barrels)
