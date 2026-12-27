@@ -963,3 +963,6 @@ Parent ad8279e56aa3dc100409946fa8174f7c267fe8a0. Verified both dragon landings a
 
 ### MASTER-020 · P9 Verified preview and technical handoff
 Parent 8ba897f78920509232ae6becd625252ba81feee4. Checkpoint MASTER-020, preview branch, default flags OFF. Gameplay tree P8. Remote Chromium reported 54 residents, 36 creatures and a visible dragon. Eight HTTP payloads match the source, local rerun including WebAudio range, six-voice cap and teardown passed. See MASTER_020_HANDOFF.md for reproduction, rollback, persistence limits, remaining artwork, path coverage and physical Safari QA. No MASTER-021 changes.
+
+## MASTER-021A · 27 December 2026 · P0
+Branch master-021a-dragon-lair created from verified 576d77ea0800e6016e655e6150163084fa22d680. Read MASTER_020_HANDOFF.md. Captured the stock four-flag scene in Chromium WebGL at dawn. 54 residents and 36 creatures. [Inside](evidence/master-021a/old.jpg) · [outside](evidence/master-021a/oldext.jpg). The old batch combines two flat yellow prisms with a straight vault. Keep its source as fallback. Target only the mountain at (485, −405), using one optional lair021=1 switch alongside world019, creatures019 and creatureart019. Retain manager, schema and colony clock. Next build shell, route and surface library.
