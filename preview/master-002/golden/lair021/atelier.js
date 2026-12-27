@@ -135,7 +135,7 @@ export function materials(){
    vec4 m=texture2D(stone,uv),q=texture2D(stone,uv*3.65);
    vec2 dn=(m.xy-.5)*.49+(q.xy-.5)*.21;
    float vein=abs(fract(P.y*.66+P.x*.132+m.z*.44+q.z*.145)-.5);
-   base*=.69+.38*m.z+.21*q.z+.065*(1.-smoothstep(.0,.04,vein));
+   base*=.59+.49*m.z+.27*q.z+.065*(1.-smoothstep(.0,.04,vein));
    n=normalize(n+(a.y>.69?vec3(dn.x,0.,dn.y):(a.x>a.z?vec3(0.,dn.y,dn.x):vec3(dn,0.))));
    rough=m.w;shine=.115;
   }else if(K>1.5&&K<2.5){
@@ -177,7 +177,7 @@ export function materials(){
     float strip=smoothstep(.18,.37,R.y)-smoothstep(.58,.68,R.y);
     float env=.52+.31*R.y+.46*strip+.34*smoothstep(.77,1.,abs(R.x))+.15*sin(R.z*8.5+P.x*.3);
     vec3 gleam=base*(env+.16*key+.015)*(.95-shadow*.69)+spec*.71*(1.-shadow*.75)+vec3(1.,.86,.51)*(.33*rim+.17*strip);
-    col=mix(col,gleam/(1.+.29*max(gleam-vec3(.62),vec3(0.))),metal);
+    gleam+=vec3(.39,.25,.13)*pow(spot(R,normalize(vec3(.32,.68,.77))),72.);col=mix(col,gleam/(1.+.29*max(gleam-vec3(.62),vec3(0.))),metal);
   }
   if(K>2.5&&K<4.5)col*=1.-shadow*.33;
   if(K>1.5&&K<2.5)col+=vec3(.08,.034,.01)*max(0.,-n.y);

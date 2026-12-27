@@ -981,3 +981,6 @@ The 019 snapshot now drives a curved projection of the 17.5 m simulation leg, in
 
 ### MASTER-021B · P0 Preserve 021A baseline
 Parent 3bf395d4901a83033ab03bc0b113aec96f08210f. Verified the source branch and the complete tree e9aa3ccd7032d4ef33790602b5c7ea8b4cb17937, history and P0–P4. The unmodified parent remains the rollback point. Next finish lair framing, validate motion, then build only castle_highlands behind castle021=1.
+
+### MASTER-021B · P1 Finish lair travel and frame Vesper
+Parent 82e626a4ff6a4028f969a2c0c60e5c32a0818991. Retained Vesper. Increased portrait distance, bounded the upper orbit, blended approach speed, widened the bend, lowered descent speed, added stereo panning and stone/metal detail. tools/021b/lair.mjs ran 2400 motion steps from manager through eight states and return. Zero contacts in 3178500 wing vertex samples and 2670 static camera samples after corrections. Chromium exercised touch entry and stop. Browser lifecycle test entered and exited twice, released 35 tracked detailed geometries, 42 including the shell and zero nodes remained. Offline audio used six voices and asymmetric stereo power. Samples are not an exhaustive continuous collision proof. Next castle_highlands only.

@@ -1,8 +1,8 @@
 import {T,V,Clay,pi,tau,clamp,smooth,mix,rng,root,ROCK,JEWEL,METAL,LIT} from './atelier.js'
 const {cos,sin,abs,pow}=Math
 export const center=z=>z>0&&z<14?1.69*sin(tau*z/14)*sin(pi*z/14):0
-export const width=z=>4.26+6.8*smooth((3-z)/8)+1.54*smooth((z-10)/4)-8*smooth((-z-15)/7)
-export const height=z=>6.45+5.9*smooth((4-z)/10)+2.25*smooth((z-10)/4)-5*smooth((-z-15)/7)
+export const width=z=>4.26+1.39*smooth((z+2)/6)*smooth((14-z)/4)+6.8*smooth((3-z)/8)+1.54*smooth((z-10)/4)-8*smooth((-z-15)/7)
+export const height=z=>6.45+.84*smooth((z+2)/6)*smooth((14-z)/4)+5.9*smooth((4-z)/10)+2.25*smooth((z-10)/4)-5*smooth((-z-15)/7)
 export function cave(parent,mat){
  const cave=root(parent,'Basalt · vaulted passage'),b=new Clay(),outside=new Clay(),rand=rng(774),choose=a=>a[Math.floor(rand()*a.length)]
  const palette=[0x564f5e,0x646276,0x656378,0x44485c,0x55516a,0x6a6270]
@@ -38,7 +38,7 @@ export function cave(parent,mat){
  }
  for(let i=0;i<182;i++){
   const z=13-33*rand(),s=rand()<.5?1:-1,u=.18+rand()*.67,x=center(z)+s*u*width(z),h=height(z)*pow(1-u*u,.34)
-  spire(b,x,h+1.04,z,1.3+rand()*(z>0?1.4:3.58),.18+.75*rand(),-1)
+  const tip=1.3+rand()*(z>0?1.4:3.58),rim=.18+.75*rand();spire(b,x,h+1.04,z,z>-3?Math.max(.69,Math.min(tip,h-4.47)):tip,rim,-1)
   if(i<82)spire(b,center(z)+s*width(z)*(.77+.21*rand()),-.05,z,.5+rand()*2.9,.26+.47*rand(),1)
  }
  for(let i=0;i<55;i++){
@@ -81,7 +81,7 @@ export function cave(parent,mat){
   for(let i=0;i<23;i++){
    const x=s*(7.93+rand()*11),z=11+rand()*6.2,h=2+rand()*9
    rock(outside,x,h*.21,z,2.1,h*.86,2.4,choose(palette),s*.29)
-   if(i%3===0)rock(outside,x,h*.53,z,1.77,h*.15,1.72,0x526946,s*.11)
+   if(i%3===0)rock(outside,x,h*.53,z,1.65,h*.178,1.65,0x526946,s*.11)
   }
   for(let i=0;i<18;i++){
    const x=s*(5.55+rand()*9),z=16+rand()*8,h=1.84+rand()*5
@@ -103,6 +103,11 @@ export function cave(parent,mat){
  for(let i=0;i<15;i++){
   const z=14+i*1.11,x=.82*sin((z-14)*pi/16)
   outside.add(basalt,0x967964,ROCK,[x,.115,z],[1.84+rand()*.28,.205,1.26+rand()*.43],[0,0,0])
+ }
+ // Variations in the rock face with narrow seams, mineral inclusions and scree.
+ for(let i=0;i<140;i++){
+  const t=rand()*pi,z=15.16+.31*rand(),x=7.76*cos(t),y=9.79*pow(sin(t),.73)
+  rock(outside,x,y,z,.15+rand()*.45,.09+rand()*.204,.62,choose(palette),t-pi/2)
  }
  outside.bake(cave,mat,'Mountain · gateway · path')
  return cave

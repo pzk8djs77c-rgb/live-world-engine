@@ -1,9 +1,9 @@
 // Original sound design. Share the 019D gesture-unlocked context and budget.
 export function acoustics(){
- let ctx,out,delay,feedback,noise,last,breathe=0,flap=0,chime=0,roar=0
+ let ctx,out,pan,delay,feedback,noise,last,breathe=0,flap=0,chime=0,roar=0
  const active=new Set()
  function start(c){
-  ctx=c;out=c.createGain();out.gain.value=0;out.connect(c.destination)
+  ctx=c;out=c.createGain();out.gain.value=0;pan=c.createStereoPanner?.();if(pan){out.connect(pan);pan.connect(c.destination)}else out.connect(c.destination)
   delay=c.createDelay(.8);delay.delayTime.value=.27
   feedback=c.createGain();feedback.gain.value=.29
   out.connect(delay);delay.connect(feedback);feedback.connect(delay);feedback.connect(c.destination)
@@ -26,9 +26,10 @@ export function acoustics(){
   source.onended=()=>{if(active.delete(source))audio.activeVoices=Math.max(0,audio.activeVoices-1);source.disconnect();filter.disconnect();env.disconnect()}
   source.start(t);source.stop(t+length+.02)
  }
- function update(audio,state,t,near,inside){
+ function update(audio,state,t,near,inside,side=0){
   if(!audio?.ctx||audio.ctx.state!=='running')return
   if(!ctx)start(audio.ctx)
+  pan?.pan.setTargetAtTime(side,ctx.currentTime,.11)
   const silent=audio.muted||near<=0
   out.gain.setTargetAtTime(silent?0:near,ctx.currentTime,.085)
   if(silent)return
@@ -46,7 +47,7 @@ export function acoustics(){
  }
  function dispose(){
   for(const a of active)a.stop()
-  for(const a of [out,delay,feedback])a?.disconnect()
+  for(const a of [out,pan,delay,feedback])a?.disconnect()
   ctx=out=delay=feedback=noise=null
  }
  return {update,dispose}

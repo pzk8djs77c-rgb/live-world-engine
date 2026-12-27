@@ -28,7 +28,7 @@ export function motion(model,uniforms){
   const pose=locate(d)
   const k=last?1-exp(-dt*6.7):1,turn=last?1-exp(-dt*3.47):1
   const p=o.position
-  p.x=mix(p.x,pose.x,k);p.y=mix(p.y,pose.y,k);p.z=mix(p.z,pose.z,k)
+  p.x=mix(p.x,pose.x,k);p.y+=last?clamp((pose.y-p.y)*k,-18*dt,18*dt):pose.y-p.y;p.z=mix(p.z,pose.z,k)
   travel=mix(travel,pose.walk,k);wings=mix(wings,pose.wings,k)
   const da=pose.yaw-o.rotation.y
   o.rotation.y+=atan2(sin(da),cos(da))*turn

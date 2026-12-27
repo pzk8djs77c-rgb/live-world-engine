@@ -3,11 +3,11 @@ import {acoustics} from './echo.js'
 import {atmosphere} from './atmosphere.js'
 import {dragon} from './dragon.js'
 import {treasury} from './treasury.js'
-import {T,V,clamp,smooth,mix,root,dispose,materials} from './atelier.js'
-import {center,cave} from './cavern.js'
+import {T,V,clamp,mix,root,dispose,materials} from './atelier.js'
+import {framing} from './framing.js'
+import {cave} from './cavern.js'
 const origin=V(485,19.5,-405)
 const site=k=>k==='hoard'||k==='dragon_peaks'
-export const route=(z)=>[center(z),2.56+.38*Math.cos(.53*z),z]
 export function visit(scene,host,picker,sound,manager){
  const panel=document.createElement('div')
  panel.className='dragon-controls'
@@ -33,7 +33,7 @@ export function visit(scene,host,picker,sound,manager){
  }
 
  const canvas=host.querySelector('canvas'),points=new Map()
- const offsets=V(),target=V(),look=V(),pos=V()
+ const offsets=V(),look=V(),pos=V()
  function load(){
   kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
   shell=cave(group,kit.mat);fx=atmosphere(group,kit);voice=acoustics()
@@ -128,30 +128,9 @@ export function visit(scene,host,picker,sound,manager){
    if(pending){picker.value=pending;pending=null;picker.dispatchEvent(new Event('change'))}
   }
   angle=mix(angle,az,f);tilt=mix(tilt,el,f);r=mix(r,radius,f)
-  const run=smooth(t),entry=smooth(run/.31),hall=smooth((run-.69)/.31)
-  const outer=portrait?30:24
-  const v=1-entry,a=angle*v
-  const lane=14-16.1*clamp((run-.31)/.69)
-  const length=(outer*(1-clamp(run/.31)))*mix(.26+r*.74/7.65,1,entry)
-  pos.set(center(lane)+Math.sin(a)*length,2.54+.34*Math.cos(.53*lane)+v*(1.46+Math.sin(tilt)*length),lane+length*Math.cos(a))
-  look.set(center(lane-3.68)*.83,2.37+1.79*v,lane-5.31)
-  const alert=actor?.awake||0
-  const R=r+(portrait?1.25:0)+alert*.44,y=2.51+Math.sin(tilt)*R+alert*.61
-  offsets.set(Math.sin(angle)*R*Math.cos(tilt),y,-9.5+Math.cos(angle)*R*Math.cos(tilt))
-  target.set(-.23-.68*smooth((7.7-r)/2.8),2.79+.72*alert,-9.13)
-  pos.lerp(offsets,hall);look.lerp(target,hall)
-  if(actor?.travel>.01){
-   // Move onto the ledge beside the procession. Keep a fixed side through the turn.
-   const dz=actor.z-pos.z, proximity=smooth((10-Math.abs(dz))/6)*actor.travel
-   if(proximity>0&&pos.z>-6&&pos.z<16){
-    pos.x=mix(pos.x,center(pos.z)-2.84,proximity)
-    pos.y=mix(pos.y,3.8,proximity)
-    look.lerp(V(actor.x,actor.y+2.6,actor.z),proximity*.57)
-   }
-   if(actor.y>0&&t<.31)look.lerp(V(actor.x,actor.y+2.72,actor.z),smooth(actor.y/5)*(1-entry))
-  }
+  const {entry,fov}=framing(t,angle,tilt,r,portrait,actor,pos,look)
   eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
-  eye.fov=portrait?mix(58,69,entry):mix(43,54,entry)-hall*2
+  eye.fov=fov
   eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
   kit.uniforms.iris.value=entry
   set(go,!ready&&!retired?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
@@ -173,7 +152,8 @@ export function visit(scene,host,picker,sound,manager){
   if(model){
    actor=rig(d,s.paused?0:dt,clock)
    model.body.visible=actor.travel>0||z<24
-   voice.update(audio,d.state,clock,clamp(1-eye.position.distanceTo(offsets.copy(model.body.position).add(origin))/37),t>.65)
+   offsets.copy(model.body.position).add(origin).applyMatrix4(eye.matrixWorldInverse)
+   voice.update(audio,d.state,clock,clamp(1-offsets.length()/37),t>.65,clamp(offsets.x/9,-1,1))
   }else voice.update(audio,d.state,clock,0,false)
   return {...focusFrame,ready,clock,state:d?.state,actor,coins:loot?.coins.count||0,detail:!!model}
  }
