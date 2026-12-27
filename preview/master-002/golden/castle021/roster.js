@@ -1,6 +1,6 @@
 // The manager owns all position, schedule and route state. Nodes use local
 // metres (x, z, elevation). Only the highlands knight updater traverses them.
-import {xyz,V,local,pi} from './stone.js'
+import {xyz,V,pi} from './stone.js'
 import {road} from './rise.js'
 const nodes={
  gate:[.94,14.33,.08,0],relief:[-.91,13.43,.08,0],entry:[0,11.31,.04],cross:[0,7.77],court:[0,2.56],
@@ -22,8 +22,8 @@ chain('west','talk1','talk2','cross');chain('west','mess')
 chain('door','walk','stable','turn','feed')
 chain('gate','bridge');chain('relief','bridge')
 let prev='bridge'
-for(let j=0;j<=16;j++){
- const p=road.getPointAt(.86-.028*j),key='trail'+j
+for(let j=0;j<=31;j++){
+ const p=road.getPointAt(Math.max(0,.86-.028*j)),key='trail'+j
  nodes[key]=[p.x,p.z,p.y+.055];chain(prev,key);prev=key
 }
 const pos=k=>{const [x,z,y=0]=nodes[k];return xyz(x,y,z)}
@@ -39,7 +39,7 @@ function route(from,to){
 const jobs={gate:'guarding',relief:'guarding',north:'watching',south:'watching',talk1:'talking',talk2:'talking',mess:'eating',door:'sleeping',feed:'feeding',anvil:'smithing',shoot:'shooting',pell:'training',trail16:'scouting',trail14:'scouting'}
 function order(c,now,night){
  const i=+c.id.at(-1),d=Math.floor(now/60),h=now%60
- if(d%5===3&&i>=2&&h>4&&h<32)return i===2?'trail16':'trail14'
+ if(d%6===3&&i>=2&&h>4&&h<32)return i===2?'trail16':'trail14'
  const duty=(d+2)%3
  if(i===(d+2)%3&&h<9&&d>1&&(c.station==='gate'||c.station==='relief'))return c.station
  if(i===d%3)return d%2?'gate':'relief'
@@ -67,7 +67,7 @@ export function advance(c,now,dt,ctx){
  // A snapshot from before the optional route module retains its position.
  if(!c.station){
   c.station='entry'
-  c.route=[Object.keys(nodes).sort((a,b)=>pos(a).distanceTo(c.position)-pos(b).distanceTo(c.position))[0]]
+  c.route=['trail31']
  }
  if(c.station==='south'||c.station==='north'){
   if(c.state==='watching'&&!c.route.length&&now-c.stateSince>2.65)c.sentry=c.station==='south'?'north':'south'

@@ -96,6 +96,7 @@ export function finish(){
   }
   if(k==4.)c*=(.79+detail.b*.23+detail.r*.12)*(.76+.24*smoothstep(.0,.052,fract(uv.x*3.49)));
   if(k==7.){c*=.75+.41*detail.g+detail.r*.1;n=normalize(n+.17*(detail.rgb-.5));}
+  if(k==14.){c*=.92+.176*noise;c=mix(c,vec3(.968,.91,.859),smoothstep(8.,18.,P.y+noise*5.)*(.46+.47*season.w));}
   if(k==9.)c=mix(c,c*vec3(1.81,.87,.41)+vec3(.18,.05,.01),season.z)*mix(1.,1.16,season.x);
   if(k==12.){c*=.61+.28*abs(cos(uv.x*106.)*sin(uv.y*123.));gloss=.23;}
   if(k==15.)c=mix(c,vec3(.97,.56,.63),season.x);
@@ -126,9 +127,19 @@ export function finish(){
   }
   vec3 col=c*(mix(diffuse,moon,night)*ambient+vec3(1.,.47,.11)*fires*(night+.27));
   col+=vec3(1.,.94,.76)*gloss*pow(max(0.,dot(R,L)),32.)*(1.-night*.74)+vec3(.14,.155,.19)*rim;
+  if(k==16.){
+   float y=coord.y;
+   float x=coord.x+.041*sin(13.*y-5.*t+P.x*6.)*y;
+   float centre=sin(clamp(x,.0,1.)*3.14159);
+   float flow=texture2D(atlas,vec2(x*.759+P.x,y*.44-t*.826)).g;
+   float heat=.12+centre*(.144+.427*flow+.169*sin(23.*x+sin(t*3.4)+y*6.)+.18*sin(39.*x-2.*t))-y;
+   if(heat<.0)discard;
+   col=mix(vec3(1.,.207,.032),vec3(1.,.938,.442),smoothstep(.012,.43,heat));
+  }
   if(k==8.)col=mix(vec3(.16,.237,.305)+C*.14,vec3(1.,.678,.229)*(1.+.066*sin(P.y*.83+t)),.25+.75*night);
   if(k==5.)col=C*(1.12+.05*sin(11.*t+P.z));
   float depth=.46*smoothstep(69.,145.,d);
+  if(k==14.)depth=.37+.51*smoothstep(82.,162.,d);
   gl_FragColor=vec4(mix(col,mix(vec3(.75,.775,.855),vec3(.142,.19,.33),night),depth),1.);
  }`})
  mat.userData.shared=true

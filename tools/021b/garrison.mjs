@@ -35,3 +35,20 @@ for(let tick=0;tick<2400;tick++){
 console.log({steps,peak,states,issues})
 for(const state of ['guarding','shooting','training','smithing','talking','eating','feeding','watching','sleeping','scouting'])assert.ok(states.has(state),state)
 assert.equal(issues.size,0)
+// Restore the previous optional module's snapshot in a new flagged world.
+// Keep all non-knight payloads and IDs intact at the switch.
+const moment={day:1,dayFraction:0}
+const legacy=simulation020(flags,moment), upgraded=simulation020(flags,moment,roster)
+const before=legacy.save(),creatures=sim=>JSON.parse(JSON.parse(sim.save()).creatures).creatures
+upgraded.restore(before,moment)
+assert.deepEqual(creatures(upgraded),creatures(legacy))
+const previous=legacy.frame(moment,{},{index:1})
+moment.dayFraction=.25/60
+const after=upgraded.frame(moment,{},{index:1})
+assert.equal(previous.length,after.length)
+for(const p of after.filter(p=>p.kind==='knight')){
+ const distance=local(p.position).distanceTo(local(previous.find(q=>q.id===p.id).position))
+ assert.ok(distance>0&&distance<.48)
+}
+legacy.dispose();upgraded.dispose();game.dispose()
+console.log('021A snapshot preserved on enable')

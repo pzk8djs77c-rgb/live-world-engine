@@ -3,12 +3,12 @@ import {pine} from './rise.js'
 const {cos,sin}=Math
 export function weather(parent,kit){
  const r=rng(526),m=kit.mat,holly=new Mason()
- pine(holly,3.74,0,8.52,4.42)
+ pine(holly,8.14,0,9.73,4.42)
  for(let j=0;j<52;j++){
   const y=1+j*.051,a=j*.671,w=(4.53-y)*.349
-  holly.oval([3.74+w*sin(a),y,8.52+w*cos(a)],[.087,.104,.087],j%3?gold:red,5,[],6)
+  holly.oval([8.14+w*sin(a),y,9.73+w*cos(a)],[.087,.104,.087],j%3?gold:red,5,[],6)
  }
- for(let j=0;j<4;j++)holly.block([3.74,4.49,8.52],[.081,.839,.104],gold,5,[0,0,j*pi/4])
+ for(let j=0;j<4;j++)holly.block([8.14,4.49,9.73],[.081,.839,.104],gold,5,[0,0,j*pi/4])
  for(const z of [15.48,-3.018])for(let i=0;i<42;i++){
   const x=(i/41-.5)*8.64,y=5.59-.664*Math.abs(sin(x*.747))
   holly.oval([x,y,z],[.134,.124,.148],0x24604a,0,[],6)

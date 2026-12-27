@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10262a"><title>Замок рыцарей и логово дракона · 021B</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e3e7df;background:#0e2024;font:16px/1.53 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:44px 0 64px}a{color:inherit;text-underline-offset:.25em}
+header{margin-bottom:26px}h1,h2{font:500 clamp(32px,5.1vw,68px)/1.07 Georgia,serif;color:#ffdfaa;max-width:22ch;letter-spacing:-.03em;margin:12px 0}
+h2{font-size:clamp(28px,4vw,48px);margin:52px 0 16px}
+small{font-weight:650;letter-spacing:.17em;font-size:12px;color:#90bdb3}p{color:#bdcfca;max-width:74ch}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin:20px auto}
+nav a{font-size:15px;text-decoration:none;padding:11px 20px;font-weight:600;border:1px solid #61827d;border-radius:28px}
+nav a:nth-child(2){color:#111f26;background:#f5ce92;border-color:transparent}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+figure{margin:0}figure a{display:block;position:relative}img{display:block;width:100%;height:auto;border-radius:9px}
+figcaption{padding:9px 0 0;color:#d9e3dc;font-size:15px}
+footer{border-top:1px solid #395357;padding-top:18px;margin-top:32px}
+.phone{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:680px){main{padding-top:25px}section{grid-template-columns:1fr}.phone{grid-template-columns:1fr 1fr}.phone figcaption{font-size:13px}nav a{padding:10px 15px}}
+</style></head>
+<body><main><header><small>LIVE WORLD ENGINE　/　MASTER-021B</small>
+<h1>Замок рыцарей и логово дракона</h1>
+<p>Выберите место, чтобы открыть мир. В крепости стрелки переключают ракурсы. Нажмите «За рыцарем» или коснитесь фигуры. У пещеры нажмите «Войти в пещеру».</p>
+<nav id="play"></nav></header>
+<div id="gallery"></div>
+<footer><small>WEBGL　/　CHROMIUM　/　SWIFTSHADER</small>
+<p>Кадры сняты в движке. Нажмите на изображение, чтобы открыть его целиком. Для сравнения видов в тесте задавались время суток, сезон и положение камеры. Для кадра пробуждения выбрано состояние настороженности. Портретные кадры сняты через игровой интерфейс при эмуляции касаний на экране 390 × 844. На физическом iPhone тест не проводился.</p>
+<a href="https://github.com/pzk8djs77c-rgb/live-world-engine/tree/master-021b-living-castle">Код и контрольные точки на GitHub</a></footer>
+</main><script>
+const base='../../preview/master-002/hearth-256?world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&view='
+for(const [id,title] of [['world-home','Весь мир'],['castle_highlands','Замок'],['hoard','Пещера']]){
+ const a=document.createElement('a');a.textContent=title;a.href=base+id;document.getElementById('play').append(a)
+}
+function series(title,items,phone=false){
+ const h=document.createElement('h2'),s=document.createElement('section')
+ h.textContent=title;if(phone)s.className='phone'
+ document.getElementById('gallery').append(h,s)
+ for(const [id,text] of Object.entries(items)){
+  const f=document.createElement('figure'),a=document.createElement('a'),img=new Image(),c=document.createElement('figcaption')
+  a.href=id+'.jpg';img.src=a.href;img.width=phone?390:864;img.height=phone?844:588;img.loading='lazy';img.alt=c.textContent=text
+  a.append(img);f.append(a,c);s.append(f)
+ }
+}
+series('По дороге в крепость',{pan:'Замок над перевалом',road:'Подъём западного тракта',gate:'Мост и надвратные башни',yard:'Двор у донжона',training:'Ристалище и лучник',forge:'Кузница',wall:'Западная стена',tower:'Донжон и галерея'})
+series('Служба и времена года',{portrait:'Командир у наковальни',watch:'Ночной дозор',night:'Огни у ворот',winter:'Зима в горах',winteryard:'Праздничный двор',spring:'Весенний сад',autumn:'Осенний перевал'})
+series('Логово дракона',{outside:'У входа',tunnel:'Последний поворот тоннеля',panorama:'Сокровищница',dragon:'Сон на золоте',profile:'Боковой ракурс',close:'Голова и чешуя',wake:'Пробуждение'})
+series('На мобильном экране',{'mobile-castle':'Панорама','mobile-knight':'Слежение',entry:'У подножия',pause:'Остановка в тоннеле',sleep:'Прибытие',side:'Поворот',returned:'Выход в мир'},true)
+</script></body></html>

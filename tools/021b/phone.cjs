@@ -1,0 +1,27 @@
+process.env.MOBILE='1';process.env.VIEW='castle_highlands'
+const assert=require('node:assert/strict')
+require('./browser.cjs')(async(p,url)=>{
+ const wait=async src=>p.waitForFunction('window.liveWorld020 && ('+src.replaceAll('@','liveWorld020.inspect().fort')+')',null,{timeout:360000})
+ const snap=async key=>{
+  console.log(key,JSON.stringify(await p.evaluate(()=>liveWorld020.inspect().fort)))
+  await p.screenshot({path:'shots/'+key+'.jpg',quality:90,timeout:85000})
+ }
+ await p.goto(url);await wait('@?.ready')
+ await snap('phone')
+ await p.locator('#plus').tap();await wait('@.scale<.93')
+ const c=await p.context().newCDPSession(p)
+ const touch=async(type,arr)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:arr.map(([x,y],id)=>({x,y,id}))})
+ await touch('touchStart',[[185,414]]);await touch('touchMove',[[224,415]]);await touch('touchMove',[[275,419]]);await touch('touchEnd',[])
+ await wait('Math.abs(@.rot)>.22')
+ await touch('touchStart',[[128,367],[265,367]]);await touch('touchMove',[[155,367],[224,367]]);await touch('touchEnd',[])
+ await wait('@.scale>1')
+ await p.locator('.castle-controls button:last-of-type').tap()
+ await wait('@.transition');await wait('!@.transition')
+ await snap('phone-road')
+ await p.locator('.castle-controls button:nth-of-type(2)').tap()
+ await wait('@.follow && !@.transition')
+ await snap('phone-track')
+ await p.locator('#focus').selectOption('world-home')
+ await wait('!@')
+ console.log('PASS mobile')
+})

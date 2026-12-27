@@ -104,6 +104,10 @@ function keep(b){
   turret(b,s*5.26,-10.835,2.52,18.64+s*1.842,1.412,0x354971)
  }
  turret(b,-.78,-10.92,2.27,22.72,2.46,0x355979)
+ // Golden vane on the high hall, fletching around the spindle.
+ b.bar([-1.071,22.17,-7.58],[1.021,22.17,-7.58],.061,gold,3)
+ b.bone([1.019,22.17,-7.58],[1.481,22.17,-7.58],.24,.006,gold,3,4)
+ for(const s of [-1,1])b.bar([-.854,22.17,-7.58],[-1.254,22.17+s*.227,-7.58],.069,gold,3)
  flag(b,0,21.38,-7.58,3.211,1.57)
 }
 function curtain(b,x,z,len,a){

@@ -9,14 +9,15 @@ import {fortress} from './citadel.js'
 import {camera,views} from './camera.js'
 export function castle(scene,host,picker,presets){
  const lens=camera(host,picker,presets)
- let group,kit,gate,hammer,watch,fx,sound
+ let group,kit,gate,hammer,watch,fx,sound,terrain,inner,people
  function load(){
   group=root(scene,'Court of the Kestrel',-465,23.5,130);group.rotation.y=pi/2
-  kit=finish();ridge(group,kit.mat);gate=fortress(group,kit.mat);sound=courtSound()
+  kit=finish();terrain=ridge(group,kit.mat);gate=fortress(group,kit.mat);sound=courtSound()
+  inner=root(group,'Court detail');people=root(group,'Garrison')
  }
  function release(){
   if(!group)return
-  sound.dispose();lens.set(null);fx=sound=null;dispose(group);kit.dispose()
+  sound.dispose();lens.set(null);people=inner=terrain=fx=sound=null;dispose(group);kit.dispose()
   group=kit=gate=hammer=watch=null
  }
  function update(s,poses,night,season,eye,dt,audio){
@@ -29,8 +30,11 @@ export function castle(scene,host,picker,presets){
    scene.fog.far=Math.max(97,distance+49)
   }
   kit.U.t.value=(s.day+s.dayFraction)*60
-  if(!hammer&&distance<111){hammer=courtyard(group,kit.mat);fx=weather(group,kit)}
-  else if(hammer&&!watch){watch=retinue(group,kit.mat);lens.set(watch.rigs)}
+  if(!hammer&&distance<111){hammer=courtyard(inner,kit.mat);fx=weather(group,kit)}
+  else if(hammer&&!watch){watch=retinue(people,kit.mat);lens.set(watch.rigs)}
+  terrain(local(eye.position))
+  inner.visible=distance<104
+  people.visible=distance<45
   gate.position.y=3.68-1.11*night
   sound.update(audio,eye,poses,kit.U.t.value,gate.position.y)
   fx?.(kit.U.t.value,night,season)

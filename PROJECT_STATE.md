@@ -1,8 +1,12 @@
 # LIVE WORLD ENGINE — shared project state
 
-Updated: 2026-12-17
+Updated: 2026-12-27
 
-**Current preview** · [MASTER-013A · Дом ведьмы · 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=trade&v=250) · [Ночь](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=night&v=250) · [Сравнение и видео](https://master-013a-golden.live-world-engine.pages.dev/evidence/master-013a/) · [Замеры](evidence/master-013a/README.md) · master-013a-golden. Runtime d561d6f. One slice only. [Conditional owner review](MASTER_013A_OWNER_REVIEW.md). Confirm D/E on device, spatial layout and scale before acceptance. Keep 249 frozen.
+**MASTER-021B** · [Full world](https://master-021b-living-castle.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Castle and lair gallery](https://master-021b-living-castle.live-world-engine.pages.dev/evidence/master-021b/) · [Verification and rollback](MASTER_021B_HANDOFF.md)
+
+## Archived previews · 2026-12-17
+
+**Historical preview** · [MASTER-013A · Дом ведьмы · 250](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=trade&v=250) · [Ночь](https://master-013a-golden.live-world-engine.pages.dev/preview/master-002/hearth-250?view=witch&season=summer&start=night&v=250) · [Сравнение и видео](https://master-013a-golden.live-world-engine.pages.dev/evidence/master-013a/) · [Замеры](evidence/master-013a/README.md) · master-013a-golden. Runtime d561d6f. One slice only. [Conditional owner review](MASTER_013A_OWNER_REVIEW.md). Confirm D/E on device, spatial layout and scale before acceptance. Keep 249 frozen.
 
 **Previous preview** · [MASTER-012.2 · Дом ведьмы · 242](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=trade&v=242.2) · [Ночь](https://master-012-premium.live-world-engine.pages.dev/preview/master-002/hearth-242?view=witch&season=summer&start=night&v=242.2) · [Кадры, движение и звук](https://master-012-premium.live-world-engine.pages.dev/evidence/master-012-2/) · [Тесты](evidence/master-012-2/README.md) · master-012-premium. One local pilot only. Sustained iPhone frame rate pending.
 
@@ -999,3 +1003,6 @@ Parent 260fa05805b2fbfe0b9b82cfb3998fc7a9db4b8c. Optional knight routine runs in
 
 ### MASTER-021B · P6 · Eight views, knight tracking, seasons and local sound
 Parent 8494d47869dbd32aac67287f94b92a5bd3d7b9bb. Eased routes, orbit, pinch, tap or cycle knights, snow and blossom, torchlight, birds, drifting smoke, gate and work cues on the shared 019D mixer. Adjusted forge endpoint after the camera test caught 14 intersections. All 8960 preset sweeps now pass against proxies. Two Chromium controller cycles released 108/108 geometry objects. Stereo OfflineAudioContext rendered both channels at a peak of six voices. Next P7 verify revised tracking and fog in real WebGL, optimise, publish gallery and launch URLs.
+
+### MASTER-021B · P7 · Ship the highlands and WebGL gallery
+Parent 63331b061645dc936e9f97c53116f5f4d1d4b083. Reviewed 29 engine captures. Distance culling and courtyard occlusion, textured flames, layered mountains, camp dressing, revised camera and snapshot migration. Reran controller disposal (112/112), touch, mixed audio, guard and dragon tests. 020 verification passed, 114 tests. See MASTER_021B_HANDOFF.md for evidence and rollback. Next validation within 021B is real iPhone Safari profiling and acceptance of the artwork. No hardware FPS claim. No work on 021C.
