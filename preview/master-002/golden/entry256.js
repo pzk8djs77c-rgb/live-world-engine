@@ -171,7 +171,7 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
- document.title=runtime?'Живая долина · MASTER-020':'Живая долина · 270';
+ document.title=runtime?.lair?'Живая долина · 021A':runtime?'Живая долина · MASTER-020':'Живая долина · 270';
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(params.has('env259')?location.search:'?env259=1&env259_pines=0'),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{trees,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
@@ -198,6 +198,7 @@ export async function mountValley(read,actions){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
   const pose=cam.tick(dt);
+  runtime?.lair?.camera(eye,focus,dt,{...pose});
   if(wagon)wagon(delivery,focus);
   const spell=spring?.update(baseState,focus,season);
   const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;

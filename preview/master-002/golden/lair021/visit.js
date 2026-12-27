@@ -1,0 +1,133 @@
+import {T,V,clamp,smooth,mix,root,dispose,materials} from './atelier.js'
+import {center,cave} from './cavern.js'
+const origin=V(485,19.5,-405)
+const site=k=>k==='hoard'||k==='dragon_peaks'
+export const route=(z)=>[center(z),2.56+.38*Math.cos(.53*z),z]
+export function visit(scene,host,picker,sound,manager){
+ const panel=document.createElement('div')
+ panel.className='dragon-controls'
+ panel.innerHTML=`<style>
+ #valley .dragon-controls{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:7px;white-space:nowrap;pointer-events:none}
+ #valley .dragon-controls[hidden],#valley .dragon-controls button[hidden]{display:none}
+ #valley .dragon-controls button{pointer-events:auto;font:600 14px system-ui;color:#fff4d8;background:#102527ed;border:1px solid #deb57299;border-radius:26px;box-shadow:0 3px 14px #0005;padding:0 16px;width:auto;min-width:44px;min-height:44px}
+ #valley .dragon-controls button:first-of-type{background:#e8bc78;color:#251811}
+ </style><button></button><button>Выйти</button>`
+ const [go,back]=panel.querySelectorAll('button')
+ panel.hidden=true;host.append(panel)
+ let t=0,dir=0,kit,group,rig,angle=.12,tilt=.19,r=7.65,az=angle,el=tilt,radius=r,local=false,pending,unload=0,hover=false
+ let enabled=false,ready=false,focusFrame=null,clock=0,awake=0,selected=false
+ let model,loot,fx,voice
+ const canvas=host.querySelector('canvas'),points=new Map()
+ const offsets=V(),target=V(),look=V(),pos=V()
+ function load(){
+  kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
+  cave(group,kit.mat)
+  ready=true
+ }
+ function release(){
+  if(!group)return
+  if(rig)rig.dispose?.()
+  dispose(group);kit.dispose()
+  model=rig=loot=fx=voice=kit=group=null;ready=false;unload=0
+ }
+ const set=(e,v)=>{if(e.textContent!==v)e.textContent=v}
+ function begin(){
+  if(!ready)return
+  if(t===0)dir=1
+  else if(dir)dir=0
+  else if(t<1)dir=1
+  else {az=az>.66?-.55:az<-.3?.14:1.26;radius=7.43}
+ }
+ function exit(){if(t>0){dir=-1;az=.12;el=.19;radius=7.65}}
+ go.onclick=begin;back.onclick=exit
+ const events=new AbortController()
+ const bind=(o,k,f)=>o.addEventListener(k,f,{capture:true,passive:false,signal:events.signal})
+ bind(picker,'change',e=>{
+  if(t>0&&!site(picker.value)){
+   pending=picker.value;picker.value='hoard';e.stopImmediatePropagation();exit()
+  }
+ })
+ const stop=e=>{e.preventDefault();e.stopImmediatePropagation()}
+ const distance=()=>{const [a,b]=points.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
+ bind(canvas,'pointerdown',e=>{
+  if(!enabled)return
+  stop(e);canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY,d:0})
+ })
+ bind(canvas,'pointermove',e=>{
+  const a=points.get(e.pointerId);if(!a)return
+  stop(e)
+  const before=distance(),dx=e.clientX-a.x,dy=e.clientY-a.y
+  a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY
+  if(a.d<4)return
+  if(t>0&&t<1){dir=0;t=clamp(t-dy*.00155,.0001,.9999);return}
+  if(before>4)radius=clamp(radius*before/Math.max(4,distance()),4.91,8.36)
+  else {az=clamp(az-dx*.006,t? -1.61:-.58,t?1.61:.58);el=clamp(el+dy*.004,.015,t?.71:.51)}
+ })
+ for(const e of ['pointerup','pointercancel','lostpointercapture'])bind(canvas,e,ev=>{
+  const a=points.get(ev.pointerId);if(!a)return
+  stop(ev);points.delete(ev.pointerId)
+  if(e==='pointerup'&&a.d<6){
+   if(t===0)begin()
+   else if(t<1)dir=dir?0:1
+   else if(model){manager.interact('mountain');awake=5}
+  }
+ })
+ bind(canvas,'wheel',e=>{if(enabled){stop(e);radius=clamp(radius+e.deltaY*.008,4.91,8.36)}})
+ for(const [id,d] of [['plus',-.86],['minus',.86],['tilt',0]])bind(host.querySelector('#'+id),'click',e=>{
+  if(!enabled)return;stop(e)
+  if(d)radius=clamp(radius+d,4.91,8.36)
+  else el=el>.39?.096:.56
+ })
+ function camera(eye,focus,dt,pose){
+  const close=Math.hypot(pose.x-485,pose.z+405)
+  selected=site(picker.value)
+  if((selected||close<97)&&!group)load()
+  if(group){
+   group.visible=close<103||selected
+   if(close>115&&!selected){unload+=dt;if(unload>2)release()}else unload=0
+  }
+  enabled=selected&&!!group
+  panel.hidden=!enabled
+  if(!enabled){
+   if(local){eye.fov=eye.aspect<1?46:37;eye.updateProjectionMatrix();local=false}
+   return
+  }
+  local=true
+  const portrait=eye.aspect<.82
+  const f=1-Math.exp(-7*dt)
+  if(!t&&dir===1){az=.12;el=.19;radius=7.65}
+  if(dir)t=clamp(t+dir*dt/8.6)
+  if(t===1&&dir===1)dir=0
+  if(!t&&dir===-1){
+   dir=0
+   if(pending){picker.value=pending;pending=null;picker.dispatchEvent(new Event('change'))}
+  }
+  angle=mix(angle,az,f);tilt=mix(tilt,el,f);r=mix(r,radius,f)
+  const run=smooth(t),entry=smooth(run/.31),hall=smooth((run-.69)/.31)
+  const outer=portrait?30:24
+  const v=1-entry,a=angle*v
+  const lane=14-16.1*clamp((run-.31)/.69)
+  const length=(outer*(1-clamp(run/.31)))*mix(.26+r*.74/7.65,1,entry)
+  pos.set(center(lane)+Math.sin(a)*length,2.54+.34*Math.cos(.53*lane)+v*(1.46+Math.sin(tilt)*length),lane+length*Math.cos(a))
+  look.set(center(lane-3.68)*.83,2.37+1.79*v,lane-5.31)
+  const R=r+(portrait?1.15:0),y=2.23+Math.sin(tilt)*R
+  offsets.set(Math.sin(angle)*R*Math.cos(tilt),y,-9.5+Math.cos(angle)*R*Math.cos(tilt))
+  target.set(-.37,2.52,-9.13)
+  pos.lerp(offsets,hall);look.lerp(target,hall)
+  eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
+  eye.fov=portrait?mix(58,69,entry):mix(43,54,entry)-hall*6
+  eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
+  kit.uniforms.iris.value=entry;pose.r=Math.max(11,eye.position.distanceTo(focus))
+  set(go,!ready?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
+  back.hidden=t===0
+  focusFrame={progress:t,direction:dir,eye:pos.toArray(),look:look.toArray(),angle,radius:r}
+ }
+ function update(d,s,dt,night,eye,audio){
+  if(!group)return
+  kit.uniforms.night.value=night
+  if(!s.paused){clock+=dt;awake=Math.max(0,awake-dt)}
+  return {...focusFrame,ready,clock,state:d?.state}
+ }
+ return {camera,update,position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
+ dispose(){events.abort();panel.remove();release()}}
+}

@@ -141,7 +141,8 @@ export function simulation020(flags,s){
 export async function mount020(params,scene,root,read,picker,presets){
  const flags=flags020(params)
  const sim=simulation020(flags,read())
- const outer=flags.world019?mountWorld019(scene,{}):null
+ const enhanced=params.get('lair021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
+ const outer=flags.world019?mountWorld019(scene,{lair021:enhanced}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
    if(picker.value==='mage_spire')return 8
@@ -153,7 +154,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    for(const b of Object.values(sites))if(!b.protectedReference){
      add(b.id,b.id==='mage_spire'?'Башня магов · нагорье':b.name,[...b.center,b.id==='castle_highlands'?54:b.id==='mage_spire'?43:35,b.id==='castle_highlands'?1.31:.32,b.id==='magic_forest'?.94:.55])
    }
-   add('hoard','Сокровища дракона',[cx,cz-8.8,10.6,.18,.17])
+   add('hoard',enhanced?'Вход в логово':'Сокровища дракона',enhanced?[cx,cz+8,31,.1,.24]:[cx,cz-8.8,10.6,.18,.17])
    add('watch','Рыцарский дозор',[-427,129,19,1.3,.5])
    add('forest-path','Тропа духов',[-441,-343,14,1.12,.51])
    add('manor-gate','Ворота особняка',[460,68,17,.15,.46])
@@ -165,19 +166,21 @@ export async function mount020(params,scene,root,read,picker,presets){
  const art=outer&&flags.creatureart019&&sim.manager?
    (await import('./creatureart019/index.js')).createCreatureArt019(scene):null
  const sound=root.querySelector('.mix button')
+ const lair=enhanced?(await import('./lair021/visit.js')).visit(scene,root,picker,sound,sim.manager):null
  function unlock(){if(sound?.getAttribute('aria-pressed')==='true')art?.audio.unlock()}
  if(art)root.addEventListener('click',unlock)
  let stats={},lastTime=null,player=null
  function update(s,w,season,night,eye,focus,dt){
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
-   const poses=sim.frame(s,w,season,player?.position)
+   const poses=sim.frame(s,w,season,lair?.position()??player?.position)
    const terrain=outer?.update(eye,season,seconds,night,focus)
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
-   const visual=art?.update(poses,eye,seconds===lastTime?0:dt,seconds)
+   const visual=art?.update(lair?poses.filter(p=>p.kind!=='dragon'):poses,eye,seconds===lastTime?0:dt,seconds)
+   const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
    lastTime=seconds
    stats={time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
-     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual}
+     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(lair?{lair:cavern}:{} )}
  }
  function tap(ray){
    if(!art)return
@@ -207,7 +210,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    root.removeEventListener('click',unlock)
    delete window.liveWorld020
    delete scene.userData.creatureTap
-   sim.dispose();art?.dispose();outer?.dispose()
+   lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
+ return {camera,lair,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

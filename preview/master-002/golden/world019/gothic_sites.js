@@ -259,6 +259,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 5. Mountain Dragon Cave — TRUE HOLLOW INTERIOR + Gold Treasure Hoard Inside
   {
     const g = makeSite('dragon_peaks');
+    if (!U?.lair021) {
     const spec = getDragonCaveSpec();
     sb.hollowCaveVault(0, 0, 0, spec, 0x4d4654, 0x2c2633);
     sb.prism(-7.2, -1.2, 2.5, 3.8, 1.2, 11.5, 7, 0x564f5e);
@@ -273,6 +274,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
     const m1 = sb.flush(g, true), m2 = gb.flush(g, false);
     if (m1) disposables.geos.push(m1.geometry);
     if (m2) disposables.geos.push(m2.geometry);
+    }
   }
 
   // 6. Werewolf Hollow with Carved Standing Stones & Bone-Fire Pit

@@ -966,3 +966,6 @@ Parent 8ba897f78920509232ae6becd625252ba81feee4. Checkpoint MASTER-020, preview 
 
 ## MASTER-021A · 27 December 2026 · P0
 Branch master-021a-dragon-lair created from verified 576d77ea0800e6016e655e6150163084fa22d680. Read MASTER_020_HANDOFF.md. Captured the stock four-flag scene in Chromium WebGL at dawn. 54 residents and 36 creatures. [Inside](evidence/master-021a/old.jpg) · [outside](evidence/master-021a/oldext.jpg). The old batch combines two flat yellow prisms with a straight vault. Keep its source as fallback. Target only the mountain at (485, −405), using one optional lair021=1 switch alongside world019, creatures019 and creatureart019. Retain manager, schema and colony clock. Next build shell, route and surface library.
+
+### MASTER-021A · P1 · Stone pass
+Single-scene rock vault, mouth and continuous reversible camera path are behind lair021=1. The original 019 site remains registered for placement. Its old geometry and dragon art are bypassed only with the flag and all three prerequisites. CPU-built tiled stone normal, albedo and roughness channels, calcite, lamps and local shade. Inspected six real WebGL views and lowered isolated green shelves. Temporary stage without the new creature. Next treasure bed, rig, flight and interactions. No change to save schema.
