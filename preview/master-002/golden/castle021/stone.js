@@ -58,6 +58,7 @@ export function finish(){
    float f=sin(t*3.1+w.y*1.1-w.z*2.9);
    w.x+=.34*f*uv.x;w.y+=.14*sin(w.z*3.1+t*4.)*uv.x;C*=.9+.105*f;
   }
+  if(kind==5.&&w.z<121.&&w.x< -467.&&w.y<26.)w.y+=.14*sin(w.z*14.+t*9.)*uv.y;
   if(kind==13.){float a=sin(1.37*t+floor(w.x)*3.1);if(w.z<140.)w.y+=.038*a;else w.x+=.145*a*max(0.,24.88-w.y);}
   N=normalize((vec4(normalMatrix*n,0.)*viewMatrix).xyz);
   P=vec3(130.-w.z,w.y-23.5,w.x+465.);
@@ -127,7 +128,7 @@ export function finish(){
   col+=vec3(1.,.94,.76)*gloss*pow(max(0.,dot(R,L)),32.)*(1.-night*.74)+vec3(.14,.155,.19)*rim;
   if(k==8.)col=mix(vec3(.16,.237,.305)+C*.14,vec3(1.,.678,.229)*(1.+.066*sin(P.y*.83+t)),.25+.75*night);
   if(k==5.)col=C*(1.12+.05*sin(11.*t+P.z));
-  float depth=.61*smoothstep(49.,119.,d);
+  float depth=.46*smoothstep(69.,145.,d);
   gl_FragColor=vec4(mix(col,mix(vec3(.75,.775,.855),vec3(.142,.19,.33),night),depth),1.);
  }`})
  mat.userData.shared=true

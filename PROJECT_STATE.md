@@ -996,3 +996,6 @@ Parent 5cb9fd3f61bc81ac58b8b584f2c812bbf50ad070. Commander, lancer, patrol and b
 
 ### MASTER-021B · P5 · Single-clock guard rotations and station paths
 Parent 260fa05805b2fbfe0b9b82cfb3998fc7a9db4b8c. Optional knight routine runs inside creatures019, route cursors stored with the original four creatures. Ten simulated days, 9600 actor samples, 11 states, maximum step 0.453 m, exact roundtrip. Corrected the well bypass and sentry wait. Sampled checks cover the arch, principal buildings, well and targets, not all prop or actor collisions. Next P6 camera, seasons and local audio.
+
+### MASTER-021B · P6 · Eight views, knight tracking, seasons and local sound
+Parent 8494d47869dbd32aac67287f94b92a5bd3d7b9bb. Eased routes, orbit, pinch, tap or cycle knights, snow and blossom, torchlight, birds, drifting smoke, gate and work cues on the shared 019D mixer. Adjusted forge endpoint after the camera test caught 14 intersections. All 8960 preset sweeps now pass against proxies. Two Chromium controller cycles released 108/108 geometry objects. Stereo OfflineAudioContext rendered both channels at a peak of six voices. Next P7 verify revised tracking and fog in real WebGL, optimise, publish gallery and launch URLs.
