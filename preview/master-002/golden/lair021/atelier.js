@@ -171,8 +171,8 @@ export function materials(){
   if(metal>.0){
     float strip=smoothstep(.18,.37,R.y)-smoothstep(.58,.68,R.y);
     float env=.52+.31*R.y+.46*strip+.34*smoothstep(.77,1.,abs(R.x))+.15*sin(R.z*8.5+P.x*.3);
-    vec3 gleam=base*(env+.28*key+.09)*(1.-shadow*.65)+spec+vec3(1.,.86,.51)*(.33*rim+.17*strip);
-    col=mix(col,gleam,metal);
+    vec3 gleam=base*(env+.16*key+.015)*(.9-shadow*.52)+spec*.74+vec3(1.,.86,.51)*(.33*rim+.17*strip);
+    col=mix(col,gleam/(1.+.29*max(gleam-vec3(.62),vec3(0.))),metal);
   }
   col=mix(col,base*1.14,lit);
   float depth=length(cameraPosition-origin-P);

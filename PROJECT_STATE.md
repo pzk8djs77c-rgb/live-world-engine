@@ -969,3 +969,6 @@ Branch master-021a-dragon-lair created from verified 576d77ea0800e6016e655e61501
 
 ### MASTER-021A · P1 · Stone pass
 Single-scene rock vault, mouth and continuous reversible camera path are behind lair021=1. The original 019 site remains registered for placement. Its old geometry and dragon art are bypassed only with the flag and all three prerequisites. CPU-built tiled stone normal, albedo and roughness channels, calcite, lamps and local shade. Inspected six real WebGL views and lowered isolated green shelves. Temporary stage without the new creature. Next treasure bed, rig, flight and interactions. No change to save schema.
+
+### MASTER-021A · P2 · Treasury
+Inspected exterior, passage, wide, close and overhead renders in Chromium. A deterministic undulating bed of individual nuggets supports 4,360 instanced coins with tiered piles, patina, silver, gold, cut gems, four hinged chests, a pearl loop, a crown, three cups, bars and twin astrolabes. One instanced draw for the coin layer. Reduced highlights after the first render. Next shape the sleeping creature against this surface, integrate its pose with 019 and check the triangle budget.

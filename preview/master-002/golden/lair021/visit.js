@@ -1,3 +1,4 @@
+import {treasury} from './treasury.js'
 import {T,V,clamp,smooth,mix,root,dispose,materials} from './atelier.js'
 import {center,cave} from './cavern.js'
 const origin=V(485,19.5,-405)
@@ -22,6 +23,7 @@ export function visit(scene,host,picker,sound,manager){
  function load(){
   kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
   cave(group,kit.mat)
+  loot=treasury(group,kit.mat)
   ready=true
  }
  function release(){
@@ -125,6 +127,7 @@ export function visit(scene,host,picker,sound,manager){
  function update(d,s,dt,night,eye,audio){
   if(!group)return
   kit.uniforms.night.value=night
+  loot.update(eye.position.z+405)
   if(!s.paused){clock+=dt;awake=Math.max(0,awake-dt)}
   return {...focusFrame,ready,clock,state:d?.state}
  }

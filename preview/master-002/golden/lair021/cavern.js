@@ -81,7 +81,7 @@ export function cave(parent,mat){
   for(let i=0;i<23;i++){
    const x=s*(7.93+rand()*11),z=11+rand()*6.2,h=2+rand()*9
    rock(outside,x,h*.21,z,2.1,h*.86,2.4,choose(palette),s*.29)
-   if(i%3===0)rock(outside,x,h*.741,z,1.79,h*.15,1.66,0x526946,s*.11)
+   if(i%3===0)rock(outside,x,h*.53,z,1.77,h*.15,1.72,0x526946,s*.11)
   }
   for(let i=0;i<18;i++){
    const x=s*(5.55+rand()*9),z=16+rand()*8,h=1.84+rand()*5
@@ -102,7 +102,7 @@ export function cave(parent,mat){
  }
  for(let i=0;i<15;i++){
   const z=14+i*1.11,x=.82*sin((z-14)*pi/16)
-  outside.add(basalt,0x967964,ROCK,[x,.077,z],[1.84+rand()*.28,.165,1.26+rand()*.43],[0,0,0])
+  outside.add(basalt,0x967964,ROCK,[x,.115,z],[1.84+rand()*.28,.205,1.26+rand()*.43],[0,0,0])
  }
  outside.bake(cave,mat,'Mountain · gateway · path')
  return cave
