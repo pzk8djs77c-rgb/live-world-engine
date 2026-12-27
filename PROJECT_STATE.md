@@ -972,3 +972,6 @@ Single-scene rock vault, mouth and continuous reversible camera path are behind 
 
 ### MASTER-021A · P2 · Treasury
 Inspected exterior, passage, wide, close and overhead renders in Chromium. A deterministic undulating bed of individual nuggets supports 4,360 instanced coins with tiered piles, patina, silver, gold, cut gems, four hinged chests, a pearl loop, a crown, three cups, bars and twin astrolabes. One instanced draw for the coin layer. Reduced highlights after the first render. Next shape the sleeping creature against this surface, integrate its pose with 019 and check the triangle budget.
+
+### MASTER-021A · P3 · Vesper
+Original indexed mesh assemblies for the emerald dragon. Sculpted nostrils, eyelids and pupils, horns with growth rings, jaw and teeth, four articulated legs with talons, overlapping scutes, two ribbed membranes and a tapering tail. Sleep, breathing and wake deformation. Chromium views of face, profile, wing, sleep and alert reviewed. Increased the tail height, staggered the two wrists and softened scale lines after first review. No imported artwork. Next bind travel and re-entry to existing manager transitions, implement audio, lighting, staged load and end-to-end testing.

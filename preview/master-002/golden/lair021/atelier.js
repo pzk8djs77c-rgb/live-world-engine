@@ -97,7 +97,7 @@ function strata(){
 }
 export function materials(){
  const map=strata()
- const uniforms={stone:{value:map},clock:{value:0},night:{value:0},iris:{value:0},dragon:{value:V(0,2,-9.5)},origin:{value:V(485,19.5,-405)}}
+ const uniforms={stone:{value:map},clock:{value:0},night:{value:0},iris:{value:0},dragon:{value:V(0,2.38,-9.5)},sleeping:{value:1},origin:{value:V(485,19.5,-405)}}
  const mat=new T.ShaderMaterial({uniforms,side:T.DoubleSide,vertexShader:`
  attribute vec3 tint;attribute float kind;
  uniform vec3 origin;
@@ -118,7 +118,7 @@ export function materials(){
  }`,fragmentShader:`
  varying vec3 P,N,C;varying float K;varying vec2 U;
  uniform vec3 origin,dragon;
- uniform float clock,night,iris;
+ uniform float clock,night,iris,sleeping;
  uniform sampler2D stone;
  float sq(float x){return x*x;}
  float spot(vec3 n,vec3 l){return max(0.,dot(n,l));}
@@ -139,12 +139,13 @@ export function materials(){
    n=normalize(n+(a.y>.69?vec3(dn.x,0.,dn.y):(a.x>a.z?vec3(0.,dn.y,dn.x):vec3(dn,0.))));
    rough=m.w;shine=.115;
   }else if(K>1.5&&K<2.5){
-   vec2 g=U*vec2(34.,20.);g.x+=.5*mod(floor(g.y),2.);
-   vec2 p=fract(g)-.5;
-   float arc=p.y+.79*p.x*p.x;
-   float edge=smoothstep(.27,.44,arc);
-   base*=1.-edge*.21+.095*(.5-p.y);
-   n=normalize(n+vec3(p.x,-p.y,p.x)*.13);shine=.32;rough=.38;
+   vec2 g=U*vec2(24.,14.);
+   vec2 p=fract(g)-.5,q=fract(g+.5)-.5;
+   vec2 m=dot(p,p)<dot(q,q)?p:q;
+   float arc=m.y+1.6*m.x*m.x;
+   float cut=smoothstep(.22,.38,arc);
+   base*=.835-cut*.055+.056*(.5-m.y);
+   n=normalize(n+vec3(m.x,-m.y,m.x)*.057);shine=.24;rough=.43;
   }else if(K>2.5&&K<3.5){metal=1.;rough=.22;shine=.92;}
   else if(K>3.5&&K<4.5){metal=.44;shine=1.;rough=.15;lit=.29;}
   else if(K>4.5&&K<5.5){lit=1.;}
@@ -161,6 +162,10 @@ export function materials(){
    exp(-.52*length(vec3(abs(P.x)-3.5,P.y-1.6,P.z-5.)));
   float ao=mix(.59,1.,smoothstep(.0,1.9,P.y));
   float shadow=exp(-sq((P.x-dragon.x)/2.54)-sq((P.z-dragon.z)/1.69))*smoothstep(-.28,.2,dragon.y-P.y);
+  vec2 rel=P.xz-dragon.xz;
+  shadow=max(shadow,.98*exp(-sq((rel.x+1.31)/1.44)-sq((rel.y-1.94)/.95))*sleeping);
+  shadow=max(shadow,.86*exp(-sq((length((rel-vec2(.32,.44))*vec2(.86,1.))-2.57)/.51))*smoothstep(-.64,.52,rel.x)*sleeping);
+  if(K>1.5&&K<2.5)shadow=0.;
   vec3 outLight=(vec3(.44,.49,.59)+vec3(.78,.66,.48)*key+cool*back*.18)*mix(1.,.54,night);
   vec3 inLight=vec3(.195,.242,.345)+vec3(.66,.79,.98)*key*(.45+.56*hall)+cool*back*.63+
     warm*gold*(.27+.63*spot(n,normalize(vec3(-.35,-.65,.76))))+warm*torch*1.65;
@@ -171,10 +176,14 @@ export function materials(){
   if(metal>.0){
     float strip=smoothstep(.18,.37,R.y)-smoothstep(.58,.68,R.y);
     float env=.52+.31*R.y+.46*strip+.34*smoothstep(.77,1.,abs(R.x))+.15*sin(R.z*8.5+P.x*.3);
-    vec3 gleam=base*(env+.16*key+.015)*(.9-shadow*.52)+spec*.74+vec3(1.,.86,.51)*(.33*rim+.17*strip);
+    vec3 gleam=base*(env+.16*key+.015)*(.95-shadow*.69)+spec*.71*(1.-shadow*.75)+vec3(1.,.86,.51)*(.33*rim+.17*strip);
     col=mix(col,gleam/(1.+.29*max(gleam-vec3(.62),vec3(0.))),metal);
   }
+  if(K>2.5&&K<4.5)col*=1.-shadow*.33;
+  if(K>1.5&&K<2.5)col+=vec3(.08,.034,.01)*max(0.,-n.y);
   col=mix(col,base*1.14,lit);
+  if(K>.5&&K<1.5&&P.y<.34)col+=warm*gold*.38;
+  
   float depth=length(cameraPosition-origin-P);
   float fog=inner*.47*smoothstep(8.,29.,depth)+(1.-inner)*.44*smoothstep(37.,77.,depth);
   col=mix(col,vec3(.18,.285,.405),fog);

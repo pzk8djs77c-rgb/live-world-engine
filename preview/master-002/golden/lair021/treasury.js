@@ -10,7 +10,10 @@ const gold=0xffc043,pale=0xffdf83,brass=0xc37a29,silver=0xd4e1f3,wood=0x61332c,i
 export function treasury(parent,mat){
  const g=root(parent,'Treasure · the Sunken Crown',0,0,-9.5),b=new Clay(),rand=rng(141),pick=a=>a[Math.floor(rand()*a.length)]
  const gems=[0x19dcc6,0xc453f8,0xff2750,0x24adff,0x4cea9c,0x9924de],alloy=[gold,pale,0xe29d33,0xffce52,0xe7a232,silver,0xe69527]
- const count=4360,coins=new T.InstancedMesh(new Clay().bone([0,-.153,0],[0,.153,0],1,1,0xffffff,METAL,10).geometry(),mat,count)
+ const count=4360,die=new Clay().bone([0,-.153,0],[0,.153,0],1,1,0xffffff,METAL,8).geometry()
+ // The underside is buried. Cull it at assembly instead of shading it.
+ die.setDrawRange(0,8*9)
+ const coins=new T.InstancedMesh(die,mat,count)
  const temp=new T.Object3D(),col=new T.Color()
  let n=0
  function coin(x,y,z,r,rx,rz){
@@ -23,10 +26,10 @@ export function treasury(parent,mat){
  // between the coins use varied alloys and heights rather than one sheet.
  const facets=new T.IcosahedronGeometry(1,0)
  const base=new Clay()
- for(let i=0;i<2200;i++){
+ for(let i=0;i<1400;i++){
   const a=rand()*tau,r=Math.sqrt(rand()),x=5.47*r*cos(a),z=4.4*r*sin(a)
   if(bed(x,z)<.28)continue
-  base.add(facets,pick([0xa66023,0xc88029,0xbc6c1a,0xcd8b2f]),METAL,[x,bed(x,z)-.233,z],[.32,.19,.3],[0,a,0])
+  base.add(facets,pick([0xa66023,0xc88029,0xbc6c1a,0xcd8b2f]),METAL,[x,bed(x,z)-.233,z],[.39,.19,.36],[0,a,0])
  }
  base.bake(g,mat,'Deep layers · hammered metal')
  for(let j=0;j<68;j++){

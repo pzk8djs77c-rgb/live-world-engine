@@ -1,3 +1,4 @@
+import {dragon} from './dragon.js'
 import {treasury} from './treasury.js'
 import {T,V,clamp,smooth,mix,root,dispose,materials} from './atelier.js'
 import {center,cave} from './cavern.js'
@@ -24,6 +25,7 @@ export function visit(scene,host,picker,sound,manager){
   kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
   cave(group,kit.mat)
   loot=treasury(group,kit.mat)
+  model=dragon(group,kit.mat)
   ready=true
  }
  function release(){
@@ -129,6 +131,7 @@ export function visit(scene,host,picker,sound,manager){
   kit.uniforms.night.value=night
   loot.update(eye.position.z+405)
   if(!s.paused){clock+=dt;awake=Math.max(0,awake-dt)}
+  model.animate(d,s.paused?0:dt,clock)
   return {...focusFrame,ready,clock,state:d?.state}
  }
  return {camera,update,position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
