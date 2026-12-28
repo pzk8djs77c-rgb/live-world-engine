@@ -1,3 +1,4 @@
+import {manor} from '../paths021/manor.js'
 // world019/gothic_sites.js
 // LIVE WORLD ENGINE — MASTER-019B.2
 // Detailed Batched Cozy-Gothic Architecture (createSiteBatch)
@@ -135,6 +136,7 @@ export function createSiteBatch(mat) {
 
 export function createGothicSites019(scene, U, placement, legacyHeightFn = null) {
   const sites = [];
+  let estate
   const disposables = { geos: [], mats: [] };
   const solidMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   const glowMat = new T.MeshBasicMaterial({ vertexColors: true });
@@ -220,6 +222,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 3. Vampire Manor with Gabled Wings, Mansard Roof & Wrought-Iron Fence
   {
     const g = makeSite('vampire_manor');
+    if(U?.roaming)estate=manor(g);else {
     sb.taperedBox(0, -1.0, 0, 12.6, 7.6, 7.6, 0x52495a, 0.98);
     for (const sx of [-7.4, 7.4]) {
       sb.taperedBox(sx, -1.0, 0.8, 4.2, 6.4, 8.8, 0x4b4254, 0.98);
@@ -238,6 +241,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
     if (m2) disposables.geos.push(m2.geometry);
   }
 
+  }
   // 4. Old Graveyard (strictly outside core) with Pediment Crypt & Carved Headstones
   {
     const g = makeSite('old_graveyard');
@@ -295,7 +299,8 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
 
   // 7. Witch Glade (protected reference 250–254) — untouched.
 
-  function update(eye, time = 0) {
+  function update(eye, time = 0, night=0, season) {
+    if(season)estate?.update(time,night,season)
     const ex = eye.position.x, ez = eye.position.z;
     let visible = 0;
     for (const s of sites) {
@@ -312,6 +317,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   }
 
   function dispose() {
+    estate?.dispose()
     for (const s of sites) scene.remove(s.g);
     disposables.geos.forEach(g => g.dispose());
     disposables.mats.forEach(m => m.dispose());

@@ -2,6 +2,7 @@
 // LIVE WORLD ENGINE — MASTER-019B.2
 // Visible 3D Caravan Roads with Curbs, Angled Signposts & Real Caravan Waystation Stops.
 
+import {mottled} from '../paths021/woods.js'
 import * as T from '../../foundation/vendor/three.module.min.js';
 import { CARAVAN_ROUTES_019,spurs020 } from './biomes.js';
 import { expansionHeight019 } from './math.js';
@@ -20,6 +21,7 @@ export function createInfrastructure019(scene, U, placement, legacyHeightFn = nu
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2
   });
+  if(U?.pathSeason)mottled(roadMat,U.pathSeason,true)
   const woodMat = new T.MeshLambertMaterial({ color: 0x6b442a });
   const roofMat = new T.MeshLambertMaterial({ color: 0x8f4336 });
   const crateMat = new T.MeshLambertMaterial({ color: 0xa67848 });

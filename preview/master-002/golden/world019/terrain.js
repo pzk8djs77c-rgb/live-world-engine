@@ -22,11 +22,14 @@ export {
   stitchEdgeHeights
 };
 
+import {woodland,mottled} from '../paths021/woods.js'
 import {XX,ZZ,sample} from './lattice020.js'
 const { hypot, max } = Math;
 
 export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
+  const woods=U?.roaming?woodland():null
+  if(woods){U.pathSeason=woods.season;mottled(mat,woods.season)}
   const chunks = new Map();
   const color = new T.Color();
   const maxXIdx = TERRAIN_X_CUTS.length - 2;
@@ -72,10 +75,12 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.name = `world019-terrain-${ix}_${iz}`;
+    woods?.populate(mesh,xs,zs,gridY)
     return mesh;
   }
 
-  function update(eye) {
+  function update(eye,season,focus) {
+    if(woods&&season)woods.season.value.fromArray(season.weights)
     const ex = eye.position.x, ez = eye.position.z;
     const active = new Set();
     const pending = [];
@@ -89,6 +94,13 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
 
         const mask=0;
         const rec = chunks.get(key);
+        if(woods&&rec&&focus){
+          const span=Math.min(110,eye.position.distanceTo(focus))
+          for(const o of rec.mesh.children){
+            const q=o.boundingSphere,d=hypot(q.center.x-focus.x,q.center.z-focus.z)-q.radius
+            o.visible=d<(o.userData.meadow?29:37+span*.43)&&(!o.userData.meadow||span<70)
+          }
+        }
         if (!rec || rec.lod !== lod || rec.mask !== mask) {
           const [mx, mz] = cellCenter(ix, iz);
           pending.push({key,ix,iz,lod,mask,dist:hypot(
@@ -109,6 +121,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
       }
       const mesh = buildChunk(job.ix, job.iz, job.lod, job.mask);
       scene.add(mesh);
+      if(woods)mesh.children.forEach(o=>o.visible=false)
       chunks.set(job.key, { mesh, lod: job.lod, mask: job.mask });
       builtThisFrame++;
     }
@@ -116,7 +129,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
     for (const [key, rec] of chunks.entries()) {
       if (!active.has(key)) {
         scene.remove(rec.mesh);
-        rec.mesh.geometry.dispose();
+        rec.mesh.children.forEach(o=>o.dispose());rec.mesh.geometry.dispose();
         chunks.delete(key);
       }
     }
@@ -131,10 +144,10 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
   function dispose() {
     for (const rec of chunks.values()) {
       scene.remove(rec.mesh);
-      rec.mesh.geometry.dispose();
+      rec.mesh.children.forEach(o=>o.dispose());rec.mesh.geometry.dispose();
     }
     chunks.clear();
-    mat.dispose();
+    woods?.dispose();mat.dispose();
   }
 
   return { update, dispose };

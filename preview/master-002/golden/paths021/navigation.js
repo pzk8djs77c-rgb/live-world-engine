@@ -3,14 +3,14 @@ export function barrier(x,z,lair,castle){
  const ridge=(a,b,w,d,h)=>h*smooth(1.63-Math.hypot((x-a)/w,(z-b)/d))
  if(lair&&x>430&&z< -340)return ridge(485,-409,21,24,21)
  if(castle&&x< -410&&z>65&&z<200)return ridge(-465,130,26,29,19)+ridge(-473,130,16,16,21)
- if(x>420&&z>16&&z<95)return ridge(460,55,14,10,15)
+ if(x>420&&z>16&&z<95)return ridge(460,55,11,6,4.4)
  return 0
 }
 export function travel(host,picker,presets,lair,castle){
  const add=(k,title,pose)=>{
   presets[k]=pose;picker.add(new Option(title,k))
  }
- if(lair)add('pass021','Драконий перевал',[471,-370,44,-.7,.54])
+ if(lair)add('pass021','Драконий перевал',[480,-384,49,-.41,.4])
  if(castle)add('foothills021','Подножие крепости',[-422,129,48,1.34,.57])
  add('road021','Восточная аллея',[395,40,28,-1.96,.6])
  add('overview021','Общий вид',[...presets['world-home'].slice(0,2),142,.23,1.07])

@@ -157,6 +157,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    for(const b of Object.values(sites))if(!b.protectedReference){
      add(b.id,b.id==='mage_spire'?'Башня магов · нагорье':b.name,[...b.center,b.id==='castle_highlands'?54:b.id==='mage_spire'?43:35,b.id==='castle_highlands'?1.31:.32,b.id==='magic_forest'?.94:.55])
    }
+   if(roaming)presets.vampire_manor=[460,57,38,.22,.46]
    add('hoard',enhanced?'Вход в логово':'Сокровища дракона',enhanced?[cx,cz+8,31,.1,.24]:[cx,cz-8.8,10.6,.18,.17])
    add('watch','Рыцарский дозор',[-427,129,19,1.3,.5])
    add('forest-path','Тропа духов',[-441,-343,14,1.12,.51])

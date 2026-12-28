@@ -1012,3 +1012,6 @@ Parent a10bc0e18f6a6d124911e674260345f5a6071da2. Follow-up to iPhone field repor
 
 ### MASTER-021B · P9 · Rebuild forward neck pose and flight
 Parent 7300001e539666f331951e5287c39ead2d17b513. Restored after interruption from P8. Separate neck pose, matching skull, bilateral wings, ground clearance, takeoff impulse and tangent-driven bank on the existing clock. 2400 frames and 3178500 wing vertex checks with zero shell contacts. Next dress approaches and address vampire manor.
+
+### MASTER-021B · P10 · Highlands roads and gothic estate
+Parent b7669a8f21e85e978e0847fdcb3ce363b0600d5f. Add streamed roadside groves, rocky outcrops, wildflowers, seasonal ground and trail shading. Rebuild vampire_manor with masonry, tracery, wrought iron, garden and windows. Keep legacy fallback paths021=0. Verified approach and return with emulated touch, 114 tests passed. Next review culling, daytime and night frames and publish updated WebGL evidence.

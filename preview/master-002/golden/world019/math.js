@@ -24,7 +24,7 @@ export function coreOutsideDistance(x, z) {
   return max(0, c.minX - x, x - c.maxX, c.minZ - z, z - c.maxZ);
 }
 
-function segmentDist(px, pz, ax, az, bx, bz) {
+export function segmentDist(px, pz, ax, az, bx, bz) {
   const ux = bx - ax, uz = bz - az;
   const l2 = ux * ux + uz * uz || 1e-8;
   const t = clamp(((px - ax) * ux + (pz - az) * uz) / l2);
