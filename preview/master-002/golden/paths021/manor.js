@@ -50,6 +50,11 @@ export function manor(g){
  windowArch(q,0,.88,5.12,2.28,3.12,true)
  q.box(0,.89,5.22,.066,3.02,.049,black,3)
  for(let j=0;j<6;j++)q.box(0,j*.15,7.13-j*.35,3.33,.16,.403,trim)
+ // Fan the gate paving out to meet the lane.
+ for(let j=0;j<14;j++)for(let i=-2;i<=2;i++){
+  const w=.59+.024*Math.abs(j-7)
+  q.box(i*w,-.084,7.53+j*.387,w-.012,.216+.052*j/13,.378,[wall,cap,trim][(i+j+3)%3],1)
+ }
  // A red rose window above the porte-cochère.
  q.bone([0,6.18,5.084],[0,6.18,5.19],1.22,1.22,red,8,24)
  q.ring([0,6.18,5.19],1.29,.129,cap,1)

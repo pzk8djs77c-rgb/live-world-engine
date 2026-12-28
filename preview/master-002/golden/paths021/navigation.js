@@ -1,7 +1,7 @@
 import {smooth} from '../lair021/atelier.js'
 export function barrier(x,z,lair,castle){
  const ridge=(a,b,w,d,h)=>h*smooth(1.63-Math.hypot((x-a)/w,(z-b)/d))
- if(lair&&x>430&&z< -340)return ridge(485,-409,21,24,21)
+ if(lair&&x>430&&z< -340)return ridge(485,-413,21,19,21)
  if(castle&&x< -410&&z>65&&z<200)return ridge(-465,130,26,29,19)+ridge(-473,130,16,16,21)
  if(x>420&&z>16&&z<95)return ridge(460,55,11,6,4.4)
  return 0

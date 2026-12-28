@@ -3,6 +3,10 @@ import {CARAVAN_ROUTES_019 as roads,spurs020,BIOMES_019} from '../world019/biome
 import {segmentDist} from '../world019/math.js'
 const {cos,sin,hypot}=Math
 const corridors=[...roads,...spurs020].flatMap(r=>r.points.slice(1).map(([x,z],i)=>[...r.points[i],x,z,r.width/2]))
+export function onOuterTrail(x,z){
+ if(x>-284&&x<258&&z>-159&&z<460)return false
+ return corridors.some(([a,b,c,d,w])=>segmentDist(x,z,a,b,c,d)<w+1.24)
+}
 const clearings=[...Object.values(BIOMES_019).filter(b=>!b.protectedReference).map(b=>[...b.center,b.id==='castle_highlands'?44:b.id==='dragon_peaks'?32:b.id==='magic_forest'?100:b.siteRadius+4]),...roads.map(r=>[r.waystation.x,r.waystation.z,6])]
 function model(i){
  const g=new Mason(),r=rng(618+i),rock=new T.IcosahedronGeometry(1,0)

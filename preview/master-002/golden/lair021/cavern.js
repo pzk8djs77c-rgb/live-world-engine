@@ -102,7 +102,7 @@ export function cave(parent,mat){
  }
  for(let i=0;i<15;i++){
   const z=14+i*1.11,x=.82*sin((z-14)*pi/16)
-  outside.add(basalt,0x967964,ROCK,[x,.115,z],[1.84+rand()*.28,.205,1.26+rand()*.43],[0,0,0])
+  outside.add(basalt,[0x967964,0xa68668,0xb99772,0xc3a17b][Math.max(0,i-11)],ROCK,[x,.115-Math.max(0,i-10)*.037,z],[1.84+rand()*.28,.205,1.26+rand()*.43],[0,0,0])
  }
  // Variations in the rock face with narrow seams, mineral inclusions and scree.
  for(let i=0;i<140;i++){

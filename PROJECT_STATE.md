@@ -1015,3 +1015,6 @@ Parent 7300001e539666f331951e5287c39ead2d17b513. Restored after interruption fro
 
 ### MASTER-021B · P10 · Highlands roads and gothic estate
 Parent b7669a8f21e85e978e0847fdcb3ce363b0600d5f. Add streamed roadside groves, rocky outcrops, wildflowers, seasonal ground and trail shading. Rebuild vampire_manor with masonry, tracery, wrought iron, garden and windows. Keep legacy fallback paths021=0. Verified approach and return with emulated touch, 114 tests passed. Next review culling, daytime and night frames and publish updated WebGL evidence.
+
+### MASTER-021B · P11 · Clear the west road and blend thresholds
+Parent 5d1f8055926f6067a02806a4b2be705c3eaba4f3. Exclude meadow256 growth within outer carriageways. Grade the approach to the cave, lower the camera target on the apron and pave the estate gate. Range 144 and 3178500 wing checks passed again. Next publish the screenshot review, then verify on hardware.

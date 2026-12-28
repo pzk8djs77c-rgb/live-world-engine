@@ -73,7 +73,7 @@ export function meadow(scene,U,material,approved){
   }
   for(let k=0;k<675;k++){
    let x=a+size*rand(),z=b+size*rand(),y=floor(x,z),d=track(x,z);
-   if(scene.userData.graveyardPath?.(x,z)||(scene.userData.graveyardClearing?.(x,z)&&d>.15))continue;
+   if(scene.userData.outerTrail?.(x,z)||scene.userData.graveyardPath?.(x,z)||(scene.userData.graveyardClearing?.(x,z)&&d>.15))continue;
    if(y<.075||hypot(x,z-2)<8.7||d>.74||x> -11&&x<32&&z> -10&&z<26&&gap(x,z)<.97)continue;
    if(reserved(x,z,.12))continue;
    const field=sin(x*1.15+z*.44)+sin(z*.85-x*.33)+sin(z*1.64+x*.2);

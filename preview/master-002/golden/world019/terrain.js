@@ -22,14 +22,14 @@ export {
   stitchEdgeHeights
 };
 
-import {woodland,mottled} from '../paths021/woods.js'
+import {woodland,mottled,onOuterTrail} from '../paths021/woods.js'
 import {XX,ZZ,sample} from './lattice020.js'
 const { hypot, max } = Math;
 
 export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
   const woods=U?.roaming?woodland():null
-  if(woods){U.pathSeason=woods.season;mottled(mat,woods.season)}
+  if(woods){scene.userData.outerTrail=onOuterTrail;U.pathSeason=woods.season;mottled(mat,woods.season)}
   const chunks = new Map();
   const color = new T.Color();
   const maxXIdx = TERRAIN_X_CUTS.length - 2;
@@ -147,7 +147,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
       rec.mesh.children.forEach(o=>o.dispose());rec.mesh.geometry.dispose();
     }
     chunks.clear();
-    woods?.dispose();mat.dispose();
+    if(woods)delete scene.userData.outerTrail;woods?.dispose();mat.dispose();
   }
 
   return { update, dispose };
