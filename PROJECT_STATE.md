@@ -1018,3 +1018,6 @@ Parent b7669a8f21e85e978e0847fdcb3ce363b0600d5f. Add streamed roadside groves, r
 
 ### MASTER-021B · P11 · Clear the west road and blend thresholds
 Parent 5d1f8055926f6067a02806a4b2be705c3eaba4f3. Exclude meadow256 growth within outer carriageways. Grade the approach to the cave, lower the camera target on the apron and pave the estate gate. Range 144 and 3178500 wing checks passed again. Next publish the screenshot review, then verify on hardware.
+
+### MASTER-021B · P12 · WebGL review of the highlands
+Parent 5b5739560606d20b38da5e76e72f7577c4d562c9. 12 real WebGL captures at evidence/master-021b/updates/. Verified cleared west road and paved entrance after P11, reviewed mobile entry, day and night estate and 6 sampled flight poses. Chromium touch replay reached hoard, paused and returned. External test runs do not establish iPhone frame times, real Safari gestures, physical dynamics or subjective audio quality. Next device check on iOS, no 021C.
