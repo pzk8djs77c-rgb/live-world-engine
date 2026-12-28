@@ -3,20 +3,21 @@ import {green,jade,shadow,sea,celadon,face} from './crown.js'
 import {bed} from './treasury.js'
 const {cos,sin,abs}=Math
 const horn=0xebad5c,ivory=0xffe6aa
-function skin(parent,mat,name,make){
+function skin(parent,mat,name,make,third=false){
  // Morph homologous sections only. All controls share the same ring indices.
  const shape=key=>{const b=new Clay();make(b,key);return b.geometry()}
  const g=shape(0),start=shape(0),end=shape(1)
  const mesh=new T.Mesh(g,mat);mesh.name=name;parent.add(mesh)
- const rest=start.attributes,raised=end.attributes
+ const rest=start.attributes,raised=end.attributes,travel=third?shape(2).attributes:null
  g.boundingSphere.radius+=8
- let last=-1
- return {mesh,bend(v){
-  if(abs(last-v)<.0008)return
-  last=v
+ let last=-1,lastRun=-1
+ return {mesh,bend(v,run=0){
+  if(abs(last-v)<.0008&&abs(lastRun-run)<.0008)return
+  last=v;lastRun=run
   for(const name of ['position','normal']){
    const attr=g.attributes[name],a=rest[name].array,b=raised[name].array
-   for(let i=0;i<a.length;i++)attr.array[i]=mix(a[i],b[i],v)
+   const w=travel?.[name].array
+   for(let i=0;i<a.length;i++)attr.array[i]=w?mix(mix(a[i],b[i],v),w[i],run):mix(a[i],b[i],v)
    attr.needsUpdate=true
   }
  }}
@@ -24,8 +25,8 @@ function skin(parent,mat,name,make){
 function wing(parent,mat,s){
  const base=root(parent,'Folded wing',-1,3.376,-.38+s*.63)
  const sail=skin(base,mat,'Membrane and articulated fingers',(b,spread)=>{
-  const hand=s<0?[-.47,1.92,-.42]:[.54,1.64,.36]
-  const end=spread?[[.18,.92,s*5.61],[1.54,.48,s*5.38],[2.67,.17,s*4.52],[3.3,-.25,s*3.14],[3,-.39,s*1.48],[1.84,-.23,0]]:
+  const hand=spread?[-.82,1.14,s*2.7]:s<0?[-.47,1.92,-.42]:[.54,1.64,.36]
+  const end=spread?[[-1.31,1.04,s*6.6],[.51,.64,s*6.25],[2.29,.21,s*5.36],[3.11,-.19,s*3.74],[3,-.39,s*1.48],[1.84,-.23,0]]:
    [[2.24,1.23,s*.62],[3.12,.813,s*.66],[3.69,.122,s*.61],[3.75,-.542,s*.463],[3.11,-.85,s*.21],[1.84,-.23,0]]
   function point(i,t,u){
    const f=Math.sin(u*pi)*t*t,curve=Math.sin(t*pi)
@@ -34,7 +35,7 @@ function wing(parent,mat,s){
   }
   b.tube([[0,0,0],[-.32,.82,s*.23],hand],[.296,.194,.14],green,SKIN,14,12)
   b.tube([[-.327,.786,s*.23],[-.58,1.027,s*.238],[-.63,1.33,s*.241]],[.117,.076,.002],ivory,IVORY)
-  b.tube([hand,[hand[0]+.14,hand[1]+.31,s*.401],[hand[0]+.37,hand[1]+.45,s*.463]],[.127,.074,.002],horn,IVORY)
+  b.tube([hand,[hand[0]+.14,hand[1]+.31,hand[2]+s*.04],[hand[0]+.37,hand[1]+.45,hand[2]+s*.08]],[.127,.074,.002],horn,IVORY)
   for(let i=0;i<end.length-1;i++){
    const k=i===0?0xc57139:i===1?0xb85632:i===2?0xa64a35:i===3?0x913737:0x682d36
    b.grid(14,7,(t,u)=>point(i,t,u),k,CLOTH)
@@ -43,11 +44,11 @@ function wing(parent,mat,s){
    for(let j=1;j<=2;j++)b.tube(Array.from({length:7},(_,l)=>point(i,.34+.64*l/6,j*.333)),[.011,.008,.002],0xeea65c,CLOTH,7,4)
   }
  })
- return (open,time,breath,phase)=>{
+ return (open,time,breath,phase,clearance)=>{
   sail.bend(open)
   base.position.y=3.38+breath*.076
-  base.rotation.x=s*(.069+.052*sin(.91*time+s*.23)+open*(.23+sin(phase)*.71))
-  base.rotation.z=(s<0?.163:-.082)+.024*breath
+  base.rotation.x=s*mix(.069+.052*sin(.91*time+s*.23),Math.min(.135+clearance*.61,.155-.56*sin(phase)-.06*sin(2*phase)),open)
+  base.rotation.z=(s<0?.163:-.082)*(1-open)+.024*breath
   base.rotation.y=s*(.047+.05*cos(time*.72))*(1-open)
  }
 }
@@ -75,8 +76,8 @@ function paw(parent,mat,s,front){
  const heel=bed(...rest)+.174
  return (run,cycle,air)=>{
   const f=cycle+(front===(s>0)?pi:0)
-  base.rotation.z=run*.36*cos(f)
-  foot.position.set(mix(rest[0],x-.14-.49*sin(f),run),mix(heel,1.457+.49*Math.max(0,cos(f))+.49*air,run),mix(rest[1],z+.117*s,run))
+  base.rotation.z=run*mix(.36*cos(f),.54,air)
+  foot.position.set(mix(rest[0],mix(x-.14-.518*sin(f),x+.395,air),run),mix(heel,mix(1.457+.34*Math.max(0,cos(f)),2.054,air),run),mix(rest[1],z+.117*s,run))
   foot.rotation.y=mix(front?(s>0?.46:-.32):-.87,-pi/2,run)
   foot.rotation.x=air*.72
   lower.position.copy(foot.position);lower.position.y+=.106
@@ -104,17 +105,17 @@ export function dragon(parent,mat){
  const skull=face(body,mat),wings=[wing(body,mat,-1),wing(body,mat,1)]
  const legs=[-1,1].flatMap(s=>[paw(body,mat,s,false),paw(body,mat,s,true)])
  const neck=skin(body,mat,'Nape and throat',(c,rise)=>{
-  const path=rise?[[-.97,2.93,-.33],[-1.71,3.19,-.227],[-2.31,3.81,.128],[-2.32,4.21,.556],[-1.95,4.49,1.098]]:
+  const path=rise===2?[[-.97,2.93,-.38],[-1.68,3.04,-.38],[-2.15,3.52,-.38],[-2.61,3.87,-.38],[-3.14,3.97,-.38]]:rise?[[-.97,2.93,-.33],[-1.71,3.19,-.227],[-2.31,3.81,.128],[-2.32,4.21,.556],[-1.95,4.49,1.098]]:
    [[-.97,2.93,-.33],[-1.75,2.78,-.207],[-2.27,2.515,.292],[-2.126,2.33,.969],[-1.5,2.37,1.503]]
   c.tube(path,[.807,.786,.712,.625,.562],sea,SKIN,28,21)
   const curve=new T.CatmullRomCurve3(path.map(q=>V(...q)))
   for(let i=0;i<10;i++){
-   const u=(i+.33)/10,p=curve.getPointAt(u),x=p.x-.33*sin(u*pi),y=p.y+.483,z=p.z-.248
-   c.tube([[x,y,z],[x-.203,y+.252,z-.09],[x-.36,y+.557,z-.236]],[.181,.107,.005],i%2?horn:0xdc813b,IVORY,7,7)
+   const u=(i+.33)/10,p=curve.getPointAt(u),x=p.x-(rise===2?0:.33)*sin(u*pi),y=p.y+.483,z=p.z-(rise===2?0:.248)
+   c.tube([[x,y,z],[x+(rise===2?.18:-.203),y+.252,z-.09],[x+(rise===2?.35:-.36),y+.557,z-(rise===2?0:.236)]],[.181,.107,.005],i%2?horn:0xdc813b,IVORY,7,7)
    const q=curve.getPointAt((i+.51)/10)
-   c.oval([q.x+.283,q.y-(rise?.247:.405),q.z+.289],[.396,.263,.277],horn,IVORY,[0,.44,.28],10)
+   c.oval([q.x+(rise===2?-.18:.283),q.y-(rise===2?.507:rise?.247:.405),q.z+(rise===2?0:.289)],[.396,.263,.277],horn,IVORY,[0,.44,.28],10)
   }
- })
+ },true)
  const tail=skin(body,mat,'Coiled tail',(c,walking)=>{
   const path=walking?[[1.21,2.86,-.45],[2.314,2.52,-.483],[3.32,2.08,-.274],[4.28,1.883,.039],[5.159,1.896,.47],[5.94,1.99,.936],[6.79,2.38,1.058]]:
    [[1.21,2.86,-.45],[2.289,2.464,-.629],[3.14,2.131,.059],[3.247,2.074,1.29],[2.644,1.947,2.296],[1.782,1.479,2.992],[.49,1.134,3.349]]
@@ -137,14 +138,14 @@ export function dragon(parent,mat){
   const breath=sin(t*1.38),f=t*5.29
   ribs.scale.y=1+.046*breath;ribs.scale.z=1+.026*breath
   ribs.position.y=2.772+.039*breath
-  neck.bend(lift);tail.bend(pace)
+  neck.bend(lift,pace);tail.bend(pace)
   tail.mesh.rotation.y=.041*sin(.917*t)+.096*pace*sin(2.42*t)
   tail.mesh.position.y=.044*sin(t*1.16)
   shift=mix(shift,d.pose==='sprawled'?.083:0,1-Math.exp(-dt*1.17))
-  skull.head.position.set(mix(-1.413,-1.926,lift)+shift,2.29+2.176*lift-.37*pace+.034*breath,1.681-.456*lift-.53*pace)
-  skull.head.rotation.set(.157+.023*breath+.16*lift,.655-.468*lift+.133*lift*sin(t*.71)-1.44*pace,-.131+.187*lift+.02*breath,'YXZ')
+  skull.head.position.set(mix(mix(-1.413,-1.926,lift)+shift,-3.22,pace),mix(2.29+2.176*lift,3.97,pace)+.034*breath,mix(1.681-.456*lift,-.38,pace))
+  skull.head.rotation.set(mix(.157+.16*lift,.112-.084*air,pace)+.023*breath,mix(.655-.468*lift+.133*lift*sin(t*.71),-pi/2+.033*sin(t*1.3),pace),mix(-.131+.187*lift,0,pace)+.02*breath,'YXZ')
   skull.blink(clamp(lift*2.9)*(1-smooth(1-abs((t+1.6)%4.8-2.4)/.145)),t)
-  for(const w of wings)w(air,t,breath,t*4.77)
+  for(const w of wings)w(air,t,breath,t*4.77,smooth((body.position.y+.72)/5.8))
   for(const l of legs)l(pace,f,air)
  }
  return {body,animate,alert:()=>lift}

@@ -1009,3 +1009,6 @@ Parent 63331b061645dc936e9f97c53116f5f4d1d4b083. Reviewed 29 engine captures. Di
 
 ### MASTER-021B · P8 · Free-roam entry and wider camera
 Parent a10bc0e18f6a6d124911e674260345f5a6071da2. Follow-up to iPhone field report on a10bc0e. Keep the existing one-finger pan. Raise wide radius 40 to 144 for the expanded build, retain pivot under pinch and twist, add overview and near-site actions even without a menu selection. Range test reached 144 with stable centre. Integration runs are in progress. Next fix dragon articulation and liftoff.
+
+### MASTER-021B · P9 · Rebuild forward neck pose and flight
+Parent 7300001e539666f331951e5287c39ead2d17b513. Restored after interruption from P8. Separate neck pose, matching skull, bilateral wings, ground clearance, takeoff impulse and tangent-driven bank on the existing clock. 2400 frames and 3178500 wing vertex checks with zero shell contacts. Next dress approaches and address vampire manor.

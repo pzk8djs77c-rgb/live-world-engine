@@ -24,7 +24,12 @@ export function framing(t,angle,tilt,r,portrait,actor,pos=V(),look=V()){
    pos.y=mix(pos.y,3.98,shoulder)
    look.lerp(V(actor.x,actor.y+2.6,actor.z),shoulder*.55)
   }
-  if(actor.y>0&&t<.42)look.lerp(V(actor.x,actor.y+2.72,actor.z),smooth(actor.y/5)*(1-entry))
+  const chase=smooth((actor.z-11)/13)*(1-smooth(t/.25))
+  if(chase>0){
+   const range=(portrait?20:14)*r/7.65
+   pos.lerp(V(actor.x+range*(.78+angle*.48),actor.y+5+range*tilt,Math.max(28,actor.z+range*(.59-angle*.34))),chase)
+   look.lerp(V(actor.x,actor.y+2.92,actor.z),chase)
+  }
  }
  return {pos,look,entry,fov:portrait?mix(58,79,entry):mix(43,54,entry)-hall*2}
 }

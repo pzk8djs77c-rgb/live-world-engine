@@ -62,6 +62,7 @@ export function createAdapter(manager, hooks = {}) {
         shift: c.shift,
         hopPhase:c.hopPhase, ritualGlow:c.state==="ritual",
         animPhase: c.animPhase,
+        ...(c.kind==='dragon'?{phaseSeconds:c.lastUpdatedAt-c.stateSince}:{}),
       });
     }
     return out;
