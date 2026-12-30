@@ -1026,3 +1026,6 @@ Parent 5b5739560606d20b38da5e76e72f7577c4d562c9. 12 real WebGL captures at evide
 
 ### MASTER-021C · P0 · Baseline
 Parent 192120f80b5ec5c624f1a4da3d3a37ff308c5e8a. Verified 021B P12 tip at 192120f. No later changes on source. Backup branch backup-021c-before-continuity points to this untouched commit. Isolated reference checkout for WebGL comparisons. Keep hearth-256, runtime020, shared clock, saves, colony and local Three.js. Next P1 survey the expanded lattice and routes.
+
+### MASTER-021C · P1 · Survey the routes
+Parent 8f2b3e946f4735146c1e149b59f23b641871f214. 25 Chromium WebGL views at 640 × 402 of untouched 021B in evidence/master-021c/before. Survey reached all outer destinations and the four compass sectors, with mobile tests reserved for P9. Bare southern and northwestern ground, hovering tufts at the margins, geometric crowns, a hard road end at the graves and heavy dawn fog in overview. Camera and simulation share the original hearth-256 entry. Next P2 replace selective ring masks and fix placement.

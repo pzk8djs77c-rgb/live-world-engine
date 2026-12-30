@@ -1,0 +1,927 @@
+{
+ "overview": {
+  "frame": 8,
+  "calls": 254,
+  "triangles": 210035,
+  "points": 0,
+  "lines": 0,
+  "geometries": 259,
+  "textures": 8,
+  "pose": {
+   "x": -23.2,
+   "z": 138.43,
+   "r": 144,
+   "a": 0.29,
+   "p": 0.56
+  },
+  "eye": [
+   -2.355307511364849,
+   126.76100277267054,
+   208.28187440614317
+  ],
+  "terrain": {
+   "activeChunks": 0,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": false
+  },
+  "stamp": 32711.199999999953
+ },
+ "village": {
+  "frame": 15,
+  "calls": 100,
+  "triangles": 111271,
+  "points": 0,
+  "lines": 0,
+  "geometries": 203,
+  "textures": 8,
+  "pose": {
+   "x": -23.2,
+   "z": 138.43,
+   "r": 26,
+   "a": 0.5899999999999999,
+   "p": 0.56
+  },
+  "eye": [
+   -10.944127273980785,
+   16.385635195572767,
+   156.7344871702309
+  ],
+  "terrain": {
+   "activeChunks": 0,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": false
+  },
+  "stamp": 35835
+ },
+ "witch": {
+  "frame": 23,
+  "calls": 90,
+  "triangles": 94574,
+  "points": 0,
+  "lines": 0,
+  "geometries": 284,
+  "textures": 24,
+  "pose": {
+   "x": 0,
+   "z": 1.52,
+   "r": 18,
+   "a": 0.28,
+   "p": 0.56
+  },
+  "eye": [
+   4.214587242660711,
+   13.571351629333103,
+   16.176664377368713
+  ],
+  "terrain": {
+   "activeChunks": 0,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": false
+  },
+  "stamp": 40165.19999999995
+ },
+ "trail": {
+  "frame": 30,
+  "calls": 97,
+  "triangles": 98469,
+  "points": 0,
+  "lines": 0,
+  "geometries": 304,
+  "textures": 24,
+  "pose": {
+   "x": 11,
+   "z": 13,
+   "r": 16,
+   "a": 0.63,
+   "p": 0.74
+  },
+  "eye": [
+   17.961038084491516,
+   14.950325224788317,
+   22.54724655163416
+  ],
+  "terrain": {
+   "activeChunks": 0,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": false
+  },
+  "stamp": 44873.59999999998
+ },
+ "west": {
+  "frame": 37,
+  "calls": 68,
+  "triangles": 178878,
+  "points": 120,
+  "lines": 0,
+  "geometries": 320,
+  "textures": 24,
+  "pose": {
+   "x": -341,
+   "z": 110,
+   "r": 33,
+   "a": 1.54,
+   "p": 0.48
+  },
+  "eye": [
+   -311.7430468811844,
+   20.517745847062578,
+   110.90129163974674
+  ],
+  "terrain": {
+   "activeChunks": 4,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 48809.79999999999
+ },
+ "hill": {
+  "frame": 44,
+  "calls": 84,
+  "triangles": 320296,
+  "points": 182,
+  "lines": 0,
+  "geometries": 310,
+  "textures": 26,
+  "pose": {
+   "x": -422,
+   "z": 129,
+   "r": 48,
+   "a": 1.34,
+   "p": 0.57
+  },
+  "eye": [
+   -384.78283200526505,
+   45.02785338279181,
+   137.7454205103745
+  ],
+  "terrain": {
+   "activeChunks": 6,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 54689.59999999998
+ },
+ "gate": {
+  "frame": 51,
+  "calls": 85,
+  "triangles": 328738,
+  "points": 182,
+  "lines": 0,
+  "geometries": 331,
+  "textures": 26,
+  "pose": {
+   "x": -451,
+   "z": 130,
+   "r": 38,
+   "a": 1.45,
+   "p": 0.54
+  },
+  "eye": [
+   -419.02851106305127,
+   57.64850501221585,
+   133.88093335383235
+  ],
+  "terrain": {
+   "activeChunks": 8,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 59428.19999999995
+ },
+ "moor": {
+  "frame": 58,
+  "calls": 44,
+  "triangles": 88308,
+  "points": 120,
+  "lines": 0,
+  "geometries": 328,
+  "textures": 24,
+  "pose": {
+   "x": -443,
+   "z": 342,
+   "r": 36,
+   "a": 0.94,
+   "p": 0.57
+  },
+  "eye": [
+   -418.62039241856417,
+   24.664048314799636,
+   359.80528311124
+  ],
+  "terrain": {
+   "activeChunks": 9,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 62494.29999999993
+ },
+ "south": {
+  "frame": 65,
+  "calls": 43,
+  "triangles": 61762,
+  "points": 120,
+  "lines": 0,
+  "geometries": 304,
+  "textures": 24,
+  "pose": {
+   "x": -211,
+   "z": 560,
+   "r": 38,
+   "a": 0.43999999999999995,
+   "p": 0.49
+  },
+  "eye": [
+   -196.88532176213184,
+   22.011995539139498,
+   589.9814402254252
+  ],
+  "terrain": {
+   "activeChunks": 10,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 64208.40000000002
+ },
+ "mageRoad": {
+  "frame": 72,
+  "calls": 42,
+  "triangles": 50958,
+  "points": 120,
+  "lines": 0,
+  "geometries": 314,
+  "textures": 24,
+  "pose": {
+   "x": 322,
+   "z": 552,
+   "r": 32,
+   "a": -2.5,
+   "p": 0.5
+  },
+  "eye": [
+   305.1933210418312,
+   18.357256317708647,
+   529.5017706696386
+  ],
+  "terrain": {
+   "activeChunks": 12,
+   "builtThisFrame": 2,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 66792.59999999998
+ },
+ "tower": {
+  "frame": 79,
+  "calls": 66,
+  "triangles": 54152,
+  "points": 120,
+  "lines": 0,
+  "geometries": 336,
+  "textures": 24,
+  "pose": {
+   "x": 455,
+   "z": 680,
+   "r": 43,
+   "a": 0.31999999999999984,
+   "p": 0.55
+  },
+  "eye": [
+   466.1568405394236,
+   36.89187943813173,
+   713.6668594817459
+  ],
+  "terrain": {
+   "activeChunks": 9,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 69205.59999999998
+ },
+ "east": {
+  "frame": 86,
+  "calls": 76,
+  "triangles": 286334,
+  "points": 120,
+  "lines": 0,
+  "geometries": 312,
+  "textures": 26,
+  "pose": {
+   "x": 396,
+   "z": 40,
+   "r": 34,
+   "a": -1.96,
+   "p": 0.6
+  },
+  "eye": [
+   370.03725933933845,
+   27.082860369331854,
+   29.3520481089202
+  ],
+  "terrain": {
+   "activeChunks": 7,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 71910
+ },
+ "manor": {
+  "frame": 93,
+  "calls": 73,
+  "triangles": 234378,
+  "points": 120,
+  "lines": 0,
+  "geometries": 322,
+  "textures": 26,
+  "pose": {
+   "x": 460,
+   "z": 62,
+   "r": 32,
+   "a": 0.22999999999999998,
+   "p": 0.43
+  },
+  "eye": [
+   466.631160338854,
+   25.87829948514215,
+   90.3209409494177
+  ],
+  "terrain": {
+   "activeChunks": 7,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 76036.09999999998
+ },
+ "spur": {
+  "frame": 100,
+  "calls": 64,
+  "triangles": 148916,
+  "points": 120,
+  "lines": 0,
+  "geometries": 301,
+  "textures": 26,
+  "pose": {
+   "x": 369,
+   "z": -125,
+   "r": 21,
+   "a": -0.09999999999999998,
+   "p": 0.42
+  },
+  "eye": [
+   367.08570743911,
+   11.916931903856632,
+   -105.92092672351905
+  ],
+  "terrain": {
+   "activeChunks": 7,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 77177.29999999993
+ },
+ "graves": {
+  "frame": 107,
+  "calls": 63,
+  "triangles": 68674,
+  "points": 120,
+  "lines": 0,
+  "geometries": 316,
+  "textures": 26,
+  "pose": {
+   "x": 420,
+   "z": -275,
+   "r": 32,
+   "a": 0.32,
+   "p": 0.55
+  },
+  "eye": [
+   428.58162261584505,
+   24.50599113504623,
+   -249.104112924074
+  ],
+  "terrain": {
+   "activeChunks": 12,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 2,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 78226.19999999995
+ },
+ "cross": {
+  "frame": 114,
+  "calls": 59,
+  "triangles": 90930,
+  "points": 120,
+  "lines": 0,
+  "geometries": 323,
+  "textures": 26,
+  "pose": {
+   "x": 305,
+   "z": -231,
+   "r": 32,
+   "a": 2.52,
+   "p": 0.62
+  },
+  "eye": [
+   320.1662838496624,
+   24.28815541917895,
+   -252.1726127774567
+  ],
+  "terrain": {
+   "activeChunks": 10,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 79395.09999999998
+ },
+ "high": {
+  "frame": 121,
+  "calls": 82,
+  "triangles": 98996,
+  "points": 120,
+  "lines": 0,
+  "geometries": 318,
+  "textures": 26,
+  "pose": {
+   "x": 395,
+   "z": -337,
+   "r": 38,
+   "a": 5.343185307179587,
+   "p": 0.53
+  },
+  "eye": [
+   368.83631995205235,
+   26.556032727704892,
+   -317.8917461476969
+  ],
+  "terrain": {
+   "activeChunks": 13,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 2,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 82301.19999999995
+ },
+ "pass": {
+  "frame": 128,
+  "calls": 60,
+  "triangles": 166258,
+  "points": 615,
+  "lines": 0,
+  "geometries": 329,
+  "textures": 27,
+  "pose": {
+   "x": 485,
+   "z": -390,
+   "r": 44,
+   "a": 6.113185307179586,
+   "p": 0.39
+  },
+  "eye": [
+   478.34962590931184,
+   48.83425280865483,
+   -351.2577350168091
+  ],
+  "terrain": {
+   "activeChunks": 11,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 2,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 87913.29999999993
+ },
+ "widepass": {
+  "frame": 135,
+  "calls": 136,
+  "triangles": 134426,
+  "points": 120,
+  "lines": 0,
+  "geometries": 343,
+  "textures": 27,
+  "pose": {
+   "x": 380,
+   "z": -320,
+   "r": 133,
+   "a": 5.283185307179586,
+   "p": 0.78
+  },
+  "eye": [
+   323.3460354350114,
+   120.26162999284675,
+   -283.6229076894156
+  ],
+  "terrain": {
+   "activeChunks": 12,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 90052.29999999993
+ },
+ "north": {
+  "frame": 142,
+  "calls": 44,
+  "triangles": 65340,
+  "points": 120,
+  "lines": 0,
+  "geometries": 328,
+  "textures": 27,
+  "pose": {
+   "x": 59,
+   "z": -302,
+   "r": 27,
+   "a": 6.413185307179586,
+   "p": 0.52
+  },
+  "eye": [
+   62.03747287327385,
+   21.366275333321283,
+   -278.766596411514
+  ],
+  "terrain": {
+   "activeChunks": 8,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 91040.19999999995
+ },
+ "ice": {
+  "frame": 149,
+  "calls": 32,
+  "triangles": 57540,
+  "points": 120,
+  "lines": 0,
+  "geometries": 323,
+  "textures": 27,
+  "pose": {
+   "x": -185,
+   "z": -346,
+   "r": 18,
+   "a": 7.283185307179586,
+   "p": 0.41
+  },
+  "eye": [
+   -171.1088498846603,
+   10.760517872633336,
+   -337.080595084105
+  ],
+  "terrain": {
+   "activeChunks": 10,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 92038.59999999998
+ },
+ "magic": {
+  "frame": 156,
+  "calls": 79,
+  "triangles": 92059,
+  "points": 210,
+  "lines": 0,
+  "geometries": 352,
+  "textures": 27,
+  "pose": {
+   "x": -366,
+   "z": -294,
+   "r": 28,
+   "a": 7.073185307179586,
+   "p": 0.43
+  },
+  "eye": [
+   -347.9207697456818,
+   16.515062195779713,
+   -276.0864040200843
+  ],
+  "terrain": {
+   "activeChunks": 12,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 93597.29999999993
+ },
+ "ruins": {
+  "frame": 163,
+  "calls": 58,
+  "triangles": 92648,
+  "points": 210,
+  "lines": 0,
+  "geometries": 348,
+  "textures": 27,
+  "pose": {
+   "x": -460,
+   "z": -355,
+   "r": 37,
+   "a": 6.6031853071795865,
+   "p": 0.94
+  },
+  "eye": [
+   -453.15991562592296,
+   35.016229786861665,
+   -334.3593752055873
+  ],
+  "terrain": {
+   "activeChunks": 13,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 94843.90000000002
+ },
+ "far": {
+  "frame": 170,
+  "calls": 46,
+  "triangles": 49030,
+  "points": 120,
+  "lines": 0,
+  "geometries": 362,
+  "textures": 27,
+  "pose": {
+   "x": -512,
+   "z": 713,
+   "r": 64,
+   "a": 6.383185307179586,
+   "p": 0.76
+  },
+  "eye": [
+   -507.85782946397677,
+   53.87045429401535,
+   754.2835408730448
+  ],
+  "terrain": {
+   "activeChunks": 7,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 0,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 95847.90000000002
+ },
+ "near": {
+  "frame": 177,
+  "calls": 55,
+  "triangles": 186116,
+  "points": 120,
+  "lines": 0,
+  "geometries": 354,
+  "textures": 26,
+  "pose": {
+   "x": -341,
+   "z": 110,
+   "r": 10,
+   "a": 7.983185307179587,
+   "p": 0.26
+  },
+  "eye": [
+   -331.41665065510074,
+   7.523171906448527,
+   108.75485971974994
+  ],
+  "terrain": {
+   "activeChunks": 5,
+   "builtThisFrame": 0,
+   "pendingChunks": 0,
+   "visibleSites": 1,
+   "roadSegments": 5860,
+   "waystations": 7,
+   "signposts": 7,
+   "mode": "summer",
+   "garlandCount": 56,
+   "blossomCount": 84,
+   "festiveVisible": false,
+   "blossomsVisible": false,
+   "particlesVisible": true
+  },
+  "stamp": 97458.79999999993
+ }
+}
