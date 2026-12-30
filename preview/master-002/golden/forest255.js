@@ -86,7 +86,13 @@ export function outerWood(scene,mat){
   if(clear){
    trees=trees.filter(t=>!clear(t.x,t.z));
    rows=rows.filter(r=>!clear(r[0],r[2]));
-  }q.ready=true;q.count=trees.length;
+  }
+  if(scene.userData.continuity){
+   const keep=o=>!scene.userData.outerTrail(o.x,o.z)
+   const cut=trees.filter(t=>!keep(t));trees=trees.filter(keep)
+   if(cut.length)rows=rows.filter(r=>!cut.some(t=>hypot(t.x-r[0],t.z-r[2])<2.8))
+  }
+  q.ready=true;q.count=trees.length;
   if(!rows.length)return;
   const g=new T.InstancedBufferGeometry().copy(plane),bases=[],kinds=[],colors=[],box=new T.Box3();
   for(const [x,y,z,w,h,i,tint,motion] of rows){

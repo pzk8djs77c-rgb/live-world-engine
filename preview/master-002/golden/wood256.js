@@ -164,6 +164,7 @@ export function grow(scene,U){
   gl_FragColor=vec4(mix(c.rgb*tint*1.39,haze,fog),smoothstep(.29,.64,c.a));
   #include <colorspace_fragment>
  }`});
+ if(scene.userData.continuity)scene.userData.canopy021c=mat;
  // Spatial groups, fixed GPU buffers and view-frustum culling.
  const buckets=new Map();
  for(const a of rows){const key=Math.floor(a[0]/13)+100*Math.floor(a[2]/13);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(a)}

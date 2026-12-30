@@ -62,7 +62,7 @@ export function meadow(scene,U,material,approved){
   const seen=new Set();
   for(let u=0;u<=2;u++)for(let v=0;v<=2;v++)for(const tree of nearby(a+u*7,b+v*7)){
    const {x,z,y,h}=tree;
-   if(!inTile(x,z)||seen.has(tree)||scene.userData.graveyardClearing?.(x,z))continue;seen.add(tree);
+   if((scene.userData.continuity&&scene.userData.outerTrail(x,z))||!inTile(x,z)||seen.has(tree)||scene.userData.graveyardClearing?.(x,z))continue;seen.add(tree);
    const ref=[x,z,y,h],tone=rand()>.84?0xb99572:0x73402b;
    taper(x,y-.34,z,h*.044,h*.71,.055,.04,h*.014,tone,ref);
    for(let k=0;k<3;k++){

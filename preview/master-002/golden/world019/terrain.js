@@ -22,14 +22,21 @@ export {
   stitchEdgeHeights
 };
 
+import {groves} from '../continuity/groves.js'
+import {laneClearance} from '../paths021/lanes.js'
 import {woodland,mottled,onOuterTrail} from '../paths021/woods.js'
 import {XX,ZZ,sample} from './lattice020.js'
 const { hypot, max } = Math;
 
 export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxChunksPerFrame = 2 } = {}) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
-  const woods=U?.roaming?woodland():null
-  if(woods){scene.userData.outerTrail=onOuterTrail;U.pathSeason=woods.season;mottled(mat,woods.season)}
+  const full=U?.nature021c
+  const woods=full?groves(scene,mat):U?.roaming?woodland():null
+  if(full){
+    U.pathSeason=woods.season
+    scene.userData.outerTrail=(x,z)=>coreOutsideDistance(x,z)>0||laneClearance(x,z)<1.24
+    scene.userData.continuity=true
+  }else if(woods){scene.userData.outerTrail=onOuterTrail;U.pathSeason=woods.season;mottled(mat,woods.season)}
   const chunks = new Map();
   const color = new T.Color();
   const maxXIdx = TERRAIN_X_CUTS.length - 2;
@@ -65,7 +72,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
       const py = gridY[k];
       pos.setY(k, py);
       color.setHex(py > 15 ? 0x706978 : py > 8.5 ? 0x567256 : 0x386b56);
-      col[k * 3] = color.r; col[k * 3 + 1] = color.g; col[k * 3 + 2] = color.b;
+      col[k * 3] = full?1:color.r; col[k * 3 + 1] = color.g; col[k * 3 + 2] = color.b;
     }
     g.setAttribute('color', new T.BufferAttribute(col, 3));
     g.computeVertexNormals();
@@ -75,7 +82,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.name = `world019-terrain-${ix}_${iz}`;
-    woods?.populate(mesh,xs,zs,gridY)
+    woods?.populate?.(mesh,xs,zs,gridY)
     return mesh;
   }
 
@@ -94,7 +101,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
 
         const mask=0;
         const rec = chunks.get(key);
-        if(woods&&rec&&focus){
+        if(!full&&woods&&rec&&focus){
           const span=Math.min(110,eye.position.distanceTo(focus))
           for(const o of rec.mesh.children){
             const q=o.boundingSphere,d=hypot(q.center.x-focus.x,q.center.z-focus.z)-q.radius
@@ -135,6 +142,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
     }
 
     return {
+      ...(full?woods.update(eye,focus):{}),
       activeChunks: chunks.size,
       builtThisFrame,
       pendingChunks: max(0, pending.length - builtThisFrame)
@@ -147,6 +155,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
       rec.mesh.children.forEach(o=>o.dispose());rec.mesh.geometry.dispose();
     }
     chunks.clear();
+    if(full){delete scene.userData.continuity;delete scene.userData.canopy021c}
     if(woods)delete scene.userData.outerTrail;woods?.dispose();mat.dispose();
   }
 

@@ -144,8 +144,10 @@ export async function mount020(params,scene,root,read,picker,presets){
  const enhanced=params.get('lair021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
  const castle021=params.get('castle021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
  const roaming=(castle021||enhanced)&&params.get('paths021')!=='0'
+ const continuity=roaming&&params.get('continuity021c')!=='0'
+ const nature021c=continuity&&params.get('nature021c')!=='0'
  const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
- const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming}):null
+ const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming,nature021c}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
    if(picker.value==='mage_spire')return 8
