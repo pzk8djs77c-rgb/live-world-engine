@@ -1,6 +1,8 @@
 # LIVE WORLD ENGINE — shared project state
 
-Updated: 2026-12-27
+Updated: 2026-12-31
+
+**MASTER-021C** · master-021c-world-continuity · [Checkpoints](#master-021c--p0--baseline) · [Rollback](https://github.com/pzk8djs77c-rgb/live-world-engine/tree/backup-021c-before-continuity)
 
 **MASTER-021B** · [Full world](https://master-021b-living-castle.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Castle and lair gallery](https://master-021b-living-castle.live-world-engine.pages.dev/evidence/master-021b/) · [Verification and rollback](MASTER_021B_HANDOFF.md)
 
@@ -1021,3 +1023,6 @@ Parent 5d1f8055926f6067a02806a4b2be705c3eaba4f3. Exclude meadow256 growth within
 
 ### MASTER-021B · P12 · WebGL review of the highlands
 Parent 5b5739560606d20b38da5e76e72f7577c4d562c9. 12 real WebGL captures at evidence/master-021b/updates/. Verified cleared west road and paved entrance after P11, reviewed mobile entry, day and night estate and 6 sampled flight poses. Chromium touch replay reached hoard, paused and returned. External test runs do not establish iPhone frame times, real Safari gestures, physical dynamics or subjective audio quality. Next device check on iOS, no 021C.
+
+### MASTER-021C · P0 · Baseline
+Parent 192120f80b5ec5c624f1a4da3d3a37ff308c5e8a. Verified 021B P12 tip at 192120f. No later changes on source. Backup branch backup-021c-before-continuity points to this untouched commit. Isolated reference checkout for WebGL comparisons. Keep hearth-256, runtime020, shared clock, saves, colony and local Three.js. Next P1 survey the expanded lattice and routes.
