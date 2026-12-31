@@ -1056,3 +1056,6 @@ Parent b3c086ab136901a5d5ada4cda55bde6f27ee3a4e. cards021c=0 rolls back portrait
 
 ### MASTER-021C · P4.4b · Track stable actor IDs and garrison roles
 Parent 5583d340ed3db0f6bbf3b941a4c108f2294de577. follow021c=resident or merchant268, follow021c=0 disables. Prediction, braking, shelter stop and reacquisition passed tracking.mjs. Navigation regression 3600 samples, minimum clearance 10.39 m. Next P4.4c continuous dragon views.
+
+### MASTER-021C · P4.4c · Five dragon viewpoints and cave handoff
+Parent 965c03d7a8a9c6091e2af1fd9298122d5cc729de. follow021c=dragon selects the lair rail and a chase orbit driven by the rendered animal. Five angles, two aspect ratios, 2430 samples, minimum camera-to-aim distance 12.00 m on chase.mjs. Next P5.1 rig and gait.

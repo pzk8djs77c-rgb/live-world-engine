@@ -1,3 +1,4 @@
+import {pursuit} from './chase.js'
 import {motion} from './flight.js'
 import {acoustics} from './echo.js'
 import {atmosphere} from './atmosphere.js'
@@ -9,6 +10,8 @@ import {cave} from './cavern.js'
 const origin=V(485,19.5,-405)
 const site=k=>k==='hoard'||k==='dragon_peaks'
 export function visit(scene,host,picker,sound,manager){
+ const chase=pursuit()
+ let mode=null,state,lastState
  const panel=document.createElement('div')
  panel.className='dragon-controls'
  panel.innerHTML=`<style>
@@ -116,6 +119,14 @@ export function visit(scene,host,picker,sound,manager){
   selected=site(picker.value)
   if((selected||close<97)&&!group)load()
   else if(group&&!ready&&((!retired&&close<54)||armed||actor?.travel>.02))prepare()
+  if(mode!=null&&selected&&ready&&!approach&&!pending){
+   armed=false
+   if(state!==lastState){
+    if(['exiting_cave','taking_off','flying','landing'].includes(state)){dir=t>0?-1:0;az=.12;el=.19}
+    else if(['sleeping','alert','waking','entering_cave'].includes(state))dir=t<1?1:0
+    lastState=state
+   }
+  }
   if(armed&&ready&&!approach)begin()
   if(group){
    group.visible=close<103||selected
@@ -140,6 +151,7 @@ export function visit(scene,host,picker,sound,manager){
   }
   angle=mix(angle,az,f);tilt=mix(tilt,el,f);r=mix(r,radius,f)
   const {entry,fov}=framing(t,angle,tilt,r,portrait,actor,pos,look)
+  chase(pos,look,actor,mode,portrait,r,angle,tilt,clock,dt,t)
   eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
   eye.fov=fov
   if(approach){
@@ -160,6 +172,7 @@ export function visit(scene,host,picker,sound,manager){
  }
  function update(d,s,dt,night,eye,audio){
   if(!group)return
+  state=d.state
   kit.uniforms.night.value=night
   const z=eye.position.z+405
   if(moonDust&&t>.08)moonDust.visible=false
@@ -178,6 +191,6 @@ export function visit(scene,host,picker,sound,manager){
   }else voice.update(audio,d.state,clock,0,false)
   return {...focusFrame,ready,clock,state:d?.state,actor,coins:loot?.coins.count||0,detail:!!model}
  }
- return {camera,update,position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
+ return {camera,update,observe:v=>{mode=v;lastState=null;if(mode!=null)retired=false},position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
  dispose(){events.abort();panel.remove();release()}}
 }

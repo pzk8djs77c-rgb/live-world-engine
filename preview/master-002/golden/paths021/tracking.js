@@ -1,3 +1,4 @@
+import {views} from '../lair021/chase.js'
 export function pursuit(){
  let last,vx=0,vz=0
  return (s,dt)=>{
@@ -18,10 +19,16 @@ export function tracking({params,root,picker,cam,presets,runtime},signal){
  ui.innerHTML='<button aria-label="Повернуть влево">↶</button><button aria-label="Завершить наблюдение" style="width:auto;padding:0 12px;max-width:45vw;overflow:hidden;text-overflow:ellipsis"></button><button aria-label="Повернуть вправо">↷</button>'
  const [left,label,right]=ui.children
  ui.hidden=true;root.append(ui)
+ const angles=document.createElement('select')
+ angles.setAttribute('aria-label','Ракурс дракона')
+ views.forEach((v,i)=>angles.add(new Option(v,i)))
+ angles.style.cssText='max-width:30vw;margin-left:5px'
+ angles.onchange=()=>runtime.lair?.observe(+angles.value)
+ ui.append(angles)
  const all=()=>runtime.markers()
  function clear(){
   target=null;ui.hidden=true;assist.tracking=null
-  runtime.fortress?.observe(null)
+  runtime.fortress?.observe(null);runtime.lair?.observe(null)
  }
  assist.cancelFollow=clear
  left.onclick=()=>to.a-=.63;right.onclick=()=>to.a+=.63
@@ -43,6 +50,8 @@ export function tracking({params,root,picker,cam,presets,runtime},signal){
   const key=dragon?'hoard':knight?'castle-yard':'point'
   if(key==='point'||picker.value!==key){picker.value=key;picker.dispatchEvent(new Event('change'))}
   target=s;assist.tracking=s.id;predict=pursuit()
+  angles.hidden=!dragon
+  runtime.lair?.observe(dragon?+angles.value:null)
   left.hidden=right.hidden=dragon||knight
   label.textContent=s.name+'  ×';ui.hidden=false
   return true
