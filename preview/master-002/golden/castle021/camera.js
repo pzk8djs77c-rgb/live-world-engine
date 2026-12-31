@@ -184,5 +184,5 @@ export function camera(host,picker,presets){
   eye.position.copy(xyz(...pose.toArray()));focus.copy(xyz(...look.toArray()))
   eye.fov=fov;eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
  }
- return {frame,set:r=>actors=r?.map(q=>q.actor)||[],inspect:()=>({follow,rot,scale,transition:!!flight,point:pose?.toArray()}),dispose(){events.abort();panel.remove()}}
+ return {frame,observe:id=>{if(follow!==id)followId(id)},set:r=>actors=r?.map(q=>q.actor)||[],inspect:()=>({follow,rot,scale,transition:!!flight,point:pose?.toArray()}),dispose(){events.abort();panel.remove()}}
 }

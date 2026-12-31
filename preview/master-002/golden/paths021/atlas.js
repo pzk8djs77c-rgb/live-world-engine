@@ -1,3 +1,4 @@
+import {tracking} from './tracking.js'
 import {portraits} from './portraits.js'
 import {pilot} from './pilot.js'
 import {createSheet} from './sheet.js'
@@ -98,10 +99,11 @@ export function install(options){
  const flight=params.get('camera021c')!=='0'?pilot(options,signal):null
  if(map)interact(map,options,signal)
  const card=params.get('cards021c')!=='0'?portraits(options,map,signal):null
+ const follow=flight&&params.get('follow021c')!=='0'?tracking(options,signal):null
  let auto=params.get('atlas')==='1',last=0
  window.addEventListener('pagehide',e=>{if(!e.persisted){controller.abort();map?.dispose()}})
  return {frame(dt){
-  flight?.frame(dt);card?.()
+  flight?.frame(dt);card?.();follow?.(dt)
   if(auto){auto=false;map?.open()}
   if(map?.dialog.open&&(last+=dt)>.15){last=0;map.draw()}
  }}

@@ -1053,3 +1053,6 @@ Parent 91a325e0ea9ab65650b8e361a82789a3cefeb7e9. camera021c=0 restores range 144
 
 ### MASTER-021C · P4.4a · Select residents and creatures on the atlas and in the world
 Parent b3c086ab136901a5d5ada4cda55bde6f27ee3a4e. cards021c=0 rolls back portrait selection. Descriptions use runtime roles, professions, activities and known homes. tools/021c/cards.mjs verified 38 distinct IDs and an unchanged simulation snapshot. Next P4.4b persistent observation.
+
+### MASTER-021C · P4.4b · Track stable actor IDs and garrison roles
+Parent 5583d340ed3db0f6bbf3b941a4c108f2294de577. follow021c=resident or merchant268, follow021c=0 disables. Prediction, braking, shelter stop and reacquisition passed tracking.mjs. Navigation regression 3600 samples, minimum clearance 10.39 m. Next P4.4c continuous dragon views.

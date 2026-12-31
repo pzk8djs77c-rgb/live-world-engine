@@ -43,5 +43,5 @@ export function castle(scene,host,picker,presets){
   kit.U.night.value=night;kit.U.season.value.fromArray(season.weights)
   return {view:picker.value,distance,...lens.inspect(),ready:!!watch}
  }
- return {camera:lens.frame,update,dispose(){release();lens.dispose()}}
+ return {observe:lens.observe,camera:lens.frame,update,dispose(){release();lens.dispose()}}
 }

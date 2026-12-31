@@ -22,10 +22,12 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
    const {base,origin,grab}=pinch;
    to.r=clamp(base.r*origin.d/q.d,6.1,maxRange);
    to.a+=atan2(sin(q.a-p.a),cos(q.a-p.a));
+   if(assist.tracking)return;
    const a=anchor(q);
    to.x=base.x+grab[0]-a[0];to.z=base.z+grab[1]-a[1];
    manual=true;stamp=performance.now();return
   }
+  if(assist.tracking&&!p.d)assist.stop?.();
   const prev=anchor(p);
   if(p.d>10&&q.d>10){
    const turn=atan2(sin(q.a-p.a),cos(q.a-p.a))
@@ -41,7 +43,7 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
  }
  canvas.onpointerdown=e=>{
   if(touches.size>=2)return;
-  assist.stop?.();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});last=snap();vx=vz=0;stamp=performance.now()
+  if(!assist.tracking||assist.flying)assist.stop?.();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});last=snap();vx=vz=0;stamp=performance.now()
   if(assist.enabled&&last.d>8)pinch={base:{...to},origin:last,grab:anchor(last)}
  };
  canvas.onpointermove=e=>{
