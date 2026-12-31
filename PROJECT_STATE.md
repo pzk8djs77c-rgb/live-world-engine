@@ -1077,3 +1077,6 @@ Parent 4387697cc326a5b97dedbfdd6c0b7fd9649db6a6. cave021c controls arrival timin
 
 ### MASTER-021C · P6.1 · Horse cart, market deliveries and seven travellers
 Parent 0c47f529d6c24321642cb6fd9ace91b7a54cd9e2. life021c=0 disables. Reused the colony calendar and local GLB models. wayside.mjs passed 10 days, 20 delivery checks, 190 conversation steps, 16793 road samples and both scouts returning to the keep. Next P6.2 habitat.
+
+### MASTER-021C · P6.2 · Wildlife clearings, waterfowl and flocks
+Parent 85a5381669b94dc13d121c954cd539d7371467fd. Existing habitat samples drive deer, foxes, wolves, hares, squirrels and birds. wayside-glades.mjs passed 960 seasonal samples, land at least 0.321 m above water, 1.2 m road clearance and zero residual nodes. Next P6.3 reactions.

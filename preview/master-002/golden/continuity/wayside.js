@@ -5,6 +5,7 @@ import {roads,line} from '../world255.js'
 import {ground} from '../world019/lattice020.js'
 import {CARAVAN_ROUTES_019 as routes} from '../world019/biomes.js'
 import {caravan,journey} from '../trader268.js'
+import {glades,gladeModels,meadow} from './glades.js'
 import {roadsideActors} from '../life255.js'
 
 const {sin,cos,hypot,atan2,PI,min,max,floor}=Math
@@ -78,13 +79,19 @@ export async function countryside(scene){
  const wagon=caravan(caravanRoot,true)
  const specs=[['Rogue_Hooded',.641,0xffd0ad],['Horse',.368,0xffe6c1],['Barbarian',.626,0xbbd8e6],
   ...tracks.map((r,i)=>[i%2?'Barbarian':'Rogue_Hooded',.586+r.phase*.071,[0xf4deb7,0xb5c9db,0xd3c4ef][i%3]])]
- const pool=await roadsideActors(scene,specs,ground)
+ const fauna=meadow(scene)
+ const pool=await roadsideActors(scene,[...specs,...gladeModels],ground)
  const cone=new T.Frustum(),pv=new T.Matrix4()
  let last
  function update(s,w,season,night,eye,focus,poses){
   const t=(s.day+s.dayFraction)*60
   const step=last==null?0:max(0,min(.4,t-last));last=t
   const state=commerce(s)
+  const wildlife=glades(s,w,season,night)
+  state.actors.push(...wildlife.beasts.slice(0,gladeModels.length))
+  for(const a of [...wildlife.beasts,...wildlife.fowl])if(a.species!=='bird')
+   state.markers.push({id:a.id,name:a.name,kind:a.kind,x:a.x,z:a.z,y:a.y,yaw:a.yaw,activity:a.caption||a.stage})
+  fauna.update(wildlife,t,focus,season.snow)
   wagon(state.delivery,focus)
   cone.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
   for(const [i,a] of state.actors.entries()){
@@ -94,7 +101,7 @@ export async function countryside(scene){
   return {markers:state.markers}
  }
  return {update,dispose(){
-  pool.dispose();caravanRoot.removeFromParent()
+  fauna.dispose();pool.dispose();caravanRoot.removeFromParent()
   caravanRoot.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
  }}
 }
