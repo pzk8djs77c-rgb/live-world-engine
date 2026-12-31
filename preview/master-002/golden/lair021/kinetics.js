@@ -1,3 +1,4 @@
+import {dynamics,physicsEnabled} from './aerodynamics.js'
 import {V,T,clamp,smooth,mix,pi,tau} from './atelier.js'
 import {center} from './cavern.js'
 import {bed} from './treasury.js'
@@ -50,7 +51,8 @@ export function leg(body,hip,lower,foot,x,z,s,front){
   lower.quaternion.setFromUnitVectors(up,elbow.normalize())
  }
 }
-export function kinetics(model,uniforms,locate){
+export function kinetics(model,uniforms,locate,circuit){
+ const fly=dynamics(circuit)
  const body=model.body,skull=body.getObjectByName('Vesper · head')
  const axle=V(),p=V(),head=V()
  let last,walk=0,wings=0,yaw=0,stride=0,speed=0,trail=0,pitch=0,bank=0
@@ -82,6 +84,11 @@ export function kinetics(model,uniforms,locate){
    a.pitch=.10*smooth(u/.25)+.245*smooth(kick*3)
    stroke=-.61+1.01*smooth((u-.41)/.37)-.23*smooth((u-.8)/.2)
   }
+  if(physicsEnabled&&d.state==='flying'){
+   fly(phase,a)
+   stroke=a.stroke
+  }
+  if(physicsEnabled&&d.state==='landing')a.z+=6.38*(1-smooth(phase/1.5))
   const air=smooth((a.y+1)/1.62)*Number(!active&&!!a.wings)
   const x=p.x,z=p.z
   const value=key=>a[key]||0
@@ -108,6 +115,7 @@ export function kinetics(model,uniforms,locate){
   body.position.copy(p)
   body.position.x+=sway*sin(yaw)-axle.x*walk
   body.position.y+=(2.77-axle.y)*walk+.044*sin(tau*2*stride)*(1-air)*walk
+  body.position.y-=.088*air*value("flap")*cos(value("beat"))
   body.position.z+=sway*cos(yaw)+(-.38-axle.z)*walk
   const wash=launch?smooth((phase-.51)/.46):launchEnabled&&d.state==='flying'?1-smooth(phase/1.59):0
   uniforms.wash.value=wash
@@ -117,7 +125,7 @@ export function kinetics(model,uniforms,locate){
   uniforms.dragon.value.set(p.x,p.y+2.38,p.z)
   uniforms.sleeping.value=1-walk
   last=d.state
-  return {launch,wash,compression,stroke,head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
+  return {...a,launch,wash,compression,stroke,head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
  }
  return step
 }

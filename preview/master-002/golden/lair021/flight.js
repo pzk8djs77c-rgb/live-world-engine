@@ -40,7 +40,7 @@ export function locate(d){
   yaw:((leaving?1:-1)*pi/2+heading*.77)*walk,walk,wings:0}
 }
 export function motion(model,uniforms){
- if(moving)return kinetics(model,uniforms,locate)
+ if(moving)return kinetics(model,uniforms,locate,circuit)
  const o=model.body,lead=V()
  o.rotation.order='YZX'
  let last,travel=0,wings=0

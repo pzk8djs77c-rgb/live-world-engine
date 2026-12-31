@@ -41,7 +41,7 @@ export function acoustics(){
   }
   if(actor?.launch&&actor.wash>.16&&t>flap){
    play(audio,988,62,.94,.46);play(audio,83,35,.63,.094,'sine');flap=t+1.02
-  }else if(!actor?.launch&&['flying','taking_off','landing'].includes(state)&&t>flap){play(audio,710,93,.83,.26);flap=t+1.316}
+  }else if(!actor?.launch&&['flying','taking_off','landing'].includes(state)&&t>flap&&(actor?.flap??1)>.25){play(audio,710,93,.83,.26*(actor?.flap??1));flap=t+1/(actor?.frequency||.76)}
   if(inside&&t>chime){
    play(audio,1620,1520,.51,.029,'sine');play(audio,2312,2224,.72,.012,'sine');chime=t+8.64
   }

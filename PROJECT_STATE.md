@@ -1065,3 +1065,6 @@ Parent baf6a6fb386f44c58ccff2a1b2a731b92369d24b. Original mesh, joint-limited mo
 
 ### MASTER-021C · P5.2a · Weight transfer, downstroke and ground response
 Parent 0a43c878afc5ee2bfce49dce0bc46f983cb4ab38. launch021c=0 disables. takeoff.mjs detected wing opening, squat, downstroke and lift on frames 5/12/23/27 at 24 Hz, lift-off at z=26.99. Updated gait 213/213 supported, no cave shell contact. Next P5.2b flight dynamics.
+
+### MASTER-021C · P5.2b · Integrate wind, lift, drag and momentum on the flight corridor
+Parent 01e8841e7e10eae188971fbb5f4c97a658089b77. flight021c=0 disables. forces.mjs on continuous creatures019 data, 5.49–14.27 m/s, 0.43–0.96 Hz, 149 gliding samples, minimum centre clearance 2.24 m, lair.mjs no shell contact in 3173610 wing probes. Next P5.3 landing and return.
