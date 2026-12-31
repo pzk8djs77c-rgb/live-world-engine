@@ -1050,3 +1050,6 @@ Parent 76c499d10e8622e1027214eb1dfd3a76b06f084e. Map supports drag, pinch, tap t
 
 ### MASTER-021C · P4.3 · Orbit, regional labels and cancellable atlas flights
 Parent 91a325e0ea9ab65650b8e361a82789a3cefeb7e9. camera021c=0 restores range 144. New limit 184, absolute pinch radius, terrain and building checks, destination prefetch, focus-based terrain streaming and handoffs for castle and cave views. node tools/021c/navigation.mjs passed a half-turn, pinch and 3,600 flight samples over five destinations, minimum measured eye clearance 10.39 m on that course. Full render inspection at P9. Next P4.4 tracking.
+
+### MASTER-021C · P4.4a · Select residents and creatures on the atlas and in the world
+Parent b3c086ab136901a5d5ada4cda55bde6f27ee3a4e. cards021c=0 rolls back portrait selection. Descriptions use runtime roles, professions, activities and known homes. tools/021c/cards.mjs verified 38 distinct IDs and an unchanged simulation snapshot. Next P4.4b persistent observation.

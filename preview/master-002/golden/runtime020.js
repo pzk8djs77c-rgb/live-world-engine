@@ -146,6 +146,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  const roaming=(castle021||enhanced)&&params.get('paths021')!=='0'
  const continuity=roaming&&params.get('continuity021c')!=='0'
  const nature021c=continuity&&params.get('nature021c')!=='0'
+ const portrait=continuity&&params.get('cards021c')!=='0'?await import('./paths021/portraits.js'):null
  const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
  const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming,nature021c,roads021c:continuity&&params.get('roads021c')!=='0'}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
@@ -195,7 +196,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
    const fort=fortress?.update(s,poses,night,season,eye,dt,art.audio)
    if(continuity){
-    observed=poses.filter(p=>!p.inside&&(p.kind==='knight'||p.kind==='dragon'||p.kind==='mage')).map(p=>{
+    observed=portrait?portrait.roster(poses,w.actors,sim.manager,cavern?.actor):poses.filter(p=>!p.inside&&(p.kind==='knight'||p.kind==='dragon'||p.kind==='mage')).map(p=>{
      const flight=p.kind==='dragon'&&cavern?.actor
      return {id:p.id,kind:p.kind,name:p.kind==='dragon'?'Дракон':p.kind==='knight'?'Рыцарь':'Маг',
       x:flight?485+flight.x:p.position.x,z:flight?-405+flight.z:p.position.z,

@@ -196,7 +196,7 @@ export async function mountValley(read,actions){
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
   const begin=performance.now(),baseState=read(),season=engine.update(baseState,now);
   const delivery=route?.journey(baseState.day,baseState.dayFraction);
-  if(atlas&&delivery)caravanMarker={id:'merchant268',kind:'caravan',name:'Купец Мирон',x:delivery.x,z:delivery.z}
+  if(atlas&&delivery)caravanMarker={id:'merchant268',kind:'caravan',name:delivery.person.name,job:delivery.person.job,activity:delivery.person.caption,x:delivery.person.projected[0],z:delivery.person.projected[1]}
   if(delivery&&picker.value==='caravan'&&!cam.manual){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
@@ -398,6 +398,7 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
   if(scene.userData.tapSpring?.(ray))return;
   const creature=scene.userData.creatureTap?.(ray);
   if(creature){
+   if(cam.assist.card?.(creature.id))return;
    panel.hidden=false;title.textContent='Встреча';
    detail.textContent=creature.greeted?'Существо заметило вас. Встреч за всё время — '+creature.count:'Оно ещё помнит ваше приветствие.';
    action.textContent='Отойти';action.onclick=hide;return;
@@ -422,6 +423,15 @@ function touchWorld(root,canvas,scene,eye,cam,picker,npc259){
   const {node,actor,point}=selected,{person,house,place}=node.userData;
   panel.hidden=false;
   if(actor){
+   if(cam.assist.card?.(cam.assist.personId(person))){
+    panel.hidden=true;
+    const card=root.querySelector('.portrait021c');
+    if(card&&person.activity!=='fauna'&&person.id!=null&&!/вампир/i.test(person.name||'')){
+     const greet=hello.cloneNode(true);greet.hidden=false;greet.disabled=false;
+     greet.onclick=()=>{hello.click();greet.disabled=true};card.append(greet)
+    }
+    return
+   }
    hello.hidden=person.activity==='fauna'||person.id==null||/вампир/i.test(person.name||'');
    title.textContent=person.name||'Путник';
    action.textContent='Следить';

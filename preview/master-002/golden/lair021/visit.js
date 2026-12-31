@@ -99,7 +99,7 @@ export function visit(scene,host,picker,sound,manager){
     const bounds=canvas.getBoundingClientRect()
     const hit=new T.Raycaster()
     hit.setFromCamera({x:(ev.clientX-bounds.left)/bounds.width*2-1,y:1-(ev.clientY-bounds.top)/bounds.height*2},lastEye)
-    if(hit.intersectObject(model.body,true).length){manager.interact('mountain');awake=5}
+    if(hit.intersectObject(model.body,true).length){manager.interact('mountain');awake=5;host.dispatchEvent(new CustomEvent('portrait021c',{detail:'mountain'}))}
    }
   }
  })

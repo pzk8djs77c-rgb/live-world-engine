@@ -122,7 +122,7 @@ export function camera(host,picker,presets){
    const d=Math.hypot((q.x+1)*r.width/2+r.left-p.x,(1-q.y)*r.height/2+r.top-p.y)
    if(q.z<1&&d<nearest){nearest=d;id=a.name}
   }
-  if(id)followId(id)
+  if(id){if(host.querySelector('.portrait021c'))host.dispatchEvent(new CustomEvent('portrait021c',{detail:id}));else followId(id)}
  })
  bind(canvas,'wheel',e=>{if(active){stop(e);zoom=clamp(zoom+e.deltaY*.001,.43,1.42)}})
  for(const [id,d] of [['plus',-.144],['minus',.144],['tilt',0]])bind(host.querySelector('#'+id),'click',e=>{
