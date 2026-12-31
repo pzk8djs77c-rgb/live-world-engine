@@ -129,6 +129,7 @@ export async function mountValley(read,actions){
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
  $('#minus').onclick=()=>cam.to.r=Math.min(cam.maxRange,cam.to.r*1.35);
  $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
+ const atlas=runtime?.travel&&params.get('continuity021c')!=='0'?await (await import('./paths021/atlas.js')).install({root,canvas,picker,presets,eye,focus,cam,params,runtime}):null;
  const pause=$('.pause'),speed=$('.speed');pause.textContent=read().paused?'▶':'Ⅱ';
  pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
  speed.onclick=()=>{actions.speed();speed.textContent='×'+read().speed};$('.step').onclick=actions.step;
@@ -205,6 +206,7 @@ export async function mountValley(read,actions){
   }
   runtime?.lair?.camera(eye,focus,dt,{...pose});
   runtime?.fortress?.camera(eye,focus,dt);
+  atlas?.frame(dt);
   if(wagon)wagon(delivery,focus);
   const spell=spring?.update(baseState,focus,season);
   const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;

@@ -1041,3 +1041,6 @@ Parent 4dd2b814d879a69d89158ad227016328f501f2df. Node loaded all 29 route lines,
 
 ### MASTER-021C · P3 · Highlands, turnouts and station approaches
 Parent 99f98b1c6c7286e51a875202d553a8a9eb760b33. Two actual WebGL passes covering the pass, highlands, west road, estate, spire and graves revealed a sharp castle join and exposed ridge edges. Extended the basalt foothills and paved the bend. tools/021c/roads.mjs reports 28 lines, 3235 links, 101 props, minimum tested clearance 0.122 m, 158 sector loads and zero remaining tracked geometries. Height gap at the ascent now 0.000534 m. Next P4 navigation on the same roads.
+
+### MASTER-021C · P4.1 · The illustrated valley
+Parent 87618c64012bcb7d5adac7de0e32e30537f4021f. Atlas at atlas=1. The paper layer is built from terrain, water, bridge decks, districts, connecting roads and the castle spline. Landmarks use the picker and actual presentation coordinates. Chromium layout fixture checked 25 places at 390 × 844, 320 × 640 and 844 × 390. Round trip error < 3e-13 m. Adjusted blank margins and central labels after inspection. Next P4.2 touch navigation, selection and live positions.
