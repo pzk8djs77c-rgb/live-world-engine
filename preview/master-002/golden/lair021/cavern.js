@@ -1,9 +1,12 @@
+import {ground} from '../world019/lattice020.js'
 import {T,V,Clay,pi,tau,clamp,smooth,mix,rng,root,ROCK,JEWEL,METAL,LIT} from './atelier.js'
 const {cos,sin,abs,pow}=Math
 export const center=z=>z>0&&z<14?1.69*sin(tau*z/14)*sin(pi*z/14):0
 export const width=z=>4.26+1.39*smooth((z+2)/6)*smooth((14-z)/4)+6.8*smooth((3-z)/8)+1.54*smooth((z-10)/4)-8*smooth((-z-15)/7)
 export const height=z=>6.45+.84*smooth((z+2)/6)*smooth((14-z)/4)+5.9*smooth((4-z)/10)+2.25*smooth((z-10)/4)-5*smooth((-z-15)/7)
 export function cave(parent,mat){
+ const flags=new URLSearchParams(globalThis.location?.search)
+ const ridge=flags.get('continuity021c')!=='0'&&flags.get('roads021c')!=='0'&&flags.get('paths021')!=='0'
  const cave=root(parent,'Basalt · vaulted passage'),b=new Clay(),outside=new Clay(),rand=rng(774),choose=a=>a[Math.floor(rand()*a.length)]
  const palette=[0x564f5e,0x646276,0x656378,0x44485c,0x55516a,0x6a6270]
  const basalt=new T.DodecahedronGeometry(1,0),crag=new T.IcosahedronGeometry(1,0)
@@ -86,7 +89,18 @@ export function cave(parent,mat){
   for(let i=0;i<18;i++){
    const x=s*(5.55+rand()*9),z=16+rand()*8,h=1.84+rand()*5
    outside.bone([x,-.7,z],[x,h*.78,z],.18,.076,0x48342e,ROCK)
-   for(let j=0;j<4;j++)outside.bone([x,h*(.12+j*.175),z],[x,h*(.66+j*.129),z],h*(.244-j*.035),.025,[0x204949,0x27615a,0x387567,0x579076][j],0,9)
+   if(ridge){
+    // Down-swept branch fans leave openings between the lower whorls.
+    for(let k=0;k<19;k++){
+     const a=2.4*k+i,u=k/19,span=h*(.24-.195*u),l=h*(.18+.743*u)
+     const ex=x+cos(a)*span,ez=z+sin(a)*span
+     outside.grid(4,2,(v,q)=>{
+      const t=a+.92*(v-.5),r=span*q*(1+.14*cos(v*14+k))
+      return [x+cos(t)*r,l+h*(.12-.14*q-.051*abs(v-.5)),z+sin(t)*r]
+     },[0x254244,0x27615a,0x387567,0x579076][Math.floor(u*4)],ROCK,true)
+     if(k<6)outside.bone([x,l,z],[ex,l-.03*h,ez],.056,.011,0x56352e,ROCK,4)
+    }
+   }else for(let j=0;j<4;j++)outside.bone([x,h*(.12+j*.175),z],[x,h*(.66+j*.129),z],h*(.244-j*.035),.025,[0x204949,0x27615a,0x387567,0x579076][j],0,9)
   }
   const x=s*4.68
   for(let j=0;j<8;j++){
@@ -108,6 +122,25 @@ export function cave(parent,mat){
  for(let i=0;i<140;i++){
   const t=rand()*pi,z=15.16+.31*rand(),x=7.76*cos(t),y=9.79*pow(sin(t),.73)
   rock(outside,x,y,z,.15+rand()*.45,.09+rand()*.204,.62,choose(palette),t-pi/2)
+ }
+ if(ridge){
+  // Continue the folded basalt on both sides. The highest spurs stay
+  // behind the cave, outside the take-off corridor and the flight circuit.
+  const dice=rng(87031)
+  for(const sign of [-1,1])for(let i=0;i<18;i++){
+   const t=i/17,x=sign*(14+30*t),z=-25+26*t+3*sin(i*.7)
+   const base=ground(485+x,-405+z)-19.5
+   const h=(1-t)*14+2.5+3*dice()
+   for(let j=0;j<3;j++){
+    const scale=1-j*.21
+    outside.add(basalt,palette[(i+j*3)%6],ROCK,[x-sign*j*.48,base+h*(.065+j*.253),z],
+      [scale*(4+dice()),h*.395,scale*6.7],[.14,sign*.39,sign*.33])
+   }
+   for(let j=0;j<4;j++){
+    const X=x+sign*(2+5*dice()),Z=z+5+7*dice(),r=.61+1.94*dice()
+    rock(outside,X,ground(485+X,-405+Z)-19.5,Z,r,r*.79,r*1.14,choose(palette))
+   }
+  }
  }
  outside.bake(cave,mat,'Mountain · gateway · path')
  return cave

@@ -1,7 +1,6 @@
 // Display-only continuations of the 019 routes. Keep all route IDs, station
 // centres and simulation waypoints as they were, including the 020 junctions.
 import {CARAVAN_ROUTES_019 as roads, spurs020, BIOMES_019} from '../world019/biomes.js'
-import {segmentDist} from '../world019/math.js'
 
 export const sidings=roads.map(({points,waystation:{x,z,id}})=>{
  let best=Infinity,turn
@@ -23,9 +22,20 @@ export const approaches=[
  {id:'ruin_west',width:1.72,points:[[-476,-363],[-470,-361],[-464.9,-358.6]]}
 ]
 const lanes=[...roads,...spurs020,...BIOMES_019.magic_forest.innerTrails,...sidings,...approaches]
-const segments=lanes.flatMap(({width,points})=>points.slice(1).map(([c,d],j)=>[...points[j],c,d,width/2]))
+// Bounding boxes let the grove and meadow layers reject distant segments
+// without evaluating a square root or allocating an array per test.
+const segments=lanes.flatMap(({width,points})=>points.slice(1).map(([c,d],j)=>{
+ const [a,b]=points[j],u=c-a,v=d-b,w=width/2
+ return {a,b,u,v,w,inverse:1/(u*u+v*v),x0:Math.min(a,c)-w,x1:Math.max(a,c)+w,z0:Math.min(b,d)-w,z1:Math.max(b,d)+w}
+}))
 export function laneClearance(x,z){
  let d=Infinity
- for(const [a,b,c,e,w] of segments)d=Math.min(d,segmentDist(x,z,a,b,c,e)-w)
+ for(let j=0;j<segments.length;j++){
+  const p=segments[j]
+  if(x<p.x0-d||x>p.x1+d||z<p.z0-d||z>p.z1+d)continue
+  const dx=x-p.a,dz=z-p.b,t=Math.max(0,Math.min(1,(dx*p.u+dz*p.v)*p.inverse))
+  const u=dx-t*p.u,v=dz-t*p.v
+  d=Math.min(d,Math.sqrt(u*u+v*v)-p.w)
+ }
  return d
 }

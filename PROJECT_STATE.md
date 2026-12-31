@@ -1035,3 +1035,6 @@ Parent 5d14510b8168abdf89b5ac8e1a8defb50103f76d. Shared painted canopy atlas, ro
 
 ### MASTER-021C · P3 WIP · Protect links and wire road weather
 Parent 6d7ede3eb4b861fc877e8169d1e512eaa86495dd. Resumed on verified P2. Added roads021c and rain routing, a fast rejection for the inner part of the valley and a reproducible clearance and grade test. 10445 centre samples on the 019 links, max grade 0.471. Legacy paths passed 28 doors, six bridge ends and two journeys. Next P3 finish paving, verges and approach props, then verify the rendered connections.
+
+### MASTER-021C · P3 WIP · Roads, turnouts and basalt ridge
+Parent 4dd2b814d879a69d89158ad227016328f501f2df. Node loaded all 29 route lines, 7 roadside stations and 7 signs. Added terrain-following shoulders to the lair and open branch fans on the outer approach. 2670 camera checks and 3173610 wing probes passed against the cave shell. Next finish individual approaches and inspect full WebGL views.
