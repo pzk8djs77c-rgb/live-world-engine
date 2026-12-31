@@ -18,18 +18,29 @@ export function framing(t,angle,tilt,r,portrait,actor,pos=V(),look=V()){
  pos.lerp(offsets,hall);look.lerp(target,hall)
  if(actor?.travel>.01){
   const dz=actor.z-pos.z, proximity=smooth((10-Math.abs(dz))/6)*actor.travel
-  const shoulder=smooth((pos.z+7)/3)*smooth((19-pos.z)/4)*proximity
+  const shoulder=smooth((pos.z+9)/3)*smooth((26-pos.z)/5)*proximity
   if(shoulder>0){
-   if(pos.z>0||Math.abs(pos.x)<2.69)pos.x=mix(pos.x,center(pos.z)-2.69,shoulder)
+   const side=pos.x>center(pos.z)?1:-1
+   if((pos.x-center(pos.z))*side<2.8)pos.x=mix(pos.x,center(pos.z)+side*2.69,shoulder)
    pos.y=mix(pos.y,3.98,shoulder)
    look.lerp(V(actor.x,actor.y+2.6,actor.z),shoulder*.55)
   }
   const chase=smooth((actor.z-11)/13)*(1-smooth(t/.25))
   if(chase>0){
-   const range=(portrait?20:14)*r/7.65
+   const range=Math.max(12.8,(portrait?20:14)*r/7.65)
    pos.lerp(V(actor.x+range*(.78+angle*.48),actor.y+5+range*tilt,Math.max(28,actor.z+range*(.59-angle*.34))),chase)
    look.lerp(V(actor.x,actor.y+2.92,actor.z),chase)
   }
+ }
+ if(actor?.travel>.01){
+  const clear=(x,y,z,limit)=>{
+   const d=Math.hypot(pos.y-y,pos.z-z)
+   if(d>=limit)return
+   const radius=Math.sqrt(limit*limit-d*d)
+   if(Math.abs(pos.x-x)<radius)pos.x=x+(pos.x<x?-radius:radius)
+  }
+  if(actor.head)clear(actor.head.x,actor.head.y,actor.head.z,1.67)
+  clear(actor.x,actor.y+2.77,actor.z,1.94)
  }
  return {pos,look,entry,fov:portrait?mix(58,79,entry):mix(43,54,entry)-hall*2}
 }

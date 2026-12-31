@@ -1071,3 +1071,6 @@ Parent 01e8841e7e10eae188971fbb5f4c97a658089b77. flight021c=0 disables. forces.m
 
 ### MASTER-021C · P5.3 · Cushion landings, fold wings and settle the hoard
 Parent 6614b6f3a9cd4ae8125d39817623f4f8ef25124b. landing021c=0 disables. motion.mjs completed five full returns to sleep over 19986 ticks (15604 asleep), six strides on the return, 149 coin updates with matrix restoration. gait.mjs 277/277 support frames. Next P5.4 repeat visits.
+
+### MASTER-021C · P5.4 · Repeated entry, interruption and release
+Parent 4387697cc326a5b97dedbfdd6c0b7fd9649db6a6. cave021c controls arrival timing and reactivation. Chromium mobile fixture visits.cjs passed 10 consecutive entrances and exits over 8037 camera updates via picker, atlas, manual button and dragon tracking, including mid-journey pause, flight, zoom changes, touch and release. 470 disposal notifications, zero remaining scene nodes. Frame evidence follows at P9. Next P6.1 travellers.
