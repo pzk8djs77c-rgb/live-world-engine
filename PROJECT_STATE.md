@@ -1032,3 +1032,6 @@ Parent 8f2b3e946f4735146c1e149b59f23b641871f214. 25 Chromium WebGL views at 640 
 
 ### MASTER-021C · P2 · Layered woods and heath
 Parent 5d14510b8168abdf89b5ac8e1a8defb50103f76d. Shared painted canopy atlas, rooted trunks in five species, low herbs and deadwood, eroded rock clusters, local CC0 albedo and tangent normals, seasonal weathering. Use nature021c=0 for the prior surface. tools/021c/nature.mjs surveyed 2021 plots including exclusions and core. 42179 tree roots lay on the lattice, minimum edge clearance 2.26 m. Next P3 finish and inspect the road network.
+
+### MASTER-021C · P3 WIP · Protect links and wire road weather
+Parent 6d7ede3eb4b861fc877e8169d1e512eaa86495dd. Resumed on verified P2. Added roads021c and rain routing, a fast rejection for the inner part of the valley and a reproducible clearance and grade test. 10445 centre samples on the 019 links, max grade 0.471. Legacy paths passed 28 doors, six bridge ends and two journeys. Next P3 finish paving, verges and approach props, then verify the rendered connections.

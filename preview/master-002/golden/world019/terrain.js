@@ -34,7 +34,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
   const woods=full?groves(scene,mat):U?.roaming?woodland():null
   if(full){
     U.pathSeason=woods.season
-    scene.userData.outerTrail=(x,z)=>coreOutsideDistance(x,z)>0||laneClearance(x,z)<1.24
+    scene.userData.outerTrail=(x,z)=>coreOutsideDistance(x,z)>0||(!(x>-165&&x<73&&z>-82&&z<365)&&laneClearance(x,z)<1.24)
     scene.userData.continuity=true
   }else if(woods){scene.userData.outerTrail=onOuterTrail;U.pathSeason=woods.season;mottled(mat,woods.season)}
   const chunks = new Map();

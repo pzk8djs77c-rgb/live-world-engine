@@ -147,7 +147,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  const continuity=roaming&&params.get('continuity021c')!=='0'
  const nature021c=continuity&&params.get('nature021c')!=='0'
  const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
- const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming,nature021c}):null
+ const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming,nature021c,roads021c:continuity&&params.get('roads021c')!=='0'}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
    if(picker.value==='hoard')return 1.08
    if(picker.value==='mage_spire')return 8
@@ -188,7 +188,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
    const poses=sim.frame(s,w,season,lair?.position()??player?.position)
-   const terrain=outer?.update(eye,season,seconds,night,focus)
+   const terrain=outer?.update(eye,season,seconds,night,focus,s.weather==='Буря')
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
