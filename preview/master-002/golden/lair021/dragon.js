@@ -1,3 +1,4 @@
+import {leg} from './kinetics.js'
 import {T,V,Clay,pi,tau,root,mix,clamp,smooth,SKIN,METAL,IVORY,CLOTH} from './atelier.js'
 import {green,jade,shadow,sea,celadon,face} from './crown.js'
 import {bed} from './treasury.js'
@@ -47,7 +48,7 @@ function wing(parent,mat,s){
  return (open,time,breath,phase,clearance)=>{
   sail.bend(open)
   base.position.y=3.38+breath*.076
-  base.rotation.x=s*mix(.069+.052*sin(.91*time+s*.23),Math.min(.135+clearance*.61,.155-.56*sin(phase)-.06*sin(2*phase)),open)
+  base.rotation.x=s*mix(.069+.052*sin(.91*time+s*.23)+.067*smooth(1-abs(time%17-8)/.5),Math.min(.135+clearance*.61,.155-.56*sin(phase)-.06*sin(2*phase)),open)
   base.rotation.z=(s<0?.163:-.082)*(1-open)+.024*breath
   base.rotation.y=s*(.047+.05*cos(time*.72))*(1-open)
  }
@@ -74,7 +75,8 @@ function paw(parent,mat,s,front){
  p.bake(foot,mat)
  const rest=front?(s>0?[-.476,1.497]:[-2.292,1.72]):(s>0?[1.029,.964]:[1.93,-1.462])
  const heel=bed(...rest)+.174
- return (run,cycle,air)=>{
+ const solve=leg(parent,base,lower,foot,x,z,s,front)
+ return (run,cycle,air,frame)=>{
   const f=cycle+(front===(s>0)?pi:0)
   base.rotation.z=run*mix(.36*cos(f),.54,air)
   foot.position.set(mix(rest[0],mix(x-.14-.518*sin(f),x+.395,air),run),mix(heel,mix(1.457+.34*Math.max(0,cos(f)),2.054,air),run),mix(rest[1],z+.117*s,run))
@@ -83,6 +85,7 @@ function paw(parent,mat,s,front){
   lower.position.copy(foot.position);lower.position.y+=.106
   const delta=V(x+.217*cos(f)*run,2.477,z).sub(lower.position)
   lower.scale.y=delta.length();lower.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize())
+  if(frame)solve(frame,run)
  }
 }
 export function dragon(parent,mat){
@@ -131,11 +134,11 @@ export function dragon(parent,mat){
   c.oval(end,[.348,.113,.191],horn,IVORY,[0,.11,.08],9)
  })
  let lift=0,pace=0,air=0,shift=0
- function animate(d,dt,t,move=0,fly=0){
+ function animate(d,dt,t,move=0,fly=0,frame){
   const level=d.state==='sleeping'?0:1
   lift=mix(lift,level,1-Math.exp(-dt*(level?1.42:.976)))
   pace=move;air=fly
-  const breath=sin(t*1.38),f=t*5.29
+  const breath=sin(t*(frame?1.17:1.38)),f=frame?frame.stride*tau:t*5.29
   ribs.scale.y=1+.046*breath;ribs.scale.z=1+.026*breath
   ribs.position.y=2.772+.039*breath
   neck.bend(lift,pace);tail.bend(pace)
@@ -145,8 +148,25 @@ export function dragon(parent,mat){
   skull.head.position.set(mix(mix(-1.413,-1.926,lift)+shift,-3.22,pace),mix(2.29+2.176*lift,3.97,pace)+.034*breath,mix(1.681-.456*lift,-.38,pace))
   skull.head.rotation.set(mix(.157+.16*lift,.112-.084*air,pace)+.023*breath,mix(.655-.468*lift+.133*lift*sin(t*.71),-pi/2+.033*sin(t*1.3),pace),mix(-.131+.187*lift,0,pace)+.02*breath,'YXZ')
   skull.blink(clamp(lift*2.9)*(1-smooth(1-abs((t+1.6)%4.8-2.4)/.145)),t)
+  if(frame){
+   const {load,lead,bank,pitch,trail}=frame
+   const sleep=1-lift,roll=.022*sin(.38*t)*sleep
+   ribs.rotation.x=.043*load+roll
+   ribs.rotation.z=.026*pace*sin(2*f)
+   ribs.position.z=-.389+.068*load
+   tail.mesh.rotation.y+=trail+.059*sleep*sin(t*.58)
+   tail.mesh.rotation.z=.071*pace*sin(f-1)+.46*pitch
+   neck.mesh.rotation.y=.35*lead
+   neck.mesh.rotation.z=.18*pitch+.023*breath
+   skull.head.position.applyQuaternion(neck.mesh.quaternion)
+   skull.head.rotation.y+=lead+.044*sin(.42*t)*sleep
+   skull.head.rotation.z+=.51*bank+roll
+   skull.head.rotation.x+=.43*pitch-.053*sin(.64*t)*sleep
+   const peek=.55*smooth(1-abs((t+4)%23-12)/.74)*sleep
+   skull.blink(Math.max(peek,clamp(lift*2.9)*(1-smooth(1-abs((t+1.6)%4.8-2.4)/.145))),t,.018*(1+breath)+.107*lift*(1-pace))
+  }
   for(const w of wings)w(air,t,breath,t*4.77,smooth((body.position.y+.72)/5.8))
-  for(const l of legs)l(pace,f,air)
+  for(const l of legs)l(pace,f,frame?.air??air,frame)
  }
  return {body,animate,alert:()=>lift}
 }

@@ -1,3 +1,4 @@
+import {moving,kinetics} from './kinetics.js'
 import {T,V,clamp,smooth,mix,pi} from './atelier.js'
 import {center} from './cavern.js'
 import {bed} from './treasury.js'
@@ -39,6 +40,7 @@ export function locate(d){
   yaw:((leaving?1:-1)*pi/2+heading*.77)*walk,walk,wings:0}
 }
 export function motion(model,uniforms){
+ if(moving)return kinetics(model,uniforms,locate)
  const o=model.body,lead=V()
  o.rotation.order='YZX'
  let last,travel=0,wings=0

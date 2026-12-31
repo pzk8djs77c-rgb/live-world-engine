@@ -5,15 +5,17 @@ export function face(parent,mat){
  const head=root(parent,'Vesper · head'),c=new Clay()
  // The bridge and lower jaw are continuous swept sections with a
  // different width and depth at each station along the snout.
- function loft(a,col,k){
-  c.grid(36,a.length-1,(u,v)=>{
+ function loft(a,col,k,mesh=c){
+  mesh.grid(36,a.length-1,(u,v)=>{
    const [z,y,w,h]=a[Math.round(v*(a.length-1))],theta=u*pi*2
    return [Math.sin(theta)*w,y+Math.cos(theta)*h,z]
   },col,k)
  }
  c.oval([0,.058,-.125],[.853,.717,.772],green,SKIN,[],32)
  loft([[-.21,.059,.67,.53],[.22,.024,.72,.56],[.46,-.022,.663,.44],[.64,-.073,.575,.332],[.83,-.056,.536,.285],[1.04,-.03,.564,.292],[1.23,-.047,.488,.249],[1.328,-.114,.35,.184],[1.36,-.14,.153,.143],[1.37,-.13,.002,.003]],sea,SKIN)
- loft([[0,-.214,.671,.381],[.44,-.337,.644,.292],[.78,-.443,.517,.181],[1.12,-.425,.452,.151],[1.27,-.376,.337,.11],[1.32,-.34,.005,.006]],0xe4ac62,IVORY)
+ const jaw=new Clay()
+ loft([[0,-.214,.671,.381],[.44,-.337,.644,.292],[.78,-.443,.517,.181],[1.12,-.425,.452,.151],[1.27,-.376,.337,.11],[1.32,-.34,.005,.006]],0xe4ac62,IVORY,jaw)
+ const hinge=jaw.bake(head,mat,'Lower jaw')
  c.oval([0,-.312,.73],[.568,.066,.619],0x361b27,0,[],26)
  c.oval([0,.303,.12],[.36,.41,.534],green,SKIN,[],24)
  const eyes=[],fins=[]
@@ -71,7 +73,8 @@ export function face(parent,mat){
  }
  c.tube([[0,.683,-.266],[0,.913,-.48],[0,1.064,-.846]],[.136,.103,.004],ochre,IVORY)
  c.bake(head,mat,'Sculpted jaw · muzzle · antlers')
- return {head,blink(v,time){
+ return {head,blink(v,time,gape=0){
+  hinge.rotation.x=gape
   for(const {orb,closed} of eyes){
    orb.visible=v>.036;orb.scale.y=Math.max(.026,v)
    closed.scale.y=1-v*.85;closed.position.y=.239*v;closed.visible=v<.96

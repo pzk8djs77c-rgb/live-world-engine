@@ -184,6 +184,7 @@ export function visit(scene,host,picker,sound,manager){
   kit.uniforms.clock.value=clock
   if(!s.paused){clock+=dt;awake=Math.max(0,awake-dt)}
   if(model){
+   if(Number.isFinite(s.dayFraction))rig.fraction=(s.dayFraction*240+1e-8)%1
    actor=rig(d,s.paused?0:dt,clock)
    model.body.visible=actor.travel>0||z<24
    offsets.copy(model.body.position).add(origin).applyMatrix4(eye.matrixWorldInverse)

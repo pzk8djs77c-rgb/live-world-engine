@@ -1,0 +1,98 @@
+import {V,T,clamp,smooth,mix,pi,tau} from './atelier.js'
+import {center} from './cavern.js'
+import {bed} from './treasury.js'
+import {ground} from '../world019/lattice020.js'
+const {cos,sin,atan2,exp,abs,hypot}=Math
+const flags=new URLSearchParams(globalThis.location?.search)
+export const moving=['paths021','continuity021c','motion021c'].every(k=>flags.get(k)!=='0')
+export function tread(x,z){
+ const stone=.177+.039*sin(x*2+z)+.036*sin(z*1.4)+.011*sin(8*x)
+ const hill=ground(485+x,z-405)-19.5
+ return z>14?hill:Math.max(hill,stone,bed(x,z+9.5))
+}
+// Stance points are in cave coordinates. Only the swing pair can change
+// them. The elbow plane differs between the plodding foreleg and the hock.
+export function leg(body,hip,lower,foot,x,z,s,front){
+ const offset=(s>0?.5:0)+(front?.25:0)
+ const point=V(),from=V(),target=V(),up=V(0,1,0),ankle=V(),elbow=V(),inv=new T.Quaternion(),flat=new T.Quaternion()
+ const a=.814,b=.844,sign=front?1:-1
+ let valid=false,locked=false
+ return (frame,walk)=>{
+  const {stride,air,yaw,load}=frame
+  const phase=(stride+offset)%1,stance=.61,plant=phase<stance
+  const u=clamp((phase-stance)/(1-stance))
+  if(walk<.04||air>.97){valid=false;foot.userData.planted=false;return}
+  const reach=plant&&valid?0:valid?.79:.79-phase*2.59
+  if(!valid||!plant){
+   target.set(x-.12-reach,1.43,z+s*.13).applyQuaternion(body.quaternion).add(body.position)
+   target.y=tread(target.x,target.z)+.139
+   if(!valid){point.copy(target);from.copy(point)}
+   if(locked)from.copy(point)
+   point.lerpVectors(from,target,smooth(u))
+   point.y+=.36*sin(pi*u)
+  }
+  locked=plant;valid=true
+  foot.userData.planted=plant&&walk>.9999&&air<.0001
+  inv.copy(body.quaternion).invert()
+  ankle.copy(point).sub(body.position).applyQuaternion(inv)
+  foot.position.lerp(ankle,walk*(1-air))
+  flat.setFromAxisAngle(up,yaw-pi/2).premultiply(inv)
+  foot.quaternion.slerp(flat,walk*(1-air))
+  lower.position.copy(foot.position);lower.position.y+=.091
+  const dx=lower.position.x-x,dy=lower.position.y-2.86
+  const dist=clamp(hypot(dx,dy),.22,a+b-.01)
+  const angle=clamp(atan2(dx,-dy)+sign*Math.acos(clamp((dist*dist+a*a-b*b)/(2*a*dist),-1,1)),-1.43,1.43)
+  hip.rotation.z=mix(hip.rotation.z,angle,walk)
+  hip.position.z=z+s*.056*load
+  elbow.set(x+a*sin(hip.rotation.z),2.86-a*cos(hip.rotation.z),hip.position.z).sub(lower.position)
+  lower.scale.y=elbow.length()
+  lower.quaternion.setFromUnitVectors(up,elbow.normalize())
+ }
+}
+export function kinetics(model,uniforms,locate){
+ const body=model.body,skull=body.getObjectByName('Vesper · head')
+ const axle=V(),p=V(),head=V()
+ let last,walk=0,wings=0,yaw=0,stride=0,speed=0,trail=0,pitch=0,bank=0
+ function step(d,dt,t){
+  const initial=!last,k=initial?1:1-exp(-dt*12)
+  const fraction=(step.fraction||0)*.25
+  const active=d.state==='exiting_cave'||d.state==='entering_cave'
+  const leaving=d.state==='exiting_cave'
+  const a=locate(active?{...d,position:{...d.position,z:d.position.z+(leaving?1:-1)*fraction*2}}:{...d,phaseSeconds:(d.phaseSeconds||0)+fraction})
+  const air=smooth((a.y+1)/1.62)*Number(!active&&!!a.wings)
+  const x=p.x,z=p.z
+  const value=key=>a[key]||0
+  if(active){
+   const h=tread(a.x,a.z)
+   a.y=mix(a.y,h-1.23,a.walk)
+   a.pitch=clamp((tread(a.x,a.z+1)-tread(a.x,a.z-1))*.29,-.16,.16)*(leaving?1:-1)*a.walk
+  }
+  p.x=mix(p.x,a.x,k);p.z=mix(p.z,a.z,k);p.y=mix(p.y,a.y,k)
+  const distance=initial?0:hypot(p.x-x,p.z-z)
+  speed=mix(speed,dt?distance/dt:0,k)
+  walk=mix(walk,a.walk,k);wings=mix(wings,a.wings,k)
+  stride+=distance*(1-air)/2.59
+  const delta=a.yaw-yaw
+  const turn=clamp(atan2(sin(delta),cos(delta))*k,-1.91*dt,1.91*dt)
+  yaw=initial?a.yaw:yaw+turn
+  const rate=dt?turn/dt:0
+  pitch=mix(pitch,value('pitch'),k);bank=mix(bank,value('bank'),k)
+  trail=mix(trail,clamp(-rate*.31,-.34,.34),1-exp(-dt*3.2))
+  const load=cos(tau*stride)*walk*(1-air),sway=.084*load
+  body.rotation.set(bank+.028*load,yaw,-pitch,'YZX')
+  // Rotate around the sternum, never the floor below the feet.
+  axle.set(0,2.77,-.38).applyQuaternion(body.quaternion)
+  body.position.copy(p)
+  body.position.x+=sway*sin(yaw)-axle.x*walk
+  body.position.y+=(2.77-axle.y)*walk+.044*sin(tau*2*stride)*(1-air)*walk
+  body.position.z+=sway*cos(yaw)+(-.38-axle.z)*walk
+  const frame={air,stride,load,bank,pitch,trail,yaw,lead:clamp(.19*rate,-.28,.28)}
+  model.animate(d,dt,t,walk,wings,frame)
+  head.copy(skull.position).applyQuaternion(body.quaternion).add(body.position)
+  uniforms.dragon.value.set(p.x,p.y+2.38,p.z)
+  uniforms.sleeping.value=1-walk
+  last=d.state
+  return {head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
+ }
+ return step
+}

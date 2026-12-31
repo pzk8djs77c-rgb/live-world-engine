@@ -1059,3 +1059,6 @@ Parent 5583d340ed3db0f6bbf3b941a4c108f2294de577. follow021c=resident or merchant
 
 ### MASTER-021C · P4.4c · Five dragon viewpoints and cave handoff
 Parent 965c03d7a8a9c6091e2af1fd9298122d5cc729de. follow021c=dragon selects the lair rail and a chase orbit driven by the rendered animal. Five angles, two aspect ratios, 2430 samples, minimum camera-to-aim distance 12.00 m on chase.mjs. Next P5.1 rig and gait.
+
+### MASTER-021C · P5.1 · Emerald dragon articulation and planted gait
+Parent baf6a6fb386f44c58ccff2a1b2a731b92369d24b. Original mesh, joint-limited motion, planted feet, weight shift, eye and sleep animation. motion021c=0 restores previous motion. gait.mjs reported 254/254 supported walking frames, all four feet, planted displacement below 1e-6 m. lair.mjs 2670 camera samples, 3173610 wing probes without shell contact. Next P5.2a launch.
