@@ -6,6 +6,7 @@ import {limits as legacyLimits} from './world255.js';
 import {lots} from './layout251.js';
 export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,raise,maxRange=40,barrierAt}={}){
  const touches=new Map(),to={x:0,z:1.55,r:17,a:.29,p:.56},pose={...to},at=new T.Vector3(),ctx={};
+ const assist={};let pinch,ceiling=-Infinity;
  let last=null,stamp=0,vx=0,vz=0,manual=false,lag=0;
  const pitch=(p,r)=>p+(Math.max(p,1.04)-p)*clamp((r-35)/77)
  function snap(){
@@ -17,6 +18,14 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
   return groundAnchor(q,ctx,to.a,to.r,pitch(to.p,to.r))
  }
  function move(p,q){
+  if(pinch&&q.d>8){
+   const {base,origin,grab}=pinch;
+   to.r=clamp(base.r*origin.d/q.d,6.1,maxRange);
+   to.a+=atan2(sin(q.a-p.a),cos(q.a-p.a));
+   const a=anchor(q);
+   to.x=base.x+grab[0]-a[0];to.z=base.z+grab[1]-a[1];
+   manual=true;stamp=performance.now();return
+  }
   const prev=anchor(p);
   if(p.d>10&&q.d>10){
    const turn=atan2(sin(q.a-p.a),cos(q.a-p.a))
@@ -32,7 +41,8 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
  }
  canvas.onpointerdown=e=>{
   if(touches.size>=2)return;
-  canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});last=snap();vx=vz=0;stamp=performance.now()
+  assist.stop?.();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});last=snap();vx=vz=0;stamp=performance.now()
+  if(assist.enabled&&last.d>8)pinch={base:{...to},origin:last,grab:anchor(last)}
  };
  canvas.onpointermove=e=>{
   if(!touches.has(e.pointerId))return;
@@ -40,19 +50,19 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(!touches.delete(e.pointerId))return;
-  last=snap();if(last||performance.now()-stamp>74||e.type==='pointercancel')vx=vz=0
+  pinch=null;last=snap();if(last||performance.now()-stamp>74||e.type==='pointercancel')vx=vz=0
  };
- canvas.onwheel=e=>{e.preventDefault();const p={x:e.clientX,y:e.clientY};move({...p,a:0,d:100},{...p,a:0,d:100*Math.exp(-clamp(e.deltaY,-150,150)*.002)})};
+ canvas.onwheel=e=>{assist.stop?.();e.preventDefault();const p={x:e.clientX,y:e.clientY};move({...p,a:0,d:100},{...p,a:0,d:100*Math.exp(-clamp(e.deltaY,-150,150)*.002)})};
  function aim(x,z,r,a=.29,p=.56,snap=false){
   vx=vz=0;manual=false;to.x=x;to.z=z;to.r=r;to.a=pose.a+atan2(sin(a-pose.a),cos(a-pose.a));to.p=p;
-  if(snap)Object.assign(pose,to)
+  if(snap){Object.assign(pose,to);ceiling=-Infinity}
  }
  function tick(dt){
   const decay=Math.exp(-9*dt);
   if(!touches.size){to.x+=vx*(1-decay)/9;to.z+=vz*(1-decay)/9;vx*=decay;vz*=decay}
   to.x=clamp(to.x,limits[0]+5,limits[2]-5);to.z=clamp(to.z,limits[1]+5,limits[3]-5);
   const f=1-Math.exp(-dt*(touches.size?28:manual?14:6));
-  for(const key of ['x','z','r','p','a'])pose[key]+=(to[key]-pose[key])*f;
+  if(!assist.fly?.(dt))for(const key of ['x','z','r','p','a'])pose[key]+=(to[key]-pose[key])*f;
   const {x,z,r,a}=pose,p=pitch(pose.p,r);
   const h=floor(x,z)+(barrierAt?.(x,z)??0)+(manual?0:raise?.(x,z)??0)+1.16+.42*clamp((r-8)/9);
   focus.set(x,h,z);
@@ -65,10 +75,14 @@ export function control(canvas,eye,focus,{floor=legacyFloor,limits=legacyLimits,
    const cottage=2.48+6.78*clamp((4.25-hypot(X,Z*.95))/1.85);
    let hamlet=0;for(const l of lots)hamlet=Math.max(hamlet,3.3+5.7*clamp((3.0-hypot(X-l.x,Z-l.z))/1.65));
    const roof=hypot(X,Z)<65?Math.max(cottage,hamlet):0;
-   const barrier=Math.max(land,roof*clamp((u-.35)/.48));
+   const barrier=Math.max(land,Math.max(roof,assist.roof?.(X,Z)??0)*clamp((u-.35)/.48));
    height=Math.max(height,h+(barrier-h)/u)
+  }
+  if(assist.enabled){
+   ceiling=Math.max(height-at.y,ceiling*Math.exp(-dt*5.2));
+   height=at.y+ceiling
   }
   eye.position.copy(at);eye.position.y=height;eye.lookAt(focus);eye.updateMatrixWorld();return pose
  }
- return {aim,tick,to,pose,maxRange,get manual(){return manual},get input(){return stamp}}
+ return {assist,aim,tick,to,pose,maxRange,get manual(){return manual},get input(){return stamp}}
 }

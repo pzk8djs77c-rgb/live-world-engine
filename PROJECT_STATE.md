@@ -1047,3 +1047,6 @@ Parent 87618c64012bcb7d5adac7de0e32e30537f4021f. Atlas at atlas=1. The paper lay
 
 ### MASTER-021C · P4.2 · Interact with the world atlas
 Parent 76c499d10e8622e1027214eb1dfd3a76b06f084e. Map supports drag, pinch, tap to choose sites or terrain, recenter, three ranges and optional live simulation markers. Local WebP ink layer with procedural fallback. chart.cjs passed touch selection, zoom, marker toggle and roundtrip for 25 sites at 390×844, 320×640 and 844×390. Next P4.3 camera and flights.
+
+### MASTER-021C · P4.3 · Orbit, regional labels and cancellable atlas flights
+Parent 91a325e0ea9ab65650b8e361a82789a3cefeb7e9. camera021c=0 restores range 144. New limit 184, absolute pinch radius, terrain and building checks, destination prefetch, focus-based terrain streaming and handoffs for castle and cave views. node tools/021c/navigation.mjs passed a half-turn, pinch and 3,600 flight samples over five destinations, minimum measured eye clearance 10.39 m on that course. Full render inspection at P9. Next P4.4 tracking.

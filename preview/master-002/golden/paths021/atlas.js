@@ -1,3 +1,4 @@
+import {pilot} from './pilot.js'
 import {createSheet} from './sheet.js'
 import {icon} from './cartography.js'
 import {WORLD019_BOUNDS} from '../world019/biomes.js'
@@ -93,10 +94,12 @@ export function interact(map,{picker,presets,cam,runtime},signal){
 export function install(options){
  const {params}=options,controller=new AbortController(),signal=controller.signal
  const map=params.get('map021c')!=='0'?createSheet(options):null
+ const flight=params.get('camera021c')!=='0'?pilot(options,signal):null
  if(map)interact(map,options,signal)
  let auto=params.get('atlas')==='1',last=0
  window.addEventListener('pagehide',e=>{if(!e.persisted){controller.abort();map?.dispose()}})
  return {frame(dt){
+  flight?.frame(dt)
   if(auto){auto=false;map?.open()}
   if(map?.dialog.open&&(last+=dt)>.15){last=0;map.draw()}
  }}

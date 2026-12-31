@@ -89,12 +89,18 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
   function update(eye,season,focus) {
     if(woods&&season)woods.season.value.fromArray(season.weights)
     const ex = eye.position.x, ez = eye.position.z;
+    const span=full&&focus?eye.position.distanceTo(focus):0
+    const radius=Math.min(265,Math.max(67,span*Math.max(.78,.44*eye.aspect)+49))
+    const goal=scene.userData.previewTarget
     const active = new Set();
     const pending = [];
 
     for (let ix = 0; ix <= maxXIdx; ix++) {
       for (let iz = 0; iz <= maxZIdx; iz++) {
-        const lod = desiredLod(ix, iz, ex, ez);
+        const gap=p=>hypot(max(0,TERRAIN_X_CUTS[ix]-p.x,p.x-TERRAIN_X_CUTS[ix+1]),
+                          max(0,TERRAIN_Z_CUTS[iz]-p.z,p.z-TERRAIN_Z_CUTS[iz+1]))
+        const distance=span?gap(focus):Infinity
+        const lod=span?Number(!isCoreCell(ix,iz)&&(distance<radius||(goal&&gap(goal)<45))):desiredLod(ix, iz, ex, ez);
         if (!lod) continue;
         const key = `${ix},${iz}`;
         active.add(key);
@@ -110,7 +116,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
         }
         if (!rec || rec.lod !== lod || rec.mask !== mask) {
           const [mx, mz] = cellCenter(ix, iz);
-          pending.push({key,ix,iz,lod,mask,dist:hypot(
+          pending.push({key,ix,iz,lod,mask,dist:span?distance:hypot(
             max(0,TERRAIN_X_CUTS[ix]-ex,ex-TERRAIN_X_CUTS[ix+1]),
             max(0,TERRAIN_Z_CUTS[iz]-ez,ez-TERRAIN_Z_CUTS[iz+1]))});
         }

@@ -172,7 +172,8 @@ export async function mount020(params,scene,root,read,picker,presets){
  let navigation
  if(roaming){
   const {travel,barrier}=await import('./paths021/navigation.js')
-  camera.maxRange=144
+  camera.maxRange=continuity&&params.get('camera021c')!=='0'?184:144
+  camera.prefetch=target=>scene.userData.previewTarget=target
   camera.barrierAt=(x,z)=>barrier(x,z,enhanced,castle021)
   navigation=travel(root,picker,presets,enhanced,castle021)
  }

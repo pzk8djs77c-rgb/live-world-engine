@@ -37,13 +37,13 @@ export function travel(host,picker,presets,lair,castle){
   const local=key==='hoard'||key==='dragon_peaks'||key==='castle_highlands'||key.startsWith('castle-')
   const {x,z}=target
   const site=!local&&sites.find(([a,b,r])=>Math.hypot(x-a,z-b)<r)
-  if(control.manual&&!local){
-   const name=site?.[5]||'Свободный обзор'
+  if((control.manual||control.assist?.flying||key==='free021')&&!local){
+   const name=site?.[5]||control.assist?.territory?.(x,z)||'Свободный обзор'
    if(label.text!==name)label.text=name
    if(key!=='free021')picker.value='free021'
   }
   nearby=site?.[3]
-  const visible=!!nearby&&key!==nearby
+  const visible=!control.assist?.flying&&!!nearby&&key!==nearby
   button.style.display=visible?'block':'none'
   if(visible&&button.textContent!==site[4])button.textContent=site[4]
  }
