@@ -1062,3 +1062,6 @@ Parent 965c03d7a8a9c6091e2af1fd9298122d5cc729de. follow021c=dragon selects the l
 
 ### MASTER-021C · P5.1 · Emerald dragon articulation and planted gait
 Parent baf6a6fb386f44c58ccff2a1b2a731b92369d24b. Original mesh, joint-limited motion, planted feet, weight shift, eye and sleep animation. motion021c=0 restores previous motion. gait.mjs reported 254/254 supported walking frames, all four feet, planted displacement below 1e-6 m. lair.mjs 2670 camera samples, 3173610 wing probes without shell contact. Next P5.2a launch.
+
+### MASTER-021C · P5.2a · Weight transfer, downstroke and ground response
+Parent 0a43c878afc5ee2bfce49dce0bc46f983cb4ab38. launch021c=0 disables. takeoff.mjs detected wing opening, squat, downstroke and lift on frames 5/12/23/27 at 24 Hz, lift-off at z=26.99. Updated gait 213/213 supported, no cave shell contact. Next P5.2b flight dynamics.

@@ -5,6 +5,7 @@ import {ground} from '../world019/lattice020.js'
 const {cos,sin,atan2,exp,abs,hypot}=Math
 const flags=new URLSearchParams(globalThis.location?.search)
 export const moving=['paths021','continuity021c','motion021c'].every(k=>flags.get(k)!=='0')
+export const launchEnabled=moving&&flags.get("launch021c")!=="0"
 export function tread(x,z){
  const stone=.177+.039*sin(x*2+z)+.036*sin(z*1.4)+.011*sin(8*x)
  const hill=ground(485+x,z-405)-19.5
@@ -59,6 +60,28 @@ export function kinetics(model,uniforms,locate){
   const active=d.state==='exiting_cave'||d.state==='entering_cave'
   const leaving=d.state==='exiting_cave'
   const a=locate(active?{...d,position:{...d.position,z:d.position.z+(leaving?1:-1)*fraction*2}}:{...d,phaseSeconds:(d.phaseSeconds||0)+fraction})
+  const phase=(d.phaseSeconds||0)+fraction
+  const launch=launchEnabled&&d.state==='taking_off'
+  let scan=0,compression=0,stroke
+  if(launchEnabled&&leaving){
+   // The last measured movement leads to an apron beyond the mountain
+   // pines. Wings must clear their crowns before the first downstroke.
+   const run=clamp((a.z+9.5)/31.5)
+   a.z=-9.5+36.5*(run+run*run*(1-run))
+   a.x=center(a.z);a.yaw=(pi/2+.63*atan2(center(a.z+1.4)-center(a.z-1.4),2.8))*a.walk
+   scan=.33*sin(tau*smooth((run-.84)/.16))
+   a.wings=.31*smooth((run-.92)/.08)
+   stroke=-.52
+  }
+  if(launch){
+   const u=clamp(phase/1.5),kick=clamp((u-.39)/.61)
+   compression=smooth((u-.12)/.22)*(1-smooth((u-.34)/.19))
+   a.z=27+3*kick*kick
+   a.y=-1.195-.34*compression+3.895*kick**1.49
+   a.wings=.31+.69*smooth(u/.41)
+   a.pitch=.10*smooth(u/.25)+.245*smooth(kick*3)
+   stroke=-.61+1.01*smooth((u-.41)/.37)-.23*smooth((u-.8)/.2)
+  }
   const air=smooth((a.y+1)/1.62)*Number(!active&&!!a.wings)
   const x=p.x,z=p.z
   const value=key=>a[key]||0
@@ -86,13 +109,15 @@ export function kinetics(model,uniforms,locate){
   body.position.x+=sway*sin(yaw)-axle.x*walk
   body.position.y+=(2.77-axle.y)*walk+.044*sin(tau*2*stride)*(1-air)*walk
   body.position.z+=sway*cos(yaw)+(-.38-axle.z)*walk
-  const frame={air,stride,load,bank,pitch,trail,yaw,lead:clamp(.19*rate,-.28,.28)}
+  const wash=launch?smooth((phase-.51)/.46):launchEnabled&&d.state==='flying'?1-smooth(phase/1.59):0
+  uniforms.wash.value=wash
+  const frame={launch,stroke,compression,air,stride,load,bank,pitch,trail,yaw,lead:clamp(.19*rate+scan,-.28,.28)}
   model.animate(d,dt,t,walk,wings,frame)
   head.copy(skull.position).applyQuaternion(body.quaternion).add(body.position)
   uniforms.dragon.value.set(p.x,p.y+2.38,p.z)
   uniforms.sleeping.value=1-walk
   last=d.state
-  return {head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
+  return {launch,wash,compression,stroke,head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
  }
  return step
 }

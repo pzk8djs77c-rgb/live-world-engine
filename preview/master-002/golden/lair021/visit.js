@@ -1,3 +1,4 @@
+import {downwash} from './downwash.js'
 import {pursuit} from './chase.js'
 import {motion} from './flight.js'
 import {acoustics} from './echo.js'
@@ -24,7 +25,7 @@ export function visit(scene,host,picker,sound,manager){
  panel.hidden=true;host.append(panel)
  let t=0,dir=0,kit,group,rig,angle=.12,tilt=.19,r=7.65,az=angle,el=tilt,radius=r,local=false,pending,unload=0
  let enabled=false,ready=false,focusFrame=null,clock=0,awake=0,selected=false
- let model,loot,fx,voice,shell,actor,retired=false,armed=false,moonDust
+ let wash,model,loot,fx,voice,shell,actor,retired=false,armed=false,moonDust
  function prepare(){
   if(!loot){loot=treasury(group,kit.mat);return}
   if(!model){model=dragon(group,kit.mat);rig=motion(model,kit.uniforms);ready=true}
@@ -39,12 +40,12 @@ export function visit(scene,host,picker,sound,manager){
  const offsets=V(),look=V(),pos=V()
  function load(){
   kit=materials();group=root(scene,'Dragon’s Lair',...origin.toArray())
-  shell=cave(group,kit.mat);fx=atmosphere(group,kit);voice=acoustics()
+  wash=downwash(group);shell=cave(group,kit.mat);fx=atmosphere(group,kit);voice=acoustics()
   moonDust=scene.getObjectByName('world019-season-particles');retired=false
  }
  function release(){
   if(!group)return
-  voice.dispose();actor=null;focusFrame=null
+  voice.dispose();wash=null;actor=null;focusFrame=null
   dispose(group);kit.dispose()
   model=rig=loot=fx=voice=kit=group=null;ready=false;unload=0
  }
@@ -186,9 +187,10 @@ export function visit(scene,host,picker,sound,manager){
   if(model){
    if(Number.isFinite(s.dayFraction))rig.fraction=(s.dayFraction*240+1e-8)%1
    actor=rig(d,s.paused?0:dt,clock)
+   wash?.(actor,clock,d.state)
    model.body.visible=actor.travel>0||z<24
    offsets.copy(model.body.position).add(origin).applyMatrix4(eye.matrixWorldInverse)
-   voice.update(audio,d.state,clock,clamp(1-offsets.length()/37),t>.65,clamp(offsets.x/9,-1,1))
+   voice.update(audio,d.state,clock,clamp(1-offsets.length()/37),t>.65,clamp(offsets.x/9,-1,1),actor)
   }else voice.update(audio,d.state,clock,0,false)
   return {...focusFrame,ready,clock,state:d?.state,actor,coins:loot?.coins.count||0,detail:!!model}
  }

@@ -97,10 +97,10 @@ function strata(){
 }
 export function materials(){
  const map=strata()
- const uniforms={stone:{value:map},clock:{value:0},night:{value:0},iris:{value:0},dragon:{value:V(0,2.38,-9.5)},sleeping:{value:1},origin:{value:V(485,19.5,-405)}}
+ const uniforms={wash:{value:0},stone:{value:map},clock:{value:0},night:{value:0},iris:{value:0},dragon:{value:V(0,2.38,-9.5)},sleeping:{value:1},origin:{value:V(485,19.5,-405)}}
  const mat=new T.ShaderMaterial({uniforms,side:T.DoubleSide,vertexShader:`
  attribute vec3 tint;attribute float kind;
- uniform vec3 origin;
+ uniform vec3 origin;uniform float wash;
  varying vec3 P,N,C;varying float K;varying vec2 U;
  void main(){
   vec3 n=normal;vec4 p=vec4(position,1.);C=tint;
@@ -113,6 +113,10 @@ export function materials(){
    C*=instanceColor;
   #endif
   vec4 w=modelMatrix*p; P=w.xyz-origin;
+  if(wash>0.&&P.z>16.&&P.z<24.5&&abs(P.x)>5.&&P.y>.3&&C.g>C.r*1.1){
+   float wind=wash*smoothstep(.3,4.,P.y)*(1.-smoothstep(6.,15.,abs(P.x)));
+   w.x+=.38*sign(P.x)*wind;w.y-=.22*wind;
+  }
   N=normalize((vec4(normalMatrix*n,0.)*viewMatrix).xyz);
   K=kind; U=uv; gl_Position=projectionMatrix*viewMatrix*w;
  }`,fragmentShader:`

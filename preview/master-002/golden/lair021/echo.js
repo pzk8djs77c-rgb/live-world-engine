@@ -26,7 +26,7 @@ export function acoustics(){
   source.onended=()=>{if(active.delete(source))audio.activeVoices=Math.max(0,audio.activeVoices-1);source.disconnect();filter.disconnect();env.disconnect()}
   source.start(t);source.stop(t+length+.02)
  }
- function update(audio,state,t,near,inside,side=0){
+ function update(audio,state,t,near,inside,side=0,actor){
   if(!audio?.ctx||audio.ctx.state!=='running')return
   if(!ctx)start(audio.ctx)
   pan?.pan.setTargetAtTime(side,ctx.currentTime,.11)
@@ -39,7 +39,9 @@ export function acoustics(){
   if(state!==last&&['waking','threatening','exiting_cave'].includes(state)&&t>roar){
    play(audio,94,43,2.04,.086,'triangle');play(audio,554,159,1.84,.17);roar=t+11
   }
-  if(['flying','taking_off','landing'].includes(state)&&t>flap){play(audio,710,93,.83,.26);flap=t+1.316}
+  if(actor?.launch&&actor.wash>.16&&t>flap){
+   play(audio,988,62,.94,.46);play(audio,83,35,.63,.094,'sine');flap=t+1.02
+  }else if(!actor?.launch&&['flying','taking_off','landing'].includes(state)&&t>flap){play(audio,710,93,.83,.26);flap=t+1.316}
   if(inside&&t>chime){
    play(audio,1620,1520,.51,.029,'sine');play(audio,2312,2224,.72,.012,'sine');chime=t+8.64
   }

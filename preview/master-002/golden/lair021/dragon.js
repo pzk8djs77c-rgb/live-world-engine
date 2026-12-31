@@ -45,10 +45,10 @@ function wing(parent,mat,s){
    for(let j=1;j<=2;j++)b.tube(Array.from({length:7},(_,l)=>point(i,.34+.64*l/6,j*.333)),[.011,.008,.002],0xeea65c,CLOTH,7,4)
   }
  })
- return (open,time,breath,phase,clearance)=>{
+ return (open,time,breath,phase,clearance,stroke)=>{
   sail.bend(open)
   base.position.y=3.38+breath*.076
-  base.rotation.x=s*mix(.069+.052*sin(.91*time+s*.23)+.067*smooth(1-abs(time%17-8)/.5),Math.min(.135+clearance*.61,.155-.56*sin(phase)-.06*sin(2*phase)),open)
+  base.rotation.x=s*mix(.069+.052*sin(.91*time+s*.23)+.067*smooth(1-abs(time%17-8)/.5),Math.min(.135+clearance*.61,stroke??.155-.56*sin(phase)-.06*sin(2*phase)),open)
   base.rotation.z=(s<0?.163:-.082)*(1-open)+.024*breath
   base.rotation.y=s*(.047+.05*cos(time*.72))*(1-open)
  }
@@ -165,7 +165,12 @@ export function dragon(parent,mat){
    const peek=.55*smooth(1-abs((t+4)%23-12)/.74)*sleep
    skull.blink(Math.max(peek,clamp(lift*2.9)*(1-smooth(1-abs((t+1.6)%4.8-2.4)/.145))),t,.018*(1+breath)+.107*lift*(1-pace))
   }
-  for(const w of wings)w(air,t,breath,t*4.77,smooth((body.position.y+.72)/5.8))
+  if(frame?.compression){
+   ribs.rotation.z-=.067*frame.compression
+   ribs.position.x=.12*frame.compression
+  }else ribs.position.x=0
+  const stretch=d.state==='waking'&&frame?.air===0?Math.sin(pi*clamp(d.phaseSeconds/3.25)):0
+  for(const w of wings)w(Math.max(air,.105*stretch),t,breath,t*4.77,smooth((body.position.y+.72)/5.8),frame?.stroke)
   for(const l of legs)l(pace,f,frame?.air??air,frame)
  }
  return {body,animate,alert:()=>lift}
