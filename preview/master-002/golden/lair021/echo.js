@@ -1,6 +1,6 @@
 // Original sound design. Share the 019D gesture-unlocked context and budget.
 export function acoustics(){
- let ctx,out,pan,delay,feedback,noise,last,breathe=0,flap=0,chime=0,roar=0
+ let ctx,out,pan,delay,feedback,noise,last,breathe=0,flap=0,chime=0,roar=0,clink=0
  const active=new Set()
  function start(c){
   ctx=c;out=c.createGain();out.gain.value=0;pan=c.createStereoPanner?.();if(pan){out.connect(pan);pan.connect(c.destination)}else out.connect(c.destination)
@@ -42,6 +42,9 @@ export function acoustics(){
   if(actor?.launch&&actor.wash>.16&&t>flap){
    play(audio,988,62,.94,.46);play(audio,83,35,.63,.094,'sine');flap=t+1.02
   }else if(!actor?.launch&&['flying','taking_off','landing'].includes(state)&&t>flap&&(actor?.flap??1)>.25){play(audio,710,93,.83,.26*(actor?.flap??1));flap=t+1/(actor?.frequency||.76)}
+  if(actor?.settle>.27&&t>clink){
+   play(audio,2455,2304,.31,.033,'sine');play(audio,3159,2854,.22,.022,'sine');clink=t+.29
+  }
   if(inside&&t>chime){
    play(audio,1620,1520,.51,.029,'sine');play(audio,2312,2224,.72,.012,'sine');chime=t+8.64
   }

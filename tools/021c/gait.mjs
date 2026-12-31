@@ -16,7 +16,7 @@ for(let i=0;i<445;i++){
  for(let j=0;j<6;j++){
   step.fraction=j/6
   const p=step(d,1/24,(i+j/6)*.25)
-  if(p.travel<.9999||p.air>.0001||p.z<0||p.z>19){locked.clear();continue}
+  if(p.travel<.9999||p.air>.0001||p.z<0||p.z>26){locked.clear();continue}
   walking++
   body.updateMatrixWorld(true)
   let down=0

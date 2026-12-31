@@ -136,7 +136,7 @@ export function dragon(parent,mat){
  let lift=0,pace=0,air=0,shift=0
  function animate(d,dt,t,move=0,fly=0,frame){
   const level=d.state==='sleeping'?0:1
-  lift=mix(lift,level,1-Math.exp(-dt*(level?1.42:.976)))
+  lift=mix(lift,frame?.settle?level-.39*frame.settle:level,1-Math.exp(-dt*(level?1.42:.976)))
   pace=move;air=fly
   const breath=sin(t*(frame?1.17:1.38)),f=frame?frame.stride*tau:t*5.29
   ribs.scale.y=1+.046*breath;ribs.scale.z=1+.026*breath
@@ -152,7 +152,7 @@ export function dragon(parent,mat){
    const {load,lead,bank,pitch,trail}=frame
    const sleep=1-lift,roll=.022*sin(.38*t)*sleep
    ribs.rotation.x=.043*load+roll
-   ribs.rotation.z=.026*pace*sin(2*f)
+   ribs.rotation.z=.026*pace*sin(2*f)+.084*frame.touchdown
    ribs.position.z=-.389+.068*load
    tail.mesh.rotation.y+=trail+.059*sleep*sin(t*.58)
    tail.mesh.rotation.z=.071*pace*sin(f-1)+.46*pitch
@@ -161,7 +161,7 @@ export function dragon(parent,mat){
    skull.head.position.applyQuaternion(neck.mesh.quaternion)
    skull.head.rotation.y+=lead+.044*sin(.42*t)*sleep
    skull.head.rotation.z+=.51*bank+roll
-   skull.head.rotation.x+=.43*pitch-.053*sin(.64*t)*sleep
+   skull.head.rotation.x+=.088*frame.touchdown+.43*pitch-.053*sin(.64*t)*sleep
    const peek=.55*smooth(1-abs((t+4)%23-12)/.74)*sleep
    skull.blink(Math.max(peek,clamp(lift*2.9)*(1-smooth(1-abs((t+1.6)%4.8-2.4)/.145))),t,.018*(1+breath)+.107*lift*(1-pace))
   }

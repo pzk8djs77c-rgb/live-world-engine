@@ -110,5 +110,28 @@ export function treasury(parent,mat){
   gem(x,h+1.98,z,.313,0x25dadd)
  }
  b.bake(g,mat,'Treasures · crown · gems · silver · orreries')
- return {count,coins,update(z){g.visible=z<24;coins.count=z<1?count:Math.floor(mix(count,1800,smooth((z-1)/7)))}}
+ // The last die strikes have individual rest transforms. Only this small
+ // interval of the instance buffer needs uploading during a contact.
+ const moved=74,first=count-moved,rest=coins.instanceMatrix.array.slice(first*16)
+ const m=new T.Matrix4(),roll=new T.Matrix4()
+ let shifted=false
+ return {count,coins,update(z,actor,t=0){
+  g.visible=z<24;coins.count=z<1?count:Math.floor(mix(count,1800,smooth((z-1)/7)))
+  const load=actor?.settle||0
+  if(!load&&!shifted)return
+  shifted=load>0
+  for(let i=0;i<moved;i++){
+   m.fromArray(rest,i*16)
+   const k=load*clamp((3.1-hypot(m.elements[12]-actor?.x,m.elements[14]-actor?.z-9.5))/2)
+   if(k>0){
+    const v=Math.abs(sin(t*11+i*3.13))*k
+    m.multiply(roll.makeRotationX(.86*v))
+    m.elements[13]+=.17*v;m.elements[12]+=.09*k*cos(i)
+   }
+   coins.setMatrixAt(first+i,m)
+  }
+  coins.instanceMatrix.addUpdateRange?.(first*16,moved*16)
+  coins.instanceMatrix.needsUpdate=true
+ }}
+
 }

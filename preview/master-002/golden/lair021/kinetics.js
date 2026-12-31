@@ -7,6 +7,7 @@ const {cos,sin,atan2,exp,abs,hypot}=Math
 const flags=new URLSearchParams(globalThis.location?.search)
 export const moving=['paths021','continuity021c','motion021c'].every(k=>flags.get(k)!=='0')
 export const launchEnabled=moving&&flags.get("launch021c")!=="0"
+const landEnabled=flags.get("landing021c")!=="0"
 export function tread(x,z){
  const stone=.177+.039*sin(x*2+z)+.036*sin(z*1.4)+.011*sin(8*x)
  const hill=ground(485+x,z-405)-19.5
@@ -51,8 +52,22 @@ export function leg(body,hip,lower,foot,x,z,s,front){
   lower.quaternion.setFromUnitVectors(up,elbow.normalize())
  }
 }
+// Survey the marked apron, scoring the four foot pads and wing corridor.
+// No settlement or ridge occupies the rectangular reserve in front of the arch.
+function choosePad(){
+ let best=Infinity,chosen=30
+ for(const z of [30,29.5,30.5,31]){
+  const ys=[]
+  for(const x of [-1,1])for(const dz of [-1.4,1.4])ys.push(tread(x,z+dz))
+  const slope=Math.max(...ys)-Math.min(...ys)
+  const score=slope+.08*Math.abs(30-z)
+  if(score<best){best=score;chosen=z}
+ }
+ return chosen
+}
 export function kinetics(model,uniforms,locate,circuit){
- const fly=dynamics(circuit)
+ const fly=dynamics(circuit),pad=choosePad()
+ let rollout=0
  const body=model.body,skull=body.getObjectByName('Vesper · head')
  const axle=V(),p=V(),head=V()
  let last,walk=0,wings=0,yaw=0,stride=0,speed=0,trail=0,pitch=0,bank=0
@@ -89,6 +104,31 @@ export function kinetics(model,uniforms,locate,circuit){
    stroke=a.stroke
   }
   if(physicsEnabled&&d.state==='landing')a.z+=6.38*(1-smooth(phase/1.5))
+  let braking=0,touchdown=0,settle=0
+  if(landEnabled&&d.state==='landing'){
+   const distance=hypot(d.position.x-485,d.position.z+397)
+   const duration=Math.max(.5,Math.ceil(((d.phaseSeconds||0)+distance/2)*4-1e-6)/4)
+   const elapsed=Math.min(phase,1.5)
+   const u=clamp(elapsed/Math.min(duration,1.5)),contact=clamp(u/.8)
+   const start=physicsEnabled?38.38:32
+   rollout=Math.min(8,Math.max(0,duration-1.5)*2.65)
+   const after=clamp((phase-1.5)/(duration-1.5||1))
+   a.z=mix(start,pad,u*(1.12-.12*u))-rollout*after
+   a.x=0
+   braking=smooth(u/.47)*(1-smooth((u-.8)/.2))
+   touchdown=smooth((u-.76)/.1)*(1-smooth((u-.86)/.14))
+   a.y=mix(physicsEnabled?2.54:2.38,tread(0,a.z)-1.23,contact*(1+contact-contact*contact))-.274*touchdown
+   a.pitch=-.173+.37*smooth(u/.63)-.197*smooth((u-.66)/.34)
+   a.wings=1-smooth((u-.72)/.28)
+   a.flap=braking;stroke=-.48*braking+.095*sin(u*tau)
+  }
+  if(landEnabled&&d.state==='entering_cave'){
+   const from=pad-rollout
+   a.z+=(from-22)*clamp((a.z+9.5)/31.5)
+   a.x=center(a.z)
+   a.yaw=(-pi/2+.63*atan2(center(a.z+1.4)-center(a.z-1.4),2.8))*a.walk
+   settle=smooth((a.z+9.5)/.83)*smooth((-a.z-4.9)/1.77)
+  }
   const air=smooth((a.y+1)/1.62)*Number(!active&&!!a.wings)
   const x=p.x,z=p.z
   const value=key=>a[key]||0
@@ -117,15 +157,15 @@ export function kinetics(model,uniforms,locate,circuit){
   body.position.y+=(2.77-axle.y)*walk+.044*sin(tau*2*stride)*(1-air)*walk
   body.position.y-=.088*air*value("flap")*cos(value("beat"))
   body.position.z+=sway*cos(yaw)+(-.38-axle.z)*walk
-  const wash=launch?smooth((phase-.51)/.46):launchEnabled&&d.state==='flying'?1-smooth(phase/1.59):0
+  const wash=braking>.001?braking*.54:launch?smooth((phase-.51)/.46):launchEnabled&&d.state==='flying'?1-smooth(phase/1.59):0
   uniforms.wash.value=wash
-  const frame={launch,stroke,compression,air,stride,load,bank,pitch,trail,yaw,lead:clamp(.19*rate+scan,-.28,.28)}
+  const frame={braking,touchdown,settle,launch,stroke,compression,air,stride,load,bank,pitch,trail,yaw,lead:clamp(.19*rate+scan,-.28,.28)}
   model.animate(d,dt,t,walk,wings,frame)
   head.copy(skull.position).applyQuaternion(body.quaternion).add(body.position)
   uniforms.dragon.value.set(p.x,p.y+2.38,p.z)
   uniforms.sleeping.value=1-walk
   last=d.state
-  return {...a,launch,wash,compression,stroke,head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
+  return {...a,braking,touchdown,settle,pad,launch,wash,compression,stroke,head,x:p.x,y:p.y,z:p.z,wings,travel:walk,awake:model.alert(),air,bank,pitch,speed,load,stride,yaw}
  }
  return step
 }

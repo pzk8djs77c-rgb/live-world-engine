@@ -179,7 +179,7 @@ export function visit(scene,host,picker,sound,manager){
   if(moonDust&&t>.08)moonDust.visible=false
   if(!group.visible){voice.update(audio,d.state,clock,0,false);return {ready:false,visible:false}}
   if(!ready&&retired&&d.state!=='sleeping')prepare()
-  loot?.update(z)
+  loot?.update(z,actor,clock)
   shell.children[1].visible=z>-.94||!enabled
 
   kit.uniforms.clock.value=clock

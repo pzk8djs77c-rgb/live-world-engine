@@ -1068,3 +1068,6 @@ Parent 0a43c878afc5ee2bfce49dce0bc46f983cb4ab38. launch021c=0 disables. takeoff.
 
 ### MASTER-021C · P5.2b · Integrate wind, lift, drag and momentum on the flight corridor
 Parent 01e8841e7e10eae188971fbb5f4c97a658089b77. flight021c=0 disables. forces.mjs on continuous creatures019 data, 5.49–14.27 m/s, 0.43–0.96 Hz, 149 gliding samples, minimum centre clearance 2.24 m, lair.mjs no shell contact in 3173610 wing probes. Next P5.3 landing and return.
+
+### MASTER-021C · P5.3 · Cushion landings, fold wings and settle the hoard
+Parent 6614b6f3a9cd4ae8125d39817623f4f8ef25124b. landing021c=0 disables. motion.mjs completed five full returns to sleep over 19986 ticks (15604 asleep), six strides on the return, 149 coin updates with matrix restoration. gait.mjs 277/277 support frames. Next P5.4 repeat visits.
