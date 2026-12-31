@@ -2,7 +2,7 @@ import {BIOMES_019} from '../world019/biomes.js'
 const ranks=['Командир','Копейщик','Дозорный','Лучник']
 const species={dragon:'Дракон',knight:'Рыцарь',mage:'Маг',undead:'Нежить',vampire:'Вампир',werewolf:'Оборотень',forest_spirit:'Дух леса',fairy_animal:'Сказочный зверь',hidden_creature:'Лесное существо',firefly:'Светлячок',caravan:'Караван',merchant:'Торговец',animal:'Животное',resident:'Житель',traveller:'Путник',bird:'Птица'}
 const verbs={guarding:'На страже',feeding:'Кормит лошадь',watching:'В дозоре',scouting:'В разведке',smithing:'В кузнице',shooting:'Стреляет',training:'Тренируется',talking:'Беседует',eating:'Обедает',sleeping:'Спит',exiting_cave:'Выходит из пещеры',entering_cave:'Возвращается',landing:'Садится',taking_off:'Взлетает',flying:'В полёте',waking:'Пробуждается',alert:'Настороже',flight:'На метле',fly:'В полёте',walk:'В пути',walking:'В пути',work:'За работой',idle:'Отдыхает',feed:'Кормится',roam:'Бродит',flee:'Убегает',sleep:'Спит',social:'Беседует',eat:'Ест',drink:'Пьёт',trade:'Торгует',mix:'Варит зелье',gather:'Собирает травы'}
-export function personId(a){return a.id==='merchant268'?a.id:'person:'+(a.region??1)+':'+a.id}
+export function personId(a){return a.roadside||a.id==='merchant268'?a.id:'person:'+(a.region??1)+':'+a.id}
 export function roster(poses,actors,manager,dragon){
  const out=[]
  for(const p of poses){

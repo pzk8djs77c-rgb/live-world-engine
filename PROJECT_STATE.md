@@ -1074,3 +1074,6 @@ Parent 6614b6f3a9cd4ae8125d39817623f4f8ef25124b. landing021c=0 disables. motion.
 
 ### MASTER-021C · P5.4 · Repeated entry, interruption and release
 Parent 4387697cc326a5b97dedbfdd6c0b7fd9649db6a6. cave021c controls arrival timing and reactivation. Chromium mobile fixture visits.cjs passed 10 consecutive entrances and exits over 8037 camera updates via picker, atlas, manual button and dragon tracking, including mid-journey pause, flight, zoom changes, touch and release. 470 disposal notifications, zero remaining scene nodes. Frame evidence follows at P9. Next P6.1 travellers.
+
+### MASTER-021C · P6.1 · Horse cart, market deliveries and seven travellers
+Parent 0c47f529d6c24321642cb6fd9ace91b7a54cd9e2. life021c=0 disables. Reused the colony calendar and local GLB models. wayside.mjs passed 10 days, 20 delivery checks, 190 conversation steps, 16793 road samples and both scouts returning to the keep. Next P6.2 habitat.

@@ -69,11 +69,11 @@ function clipFor(a,speed){
 }
 // Track the support vertices of each skinned sole, including the actual blend
 // between clips. Sampling the feet costs far less than scanning the full avatar.
-function sole(root){
+function sole(root,surface=floor){
  const contacts=[],v=new T.Vector3();
  root.updateMatrixWorld(true);
  root.traverse(m=>{
-  if(!m.isSkinnedMesh||!/Leg|Deer/.test(m.name))return;
+  if(!m.isSkinnedMesh||!/Leg|Deer|Horse|Wolf|Fox/.test(m.name))return;
   const cells=new Map(),g=m.geometry.attributes.position;
   for(let i=0;i<g.count;i++){
    m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);
@@ -87,7 +87,7 @@ function sole(root){
   let off=-Infinity;
   for(const {m,i} of contacts){
    m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);
-   off=Math.max(off,floor(v.x,v.z)-v.y)
+   off=Math.max(off,surface(v.x,v.z)-v.y)
   }
   return contacts.length?off:0
  }
@@ -110,7 +110,7 @@ function batchSkin(root){
  m.geometry=geo;m.name='BodyAndLegs';
  for(let i=1;i<parts.length;i++)parts[i].removeFromParent()
 }
-function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
+function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surface=floor){
  const model=clone(glb.scene),root=new T.Group(),mixer=new T.AnimationMixer(model),clips={};
  if(count){
   const mantle=new T.Mesh(new T.CylinderGeometry(.28,.6,1.05,12,1,true,1.1,4.08),new T.MeshLambertMaterial({color:0x71142e,side:T.DoubleSide}));
@@ -129,7 +129,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
  });
  for(const clip of glb.animations)clips[clip.name]=mixer.clipAction(clip);
  batchSkin(model);
- const ground=sole(root),bound=new T.Sphere(new T.Vector3(),1.72),wand=model.getObjectByName('1H_Wand'),cup=model.getObjectByName('Mug');
+ const ground=sole(root,surface),bound=new T.Sphere(new T.Vector3(),1.72),wand=model.getObjectByName('1H_Wand'),cup=model.getObjectByName('Mug');
  const hat=model.getObjectByName('Mage_Hat');
  if(hat){hat.rotation.x=-.57;hat.position.y+=.038;hat.scale.multiplyScalar(.94)}
  const hand=model.getObjectByName('handslotr'),held={};
@@ -161,7 +161,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null){
   let [x,z]=a.projected??project(a.x-16,a.z+87);
   const chop=correctAxe&&!a.projected?chopPose(a,x,z,clock):null;
   if(chop){x=chop.x;z=chop.z}
-  const y=floor(x,z)+(a.altitude||0)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
+  const y=surface(x,z)+(a.altitude||0)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
   const travel=last?hypot(last.visualX-x,last.visualZ-z):0;
   const speed=dt&&last?travel/dt:a.stage==='visit'?2.4:1.41;
   const key=clipFor(a,speed),was=root.visible;
@@ -228,4 +228,31 @@ export async function life(scene,eye,dracula=false,magic=null,tradeRoute=false){
   cat(t,step,cone);last=t;
   return {...world,actors:[...world.actors,...remote.actors,nocturnal,world.beast],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}
  }
+}
+
+// Pool the existing animated residents across the road network. GLB source
+// maps and outfit geometry are shared with the village and must stay alive.
+export async function roadsideActors(scene,specs,surface){
+ const shadow=shade(),bank=await Promise.all(specs.map(s=>get(s[0])))
+ const materials=new Set([shadow]),geometries=new Set(),skeletons=new Set(),nodes=[]
+ const shared=new Set()
+ bank.forEach(g=>g.scene.traverse(n=>{if(n.geometry)shared.add(n.geometry)}))
+ const draw=specs.map(([,scale,tint],i)=>{
+  const offset=scene.children.length
+  const pose=actor(scene,bank[i],scale,tint,shadow,(i*.393+.27)%1,[],false,null,surface)
+  for(const n of scene.children.slice(offset)){
+   n.visible=false;nodes.push(n)
+   n.traverse(o=>{
+    if(o.skeleton)skeletons.add(o.skeleton)
+    if(o.geometry&&!shared.has(o.geometry))geometries.add(o.geometry)
+    if(o.material)materials.add(o.material)
+   })
+  }
+  return pose
+ })
+ return {draw,dispose(){
+  nodes.forEach(o=>o.removeFromParent())
+  shadow.map.dispose()
+  for(const item of [...geometries,...skeletons,...materials])item.dispose()
+ }}
 }

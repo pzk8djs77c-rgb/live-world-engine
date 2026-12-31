@@ -9,8 +9,11 @@ const ease=t=>(t=clamp(t),t*t*(3-2*t));
 const path=new T.CatmullRomCurve3(line(roads[2]).slice(8,-16).map(([x,z])=>new T.Vector3(x,0,z)));
 const length=path.getLength();
 const at=d=>path.getPointAt(clamp(d/length));
+const river={length,at};
 const ramp=t=>t<0?0:t<1?t*t/2:t-.5;
-export function journey(day,f){
+export function journey(day,f,route=null){
+ const {length,at}=route||river;
+
  const t=f*60,forward=day%2!==0,sign=forward?1:-1;
  const travel=(ramp(t-5)-ramp(t-33))/28;
  const d=length*(forward?travel:1-travel);
@@ -26,7 +29,7 @@ export function journey(day,f){
  const mx=x+1.08*cos(tangent)+unload*.88;
  const mz=z-1.08*sin(tangent);
  const packing=load==='load'||load==='unload',rest=load==='rest';
- const destination=forward?'Речная долина':'Ивовый Брод';
+ const destination=route?route.ends[forward?1:0]:forward?'Речная долина':'Ивовый Брод';
  const person={id:'merchant268',region:8,name:'Купец Мирон',job:'торговец',projected:[mx,mz],
   yaw:packing?(-PI/2+PI*ease((work-1.05)/1.65)):rest?PI/2:yaw,
   stage:rest?'sit':packing?(work<1||work>3.7?'pick':'haul'):'walk',
@@ -42,9 +45,10 @@ function fused(group,draw){
  // These parts use plain vertex colours only. Skip the unused masonry textures.
  finish(true);
 }
-export function caravan(scene){
+export function caravan(scene,horse=false){
  const group=(parent,name)=>{const o=new T.Group();o.name=name;parent.add(o);return o};
  const all=group(scene,'Caravan268'),cart=group(all,'Wagon'),donkey=group(all,'Donkey'),head=group(donkey,'Head'),crate=group(all,'Delivery');
+ donkey.visible=!horse;
  const oak=0x9b542b,wood=0x583322,brass=0xe6a953,rim=0x3c3033,fur=0x8e7263,cream=0xffe6bc;
  fused(cart,(box,ball,line,r,shape)=>{
   for(let i=-3;i<=3;i++)box(0,.52,i*.24,1.15,.095,.23,i%2?oak:0xbc763c);
@@ -58,7 +62,7 @@ export function caravan(scene){
    r(s*.58,1.33,.84,.11,.08,.04,rim,0,6);
   }
   for(let i=0;i<8;i++){
-   const z=-.81+i*.16,col=i%2?0x32706a:0xf9d491;
+   const z=-.81+i*.16,col=i%2?(horse?0x82423b:0x32706a):0xf9d491;
    for(let j=0;j<10;j++){
     const a=PI*j/10,b=a+PI/10;
     const pos=(u,v)=>[.66*cos(u),1.41+.45*sin(u),v];
@@ -93,7 +97,7 @@ export function caravan(scene){
   }
   for(let i=-1;i<=1;i++)ball(i*.139,.36,0,.096,.091,.114,i?0xbf4329:0xe9a339);
  });
- fused(donkey,(box,ball,line)=>{
+ if(!horse)fused(donkey,(box,ball,line)=>{
   ball(0,.797,0,.344,.373,.655,fur);
   ball(0,.69,0,.309,.253,.54,0xcaa88b);
   ball(0,.802,0,.372,.393,.242,0x356762);
@@ -104,7 +108,7 @@ export function caravan(scene){
   line([0,.89,-.58],[0,.54,-.74],.039,fur);ball(0,.46,-.75,.07,.155,.07,wood);
  });
  head.position.set(0,.84,.39);
- fused(head,(box,ball,line)=>{
+ if(!horse)fused(head,(box,ball,line)=>{
   line([0,0,0],[0,.43,.239],.239,fur,.17);
   for(let j=0;j<6;j++)ball(0,.11+j*.077,-.16+.044*j,.09,.13,.073,wood);
   ball(0,.47,.29,.221,.243,.277,fur);
@@ -119,7 +123,7 @@ export function caravan(scene){
   }
  });
  const legs=[];
- for(const side of [-1,1])for(const front of [-1,1]){
+ if(!horse)for(const side of [-1,1])for(const front of [-1,1]){
   const leg=group(donkey,'Leg'),knee=group(leg,'Knee');leg.position.set(side*.185,.668,front*.37);knee.position.y=-.31;
   fused(leg,(box,ball,line)=>line([0,0,0],[0,-.335,0],.108,fur,.066));
   fused(knee,(box,ball,line)=>{line([0,0,0],[0,-.3,0],.067,cream,.055);ball(0,-.3,.018,.082,.068,.106,rim)});
