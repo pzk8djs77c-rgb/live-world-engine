@@ -70,6 +70,9 @@ export function createSheet({root,eye,focus,picker,presets}){
  root.append(toggle,dialog)
  const [reset,centre,minus,plus,close]=dialog.querySelectorAll('button')
  const map=dialog.querySelector('canvas'),ctx=map.getContext('2d')
+ const preload=new Image()
+ preload.onload=()=>{layer=preload;draw()}
+ preload.src=new URL('paper.webp',import.meta.url).href
  const sites=landmarks(presets,picker),initial={x:(maxX+minX)/2,z:(maxZ+minZ)/2,zoom:1}
  const v={...initial}
  let layer,projection,pins=[],labels=[],selected,live=()=>[]

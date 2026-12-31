@@ -166,7 +166,7 @@ export function paper(){
  for(let j=0;j<img.data.length;j+=4){
   const n=seed()
   img.data[j]=n>.5?255:74;img.data[j+1]=n>.5?231:42;img.data[j+2]=n>.5?176:20
-  img.data[j+3]=Math.abs(n-.5)*38
+  img.data[j+3]=Math.abs(n-.5)*16
  }
  g.putImageData(img,0,0)
  c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,W,H)

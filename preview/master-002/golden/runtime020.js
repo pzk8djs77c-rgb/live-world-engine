@@ -183,7 +183,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  const fortress=castle021?(await import('./castle021/castle.js')).castle(scene,root,picker,presets):null
  function unlock(){if(sound?.getAttribute('aria-pressed')==='true')art?.audio.unlock()}
  if(art)root.addEventListener('click',unlock)
- let stats={},lastTime=null,player=null
+ let stats={},lastTime=null,player=null,observed=[]
  function update(s,w,season,night,eye,focus,dt){
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
@@ -193,6 +193,14 @@ export async function mount020(params,scene,root,read,picker,presets){
    const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
    const fort=fortress?.update(s,poses,night,season,eye,dt,art.audio)
+   if(continuity){
+    observed=poses.filter(p=>!p.inside&&(p.kind==='knight'||p.kind==='dragon'||p.kind==='mage')).map(p=>{
+     const flight=p.kind==='dragon'&&cavern?.actor
+     return {id:p.id,kind:p.kind,name:p.kind==='dragon'?'Дракон':p.kind==='knight'?'Рыцарь':'Маг',
+      x:flight?485+flight.x:p.position.x,z:flight?-405+flight.z:p.position.z,
+      y:flight?19.5+flight.y:p.position.y,state:p.state,hidden:p.kind==='dragon'&&!['taking_off','flying','landing'].includes(p.state)}
+    })
+   }
    lastTime=seconds
    stats={time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
      creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
@@ -227,5 +235,5 @@ export async function mount020(params,scene,root,read,picker,presets){
    delete scene.userData.creatureTap
    navigation?.dispose();fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
  })
- return {camera,travel:navigation?.frame,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
+ return {camera,markers:()=>observed,travel:navigation?.frame,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

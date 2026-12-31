@@ -1044,3 +1044,6 @@ Parent 99f98b1c6c7286e51a875202d553a8a9eb760b33. Two actual WebGL passes coverin
 
 ### MASTER-021C · P4.1 · The illustrated valley
 Parent 87618c64012bcb7d5adac7de0e32e30537f4021f. Atlas at atlas=1. The paper layer is built from terrain, water, bridge decks, districts, connecting roads and the castle spline. Landmarks use the picker and actual presentation coordinates. Chromium layout fixture checked 25 places at 390 × 844, 320 × 640 and 844 × 390. Round trip error < 3e-13 m. Adjusted blank margins and central labels after inspection. Next P4.2 touch navigation, selection and live positions.
+
+### MASTER-021C · P4.2 · Interact with the world atlas
+Parent 76c499d10e8622e1027214eb1dfd3a76b06f084e. Map supports drag, pinch, tap to choose sites or terrain, recenter, three ranges and optional live simulation markers. Local WebP ink layer with procedural fallback. chart.cjs passed touch selection, zoom, marker toggle and roundtrip for 25 sites at 390×844, 320×640 and 844×390. Next P4.3 camera and flights.

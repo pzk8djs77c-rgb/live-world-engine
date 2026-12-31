@@ -129,7 +129,8 @@ export async function mountValley(read,actions){
  $('#plus').onclick=()=>cam.to.r=Math.max(6.1,cam.to.r*.75);
  $('#minus').onclick=()=>cam.to.r=Math.min(cam.maxRange,cam.to.r*1.35);
  $('#tilt').onclick=()=>cam.to.p=cam.to.p<.63?.87:cam.to.p<1?1.18:.45;
- const atlas=runtime?.travel&&params.get('continuity021c')!=='0'?await (await import('./paths021/atlas.js')).install({root,canvas,picker,presets,eye,focus,cam,params,runtime}):null;
+ let caravanMarker=null
+ const atlas=runtime?.travel&&params.get('continuity021c')!=='0'?await (await import('./paths021/atlas.js')).install({root,canvas,picker,presets,eye,focus,cam,params,runtime:{...runtime,markers:()=>caravanMarker?[...runtime.markers(),caravanMarker]:runtime.markers()}}):null;
  const pause=$('.pause'),speed=$('.speed');pause.textContent=read().paused?'▶':'Ⅱ';
  pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
  speed.onclick=()=>{actions.speed();speed.textContent='×'+read().speed};$('.step').onclick=actions.step;
@@ -195,6 +196,7 @@ export async function mountValley(read,actions){
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
   const begin=performance.now(),baseState=read(),season=engine.update(baseState,now);
   const delivery=route?.journey(baseState.day,baseState.dayFraction);
+  if(atlas&&delivery)caravanMarker={id:'merchant268',kind:'caravan',name:'Купец Мирон',x:delivery.x,z:delivery.z}
   if(delivery&&picker.value==='caravan'&&!cam.manual){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
