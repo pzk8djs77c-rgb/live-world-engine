@@ -131,7 +131,8 @@ function pavement(route,path,height,lights){
   const base=vertices.length/3,masonry=stoneMask(route,p)
   for(let j=-3;j<=3;j++){
    const off=p.hw*(j/3)*1.12,x=p.x+p.nx*off,z=p.z+p.nz*off
-   const y=height(x,z)+.046-.019*Math.abs(j/3)
+   const apron=route.id==='west_castle_road'?max(0,1-p.left/4):0
+   const y=height(x,z)+.046-.019*Math.abs(j/3)+.052*apron
    let glow=0
    for(const lamp of lights){
     const dx=x-lamp.x,dz=z-lamp.z
@@ -204,5 +205,5 @@ export function createRoads(scene,U,placement,legacyHeightFn){
   props.dispose();uniforms.gravel.value.dispose();material.dispose()
   scene.remove(group)
  }
- return {group,update,dispose,waystations:props.waystations,signposts:props.signposts}
+ return {group,update,dispose,waystations:props.waystations,signposts:props.signposts,records:props.records}
 }

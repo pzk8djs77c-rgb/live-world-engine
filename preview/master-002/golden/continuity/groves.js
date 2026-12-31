@@ -11,6 +11,8 @@ const {cos,sin,hypot,min,max,floor}=Math
 const size=28,{minX,maxX,minZ,maxZ}=WORLD019_BOUNDS.expanded
 const reserved=Object.values(sites).filter(s=>!s.protectedReference).map(s=>[...s.center,
  ({castle_highlands:43,dragon_peaks:30,magic_forest:85,vampire_manor:19,mage_spire:9,old_graveyard:12,werewolf_hollow:11})[s.id]||s.siteRadius])
+reserved.push([-400.82,120.42,3.8],[437,664,2.1],[433,668,2.1],[443,669,2.1],[439,673,2.1],
+ [462,-371,1.64],[474,-375,1.64],[456,-362,1.64],[442,-368,1.64],[403,-263,4])
 for(const {waystation:s} of roads)reserved.push([s.x,s.z,6])
 export function clear(x,z){
  return x>minX+1&&x<maxX-1&&z>minZ+1&&z<maxZ-1&&coreOutsideDistance(x,z)>0&&

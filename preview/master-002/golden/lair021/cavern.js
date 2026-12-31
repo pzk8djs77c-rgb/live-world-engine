@@ -136,6 +136,15 @@ export function cave(parent,mat){
     outside.add(basalt,palette[(i+j*3)%6],ROCK,[x-sign*j*.48,base+h*(.065+j*.253),z],
       [scale*(4+dice()),h*.395,scale*6.7],[.14,sign*.39,sign*.33])
    }
+   // Slant down towards the camera too, avoiding unsupported shelves
+   // when viewed along the axis of the pass.
+   for(let j=0;j<4;j++){
+    const Z=z+5.5+j*4.6,X=x+sign*(.65*j+1.5*sin(2*i))
+    const y=ground(485+X,-405+Z)-19.5
+    const cap=(.85+.22*dice())*(h*.62+2.7)*(1-j*.21)
+    outside.add(basalt,palette[(i+j*2)%6],ROCK,[X,y+cap*.14-.4,Z],
+     [5.1-.42*j,cap,5.9-j*.42],[.07,sign*.15,sign*.22])
+   }
    for(let j=0;j<4;j++){
     const X=x+sign*(2+5*dice()),Z=z+5+7*dice(),r=.61+1.94*dice()
     rock(outside,X,ground(485+X,-405+Z)-19.5,Z,r,r*.79,r*1.14,choose(palette))

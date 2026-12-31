@@ -1038,3 +1038,6 @@ Parent 6d7ede3eb4b861fc877e8169d1e512eaa86495dd. Resumed on verified P2. Added r
 
 ### MASTER-021C · P3 WIP · Roads, turnouts and basalt ridge
 Parent 4dd2b814d879a69d89158ad227016328f501f2df. Node loaded all 29 route lines, 7 roadside stations and 7 signs. Added terrain-following shoulders to the lair and open branch fans on the outer approach. 2670 camera checks and 3173610 wing probes passed against the cave shell. Next finish individual approaches and inspect full WebGL views.
+
+### MASTER-021C · P3 · Highlands, turnouts and station approaches
+Parent 99f98b1c6c7286e51a875202d553a8a9eb760b33. Two actual WebGL passes covering the pass, highlands, west road, estate, spire and graves revealed a sharp castle join and exposed ridge edges. Extended the basalt foothills and paved the bend. tools/021c/roads.mjs reports 28 lines, 3235 links, 101 props, minimum tested clearance 0.122 m, 158 sector loads and zero remaining tracked geometries. Height gap at the ascent now 0.000534 m. Next P4 navigation on the same roads.
