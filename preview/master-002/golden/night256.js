@@ -120,8 +120,8 @@ export function atmosphere(scene,U){
  const air=scene.userData.atmosphere021c
  const uniforms={...U,amount,gust,breeze:air?.breeze||{value:new T.Vector4(0,0,0,0)}};
  const points=new T.BufferGeometry(),seed=[];
- for(let i=0;i<248;i++)seed.push(Math.sin(i*31.21)*472.22,Math.cos(i*13.873)*729.1,i*.7931);
- points.setAttribute('position',new T.Float32BufferAttribute(seed,3));
+ for(let i=0;i<278;i++)seed.push(Math.sin(i*31.21)*472.22,Math.cos(i*13.873)*729.1,i*.7931);
+ points.setAttribute('position',new T.Float32BufferAttribute(seed,3));points.setDrawRange(0,248);
  const dust=new T.Points(points,new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
   vertexShader:`
   uniform vec3 focus;uniform vec4 season,breeze;uniform float night,tick,gust;varying vec4 col;varying float streak;
@@ -169,6 +169,12 @@ export function atmosphere(scene,U){
   const soft=scene.userData.atmosphere021c?.lightEnabled
   amount.value=clear?0:soft?.18*celestial.dawn+.09*celestial.dusk+.066*celestial.night+.08*storm:.30*celestial.dawn+.12*celestial.night+.1*storm;
   gust.value=storm;
+  const quality=scene.userData.quality021c;
+  if(quality){
+   points.setDrawRange(0,Math.round(248*quality.particles));
+   mist.count=Math.min(mist.instanceMatrix.count,Math.round(25*quality.mist));
+   amount.value*=Math.max(1,quality.mist);
+  }
   dust.visible=celestial.night>.04||season.snow>.05||storm>.05;
   mist.visible=amount.value>.01;
   if(!mist.visible)return;

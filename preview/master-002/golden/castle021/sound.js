@@ -13,7 +13,7 @@ export function courtSound(){
    const rel=V().copy(p).sub(eye.position),d=rel.length()
    if(d>radius)return
    cooldown.set(id,time+period)
-   const level=gain*(1-d/radius)**2/(1+d*.08)
+   const level=gain*(audio.creatureVolume??1)*(1-d/radius)**2/(1+d*.08)
    if(level<.0005)return
    const pan=c.createStereoPanner?.(),env=c.createGain(),filter=c.createBiquadFilter(),at=c.currentTime
    const src=wave==='noise'?c.createBufferSource():c.createOscillator()

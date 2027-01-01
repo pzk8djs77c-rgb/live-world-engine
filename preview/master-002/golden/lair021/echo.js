@@ -30,8 +30,8 @@ export function acoustics(){
   if(!audio?.ctx||audio.ctx.state!=='running')return
   if(!ctx)start(audio.ctx)
   pan?.pan.setTargetAtTime(side,ctx.currentTime,.11)
-  const silent=audio.muted||near<=0
-  out.gain.setTargetAtTime(silent?0:near,ctx.currentTime,.085)
+  const silent=audio.muted||near<=0||audio.creatureVolume===0
+  out.gain.setTargetAtTime(silent?0:near*(audio.creatureVolume??1),ctx.currentTime,.085)
   if(silent)return
   if(state==='sleeping'&&t>=breathe){
    play(audio,390,95,2.46,.21);play(audio,67,48,1.96,.053,'sine');breathe=t+4.55

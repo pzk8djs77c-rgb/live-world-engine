@@ -74,9 +74,15 @@ export function soundscape(root){
   n.type=wave;n.frequency.setValueAtTime(hz,t);n.frequency.exponentialRampToValueAtTime(end,t+secs*.83);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+Math.min(secs*.12,i===2?.11:.019));
   g.gain.exponentialRampToValueAtTime(.0001,t+secs);
-  n.connect(g);const spatialNode=location(g,pan);spatialNode.connect(channels[i]);
+  n.connect(g);const spatialNode=location(g,pan);spatialNode.connect(i===-1?out:channels[i]);
   active++;n.onended=()=>{n.disconnect();g.disconnect();spatialNode.disconnect();active--};n.start(t);n.stop(t+secs+.03)
  }
+ // Local gesture feedback, on the same unlocked bus and voice budget.
+ root.addEventListener('click',e=>{
+  if(!enabled||paused||!ctx||ctx.state!=='running'||document.hidden||!root.dataset.uiVolume||!e.target.closest('button,summary'))return;
+  const level=Number(root.dataset.uiVolume);
+  if(level>0)note(-1,720,493,.089,.056*level)
+ });
  root.addEventListener('lake-bell',()=>{
   if(!enabled||!ctx||document.hidden)return;
   ctx.resume().catch(()=>{});

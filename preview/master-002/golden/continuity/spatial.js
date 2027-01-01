@@ -87,6 +87,10 @@ export function soundscape(audio){
   }
   function cue(id,p,radius,period,kind,a,b,len,volume,channel=1){
    if(!p||t<(cooldown.get(id)??0)||field(p,eye,radius).level<.016||level(channel)<=0)return
+   if(['roar','flight','hoof','axle','crunch','murmur','warning','dawn','crickets'].includes(id)){
+    volume*=audio.creatureVolume??1
+    if(!volume)return
+   }
    if(voice(kind,a,b,len,volume,p,radius,channel))cooldown.set(id,t+period)
   }
   const gust=.62+.24*sin(time*.71)+.14*sin(time*.29)

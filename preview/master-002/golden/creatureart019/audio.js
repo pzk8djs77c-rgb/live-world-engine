@@ -33,7 +33,7 @@ export class CreatureAudio019D {
   }
 
   play(soundType, worldPos, listenerPos) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return false;
+    if (this.muted || this.creatureVolume===0 || !this.ctx || this.ctx.state !== 'running') return false;
     if (this.activeVoices >= this.maxVoices) return false;
 
     const dx = (worldPos?.[0] || 0) - (listenerPos?.[0] || 0);
@@ -41,7 +41,7 @@ export class CreatureAudio019D {
     const dist = Math.hypot(dx, dz);
     if (dist > this.maxDistance) return false;
 
-    const gainVal = Math.max(0.02, 1 - dist / this.maxDistance) * 0.25;
+    const gainVal = Math.max(0.02, 1 - dist / this.maxDistance) * 0.25 * (this.creatureVolume??1);
     const panVal = Math.max(-1, Math.min(1, dx / 24));
     const now = this.ctx.currentTime;
 

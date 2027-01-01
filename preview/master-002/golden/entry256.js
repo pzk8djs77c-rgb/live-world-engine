@@ -188,6 +188,7 @@ export async function mountValley(read,actions){
  const diagnostics=params.get('diagnostics021c')==='1'||params.get('test021c')==='1';
  const preheat=runtime?.travel&&params.get('warm021c')!=='0'&&params.get('continuity021c')!=='0'?(await import('./continuity/warm.js')).warmQueue(renderer,scene,eye):null
  if(preheat)scene.userData.warm=preheat
+ const quality=runtime?.travel&&params.get('quality021c')!=='0'&&params.get('continuity021c')!=='0'?(await import('./continuity/quality.js')).installQuality({root,scene,sun,renderer,params}):null;
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=diagnostics||params.has('metrics'),times=new Float32Array(180);
  let lastTwilight=-2,last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
  const gl=renderer.getContext();
@@ -216,7 +217,9 @@ export async function mountValley(read,actions){
  })
  function render(now){
   if(document.hidden||scene.userData.contextLost){last=0;requestAnimationFrame(render);return}
+  if(quality?.skip(now,last)){requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
+  quality?.tick(elapsed);
   const cpuTimes=diagnostics?{}:null;
   let mark=diagnostics?performance.now():0
   const begin=performance.now(),baseState=read(),season=engine.update(baseState,now);

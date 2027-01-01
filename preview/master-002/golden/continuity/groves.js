@@ -225,7 +225,8 @@ export function groves(scene,groundMaterial){
  function update(eye,target){
   if(!target||!scene.userData.canopy021c)return {}
   focus.value.copy(target);turn++
-  const span=eye.position.distanceTo(target),range=min(161,46+span*.71)
+  const quality=scene.userData.quality021c
+  const span=eye.position.distanceTo(target),range=min(161,46+span*.71)*(quality?.distance??1)
   const q=floor(target.x/size),u=floor(target.z/size),n=Math.ceil(range/size)+1
   const pending=[]
   for(let i=q-n;i<=q+n;i++)for(let j=u-n;j<=u+n;j++){
@@ -244,7 +245,7 @@ export function groves(scene,groundMaterial){
    const {k,i,j,d}=pending[m]
    const g=grow(i,j);g.userData={turn,d};plots.set(k,g)
   }
-  const limits=[range,40+span*.32,span>90?12:32,span>42?0:14]
+  const limits=[range,(40+span*.32)*(quality?.detail??1),(span>90?12:32)*max(1,quality?.density??1),span>42?0:14]
   if(compact){
    frustum.setFromProjectionMatrix(plane.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
    for(const pool of pools){pool.lists.length=0;pool.count=0;pool.changed=false}
@@ -256,7 +257,11 @@ export function groves(scene,groundMaterial){
    g.visible=last===turn
    if(g.visible&&compact){
     const mesh=g.children[0]
-    if(mesh)mesh.geometry.instanceCount=mesh.userData.prefixes[d<limits[2]?2:d<limits[1]?1:0]
+    if(mesh){
+     const tiers=mesh.userData.prefixes
+     const density=d>12?min(1,quality?.density??1):1
+     mesh.geometry.instanceCount=d<limits[2]?tiers[1]+Math.round((tiers[2]-tiers[1])*density):tiers[d<limits[1]?1:0]
+    }
     if(frustum.intersectsSphere(g.boundingSphere))for(const a of g.forms){
      if(d>=limits[a.level])continue
      const pool=pools[a.k]

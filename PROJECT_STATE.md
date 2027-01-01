@@ -1128,3 +1128,6 @@ Parent beaefc9bcc1b72482cbbecf5584c1ae450adaa65. 20 cave and castle cycles, 40 m
 
 ### MASTER-021C · P8.2d.2 · Recover the renderer, pace uploads and finish mountain crossings
 Parent d940f5d26306a0693de28a0bd29d818b6ecd1ae1. Recovery.cjs forced context loss, changed orientation, restored the same runtime and WebGL draws, 0 JS errors. Cleared retained cave shell, first GC sample now zero. 20-cycle retest with graphics controls follows. New warm021c destination preparation, one scheduled GL job per frame, trace021c=0 disables extra counters. Gold batches 11 to 3 with all 4360 coin placements preserved. First vault021c WebGL interior test 57 to 32 calls before additional conservative rear clipping. Camera travel used to require 14.05 s in a 10 s window. Unchanged 120 s logical integration 8/11 to 11/11 using 100 ms clocks. No new iPhone result. Next P8.3a.
+
+### MASTER-021C · P8.3a · Russian graphics and sound controls
+Parent aecdcb64a7a5cce102bb74c52b084bb794f0c74a. Quality browser test passed 12 mode changes, 13 persisted settings, reset and four viewports. Settings open with settings021c=1. The test021c route keeps the P8.2c rendering budget, no cap. quality021c=0 disables. Next P8.3b sustained load control.

@@ -78,6 +78,7 @@ export function terrain(scene,U,northMap){
  const reflections={value:Number(!!air?.weatherEnabled)}
  resources.riverWeather=riverWeather
  resources.reflections=reflections
+ const waterQuality=resources.waterQuality={value:1}
  function ground(north){
   const mat=new T.MeshLambertMaterial();
   mat.customProgramCacheKey=()=>north?'north':'outer';
@@ -141,21 +142,22 @@ export function terrain(scene,U,northMap){
  waterMat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,U,resources);
   s.vertexShader='attribute float riverDepth; varying vec3 P;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=vec3(position.xz,riverDepth);');
-  s.fragmentShader='varying vec3 P;uniform sampler2D stroke;uniform vec4 season,riverWeather;uniform vec3 haze;uniform float tick,reflections;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader='varying vec3 P;uniform sampler2D stroke;uniform vec4 season,riverWeather;uniform vec3 haze;uniform float tick,reflections,waterQuality;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    float w=texture2D(stroke,vec2(P.x*.077,P.y*.46+tick*.036)).r;
-   float m=texture2D(stroke,vec2(P.x*.19+tick*.019,P.y*.52-tick*.048)).r;
+   float m=waterQuality<.62?w:texture2D(stroke,vec2(P.x*.19+tick*.019,P.y*.52-tick*.048)).r;
+   if(waterQuality>1.)m=mix(m,texture2D(stroke,P.xy*.82+vec2(.02,-.05)*tick).r,.19);
    float d=max(0.,P.z+(m+w-1.)*.22);
    float crest=(1.-smoothstep(.0,.052,abs(d-.044+.018*sin(tick*1.8+P.x*1.7))));
    vec3 water=mix(vec3(.282,.734,.605),vec3(.034,.32,.399),smoothstep(.0,1.13,d));
    water+=vec3(.38,.48,.47)*crest+vec3(.27,.53,.47)*(m+w-.93)*.73+smoothstep(.64,.79,m)*.24;
-   if(reflections>.5){
+   if(reflections>.05){
     float angle=1.-clamp(cameraPosition.y/max(1.,length(cameraPosition-vec3(P.x,0.,P.y))),0.,1.);
     float wave=.5+.5*sin(P.y*8.+m*7.-tick*1.83+P.x*1.79);
-    water=mix(water,haze,(.12+.23*angle+.12*riverWeather.z)*(.8+.34*wave));
-    water+=vec3(.25,.32,.28)*smoothstep(.73,.92,.49*wave+.39*w+.17*m);
+    water=mix(water,haze,reflections*(.12+.23*angle+.12*riverWeather.z)*(.8+.34*wave));
+    water+=vec3(.25,.32,.28)*reflections*smoothstep(.73,.92,.49*wave+.39*w+.17*m);
     water+=vec3(.31,.38,.38)*smoothstep(.64,.8,w+.09*wave)*(1.-smoothstep(.071,.33,d));
-    if(riverWeather.z>.03){
+    if(waterQuality>.66&&riverWeather.z>.03){
      vec2 grid=P.xy*1.8;
      float f=fract(dot(floor(grid),vec2(.517,.389))+tick*1.63);
      float ripple=abs(length(fract(grid)-.5)-.44*f);
@@ -201,6 +203,8 @@ export function terrain(scene,U,northMap){
  }
  return (eye,focus,initial=false)=>{
   generation++;
+  waterQuality.value=scene.userData.quality021c?.water??1;
+  if(air?.weatherEnabled)reflections.value=scene.userData.quality021c?.reflections??1;
   const range=Math.max(50,U.range.value+32),ahead=streaming?predict(focus):null
   const goal=streaming&&scene.userData.previewTarget
   near.length=stale.length=0;cover?.reset()

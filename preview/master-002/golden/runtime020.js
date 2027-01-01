@@ -209,6 +209,7 @@ export async function mount020(params,scene,root,read,picker,presets){
     profile.groves+=terrain?.groveMs??0
     stamp=performance.now()
    }
+   if(art)art.audio.creatureVolume=scene.userData.quality021c?.creatures??1
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
    if(profile){profile.animation+=performance.now()-stamp;stamp=performance.now()}
