@@ -193,6 +193,7 @@ export async function mountValley(read,actions){
  const samples=[];let gpuMs=null;
  hud.hidden=!meter||diagnostics;
  const panel=diagnostics?(await import('./continuity/profile.js')).install({root,canvas,scene,eye,renderer}):null;
+ const transfers=panel&&params.get('trace021c')!=='0'?(await import('./continuity/uploads.js')).instrument(gl,panel.signal):null;
  if(panel) (await import('./continuity/tour.js')).installTour(panel,{root,picker,cam,params,seasonUI,read,presets})
  const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  function render(now){
@@ -314,7 +315,7 @@ export async function mountValley(read,actions){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
    hud.textContent=(runtime?'020  ':'270  ')+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,cpu:cpuTimes,weather:s.weather,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,transfers:transfers?.(),cpu:cpuTimes,weather:s.weather,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)

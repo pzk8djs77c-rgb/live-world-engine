@@ -21,8 +21,10 @@ function cause(row){
 export function report(rows,legs,meta){
  const stages=legs.map(({id,name,completed,reason},i)=>({id,name,completed,reason,stats:stats(rows.filter(r=>r.leg===i))}))
  const heavy=stages.filter(s=>s.stats).sort((a,b)=>b.stats.p95-a.stats.p95).slice(0,3).map(s=>s.name)
- const slow=rows.filter(r=>r.ms>50).sort((a,b)=>b.ms-a.ms).slice(0,12).map(r=>({time:r.t,ms:r.ms,stage:legs[r.leg].name,cause:cause(r),cpu:Object.fromEntries(Object.keys(titles).map(k=>[k,r[k]]))}))
- return {...meta,summary:stats(rows),stages,heavy,slow,intervalsMs:rows.map(r=>Math.round(r.ms*100)/100)}
+ const slow=rows.filter(r=>r.ms>50).sort((a,b)=>b.ms-a.ms).slice(0,12).map(r=>({time:r.t,ms:r.ms,stage:legs[r.leg].name,transfers:r.transfers,submitMs:r.render,cause:cause(r),cpu:Object.fromEntries(Object.keys(titles).map(k=>[k,r[k]]))}))
+ const uploads=rows.filter(r=>r.transfers).map(r=>r.transfers)
+ const gl=uploads.length?Object.fromEntries(['bufferKiB','buffers','textures','programs','compileMs','uploadMs','linkCheckMs'].map(k=>[k,uploads.reduce((n,a)=>n+a[k],0)])):null
+ return {...meta,gl,summary:stats(rows),stages,heavy,slow,intervalsMs:rows.map(r=>Math.round(r.ms*100)/100)}
 }
 export function digest(data){
  const s=data.summary

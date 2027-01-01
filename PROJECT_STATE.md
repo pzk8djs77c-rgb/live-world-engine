@@ -1122,3 +1122,6 @@ Parent 850237e5adfa086c2b3b44019d1299f53574e149. actors021c=0 keeps per-frame po
 
 ### MASTER-021C · P8.2d.1 WIP · Archive the physical iPhone baseline
 Parent 0fb573ab4330542d716bde241e08d76e54b1302d. User-provided 120.01 s report in evidence/master-021c/iphone-a06655de.json. 52.45 FPS, p95 27, p99 35, worst 491 ms, 22 over 50 ms. 8/11 arrived. Prior software run missed those same three plus exit. The three longest frames were attributed to WebGL submission with medium confidence. No GPU cause proven. Next P8.2d.1 resource counters and lifecycle stress.
+
+### MASTER-021C · P8.2d.1 · Trace uploads and audit resource lifetimes
+Parent beaefc9bcc1b72482cbbecf5584c1ae450adaa65. 20 cave and castle cycles, 40 map visits, 60 flights, 20 follow, sound and season changes. Baseline retained one unloaded scene node after forced GC. No increase from cycle 1 to 20. Prior tour on this SwiftShader host also saved, 103 frames, 0.856 FPS under shared load, not a phone measurement. GL counters cover shader setup, buffer bytes and texture API calls without synchronous readback. uploads.mjs and tour.mjs passed. Next P8.2d.2 restore context, release retained references, address travel timing and drawing.

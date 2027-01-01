@@ -72,7 +72,7 @@ export function install(options){
   const draw=d.time-stamp>=600
   if(draw||!latest){latest=details(d,canvas,renderer,scene);stamp=d.time}
   if(ms>0){
-   const row={...d.cpu,ms,calls:d.calls,triangles:d.triangles,updateMs:d.updateMs,gpuMs:d.gpuMs,render:d.renderSubmitMs}
+   const row={...d.cpu,transfers:d.transfers,ms,calls:d.calls,triangles:d.triangles,updateMs:d.updateMs,gpuMs:d.gpuMs,render:d.renderSubmitMs}
    rows.push(row);if(rows.length>240)rows.shift()
    session?.frame(row,d,latest,draw)
   }
