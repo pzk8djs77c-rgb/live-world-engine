@@ -1134,3 +1134,6 @@ Parent aecdcb64a7a5cce102bb74c52b084bb794f0c74a. Quality browser test passed 12 
 
 ### MASTER-021C · P8.3b · Adapt secondary effects under sustained pressure
 Parent 43d0dd0b53aac3e5b55b1d1dbf8ccb6f2b12eb6c. Single 544 ms spike ignored. Secondary changes after 9 and 18 sustained seconds, resolution 1.70 to 1.65 only after 27 s. Restore after 21 s per step. No adaptive changes in the original benchmark. Chromium module stress 14840 updates, 20 cave entries and exits, 20 castles, 40 map visits, 60 flights and 20 quality, season, follow, audio cycles. After GC 0 retained unloaded roots, 0 geometries, 0 voices, 95 listeners stable. Render target disposal was not exercised in this test. Next P9.1 regression and WebGL retest.
+
+### MASTER-021C · P9.1a WIP · Verify real shadow targets and replay 30 days
+Parent 955254182816bb83987eca1f277622f16f3ec7ce. Reserved branch backup-021c-p83b-9552541. 30 game days, 259200 creature samples, 634 meeting samples, two dragon flights, 17 events started and ended, original and restored simulations saved identically. 11 real WebGL shadow targets allocated and disposed. One texture resident each draw, zero remaining after disposal. 120 s WebGL route started independently. Next P9.1a complete suite and P9.1b route verification.

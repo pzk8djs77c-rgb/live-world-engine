@@ -18,9 +18,30 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright')
    const el=root.querySelector('[name="'+k+'"]');el.value=v
    el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input'))
   }
-  const modes=[]
+  // Allocate real Three shadow attachments and check that every replaced
+  // target is disposed and freed in WebGL, including across mode changes.
+  renderer.shadowMap.enabled=true
+  sun.castShadow=true;sun.position.set(1,2,3)
+  const camera=new T.PerspectiveCamera(45,1,.1,20)
+  camera.position.z=5
+  const caster=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial())
+  caster.castShadow=caster.receiveShadow=true
+  scene.add(caster,sun)
+  const modes=[],unique=new Set(),textures=[]
+  let disposed=0
+  function draw(){
+   renderer.render(scene,camera)
+   const target=sun.shadow.map
+   if(!target||target.width!==sun.shadow.mapSize.x)throw Error('wrong shadow target')
+   if(!unique.has(target)){
+    unique.add(target)
+    target.addEventListener('dispose',()=>disposed++)
+   }
+   textures.push(renderer.info.memory.textures)
+  }
+  draw()
   for(let i=0;i<3;i++)for(const mode of ['fast','high','balanced','auto']){
-   write('mode',mode)
+   write('mode',mode);draw()
    modes.push([mode,renderer.getPixelRatio(),sun.shadow.mapSize.x,q.state.density])
   }
   const nodes=[...root.querySelectorAll('.q021 details select')]
@@ -36,8 +57,16 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright')
   const reset=JSON.stringify(q.state)
   q.dispose();q=mount()
   const after=JSON.stringify(q.state)
-  return {count,modes,restored,locked,reset,after}
+  draw()
+  sun.shadow.dispose()
+  const remaining=renderer.info.memory.textures
+  renderer.dispose()
+  return {count,modes,restored,locked,reset,after,targets:{created:unique.size,disposed,textures,remaining}}
  },url)
+ console.log(info.targets)
+ assert(info.targets.created>=10&&info.targets.created===info.targets.disposed)
+ assert.equal(info.targets.remaining,0)
+ assert.equal(Math.max(...info.targets.textures),Math.min(...info.targets.textures))
  assert.equal(info.count,13);assert(info.restored&&info.locked)
  assert.equal(info.reset,info.after)
  assert.deepEqual(info.modes.slice(0,4),[['fast',1.55,768,.72],['high',2,1536,1.1],['balanced',1.7,1024,1],['auto',1.7,1024,1]])
