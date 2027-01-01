@@ -1095,3 +1095,6 @@ Parent 9aa2aab5fb3717f8d8922243df6ec1f725fb209f. light021c=0 disables. light.mjs
 
 ### MASTER-021C · P7.2 · Moving weather, damp ground and river light
 Parent f7d5e2291fe539ff82a8b9f592735f801046a983. weather021c=0 disables. showers.mjs and light.mjs passed, moisture rose to 0.884 and dried to 0.000045, zero remaining smoke nodes. Next P7.3a seasonal materials.
+
+### MASTER-021C · P7.3a · Petals, summer greens and autumn leaves
+Parent 8206a5627c66df8b293edb0f10941cd984059dac. seasons021c=0 disables. seasonal.mjs checked four seasons, 56 lights at shelters, 77 shrubs clear of roads, zero residual nodes. Next P7.3b winter festivities.

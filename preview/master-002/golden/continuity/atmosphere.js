@@ -41,6 +41,7 @@ export function atmosphere(scene,flags=new URLSearchParams()){
  const lightEnabled=flags.get('light021c')!=='0'
  const projection=new T.Vector2(.12,-.17),haze={value:new T.Vector2(16,54)}
  const wind={value:new T.Vector4(0,0,0,0)},breeze={value:new T.Vector4(0,0,0,0)}
+ const seasonsEnabled=flags.get('seasons021c')!=='0'
  const weatherEnabled=flags.get('weather021c')!=='0'
  const smoke=weatherEnabled?chimney(scene,wind):null
  let last
@@ -61,6 +62,12 @@ export function atmosphere(scene,flags=new URLSearchParams()){
    hemi.intensity+=pulse*rain*.35
   }
   if(!lightEnabled)return
+  if(seasonsEnabled){
+   const warm=(season.summer||0)*twilight
+   hemi.intensity+=warm*.135
+   sun.intensity+=warm*.098
+   sun.color.g+=warm*.039
+  }
   const r=pose.r
   fog.near=r*(.91-.075*twilight)+2.5
   fog.far=Math.max(fog.near+16,Math.min(124+r*.92,r*1.24+39-9*storm-4*night))
@@ -72,7 +79,7 @@ export function atmosphere(scene,flags=new URLSearchParams()){
   const scale=(.39+.34*twilight)/Math.max(4,sun.position.y-sun.target.position.y)
   projection.set((sun.target.position.x-sun.position.x)*scale,(sun.target.position.z-sun.position.z)*scale).clampLength(0,1.28)
  }
- return {wind,breeze,light,haze,projection,lightEnabled,weatherEnabled,dispose(){smoke?.dispose()}}
+ return {wind,breeze,light,haze,projection,lightEnabled,weatherEnabled,seasonsEnabled,dispose(){smoke?.dispose()}}
 }
 
 // A small, single emitter at the mouth of the mill's actual stack. Seed

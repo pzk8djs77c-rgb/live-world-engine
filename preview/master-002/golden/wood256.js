@@ -123,11 +123,12 @@ export function grow(scene,U){
   trees.push([x,z,h]);for(let j=0;j<5;j++){const a=j*1.257,rad=j===4?0:h*.18;leaf(x+rad*cos(a),y+h*(j===4?.5:.31),z+rad*sin(a),h*.63,h*.61,2+j%2,tint,.018)}n++;
  }
  const air=scene.userData.atmosphere021c
+ U.groveSeasons={value:Number(!!air?.seasonsEnabled)}
  if(air?.lightEnabled)U.groveFog=air.haze
  if(air?.weatherEnabled)U.groveWind=air.breeze
  const map=atlas(),mat=new T.ShaderMaterial({uniforms:{...U,atlas:{value:map}},alphaToCoverage:true,side:T.DoubleSide,
  vertexShader:`
- uniform vec4 groveWind; uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
+ uniform float groveSeasons; uniform vec4 groveWind; uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
  attribute vec3 base,ink;attribute vec4 kind;varying vec3 tint;varying vec2 tile;varying float fog;
  void main(){
   float i=kind.z;
@@ -154,7 +155,18 @@ export function grow(scene,U){
   float red=fract(sin(dot(floor(base.xz),vec2(12.,37.)))*425.7);
   hue=mix(hue,vec3(.98,.44-.31*red,.065),season.z*f);
   hue=mix(hue,vec3(.86,.43,.48),season.x*float(i>1.5&&i<4.5&&red>.66));
+  if(groveSeasons>.5){
+   float broad=step(1.5,i)*(1.-step(4.5,i));
+   hue=mix(hue,vec3(.28,.65,.14),.32*season.x*broad*(1.-step(.66,red)));
+   hue=mix(hue,vec3(1.,.72,.66),season.x*broad*step(.81,red)*smoothstep(.28,.77,uv.y));
+   hue=mix(hue,mix(vec3(.94,.49,.038),vec3(.51,.053,.025),red),broad*season.z*.71);
+  }
   hue=mix(hue,vec3(1.,1.16,1.3),season.w*(.59+.4*uv.y));
+  if(groveSeasons>.5){
+   float branch=1.-step(1.5,i);
+   float rim=smoothstep(.35,.8,fract(uv.y*5.7+.23*abs(uv.x-.5)));
+   hue=mix(hue,vec3(.31,.52,.52),branch*season.w*(1.-rim)*.32);
+  }
   tint=hue*mix(.77,1.68,uv.y)*mix(vec3(1.),vec3(.115,.19,.33),night);
   vec4 v=viewMatrix*vec4(p,1.);
   fog=groveFog.y>0.?smoothstep(groveFog.x,groveFog.y,-v.z):smoothstep(range*.76+2.,range+23.,-v.z);

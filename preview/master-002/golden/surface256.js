@@ -21,6 +21,7 @@ export function waterGeometry(g){
 export function terrain(scene,U,northMap){
  const resources=parchment()
  const air=scene.userData.atmosphere021c
+ resources.colourSeason={value:Number(!!air?.seasonsEnabled)}
  const riverWeather=air?.breeze||{value:new T.Vector4(0,0,0,0)}
  const reflections={value:Number(!!air?.weatherEnabled)}
  resources.riverWeather=riverWeather
@@ -31,7 +32,7 @@ export function terrain(scene,U,northMap){
   mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,U,resources,{northMap:{value:northMap}});
    s.vertexShader='attribute vec3 soil; varying vec3 W,field;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nW=position;field=soil;');
-   s.fragmentShader='uniform sampler2D stroke,tracks,northMap;uniform vec4 season,bounds256,riverWeather;uniform vec3 haze;varying vec3 W,field;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   s.fragmentShader='uniform sampler2D stroke,tracks,northMap;uniform vec4 season,bounds256,riverWeather;uniform vec3 haze;uniform float colourSeason;varying vec3 W,field;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 p=W.xz;
     float wash=texture2D(stroke,p/31.3).r-.5;
@@ -68,6 +69,11 @@ export function terrain(scene,U,northMap){
     float town=smoothstep(15.,32.,p.y);
     meadow=mix(meadow,cover*(1.+stipple*.19)*(1.+season.z*vec3(.59,-.23,-.48)),field.x*(1.-town*.63));
     path=max(path,smoothstep(.05,.4,cover.r-cover.g)*field.x);`:''}
+    if(colourSeason>.5){
+     float leaves=smoothstep(.13,.21,stipple-.36*grain+.5*wash)*(1.-smoothstep(.56,.97,path));
+     meadow=mix(meadow,mix(vec3(.57,.104,.026),vec3(.98,.55,.09),.4+grain),leaves*.73*season.z);
+     meadow*=1.-.12*season.x*(1.-path);
+    }
     float wet=riverWeather.w*(1.-season.w);
     float pool=wet*path*smoothstep(.115,.19,-wash-.33*grain);
     meadow=mix(meadow*(1.-wet*(.13+.14*path)),haze*.58+vec3(.019,.032,.05),pool);

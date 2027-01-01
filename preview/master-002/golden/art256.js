@@ -35,6 +35,7 @@ export async function build(scene,U,trees){
      if(role===1)k=.84+.19*sin(17*Z+7*Y);
     }else if(mat==='Green'||mat==='DarkGreen')role=3;
     else if(mat==='Windows'||mat==='Soup'||mat==='Orange')role=2;
+    if(scene.userData.atmosphere021c?.seasonsEnabled&&(n===4||n===5))role=5;
     point(x+X*b+Z*a,h+Y+rise,z+Z*b-X*a,role===1&&x>10&&z>25?(style?.RoofTiles??0xac624a):c,k*(.72+.28*clamp(Y*2+.23)),role)
    }
    if(!map){for(const i of g.index.array)ids.push(i+off);return}
@@ -83,7 +84,7 @@ export async function build(scene,U,trees){
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,U);
-  s.vertexShader='uniform vec3 focus;attribute float role;varying float typeOf;varying vec3 worldP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n typeOf=role>3.5?0.:role;worldP=position;if(role>3.5){vec3 ray=cameraPosition-focus;float t=clamp(dot(position.xz-focus.xz,ray.xz)/max(.01,dot(ray.xz,ray.xz)),0.,1.);vec3 at=focus+ray*t;transformed.y-=4.*(1.-smoothstep(.48,1.35,length(at.xz-position.xz)))*smoothstep(0.,.26,t)*(1.-smoothstep(position.y,position.y+1.,at.y));}');
+  s.vertexShader='uniform vec3 focus;attribute float role;varying float typeOf;varying vec3 worldP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n typeOf=role>4.5?5.:role>3.5?0.:role;worldP=position;if(role>3.5&&role<4.5){vec3 ray=cameraPosition-focus;float t=clamp(dot(position.xz-focus.xz,ray.xz)/max(.01,dot(ray.xz,ray.xz)),0.,1.);vec3 at=focus+ray*t;transformed.y-=4.*(1.-smoothstep(.48,1.35,length(at.xz-position.xz)))*smoothstep(0.,.26,t)*(1.-smoothstep(position.y,position.y+1.,at.y));}');
   s.fragmentShader='varying float typeOf;varying vec3 worldP;uniform vec4 season;uniform float night;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    if(typeOf>.9&&typeOf<1.1){
     float row=worldP.y*4.4;
@@ -94,7 +95,12 @@ export async function build(scene,U,trees){
     outgoingLight=mix(outgoingLight,vec3(.69,.85,.96)*(.9+.12*seam)*(1.-night*.74),.86*season.w);
    }
    if(typeOf>1.9&&typeOf<2.1)outgoingLight=diffuseColor.rgb*(1.16+1.1*night);
-   if(typeOf>2.9)outgoingLight=mix(outgoingLight*vec3(1.+season.z,.94-.4*season.z,1.),vec3(.71,.85,.92)*(1.-night*.68),season.w*.82);
+   if(typeOf>4.5){
+    float facing=(vec4(normal,0.)*viewMatrix).y;
+    float cap=smoothstep(.36,.79,facing+.07*sin(worldP.x*23.+worldP.z*8.));
+    outgoingLight=mix(outgoingLight,vec3(.71,.81,.91)*(1.-night*.74),season.w*cap*.96);
+   }
+   if(typeOf>2.9&&typeOf<3.1)outgoingLight=mix(outgoingLight*vec3(1.+season.z,.94-.4*season.z,1.),vec3(.71,.85,.92)*(1.-night*.68),season.w*.82);
    #include <opaque_fragment>
   `)
  };
