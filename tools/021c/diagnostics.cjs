@@ -1,0 +1,38 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict')
+const {BASE,CHROME,OUT='evidence/master-021c/benchmark.json',EXTRA=''}=process.env
+;(async()=>{
+ const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']})
+ try{
+ const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1})
+ p.setDefaultTimeout(180000)
+ const errors=[];p.on('pageerror',err=>{errors.push(err.stack);console.error(err.stack)})
+ p.on('console',m=>{if(m.type()==='error')console.warn(m.text().slice(-600))})
+ await p.goto(BASE+'/preview/master-002/hearth-256.html?view=world-home&start=trade&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&test021c=1'+EXTRA)
+ await p.waitForFunction(()=>window.liveBenchmark021c&&document.querySelector('#valley').dataset.status==='ready')
+ console.log('ready')
+ const start=p.getByText('Запустить тест производительности',{exact:true})
+ await start.tap()
+ await p.waitForFunction(()=>liveBenchmark021c.status==='running')
+ await p.screenshot({path:OUT+'.jpg',quality:86})
+ await p.waitForFunction(()=>liveBenchmark021c.status==='complete',null,{timeout:390000})
+ const r=await p.evaluate(()=>liveBenchmark021c.report())
+ fs.writeFileSync(OUT,JSON.stringify(r))
+ console.log(r.summary,r.stages.map(s=>[s.id,s.completed,s.stats?.frames]),errors)
+ assert(r.summary.duration>=120000&&r.stages.length===11)
+ assert(await p.evaluate(()=>!!JSON.parse(localStorage.getItem('lwe.021c.latest.v1')).summary))
+ for(const [width,height] of [[390,844],[375,812],[430,932],[844,390]]){
+  await p.setViewportSize({width,height})
+  assert(await p.locator('.gauge').evaluate(el=>el.scrollWidth-el.clientWidth<3))
+ }
+ const download=p.waitForEvent('download')
+ await p.locator('.gauge .save').tap()
+ assert.equal((await download).suggestedFilename(),'live-world-021c.json')
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:null}))
+ await p.locator('.gauge .copy').tap()
+ assert((await p.locator('.gauge textarea').inputValue()).includes('FPS'))
+ await p.locator('.gauge summary').tap()
+ assert(!await p.locator('.gauge .primary').isVisible())
+ assert.deepEqual(errors,[])
+ console.log('PASS')
+ }finally{await b.close()}
+})()

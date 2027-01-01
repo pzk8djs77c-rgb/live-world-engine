@@ -1107,3 +1107,6 @@ Parent e440297b3ea6cf6cb1950e91c35b5b88db475a2e. sound021c=0 disables. OfflineAu
 
 ### MASTER-021C · P8.1a · Foreground frame and subsystem instrumentation
 Parent 1b99a2c8bdd767a10bbb66d289c0edd45558f76d. Backup branch backup-021c-p74-1b99a2c pinned at verified P7.4. diagnostics021c=1 enables panel. profile.mjs passed all five frame thresholds, percentiles and absent GPU data. CPU stages measure work on the main thread including shadow setup and draw submission. GPU is asynchronous and optional. Next P8.1b one-tap tour.
+
+### MASTER-021C · P8.1b · One-tap 120 second Safari tour and export
+Parent e3b8a6e200235dbb3870fb782fefc168f5e395e1. test021c=1 opens the start control. 11 active-time segments, 7 optional stress scenarios, explicit missed arrivals, local report, text copy with manual fallback and JSON. tour.mjs passed a 1200-sample timeline with exact phase durations and stall labels. Full WebGL run started separately. Next P8.2a graphics.

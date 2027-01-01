@@ -193,6 +193,7 @@ export async function mountValley(read,actions){
  const samples=[];let gpuMs=null;
  hud.hidden=!meter||diagnostics;
  const panel=diagnostics?(await import('./continuity/profile.js')).install({root,canvas,scene,eye,renderer}):null;
+ if(panel) (await import('./continuity/tour.js')).installTour(panel,{root,picker,cam,params,seasonUI,read,presets})
  const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
@@ -206,19 +207,21 @@ export async function mountValley(read,actions){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
   if(cpuTimes){cpuTimes.prepare=performance.now()-mark;mark=performance.now()}
-  const pose=cam.tick(dt);
+  const viewDt=diagnostics&&window.liveBenchmark021c?.status==='running'?Math.min(2,elapsed*.001):dt;
+  const pose=cam.tick(viewDt);
   if(runtime?.travel){
    const far=Math.max(130,pose.r*1.84+40)
    if(Math.abs(eye.far-far)>.75){eye.far=far;eye.updateProjectionMatrix()}
-   runtime.travel(eye,focus,dt,cam)
+   runtime.travel(eye,focus,viewDt,cam)
   }
-  runtime?.lair?.camera(eye,focus,dt,{...pose});
-  runtime?.fortress?.camera(eye,focus,dt);
-  atlas?.frame(dt);
+  runtime?.lair?.camera(eye,focus,viewDt,{...pose});
+  runtime?.fortress?.camera(eye,focus,viewDt);
+  atlas?.frame(viewDt);
   if(cpuTimes){cpuTimes.camera=performance.now()-mark;mark=performance.now()}
   if(wagon)wagon(delivery,focus);
   const spell=spring?.update(baseState,focus,season);
-  const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;
+  const stress=diagnostics?window.liveBenchmark021c?.stress:null
+  const s=stress==='rain'?{...baseState,weather:'Буря'}:spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;
   storm+=(Number(s.weather==='Буря')-storm)*(1-Math.exp(-dt*1.25));
   if(castle){
    castle.update(s,eye);
@@ -229,7 +232,7 @@ export async function mountValley(read,actions){
   encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
   if(cpuTimes){cpuTimes.environment=(cpuTimes.environment||0)+performance.now()-mark;mark=performance.now()}
-  const celestial=skyState(s.dayFraction,storm,spell==='clear'?0:season.mist??0);
+  const celestial=skyState(stress==='night'?.75:s.dayFraction,storm,spell==='clear'?0:season.mist??0);
   if(runtime?.moon)celestial.phase=runtime.phase()
   const night=celestial.night;
   // Dedicated horizon observation leaves ordinary pan/orbit behavior intact.
