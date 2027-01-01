@@ -1,0 +1,17 @@
+{
+ "source":"Physical iPhone, user supplied summary, Safari. Hardware model and software version unspecified. No raw frame trace.",
+ "build":"a06655de",
+ "route":"normal",
+ "durationMs":120010,
+ "fps":52.45,
+ "p50":17,"p95":27,"p99":35,"worst":491,"long50":22,
+ "long100":null,"drawCalls":null,"triangles":null,
+ "stages":[
+  ["Ивовый Брод",59.89,true],["Между домами",56.46,true],["Хижина и лес",59.26,true],
+  ["Панорама",50.82,true],["Карта и перелёт",47.19,true],["Замок и рыцари",59.88,true],
+  ["Горная дорога",58.10,false],["Вход в пещеру",50.36,false],["Дракон и золото",38.63,true],
+  ["Выход",48.97,true],["Возвращение",55.28,false]
+ ],
+ "longest":[[491,"Между домами"],[277,"Карта и перелёт"],[263,"Карта и перелёт"]],
+ "attribution":"WebGL submission, medium confidence. No evidence isolating shader compilation, uploads or GPU stalls."
+}

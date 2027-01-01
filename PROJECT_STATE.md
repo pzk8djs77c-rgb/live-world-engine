@@ -1119,3 +1119,6 @@ Parent f63420ef65447ff12db5ad79f1de540c6bb40586. stream021c=0 disables. streamin
 
 ### MASTER-021C · P8.2c · Separate pose cadence and index nearby residents
 Parent 850237e5adfa086c2b3b44019d1299f53574e149. actors021c=0 keeps per-frame posing. 10 s simulation.mjs: 600/240/120 skeletal samples by distance, 20528 candidates versus 500000, identical neighbourhoods. Cart peak centre drift 0.76 to 0.025; driver 2.61 to 1.03. neighbours, response, cart and wayside passed (20 deliveries). P8.1b first WebGL test completed 120s including local report, JSON, copy fallback, 4 layouts; 4 late transitions retained in initial report. Next P8.2d lifetime checks.
+
+### MASTER-021C · P8.2d.1 WIP · Archive the physical iPhone baseline
+Parent 0fb573ab4330542d716bde241e08d76e54b1302d. User-provided 120.01 s report in evidence/master-021c/iphone-a06655de.json. 52.45 FPS, p95 27, p99 35, worst 491 ms, 22 over 50 ms. 8/11 arrived. Prior software run missed those same three plus exit. The three longest frames were attributed to WebGL submission with medium confidence. No GPU cause proven. Next P8.2d.1 resource counters and lifecycle stress.
