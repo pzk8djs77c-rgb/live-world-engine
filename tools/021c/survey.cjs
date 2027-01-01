@@ -6,7 +6,7 @@ const shots={
  east:[396,40,34,-1.96,.6],manor:[460,62,32,.23,.43],spur:[369,-125,21,-.1,.42],graves:[420,-275,32,.32,.55],
  cross:[305,-231,32,2.52,.62],high:[395,-337,38,-.94,.53],pass:[485,-390,44,-.17,.39],widepass:[380,-320,133,-1,.78],
  north:[59,-302,27,.13,.52],ice:[-185,-346,18,1,.41],magic:[-366,-294,28,.79,.43],ruins:[-460,-355,37,.32,.94],far:[-512,713,64,.1,.76],
- near:[-341,110,10,1.7,.26],pan:[320,537,174,.1,1.04]}
+ near:[-341,110,10,1.7,.26],pan:[320,537,184,.1,1.04],close:[.02,3.04,6.1,.08,.39],home:'world-home',stone:'world-stone',river:'world-river',market:'market',bridge:'world-bridge',lake:'world-lake',farms:'world-farms',fields:'world-south',forest:'world-forest',glade:'world-glade',lodge:'world-lodge',crossing:'world-crossing'}
 const env=process.env,output=env.OUT||'survey',log={}
 fs.mkdirSync(output,{recursive:true})
 async function run(){
@@ -16,16 +16,29 @@ async function run(){
  const p=await b.newPage({viewport:{width:w,height:h},isMobile:w<h,hasTouch:true,deviceScaleFactor:1})
  p.setDefaultTimeout(180000)
  p.on('pageerror',e=>console.error(e.stack));p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(-900))})
+ if(env.FIXED)await p.route('**/hearth-256.html*',async req=>{
+  const res=await req.fetch()
+  await req.fulfill({response:res,body:(await res.text()).replaceAll('requestAnimationFrame(frame)','window.worldFrame=frame')})
+ })
  await p.route('**/golden/entry256.js*',async route=>{
- const res=await route.fetch();await route.fulfill({response:res,body:(await res.text()).replace('renderer.render(scene,eye);',`renderer.render(scene,eye);window.game={scene,eye,focus,cam,renderer,engine,s,presets};if(window.capture&&!--window.capture)window.resolve([canvas.toDataURL("image/jpeg",.88),{...renderer.info.render,...renderer.info.memory,pose:cam.pose,eye:eye.position.toArray(),terrain:liveWorld020.inspect().terrain,stamp:performance.now()}]);`)})
+ const res=await route.fetch()
+ let code=await res.text()
+ if(env.FIXED)code=code.replaceAll('requestAnimationFrame(render)','window.viewFrame=render')
+ await route.fulfill({response:res,body:code.replace('renderer.render(scene,eye);',`if(!window.capture||window.capture===1||!${!!env.FIXED})renderer.render(scene,eye);window.game={scene,eye,focus,cam,renderer,engine,s,presets};if(window.capture&&!--window.capture)window.resolve([canvas.toDataURL("image/jpeg",.88),{...renderer.info.render,...renderer.info.memory,pose:cam.pose,eye:eye.position.toArray(),clock:s.dayFraction,weather:s.weather,terrain:liveWorld020.inspect().terrain,stamp:performance.now()}]);`)})
  })
  const url=(env.BASE||'http://127.0.0.1:8241/world')+'/preview/master-002/hearth-256.html?view=overview021&world019=1&society019=1&creatures019=1&creatureart019=1&season='+(env.SEASON||'summer')+'&start='+(env.START||'dawn')+'&lair021=1&castle021=1'+(env.EXTRA||'')
- await p.goto(url);await p.waitForFunction(()=>window.game);console.log('started',url)
+ await p.goto(url)
+ if(env.FIXED){
+  await p.waitForFunction(()=>window.viewFrame)
+  await p.evaluate(()=>{window.stamp=performance.now();viewFrame(stamp)})
+ }
+ await p.waitForFunction(()=>window.game);console.log('started',url)
  for(const [name,v] of Object.entries(shots)){
   if(env.ONLY&&!env.ONLY.split(',').includes(name))continue
   if(name==='pan'&&!(await p.evaluate(()=>game.cam.maxRange>=174)))continue
   const [data,stat]=await p.evaluate(([v,n])=>new Promise(resolve=>{
-   window.resolve=resolve;window.capture=n;game.cam.aim(...v,true)
+   window.resolve=resolve;window.capture=n;game.cam.aim(...(typeof v==='string'?game.presets[v]:v),true)
+   if(window.viewFrame)for(let j=0;j<n;j++)viewFrame(window.stamp+=50)
   }),[v,Number(env.N||6)])
   if(w<h)await p.screenshot({path:output+'/'+name+'.jpg',quality:88})
   else fs.writeFileSync(output+'/'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'))

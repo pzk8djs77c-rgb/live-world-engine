@@ -1137,3 +1137,6 @@ Parent 43d0dd0b53aac3e5b55b1d1dbf8ccb6f2b12eb6c. Single 544 ms spike ignored. Se
 
 ### MASTER-021C · P9.1a WIP · Verify real shadow targets and replay 30 days
 Parent 955254182816bb83987eca1f277622f16f3ec7ce. Reserved branch backup-021c-p83b-9552541. 30 game days, 259200 creature samples, 634 meeting samples, two dragon flights, 17 events started and ended, original and restored simulations saved identically. 11 real WebGL shadow targets allocated and disposed. One texture resident each draw, zero remaining after disposal. 120 s WebGL route started independently. Next P9.1a complete suite and P9.1b route verification.
+
+### MASTER-021C · P9.1a WIP · Preserve verification routes and raw renderer result
+Parent a8cd262e6827b148901c0b726eeba343fd12ef3d. 43 regression checks passed so far. Automated capture routes added for field audit, stress scenarios and 14 sequences. Initial unmodified 390×844 SwiftShader 120 s RAF run overran to 124.895 s with 74 frames. Tour marked 6/11 completed, two first confirmations came after their deadlines. Raw data preserved without changing the physical baseline. Next P9.1a finish regression then P9.1b check the deadlines and actual frames.
