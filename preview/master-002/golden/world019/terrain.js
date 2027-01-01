@@ -87,6 +87,7 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
   }
 
   function update(eye,season,focus) {
+    const measured=!!scene.userData.profile021c,start=measured?performance.now():0
     if(woods&&season)woods.season.value.fromArray(season.weights)
     const ex = eye.position.x, ez = eye.position.z;
     const span=full&&focus?eye.position.distanceTo(focus):0
@@ -147,8 +148,13 @@ export function createTerrainStreamer019(scene, U, { legacyHeightFn = null, maxC
       }
     }
 
+    const split=measured?performance.now():0
+    const canopy=full?woods.update(eye,focus):null
     return {
-      ...(full?woods.update(eye,focus):{}),
+      ...canopy,
+      pendingUnload:null,
+      terrainMs:measured?split-start:null,
+      groveMs:measured&&full?performance.now()-split:null,
       activeChunks: chunks.size,
       builtThisFrame,
       pendingChunks: max(0, pending.length - builtThisFrame)

@@ -1104,3 +1104,6 @@ Parent 7a251dfb91046c0ae88fd8562946be5c1d1d34b7. winter021c=0 disables. winter.m
 
 ### MASTER-021C · P7.4 · Directional soundscape
 Parent e440297b3ea6cf6cb1950e91c35b5b88db475a2e. sound021c=0 disables. OfflineAudioContext 44.1 kHz 3s measured stereo pan change +0.94 to -0.94, silence out of range and on mute, zero voices after disposal. Next P8.1 diagnostic tour.
+
+### MASTER-021C · P8.1a · Foreground frame and subsystem instrumentation
+Parent 1b99a2c8bdd767a10bbb66d289c0edd45558f76d. Backup branch backup-021c-p74-1b99a2c pinned at verified P7.4. diagnostics021c=1 enables panel. profile.mjs passed all five frame thresholds, percentiles and absent GPU data. CPU stages measure work on the main thread including shadow setup and draw submission. GPU is asynchronous and optional. Next P8.1b one-tap tour.

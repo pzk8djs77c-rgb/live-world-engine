@@ -225,20 +225,23 @@ export async function life(scene,eye,dracula=false,magic=null,tradeRoute=false){
  const merchant=tradeRoute?actor(scene,models[1],.68,0xffd393,shadow,.24,[]):null;
  const shop=magic?.apothecary(scene);
  const read=adapter(magic),cone=new T.Frustum(),pv=new T.Matrix4();let last;
- return (s,season,dt,night,delivery)=>{
+ return (s,season,dt,night,delivery,profile)=>{
+  let stamp=profile?performance.now():0
   if(shop)shop.visible=hypot(eye.position.x,eye.position.z)<65;
-  const world=read(s,season,night),t=s.day*DAY+s.dayFraction*DAY;
+  const world=read(s,season,night),remote=readRegional(s),t=s.day*DAY+s.dayFraction*DAY;
+  if(profile){profile.residents=performance.now()-stamp;stamp=performance.now()}
   cone.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   const step=last===undefined?0:clamp(t-last,0,.4);
   for(let i=0;i<cast.length;i++)cast[i](i===cast.length-1?world.actors.at(-1):i<world.actors.length-1?world.actors[i]:null,step,cone);
   if(merchant)merchant(delivery?.person,step,cone);
-  const remote=readRegional(s),near=centres.map(q=>({...q,d:hypot(eye.position.x-q.p[0],eye.position.z-q.p[1])})).sort((a,b)=>a.d-b.d)[0];
+  const near=centres.map(q=>({...q,d:hypot(eye.position.x-q.p[0],eye.position.z-q.p[1])})).sort((a,b)=>a.d-b.d)[0];
   const roster=near.d<55?remote.actors.filter(a=>a.region===near.region).slice(0,regionalCast.length):[];
   for(let i=0;i<regionalCast.length;i++)regionalCast[i](roster[i]??null,step,cone);
   const nocturnal=vampireState(s.day,s.dayFraction);
   if(dracula)nocturnal.name="Граф Дракула";
   vampire(nocturnal,step,cone);wolf(world.beast,step,cone);
   cat(t,step,cone);last=t;
+  if(profile)profile.animation=performance.now()-stamp
   return {...world,actors:[...world.actors,...remote.actors,nocturnal,world.beast],events:[...world.events,...remote.events],regional:{region:roster.length?near.region:null,rendered:roster.filter(a=>a.visible).length,population:remote.actors.length}}
  }
 }

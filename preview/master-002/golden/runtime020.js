@@ -104,17 +104,21 @@ export function simulation020(flags,s,garrison=null){
  const adapter=manager&&createAdapter(manager)
  const npc=ai&&bridge(ai)
  if(manager){populate(manager,garrison);snapshots=adapter.getVisualSnapshot()}
- function frame(s,w,season,playerPosition=null){
+ function frame(s,w,season,playerPosition=null,profile=null){
+   let stamp=profile?performance.now():0
    const end=Math.floor(timeOf(s)*4+1e-8)/4
    if(end<cursor)throw Error('020 calendar reversed')
    const ctx={season:seasons[season.index],weather:s.weather==='Буря'?'storm':'clear',playerPosition}
    if(ai&&(end>cursor||day!==s.day))bindResidents(ai,s,w,day!==s.day)
    day=s.day
+   if(profile)profile.society=performance.now()-stamp
    const before=cursor
    for(let n=0;n<16&&cursor<end;n++){
      cursor+=.25
      ctx.night=nightAt(cursor)
+     if(profile)stamp=performance.now()
      ai?.stepFromCalendar(ctx)
+     if(profile)profile.society+=performance.now()-stamp
      manager?.stepFromCalendar(ctx)
    }
    if(adapter&&cursor!==before)snapshots=adapter.getVisualSnapshot()
@@ -191,16 +195,26 @@ export async function mount020(params,scene,root,read,picker,presets){
  function unlock(){if(sound?.getAttribute('aria-pressed')==='true')art?.audio.unlock()}
  if(art)root.addEventListener('click',unlock)
  let stats={},lastTime=null,player=null,observed=[]
- function update(s,w,season,night,eye,focus,dt){
+ function update(s,w,season,night,eye,focus,dt,profile){
+   let stamp=profile?performance.now():0
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
-   const poses=sim.frame(s,w,season,lair?.position()??player?.position)
+   const poses=sim.frame(s,w,season,lair?.position()??player?.position,profile)
+   if(profile)profile.animals=Math.max(0,performance.now()-stamp-profile.society)
    const terrain=outer?.update(eye,season,seconds,night,focus,s.weather==='Буря')
+   if(profile){
+    profile.terrain+=terrain?.terrainMs??0
+    profile.groves+=terrain?.groveMs??0
+    stamp=performance.now()
+   }
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
+   if(profile){profile.animation+=performance.now()-stamp;stamp=performance.now()}
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
 
+   if(profile){profile.dragon=performance.now()-stamp;stamp=performance.now()}
    const ways=life?.update(s,w,season,night,eye,focus,poses,cavern?.actor)
+   if(profile)profile.animals+=performance.now()-stamp
    const watch=ways?.responses
    const fort=fortress?.update(s,watch?.size?poses.map(p=>watch.has(p.id)?{...p,notice:watch.get(p.id)}:p):poses,night,season,eye,dt,art.audio)
    if(continuity){
@@ -217,7 +231,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    spatial?.update(s,season,night,eye,focus,observed)
    lastTime=seconds
    stats={reactions:watch?[...watch.keys()]:[],time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
-     creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
+     activeCreatures:poses.reduce((n,p)=>n+Number(!p.inside&&p.visible!==false),0),creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
  }
  function tap(ray){
    if(!art)return

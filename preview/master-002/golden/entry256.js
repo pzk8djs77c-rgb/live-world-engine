@@ -185,21 +185,27 @@ export async function mountValley(read,actions){
 
  const sunsetTint=new T.Color(0xffbb87),mist=new T.Color('#96b5aa'),dusk=new T.Color('#283960'),ice=new T.Color('#b6cad2');
  const peach=new T.Color('#f8c098'),apricot=new T.Color('#e49a86'),cloudTint=new T.Color('#808999');
- const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=params.has('metrics'),times=new Float32Array(180);
+ const diagnostics=params.get('diagnostics021c')==='1'||params.get('test021c')==='1';
+ const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=diagnostics||params.has('metrics'),times=new Float32Array(180);
  let lastTwilight=-2,last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
  const gl=renderer.getContext();
  const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
  const samples=[];let gpuMs=null;
- hud.hidden=!meter;const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+ hud.hidden=!meter||diagnostics;
+ const panel=diagnostics?(await import('./continuity/profile.js')).install({root,canvas,scene,eye,renderer}):null;
+ const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
  function render(now){
   if(document.hidden){last=0;requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
+  const cpuTimes=diagnostics?{}:null;
+  let mark=diagnostics?performance.now():0
   const begin=performance.now(),baseState=read(),season=engine.update(baseState,now);
   const delivery=route?.journey(baseState.day,baseState.dayFraction);
   if(atlas&&delivery)caravanMarker={id:'merchant268',kind:'caravan',name:delivery.person.name,job:delivery.person.job,activity:delivery.person.caption,x:delivery.person.projected[0],z:delivery.person.projected[1]}
   if(delivery&&picker.value==='caravan'&&!cam.manual){
    cam.to.x=delivery.x+.28;cam.to.z=delivery.z+.66*Math.cos(delivery.yaw);
   }
+  if(cpuTimes){cpuTimes.prepare=performance.now()-mark;mark=performance.now()}
   const pose=cam.tick(dt);
   if(runtime?.travel){
    const far=Math.max(130,pose.r*1.84+40)
@@ -209,6 +215,7 @@ export async function mountValley(read,actions){
   runtime?.lair?.camera(eye,focus,dt,{...pose});
   runtime?.fortress?.camera(eye,focus,dt);
   atlas?.frame(dt);
+  if(cpuTimes){cpuTimes.camera=performance.now()-mark;mark=performance.now()}
   if(wagon)wagon(delivery,focus);
   const spell=spring?.update(baseState,focus,season);
   const s=spell?{...baseState,weather:spell==='rain'?'Буря':'Ясно'}:baseState;
@@ -221,6 +228,7 @@ export async function mountValley(read,actions){
   }
   encounter?.update(s,focus);
   observatory?.update(s,eye,focus,pose);
+  if(cpuTimes){cpuTimes.environment=(cpuTimes.environment||0)+performance.now()-mark;mark=performance.now()}
   const celestial=skyState(s.dayFraction,storm,spell==='clear'?0:season.mist??0);
   if(runtime?.moon)celestial.phase=runtime.phase()
   const night=celestial.night;
@@ -232,7 +240,9 @@ export async function mountValley(read,actions){
   moonPoint.fromArray(celestial.moon).multiplyScalar(100).add(eye.position).project(eye);
   const skyStats={...sky(eye,celestial,season),moonInView:Math.abs(moonPoint.x)<1&&Math.abs(moonPoint.y)<1&&moonPoint.z>=-1&&moonPoint.z<=1},lampStats=nightLights(eye,night,s.time,focus);
   U.tick.value=s.time;U.season.value.fromArray(season.weights);U.night.value=night;U.range.value=pose.r;
+  if(cpuTimes){cpuTimes.lighting=performance.now()-mark;mark=performance.now()}
   weatherFX(focus,celestial,storm,season,spell==='clear');
+  if(cpuTimes){cpuTimes.particles=performance.now()-mark;mark=performance.now()}
   U.haze.value.copy(mist).lerp(ice,season.snow).lerp(peach,celestial.dawn*.76).lerp(apricot,celestial.dusk*.81).lerp(cloudTint,storm*.68).lerp(dusk,night);scene.fog.color.copy(U.haze.value);scene.fog.near=pose.r*.84+2;scene.fog.far=pose.r+24;
   hemi.intensity=1.94-night*.88;sun.intensity=2.28-1.78*night;warm.intensity=1.6+night*13;
   hemi.color.setRGB(1.-night*.7,.95-night*.49,.89+night*.13);sun.color.setRGB(1.-night*.46,.79-night*.09,.54+night*.46);
@@ -240,6 +250,7 @@ export async function mountValley(read,actions){
   sun.color.lerp(sunsetTint,twilight);sun.color.g*=1-.31*twilight;sun.color.b*=1.-.4*twilight;
   hemi.intensity*=1-.18*twilight;scene.fog.near*=1.-.29*celestial.dawn;
   solar.set(-7+15*celestial.dusk,15-9*twilight,8).lerp(moonPoint.fromArray(celestial.moon).multiplyScalar(22),night);
+  if(cpuTimes){cpuTimes.weather=performance.now()-mark;mark=performance.now()}
   if(centre.distanceToSquared(focus)>12){
    centre.copy(focus);
    const r=Math.max(11,Math.min(23,pose.r*.69));
@@ -248,17 +259,21 @@ export async function mountValley(read,actions){
   }
   sun.position.copy(solar).normalize().multiplyScalar(29).add(centre);sun.target.position.copy(centre);
   if(Math.abs(night-shadowNight)>.24||Math.abs(lastTwilight-twilight)>.27){lastTwilight=twilight;renderer.shadowMap.needsUpdate=true;shadowNight=night}
+  if(cpuTimes){cpuTimes.shadows=performance.now()-mark;mark=performance.now()}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
   scene.userData.atmosphere021c?.light(scene.fog,pose,hemi,sun,night,twilight,storm,s.time,season);
   if(spell==='clear'){scene.fog.near=pose.r+7;scene.fog.far=pose.r+34}
   const terrainStats=stream(eye,focus);
+  if(cpuTimes){cpuTimes.terrain=performance.now()-mark;mark=performance.now()}
   const herbs=trees.garden(eye,focus,pose.r);
   const forestStats=trees.updateOuter(eye,focus,pose.r);
+  if(cpuTimes){cpuTimes.groves=performance.now()-mark;mark=performance.now()}
   const landmarkStats=landmarks(s,eye);
   const regionalStats=regions(s,eye);
   if(env259)env259.update(eye);
-  const world=living(s,season,dt,night,delivery),graveStats=graveyard(s,eye);
+  if(cpuTimes){cpuTimes.environment=(cpuTimes.environment||0)+performance.now()-mark;mark=performance.now()}
+  const world=living(s,season,dt,night,delivery,cpuTimes),graveStats=graveyard(s,eye);
   if(chronicle259)chronicle259(s,world);
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
   // Leave the whole clearing in the first (cached) solar shadow pass.
@@ -279,23 +294,24 @@ export async function mountValley(read,actions){
    }
    if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
   }
-  runtime?.update(s,world,season,night,eye,focus,dt);
+  runtime?.update(s,world,season,night,eye,focus,dt,cpuTimes);
+  if(cpuTimes)mark=performance.now();
   if(npc259&&!runtime?.npc){
    const seconds=(s.day+s.dayFraction)*60;
    npc259.tick(previous259===null?0:Math.max(0,seconds-previous259),{night});
    previous259=seconds;
   }
   inspect.world=world;inspect.dark=night>.5;
-  inspect();const cpu=performance.now();renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
+  inspect();const cpu=performance.now();if(cpuTimes)cpuTimes.prepare+=cpu-mark;renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
   if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
   if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
   if(elapsed>0)times[n++%times.length]=elapsed;
   frame++;
-  if(meter&&frame%25===0){
+  if(meter&&!diagnostics&&frame%25===0){
    const arr=Array.from(times.subarray(0,Math.min(n,180))).sort((a,b)=>a-b),q=f=>arr[Math.floor(arr.length*f)]||0;
    hud.textContent=(runtime?'020  ':'270  ')+(1000*arr.length/arr.reduce((a,b)=>a+b,0)).toFixed(1)+' FPS\nP50 '+q(.5).toFixed(1)+'   P90 '+q(.90).toFixed(1)+'\nP99 '+q(.99).toFixed(1)+' ms\n'+renderer.info.render.calls+' draws  '+Math.round(renderer.info.render.triangles/1000)+'k';
   }
-  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
+  if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,cpu:cpuTimes,weather:s.weather,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
  cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
