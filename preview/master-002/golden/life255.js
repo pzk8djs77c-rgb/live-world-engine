@@ -1,3 +1,4 @@
+import {keyOf} from './continuity/encounters.js'
 import {outfit} from './attire270.js';
 import {familiar} from './familiar.js';
 import {vampireState} from './cemetery255.js';
@@ -150,6 +151,8 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
   }
  }
  const dress=!magic&&!count&&scale>.55&&scale<.7?outfit(model,seed):null;
+ let neck
+ model.traverse(o=>{if(o.isBone&&/^head$/i.test(o.name))neck=o})
  const ride=magic?.equip(scene,root,model);
  const correctAxe=axeContact(model,held.axe);
  let last=null,running=null,heading=0,clock=0,retiring=null,fadeLeft=0;
@@ -161,6 +164,8 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
   let [x,z]=a.projected??project(a.x-16,a.z+87);
   const chop=correctAxe&&!a.projected?chopPose(a,x,z,clock):null;
   if(chop){x=chop.x;z=chop.z}
+  const notice=scene.userData.attention?.get(keyOf(a))
+  if(notice){x+=notice.dx;z+=notice.dz}
   const y=surface(x,z)+(a.altitude||0)+(count?Math.max(0,.43-(z-53)*.23):0);a.y=y;a.visualX=x;a.visualZ=z;
   const travel=last?hypot(last.visualX-x,last.visualZ-z):0;
   const speed=dt&&last?travel/dt:a.stage==='visit'?2.4:1.41;
@@ -186,9 +191,17 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
    next.play();running=next
   }
   next.timeScale=/Walk|Running/.test(key)?clamp(speed/(key==='Walk'?.48:key==='Walking_A'?1.36:2.86),.5,1.9):.87+seed*.24;
-  mixer.update(dt);
+  if(neck&&neck.userData.unposed)neck.quaternion.copy(neck.userData.unposed);
+  mixer.update(dt*(1-(notice?.strength||0)*.62));
+  if(!notice&&neck)neck.userData.unposed=null;
+  if(notice&&neck){
+   neck.userData.unposed=neck.quaternion.clone()
+   const f=notice.strength
+   neck.rotation.x-=f*notice.look
+   neck.rotation.y+=f*clamp(atan2(sin(notice.yaw-heading),cos(notice.yaw-heading)),-.73,.73)
+  }
   if(retiring&&(fadeLeft-=dt)<=0){retiring.stop();retiring=null}
-  root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading;root.updateMatrixWorld(true);
+  root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading+(notice?notice.strength*.64*atan2(sin(notice.yaw-heading),cos(notice.yaw-heading)):0);root.updateMatrixWorld(true);
   const offset=a.altitude>0?0:ground();root.position.y+=offset;
   if(ride){ride.pose(a,a.flightTime);shape.visible=a.altitude<.4||!a.altitude}
   if(chop&&held.axe.visible){root.updateMatrixWorld(true);a.workContact=correctAxe(chop)}

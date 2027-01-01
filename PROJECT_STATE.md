@@ -1083,3 +1083,6 @@ Parent 85a5381669b94dc13d121c954cd539d7371467fd. Existing habitat samples drive 
 
 ### MASTER-021C · P6.3a WIP · Rare long flight over inhabited country
 Parent d25c6df7a7414c808c4515fa56f31eb1c05c545f. Verified P6.2 at d25c6df. Every third sortie starting with the second now passes the Brod and the keep, patrol021c=1 selects the long corridor on the next flight and 0 disables. range.mjs recorded 664 flying ticks, minimum ground clearance 2.63 m, maximum step 3.79 m, minimum height 65.53 m within 32 m of the keep and return to sleep. Next P6.3a individual reactions.
+
+### MASTER-021C · P6.3a · Individual responses to the dragon
+Parent 391c79984d4d09aedf7afb59c926f4ecc8275e65. reactions021c=0 disables. Transient gestures, bounded shelter steps, animal flight and cart delay use the 019 flight and game clock. response.mjs verified ten distinct recipients along the long route including six villagers, bird, merchant, deer and commander, staggered starts and full recovery. Baseline 120095 ms in SwiftShader, 175 frames at 1.46 FPS. Next P6.3b environment.

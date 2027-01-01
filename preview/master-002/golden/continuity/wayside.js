@@ -1,5 +1,6 @@
 // Stateless schedules evaluated against the colony calendar. Reopening an
 // area, pausing and restoring a save never reset the journeys.
+import {encounters} from './encounters.js'
 import * as T from '../../foundation/vendor/three.module.min.js'
 import {roads,line} from '../world255.js'
 import {ground} from '../world019/lattice020.js'
@@ -58,7 +59,7 @@ export function commerce(s){
  // A partner approaches the unloading point from the actual market road.
  const u=smooth((work-2)/3)*(1-smooth((work-9)/3))
  const near=work>4.8&&work<9.3
- const dx=1.1*(1-u),dz=1.3+1.6*(1-u)
+ const dx=(.72*cos(yaw)-1.9*sin(yaw))*(1-u),dz=1.35*u-(.72*sin(yaw)+1.9*cos(yaw))*(1-u)
  const porter={id:'stonePorter',kind:'traveller',name:'Погонщик',job:'погонщик',region:1,
    x:person.x+dx,z:person.z+dz,yaw:near?PI:yaw,stage:near?'listen':load==='rest'?'sit':'walk',
    activity:near?'social':load==='rest'?'idle':'walk'}
@@ -79,15 +80,26 @@ export async function countryside(scene){
  const wagon=caravan(caravanRoot,true)
  const specs=[['Rogue_Hooded',.641,0xffd0ad],['Horse',.368,0xffe6c1],['Barbarian',.626,0xbbd8e6],
   ...tracks.map((r,i)=>[i%2?'Barbarian':'Rogue_Hooded',.586+r.phase*.071,[0xf4deb7,0xb5c9db,0xd3c4ef][i%3]])]
+ const flags=new URLSearchParams(globalThis.location?.search)
+ const watch=flags.get('reactions021c')!=='0'?encounters():null
+ if(watch)scene.userData.attention=watch.active
  const fauna=meadow(scene)
  const pool=await roadsideActors(scene,[...specs,...gladeModels],ground)
  const cone=new T.Frustum(),pv=new T.Matrix4()
- let last
- function update(s,w,season,night,eye,focus,poses){
+ let last,delay=0
+ function update(s,w,season,night,eye,focus,poses,flight){
   const t=(s.day+s.dayFraction)*60
   const step=last==null?0:max(0,min(.4,t-last));last=t
-  const state=commerce(s)
+  const caution=watch?.active.get('stoneTrader')
+  delay=max(0,min(s.dayFraction*60,delay+step*(caution?.strength>.48?1:-.39)))
+  const state=commerce({...s,dayFraction:s.dayFraction-delay/60})
+  if(caution?.strength>.48)state.delivery.speed=0
+  for(const a of state.actors)a.roadside=true
   const wildlife=glades(s,w,season,night)
+  const d=poses.find(p=>p.kind==='dragon')
+  const overhead=d&&['taking_off','flying','landing'].includes(d.state)
+  const dragon=!overhead?null:flight?{x:485+flight.x,y:19.5+flight.y,z:-405+flight.z,yaw:flight.yaw,flap:flight.flap}:d.position
+  const responses=watch?.update(t,dragon,[...w.actors,...state.actors,...wildlife.beasts,...wildlife.fowl,...poses.filter(p=>p.kind==='knight')],s.weather==='Буря')
   state.actors.push(...wildlife.beasts.slice(0,gladeModels.length))
   for(const a of [...wildlife.beasts,...wildlife.fowl])if(a.species!=='bird')
    state.markers.push({id:a.id,name:a.name,kind:a.kind,x:a.x,z:a.z,y:a.y,yaw:a.yaw,activity:a.caption||a.stage})
@@ -98,10 +110,10 @@ export async function countryside(scene){
    const close=hypot(a.x-focus.x,a.z-focus.z)<(i<3?55:48)
    pool.draw[i](close?a:null,step,cone)
   }
-  return {markers:state.markers}
+  return {markers:state.markers,responses}
  }
  return {update,dispose(){
-  fauna.dispose();pool.dispose();caravanRoot.removeFromParent()
+  delete scene.userData.attention;fauna.dispose();pool.dispose();caravanRoot.removeFromParent()
   caravanRoot.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
  }}
 }

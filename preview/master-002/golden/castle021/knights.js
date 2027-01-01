@@ -138,6 +138,14 @@ function harness(parent,m,i){
   for(const item of gear)item.visible=!strike&&!eat&&job!=='feeding'
   if(archer){gear[0].rotation.x=-arms[0].rotation.x;arms[0].rotation.z=.62*(draw?1:0)}
   arms[1].rotation.z=chop?.41*cos(phase*.47):draw?-.75:0
+  if(p.notice){
+   const {strength:f,yaw:heading,signal}=p.notice
+   const turn=heading-pi/2-yaw
+   actor.rotation.y+=f*Math.atan2(sin(turn),cos(turn))
+   head.rotation.x-=.55*f
+   arms[0].rotation.x-=f*(signal?2.36:.77)
+   arms[1].rotation.x-=f*.48
+  }
   legs.forEach((leg,j)=>{leg.rotation.x=(j?1:-1)*.477*step;leg.position.y=.82+.073*Math.max(0,cos(phase)*(j?1:-1))*(walk?1:0)})
   torch.visible=night>.43;torch.scale.y=1+.035*sin(t*12)
   if(arrow){arrow.visible=draw;arrow.position.set(0,1.415,.44+2.625*clamp((u-.74)*6.31))}

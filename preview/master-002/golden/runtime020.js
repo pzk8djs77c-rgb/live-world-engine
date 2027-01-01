@@ -197,8 +197,10 @@ export async function mount020(params,scene,root,read,picker,presets){
    if(art)art.audio.muted=s.paused||sound?.getAttribute('aria-pressed')!=='true'
    const visual=art?.update((lair||fortress)?poses.filter(p=>(!lair||p.kind!=='dragon')&&(!fortress||p.kind!=='knight')):poses,eye,seconds===lastTime?0:dt,seconds)
    const cavern=lair?.update(poses.find(p=>p.kind==='dragon'),s,dt,night,eye,art.audio)
-   const fort=fortress?.update(s,poses,night,season,eye,dt,art.audio)
+
    const ways=life?.update(s,w,season,night,eye,focus,poses,cavern?.actor)
+   const watch=ways?.responses
+   const fort=fortress?.update(s,watch?.size?poses.map(p=>watch.has(p.id)?{...p,notice:watch.get(p.id)}:p):poses,night,season,eye,dt,art.audio)
    if(continuity){
     observed=portrait?portrait.roster(poses,w.actors,sim.manager,cavern?.actor):poses.filter(p=>!p.inside&&(p.kind==='knight'||p.kind==='dragon'||p.kind==='mage')).map(p=>{
      const flight=p.kind==='dragon'&&cavern?.actor
@@ -207,9 +209,10 @@ export async function mount020(params,scene,root,read,picker,presets){
       y:flight?19.5+flight.y:p.position.y,state:p.state,hidden:p.kind==='dragon'&&!['taking_off','flying','landing'].includes(p.state)}
     })
     if(ways)observed.push(...ways.markers)
+    if(watch?.size)for(const p of observed)if(watch.has(p.id))p.activity=watch.get(p.id).caption
    }
    lastTime=seconds
-   stats={time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
+   stats={reactions:watch?[...watch.keys()]:[],time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
      creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
  }
  function tap(ray){
