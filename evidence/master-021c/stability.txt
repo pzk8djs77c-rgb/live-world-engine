@@ -1,0 +1,13 @@
+{"entered":0,"exited":0,"castles":0,"maps":0,"flights":0,"follow":0,"sounds":0,"seasons":0,"quality":0,"frames":0,"dom":167,"geometries":0,"textures":0,"programs":0,"BufferGeometry":0,"Material":0,"Texture":0,"WebGLRenderTarget":0,"peakVoices":0,"voices":0,"retained":0,"documents":1,"nodes":778,"jsEventListeners":95}
+{"entered":1,"exited":1,"castles":1,"maps":2,"flights":3,"follow":1,"sounds":1,"seasons":1,"quality":1,"frames":742,"dom":168,"geometries":0,"textures":0,"programs":0,"BufferGeometry":95,"Material":13,"Texture":3,"WebGLRenderTarget":0,"peakVoices":6,"voices":0,"retained":0,"documents":1,"nodes":787,"jsEventListeners":95}
+{"entered":5,"exited":5,"castles":5,"maps":10,"flights":15,"follow":5,"sounds":5,"seasons":5,"quality":5,"frames":3710,"dom":168,"geometries":0,"textures":0,"programs":0,"BufferGeometry":475,"Material":65,"Texture":15,"WebGLRenderTarget":0,"peakVoices":6,"voices":0,"retained":0,"documents":1,"nodes":787,"jsEventListeners":95}
+{"entered":10,"exited":10,"castles":10,"maps":20,"flights":30,"follow":10,"sounds":10,"seasons":10,"quality":10,"frames":7420,"dom":168,"geometries":0,"textures":0,"programs":0,"BufferGeometry":950,"Material":130,"Texture":30,"WebGLRenderTarget":0,"peakVoices":6,"voices":0,"retained":0,"documents":1,"nodes":787,"jsEventListeners":95}
+{"entered":15,"exited":15,"castles":15,"maps":30,"flights":45,"follow":15,"sounds":15,"seasons":15,"quality":15,"frames":11130,"dom":168,"geometries":0,"textures":0,"programs":0,"BufferGeometry":1425,"Material":195,"Texture":45,"WebGLRenderTarget":0,"peakVoices":6,"voices":0,"retained":0,"documents":1,"nodes":787,"jsEventListeners":95}
+{"entered":20,"exited":20,"castles":20,"maps":40,"flights":60,"follow":20,"sounds":20,"seasons":20,"quality":20,"frames":14840,"dom":168,"geometries":0,"textures":0,"programs":0,"BufferGeometry":1900,"Material":260,"Texture":60,"WebGLRenderTarget":0,"peakVoices":6,"voices":0,"retained":0,"documents":1,"nodes":787,"jsEventListeners":95}
+{
+  BufferGeometry: 1900,
+  Material: 260,
+  Texture: 60,
+  WebGLRenderTarget: 0,
+  children: 0
+}

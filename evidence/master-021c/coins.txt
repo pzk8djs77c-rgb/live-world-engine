@@ -1,2 +1,4 @@
 { flag: 0, bytes: 6189136, triangles: 157692, draws: 11 }
 { flag: 1, bytes: 2219656, triangles: 148972, draws: 3 }
+triangles behind eye excluded at Z=1 62406
+triangles behind eye excluded at Z=6 49579

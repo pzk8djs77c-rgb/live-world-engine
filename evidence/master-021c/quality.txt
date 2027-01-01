@@ -1,0 +1,2 @@
+four layouts, 12 changes, 13 preferences, benchmark lock and reset {"distance":1,"shadows":1024,"water":1,"density":1,"detail":1,"mist":1,"particles":1,"reflections":1,"dpr":1.7,"fps":0,"ambient":0.62,"creatures":1,"ui":0.3}
+Spike 544 ignored. Secondary effects at 9 and 18 s, DPR at 27 s. Graceful restoration every 21 s. 30 mixed windows stable. 30/40/60 Hz limits verified.

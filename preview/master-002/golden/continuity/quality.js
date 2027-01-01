@@ -19,6 +19,38 @@ export function limiter(){
   return false
  }
 }
+// Fixed-duration windows make decisions independent of Safari's refresh rate.
+// Clamp a lone stall instead of letting it dictate the whole next minute.
+export function adaptive(){
+ let span=0,n=0,slow=0,fast=0,late=0,index=0
+ function clear(){span=n=slow=fast=late=0}
+ return {
+  get index(){return index},
+  reset(){clear();index=0},
+  sample(ms,fps=0){
+   if(!(ms>0)||!Number.isFinite(ms)){clear();return index}
+   const period=fps?1000/fps:16.67
+   span+=Math.min(150,ms);n++
+   if(ms>Math.max(33,period*1.35))late++
+   if(span<3000||n<5)return index
+   const avg=span/n,miss=late/n
+   slow=avg>Math.max(29,period*1.27)||miss>.24?slow+1:0
+   fast=avg<period*1.1&&miss<.024?fast+1:0
+   span=n=late=0
+   if(slow>=3&&index<3){index++;clear()}
+   else if(fast>=7&&index>0){index--;clear()}
+   return index
+  }
+ }
+}
+// Preserve population, foliage, draw distance and shadow resolution. Stage 3
+// reduces only internal sampling (1.7 to 1.65), after 27 slow seconds.
+const assistance=[
+ {},
+ {mist:.84,particles:.84},
+ {mist:.76,particles:.76,reflections:.85},
+ {mist:.76,particles:.76,reflections:.85,dpr:1.65}
+]
 export function installQuality({root,scene,sun,renderer,params}){
  const row=document.createElement('section'),panel=root.querySelector('.live-panel')
  row.className='q021'
@@ -44,6 +76,7 @@ export function installQuality({root,scene,sun,renderer,params}){
  const signal=new AbortController(),bind=(el,event,handler)=>el.addEventListener(event,handler,{signal:signal.signal})
  let initial={}
  try{initial=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+ const control=adaptive()
  const state={},nodes={},mix=root.querySelector('.mix input'),limit=limiter()
  const locked=params.get('test021c')==='1'
  scene.userData.quality021c=state
@@ -88,7 +121,9 @@ export function installQuality({root,scene,sun,renderer,params}){
  })
  function apply(){
   const profile=locked?profiles[1]:profiles.find(p=>p.id===select.value)||profiles[1]
-  for(const k in fields)state[k]=(!locked&&Number(nodes[k].value))||profile[k]
+  const auto=!locked&&select.value==='auto'
+  const extras=auto?assistance[control.index]:{}
+  for(const k in fields)state[k]=(!locked&&Number(nodes[k].value))||extras[k]||profile[k]
   state.fps=locked?0:Number(nodes.fps.value)
   if(sun.shadow.mapSize.x!==state.shadows){
    sun.shadow.map?.dispose();sun.shadow.map=null
@@ -97,17 +132,17 @@ export function installQuality({root,scene,sun,renderer,params}){
   }
   const ratio=Math.min(devicePixelRatio,state.dpr)
   if(Math.abs(renderer.getPixelRatio()-ratio)>.001)renderer.setPixelRatio(ratio)
-  note.textContent=locked?'Замер · исходная графика без лимита FPS':profile.title+' · ×'+ratio.toLocaleString('ru')
+  note.textContent=locked?'Замер · исходная графика без лимита FPS':(auto?['Исходный вид','Меньше частиц','Мягкие отражения','Щадящий рендер'][control.index]:profile.title)+' · ×'+ratio.toLocaleString('ru')
  }
  const reset=document.createElement('button')
  reset.textContent='Вернуть рекомендуемые';details.append(reset)
  bind(reset,'click',()=>{
-  select.value='auto'
+  select.value='auto';control.reset()
   for(const k in fields)nodes[k].value=''
   nodes.fps.value='0';nodes.ambient.value='62';nodes.creatures.value='100';nodes.ui.value='30'
   apply();audio();save()
  })
- bind(select,'change',()=>{apply();save()})
+ bind(select,'change',()=>{control.reset();apply();save()})
  if(locked)for(const e of row.querySelectorAll('input,select,button'))e.disabled=true
  if(params.get('settings021c')==='1'){panel.open=true;details.open=true}
  function dispose(){
@@ -115,5 +150,9 @@ export function installQuality({root,scene,sun,renderer,params}){
  }
  bind(window,'pagehide',e=>{if(!e.persisted)dispose()})
  apply();audio()
- return {state,dispose,skip:(now,last)=>limit(now,last,state.fps),tick(){}}
+ return {state,dispose,skip:(now,last)=>limit(now,last,state.fps),tick(ms){
+  if(locked||select.value!=='auto')return
+  const previous=control.index
+  if(control.sample(ms,state.fps)!==previous)apply()
+ }}
 }

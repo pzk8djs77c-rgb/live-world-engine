@@ -1131,3 +1131,6 @@ Parent d940f5d26306a0693de28a0bd29d818b6ecd1ae1. Recovery.cjs forced context los
 
 ### MASTER-021C · P8.3a · Russian graphics and sound controls
 Parent aecdcb64a7a5cce102bb74c52b084bb794f0c74a. Quality browser test passed 12 mode changes, 13 persisted settings, reset and four viewports. Settings open with settings021c=1. The test021c route keeps the P8.2c rendering budget, no cap. quality021c=0 disables. Next P8.3b sustained load control.
+
+### MASTER-021C · P8.3b · Adapt secondary effects under sustained pressure
+Parent 43d0dd0b53aac3e5b55b1d1dbf8ccb6f2b12eb6c. Single 544 ms spike ignored. Secondary changes after 9 and 18 sustained seconds, resolution 1.70 to 1.65 only after 27 s. Restore after 21 s per step. No adaptive changes in the original benchmark. Chromium module stress 14840 updates, 20 cave entries and exits, 20 castles, 40 map visits, 60 flights and 20 quality, season, follow, audio cycles. After GC 0 retained unloaded roots, 0 geometries, 0 voices, 95 listeners stable. Render target disposal was not exercised in this test. Next P9.1 regression and WebGL retest.

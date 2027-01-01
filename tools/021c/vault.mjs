@@ -34,3 +34,23 @@ for(const time of [.1,.45,.6,1]){
 eye.lookAt(1,0,0);eye.updateMatrixWorld()
 mask.mask(eye,group,1,V())
 assert.equal(eye.layers.mask,1)
+const {cave}=await import('../../preview/master-002/golden/lair021/cavern.js')
+const kit=materials(),shell=cave(group,kit.mat)
+eye.lookAt(0,0,-1);eye.updateMatrixWorld()
+for(const z of [1,6]){
+ eye.position.z=z
+ mask.mask(eye,group,1,V(),shell)
+ let skipped=0
+ for(const {geometry:g} of shell.children){
+  const pos=g.attributes.position
+  for(let i=g.drawRange.count;i<g.index.count;i++){
+   assert(pos.getZ(g.index.array[i])>z)
+   skipped++
+  }
+ }
+ console.log('triangles behind eye excluded at Z='+z,skipped/3)
+ assert(skipped>0)
+ mask.reset()
+ assert(shell.children.every(o=>o.geometry.drawRange.count===Infinity))
+}
+dispose(group);kit.dispose()
