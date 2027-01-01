@@ -20,6 +20,7 @@ export function skyState(f,storm=0,mist=0){
  return {night,dawn,dusk,stars:smooth((night-.32)/.68)*(1-cloud),moonGlow:smooth((night-.1)/.9)*(1-cloud*.83),moon,cloud};
 }
 export function createSky(scene,light){
+ const soft=scene.userData.atmosphere021c?.lightEnabled
  const top=new T.Color(),horizon=new T.Color(),twilightColor=new T.Color(),moonDir=new T.Vector3();
  const U={mist:light.haze,time:light.tick,top:{value:top},horizon:{value:horizon},twilightColor:{value:twilightColor},moonDir:{value:moonDir},stars:{value:0},phase:{value:-1},moonGlow:{value:0},twilight:{value:0},cloud:{value:0}};
  const mat=new T.ShaderMaterial({
@@ -65,6 +66,7 @@ export function createSky(scene,light){
   mesh.position.copy(eye.position);top.copy(dayTop).lerp(nightTop,q.night);
   horizon.copy(dayHorizon).lerp(winter,(season.snow??0)*.45).lerp(nightHorizon,q.night);
   twilightColor.copy(dawnTint).lerp(duskTint,q.dusk/(q.dawn+q.dusk+.00001));
+  if(soft){top.lerp(twilightColor,.20*(q.dawn+q.dusk));horizon.lerp(twilightColor,.44*(q.dawn+q.dusk))}
   U.phase.value=q.phase??-1;moonDir.fromArray(q.moon);U.stars.value=q.stars;U.moonGlow.value=q.moonGlow;U.twilight.value=q.dawn+q.dusk;U.cloud.value=q.cloud;
   return {stars:q.stars,moon:q.moonGlow,moonDirection:q.moon};
  };
@@ -94,6 +96,10 @@ export function createNightLights(scene){
   let nearest=null,d=Infinity;
   for(const a of anchors.slice(1)){const r=Math.hypot(a.x-focus.x,a.z-focus.z);if(r<d){nearest=a;d=r}}
   lamps.visible=night>.18;
+  if(scene.userData.atmosphere021c?.lightEnabled){
+   lamps.visible=night>.02;material.transparent=true
+   material.opacity=smooth((night-.02)/.30)
+  }
   if(nearest){light.position.set(nearest.x,nearest.y,nearest.z);light.color.setHex(nearest.site&&nearest.x===60?0x8795ee:0xff9a38);light.intensity=(night*17+(nearest.hearth?6:0))*(.94+.06*Math.sin(time*5))*(1-smooth((d-11)/13))}
   return {localLights:light.intensity>.01?1:0,lanterns:lamps.visible?8:0};
  };
@@ -149,7 +155,8 @@ export function atmosphere(scene,U){
  mist.frustumCulled=false;mist.renderOrder=4;scene.add(mist);
  const transform=new T.Matrix4();let key=null;
  return (focus,celestial,storm,season,clear=false)=>{
-  amount.value=clear?0:.30*celestial.dawn+.12*celestial.night+.1*storm;
+  const soft=scene.userData.atmosphere021c?.lightEnabled
+  amount.value=clear?0:soft?.18*celestial.dawn+.09*celestial.dusk+.066*celestial.night+.08*storm:.30*celestial.dawn+.12*celestial.night+.1*storm;
   gust.value=storm;
   dust.visible=celestial.night>.04||season.snow>.05||storm>.05;
   mist.visible=amount.value>.01;

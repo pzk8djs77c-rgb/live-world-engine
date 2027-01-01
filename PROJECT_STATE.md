@@ -1089,3 +1089,6 @@ Parent 391c79984d4d09aedf7afb59c926f4ecc8275e65. reactions021c=0 disables. Trans
 
 ### MASTER-021C · P6.3b · Yield, greet and shelter
 Parent ac2f314123629ce03fbcdca2232b40bb9ac9475d. neighbours021c=0 disables. neighbours.mjs checked shelter, yielding, warming at a registered campfire, conversation and a return to the schedule after each response. Next P7.1 lighting.
+
+### MASTER-021C · P7.1 · Golden light and canopy shade
+Parent 9aa2aab5fb3717f8d8922243df6ec1f725fb209f. light021c=0 disables. light.mjs checked 1920 lighting states, 12 low mist cases, 16 KiB shadow mask. Next P7.2 water and weather.

@@ -122,9 +122,11 @@ export function grow(scene,U){
   const h=3.4+extra()*2.9,y=newFloor(x,z),tint=extra()>.5?0x76ad67:0x53886c;
   trees.push([x,z,h]);for(let j=0;j<5;j++){const a=j*1.257,rad=j===4?0:h*.18;leaf(x+rad*cos(a),y+h*(j===4?.5:.31),z+rad*sin(a),h*.63,h*.61,2+j%2,tint,.018)}n++;
  }
+ const air=scene.userData.atmosphere021c
+ if(air?.lightEnabled)U.groveFog=air.haze
  const map=atlas(),mat=new T.ShaderMaterial({uniforms:{...U,atlas:{value:map}},alphaToCoverage:true,side:T.DoubleSide,
  vertexShader:`
- uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
+ uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
  attribute vec3 base,ink;attribute vec4 kind;varying vec3 tint;varying vec2 tile;varying float fog;
  void main(){
   float i=kind.z;
@@ -153,7 +155,8 @@ export function grow(scene,U){
   hue=mix(hue,vec3(1.,1.16,1.3),season.w*(.59+.4*uv.y));
   tint=hue*mix(.77,1.68,uv.y)*mix(vec3(1.),vec3(.115,.19,.33),night);
   vec4 v=viewMatrix*vec4(p,1.);
-  fog=smoothstep(range*.76+2.,range+23.,-v.z);
+  fog=groveFog.y>0.?smoothstep(groveFog.x,groveFog.y,-v.z):smoothstep(range*.76+2.,range+23.,-v.z);
+  if(groveFog.y>0.)tint*=vec3(1.+night*.26,1.+night*.18,1.+night*.11);
   gl_Position=projectionMatrix*v;
  }`,
  fragmentShader:`

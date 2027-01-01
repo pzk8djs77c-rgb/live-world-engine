@@ -1,6 +1,6 @@
 // Both maps are local. Store normals in tangent coordinates (Y along -Z).
 import * as T from '../../foundation/vendor/three.module.min.js'
-export function groundPaint(material,climate){
+export function groundPaint(material,climate,shade){
  const maps=[]
  const load=name=>{
   if(typeof document==='undefined')return null
@@ -10,7 +10,7 @@ export function groundPaint(material,climate){
   return tex
  }
  const leaf={value:load('litter.webp')},slope={value:load('relief.webp')}
- material.customProgramCacheKey=()=> 'heath021c-2'
+ material.customProgramCacheKey=()=> 'heath021c-3'+!!shade
  material.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{climate,leaf,slope})
   s.vertexShader='varying vec3 heath; varying float aspect;\n'+s.vertexShader.replace('#include <begin_vertex>',
@@ -44,6 +44,13 @@ export function groundPaint(material,climate){
     vec2 tilt=texture2D(slope,uv0).rg*2.-1.;
     normal=normalize(normal+mat3(viewMatrix)*vec3(tilt.x,0.,-tilt.y)*.32*(1.-climate.w*.74));
   `)
+  if(shade){
+   s.uniforms.penumbra={value:shade.tex};s.uniforms.maskCentre={value:shade.centre}
+   s.fragmentShader='uniform sampler2D penumbra; uniform vec2 maskCentre;\n'+s.fragmentShader.replace('float shade=vColor.r;',`
+    vec2 offset=(p-maskCentre)/128.;
+    float shade=vColor.r*(1.-.44*texture2D(penumbra,offset+.5).r*(1.-smoothstep(.38,.49,max(abs(offset.x),abs(offset.y)))));
+   `)
+  }
  }
  return ()=>maps.forEach(m=>m.dispose())
 }

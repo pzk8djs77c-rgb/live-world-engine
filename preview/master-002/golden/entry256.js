@@ -250,6 +250,7 @@ export async function mountValley(read,actions){
   if(Math.abs(night-shadowNight)>.24||Math.abs(lastTwilight-twilight)>.27){lastTwilight=twilight;renderer.shadowMap.needsUpdate=true;shadowNight=night}
   const conditions=atmosphereState(storm,season,{night});
   sun.intensity*=conditions.sun;hemi.intensity*=conditions.ambient;scene.fog.far-=storm*6;
+  scene.userData.atmosphere021c?.light(scene.fog,pose,hemi,sun,night,twilight,storm,s.time,season);
   if(spell==='clear'){scene.fog.near=pose.r+7;scene.fog.far=pose.r+34}
   const terrainStats=stream(eye,focus);
   const herbs=trees.garden(eye,focus,pose.r);

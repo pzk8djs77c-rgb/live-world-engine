@@ -1,3 +1,4 @@
+import {atmosphere} from '../continuity/atmosphere.js'
 // world019/index.js
 // LIVE WORLD ENGINE — MASTER-019B.2 Main Entry Point (Namespace: world019)
 // Feature-flagged (?world019=1, default OFF). Preserves core world, camera, buildings, roads, NPCs, saves.
@@ -52,6 +53,9 @@ export function isWorld019Enabled(search = typeof location !== 'undefined' ? loc
 import {ground} from './lattice020.js'
 export {ground}
 export function mountWorld019(scene, U, { legacyHeightFn = ground, maxChunksPerFrame = 2 } = {}) {
+  const flags=new URLSearchParams(globalThis.location?.search)
+  const air=U?.roaming&&flags.get('continuity021c')!=='0'&&flags.get('atmosphere021c')!=='0'?atmosphere(scene,flags):null
+  if(air)scene.userData.atmosphere021c=air
   const placement = new SpatialPlacement019(24);
   const terrain = createTerrainStreamer019(scene, U, { legacyHeightFn, maxChunksPerFrame });
   const gothicSites = createGothicSites019(scene, U, placement, legacyHeightFn);
@@ -69,6 +73,7 @@ export function mountWorld019(scene, U, { legacyHeightFn = ground, maxChunksPerF
   }
 
   function dispose() {
+    if(air){air.dispose();delete scene.userData.atmosphere021c}
     terrain.dispose();
     gothicSites.dispose();
     infrastructure.dispose();

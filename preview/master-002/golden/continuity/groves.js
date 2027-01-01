@@ -1,3 +1,4 @@
+import {penumbra} from './atmosphere.js'
 // Fixed 28 m plots independent of the irregular 019 elevation grid.
 // Rooted 3D trunks share the witch's painted canopy atlas. Random streams
 // depend on plot coordinates only. Nothing here writes into colony state.
@@ -110,7 +111,8 @@ function crowns({x,y,z,h,species:k,a,shade},out){
 }
 export function groves(scene,groundMaterial){
  const season={value:new T.Vector4(0,1,0,0)},focus={value:new T.Vector3()}
- const release=groundPaint(groundMaterial,season)
+ const air=scene.userData.atmosphere021c,shade=air?.lightEnabled?penumbra():null
+ const release=groundPaint(groundMaterial,season,shade)
  const shapes=Array.from({length:7},(_,i)=>template(i)),bark=new T.MeshLambertMaterial({vertexColors:true})
  bark.customProgramCacheKey=()=> 'branch021c'
  bark.onBeforeCompile=s=>{
@@ -141,6 +143,7 @@ export function groves(scene,groundMaterial){
  }
  function grow(i,j){
   const {trees,herbs,forms}=plot(i,j),group=new T.Group(),crown=[],detail=[]
+  if(shade)group.canopy=trees
   group.name='021C coppice '+i+','+j
   for(const tree of trees){
    const {x,y,z,h,a,species}=tree
@@ -194,10 +197,11 @@ export function groves(scene,groundMaterial){
    if(g.visible)for(const o of g.children)o.visible=d<limits[o.userData.level]
    else if(turn-last>28||plots.size>160){drop(g);plots.delete(k)}
   }
+  shade?.update(plots,target,pending.length>0,air.projection)
   return {groveCells:plots.size,waitingGroves:max(0,pending.length-cap)}
  }
  return {season,update,dispose(){
   for(const g of plots.values())drop(g)
-  plots.clear();shapes.forEach(g=>g.dispose());unit.dispose();bark.dispose();release()
+  shade?.dispose();plots.clear();shapes.forEach(g=>g.dispose());unit.dispose();bark.dispose();release()
  }}
 }
