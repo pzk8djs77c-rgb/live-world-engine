@@ -1086,3 +1086,6 @@ Parent d25c6df7a7414c808c4515fa56f31eb1c05c545f. Verified P6.2 at d25c6df. Every
 
 ### MASTER-021C · P6.3a · Individual responses to the dragon
 Parent 391c79984d4d09aedf7afb59c926f4ecc8275e65. reactions021c=0 disables. Transient gestures, bounded shelter steps, animal flight and cart delay use the 019 flight and game clock. response.mjs verified ten distinct recipients along the long route including six villagers, bird, merchant, deer and commander, staggered starts and full recovery. Baseline 120095 ms in SwiftShader, 175 frames at 1.46 FPS. Next P6.3b environment.
+
+### MASTER-021C · P6.3b · Yield, greet and shelter
+Parent ac2f314123629ce03fbcdca2232b40bb9ac9475d. neighbours021c=0 disables. neighbours.mjs checked shelter, yielding, warming at a registered campfire, conversation and a return to the schedule after each response. Next P7.1 lighting.

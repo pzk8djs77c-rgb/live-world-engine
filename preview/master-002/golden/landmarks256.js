@@ -147,6 +147,7 @@ export async function landmarks(scene,U,trees,{envFlags=null,envPines=null,dracu
   const [x,z]=site,q=zone('camp-'+i,x,z),m=shelter(q,p,i);
   m.position.set(x,floor(x,z),z);m.layers.set(0);m.castShadow=true;
   const dir=legal(x+1.94,z,.77,track)?1:-1,X=x+dir*1.94,y=floor(X,z);
+  (scene.userData.campFires??=[]).push([X,z]);
   put('Bonfire_Lit',X,z,.94,.86,.92,0,y,{Orange:0xff9827});
   for(let j=0;j<11;j++)stone(X+.57*cos(.571*j),y-.032,z+.54*sin(.571*j),.18,.19,.15,0x766963);
   put('Crate',x-dir*1.42,z+.82,.68,.62,.65,.35);put('Bag_Open',x-dir*1.64,z+1.66,.47,.71,.46,.74);

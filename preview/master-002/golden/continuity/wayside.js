@@ -1,3 +1,4 @@
+import {neighbours} from './neighbours.js'
 // Stateless schedules evaluated against the colony calendar. Reopening an
 // area, pausing and restoring a save never reset the journeys.
 import {encounters} from './encounters.js'
@@ -82,7 +83,8 @@ export async function countryside(scene){
   ...tracks.map((r,i)=>[i%2?'Barbarian':'Rogue_Hooded',.586+r.phase*.071,[0xf4deb7,0xb5c9db,0xd3c4ef][i%3]])]
  const flags=new URLSearchParams(globalThis.location?.search)
  const watch=flags.get('reactions021c')!=='0'?encounters():null
- if(watch)scene.userData.attention=watch.active
+ const social=flags.get('neighbours021c')!=='0'?neighbours():null
+ const gestures=scene.userData.attention=watch?.active||new Map()
  const fauna=meadow(scene)
  const pool=await roadsideActors(scene,[...specs,...gladeModels],ground)
  const cone=new T.Frustum(),pv=new T.Matrix4()
@@ -100,6 +102,8 @@ export async function countryside(scene){
   const overhead=d&&['taking_off','flying','landing'].includes(d.state)
   const dragon=!overhead?null:flight?{x:485+flight.x,y:19.5+flight.y,z:-405+flight.z,yaw:flight.yaw,flap:flight.flap}:d.position
   const responses=watch?.update(t,dragon,[...w.actors,...state.actors,...wildlife.beasts,...wildlife.fowl,...poses.filter(p=>p.kind==='knight')],s.weather==='Буря')
+  if(!watch)gestures.clear()
+  social?.(t,w,state,wildlife,season,night,s.weather==='Буря',scene.userData.campFires||[],gestures)
   state.actors.push(...wildlife.beasts.slice(0,gladeModels.length))
   for(const a of [...wildlife.beasts,...wildlife.fowl])if(a.species!=='bird')
    state.markers.push({id:a.id,name:a.name,kind:a.kind,x:a.x,z:a.z,y:a.y,yaw:a.yaw,activity:a.caption||a.stage})
@@ -110,7 +114,7 @@ export async function countryside(scene){
    const close=hypot(a.x-focus.x,a.z-focus.z)<(i<3?55:48)
    pool.draw[i](close?a:null,step,cone)
   }
-  return {markers:state.markers,responses}
+  return {markers:state.markers,responses:gestures}
  }
  return {update,dispose(){
   delete scene.userData.attention;fauna.dispose();pool.dispose();caravanRoot.removeFromParent()
