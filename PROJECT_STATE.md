@@ -1098,3 +1098,6 @@ Parent f7d5e2291fe539ff82a8b9f592735f801046a983. weather021c=0 disables. showers
 
 ### MASTER-021C · P7.3a · Petals, summer greens and autumn leaves
 Parent 8206a5627c66df8b293edb0f10941cd984059dac. seasons021c=0 disables. seasonal.mjs checked four seasons, 56 lights at shelters, 77 shrubs clear of roads, zero residual nodes. Next P7.3b winter festivities.
+
+### MASTER-021C · P7.3b · Winter markets, trim, drifts and tracks
+Parent 7a251dfb91046c0ae88fd8562946be5c1d1d34b7. winter021c=0 disables. winter.mjs tested 29 facade anchors, three markets, 960 samples with at most 232 tracks and no residual nodes. Next P7.4 spatial sound.
