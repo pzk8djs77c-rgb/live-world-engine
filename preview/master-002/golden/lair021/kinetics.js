@@ -1,3 +1,4 @@
+import {patrolPose} from '../continuity/range.js'
 import {dynamics,physicsEnabled} from './aerodynamics.js'
 import {V,T,clamp,smooth,mix,pi,tau} from './atelier.js'
 import {center} from './cavern.js'
@@ -99,8 +100,8 @@ export function kinetics(model,uniforms,locate,circuit){
    a.pitch=.10*smooth(u/.25)+.245*smooth(kick*3)
    stroke=-.61+1.01*smooth((u-.41)/.37)-.23*smooth((u-.8)/.2)
   }
-  if(physicsEnabled&&d.state==='flying'){
-   fly(phase,a)
+  if((physicsEnabled||d.longFlight)&&d.state==='flying'){
+   if(d.longFlight)patrolPose(phase,a);else fly(phase,a)
    stroke=a.stroke
   }
   if(physicsEnabled&&d.state==='landing')a.z+=6.38*(1-smooth(phase/1.5))

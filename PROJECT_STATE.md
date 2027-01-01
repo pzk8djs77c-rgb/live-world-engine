@@ -1080,3 +1080,6 @@ Parent 0c47f529d6c24321642cb6fd9ace91b7a54cd9e2. life021c=0 disables. Reused the
 
 ### MASTER-021C · P6.2 · Wildlife clearings, waterfowl and flocks
 Parent 85a5381669b94dc13d121c954cd539d7371467fd. Existing habitat samples drive deer, foxes, wolves, hares, squirrels and birds. wayside-glades.mjs passed 960 seasonal samples, land at least 0.321 m above water, 1.2 m road clearance and zero residual nodes. Next P6.3 reactions.
+
+### MASTER-021C · P6.3a WIP · Rare long flight over inhabited country
+Parent d25c6df7a7414c808c4515fa56f31eb1c05c545f. Verified P6.2 at d25c6df. Every third sortie starting with the second now passes the Brod and the keep, patrol021c=1 selects the long corridor on the next flight and 0 disables. range.mjs recorded 664 flying ticks, minimum ground clearance 2.63 m, maximum step 3.79 m, minimum height 65.53 m within 32 m of the keep and return to sleep. Next P6.3a individual reactions.

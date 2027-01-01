@@ -119,11 +119,13 @@ export function visit(scene,host,picker,sound,manager){
  let lastEye=null
  function camera(eye,focus,dt,pose){
   lastEye=eye
-  const close=Math.hypot(pose.x-485,pose.z+405)
+  const dragon=manager.getCreature?.('mountain')
+  const over=dragon?.longFlight&&dragon.state==='flying'
+  const close=Math.min(Math.hypot(pose.x-485,pose.z+405),over?Math.hypot(pose.x-dragon.position.x,pose.z-dragon.position.z):Infinity)
   selected=site(picker.value)
   if(stable&&selected&&!local){retired=false}
   if((selected||close<97)&&!group)load()
-  else if(group&&!ready&&((!retired&&(close<54||stable&&selected))||armed||actor?.travel>.02))prepare()
+  else if(group&&!ready&&((!retired&&(close<54||over||stable&&selected))||armed||actor?.travel>.02))prepare()
   if(mode!=null&&selected&&ready&&!approach&&!pending){
    armed=false
    if(state!==lastState){

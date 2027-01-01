@@ -91,10 +91,25 @@ export function updateDragon(d, now, dt, ctx = {}, move = {}) {
     }
     case 'taking_off': {
       d.position.y=(surfaceFn?.(d.position.x,d.position.z)??d.home.y)+d.flyHeight*clamp01(elapsed/1.5);
+      if(d.longFlight&&move.sortie){const f=clamp01(elapsed/1.5);d.position.z=d.caveEntrance.z+22*f;d.position.y=d.home.y+(22.2-d.home.y)*f}
       if (elapsed >= 1.5) { transition(d, 'flying', now); }
       break;
     }
     case 'flying': {
+      if(d.longFlight&&move.sortie){
+        const p=move.sortie.at(elapsed)
+        for(const k of ['x','y','z']){
+          d.velocity[k]=(p[k]-d.position[k])/Math.max(dt,.001)
+          d.position[k]=p[k]
+        }
+        d.direction=p.yaw
+        if(elapsed>=move.sortie.duration){
+          transition(d,'landing',now)
+          d.target={...d.caveEntrance}
+          // The landing roll uses the same walkable 019 approach as short flights.
+        }
+        break
+      }
       const angle = (now * 0.05) % (Math.PI * 2);
       const tgt = circularTarget(d.home, 20, angle);
       moveToward(d, tgt, dt, surfaceFn, d.flyHeight);

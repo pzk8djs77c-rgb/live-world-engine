@@ -175,6 +175,10 @@ export function createCreatureManager(options = {}) {
       rememberEvent(c.memory,ev.type,now,.7);
       if (ev.type === EVENT_TYPES.DRAGON_FLIGHT && c.kind === 'dragon') {
         if (c.state === 'sleeping' || c.state === 'waking' || c.state === 'alert') {
+          if(options.sortie){
+            c.journeys=(c.journeys||0)+1
+            c.longFlight=options.sortie.force||c.journeys%3===2
+          }
           c.state = 'exiting_cave';
           c.stateSince = now;
           c.target = { ...c.caveEntrance };
@@ -242,7 +246,7 @@ export function createCreatureManager(options = {}) {
                 gatheringPoint: eventSystem.getActive(EVENT_TYPES.MAGE_GATHERING)?.data?.gatheringPoint ?? null,
               };
               c.velocity={x:0,z:0};
-              updater(c, now, dtSince, ctx, { surfaceHeight });
+              updater(c, now, dtSince, ctx, { surfaceHeight, sortie:options.sortie });
               c.animPhase=now-c.spawnAt;
               if(c.kind==='forest_spirit') c.visible=c.state!=='hiding';
               c.lastUpdatedAt = now;

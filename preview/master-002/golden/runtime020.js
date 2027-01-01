@@ -1,3 +1,4 @@
+import {sortie,duration} from './continuity/range.js'
 // The colony calendar is authoritative. No RAF, intervals or storage writes here.
 import {createIntelligence} from './society019/index.js'
 import {createAdapter as bridge,personKey} from './intelligence259.adapter.js'
@@ -98,7 +99,7 @@ export function simulation020(flags,s,garrison=null){
  let cursor=Math.floor(timeOf(s)*4+1e-8)/4, day=null, snapshots=[]
  const calendar={now:()=>cursor}
  const ai=flags.society019?createIntelligence({calendar,plannerOwnsActivity:true}):null
- const opts={knightRoutine:garrison?.advance,enabled:true,calendar,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
+ const opts={sortie:flags.patrol?{at:sortie,duration,force:flags.patrol==='force'}:null,knightRoutine:garrison?.advance,enabled:true,calendar,surfaceHeightProvider:habitatHeight,isNightAt:nightAt}
  const manager=flags.creatures019?createCreatureManager(opts):null
  const adapter=manager&&createAdapter(manager)
  const npc=ai&&bridge(ai)
@@ -147,6 +148,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  const continuity=roaming&&params.get('continuity021c')!=='0'
  const nature021c=continuity&&params.get('nature021c')!=='0'
  const portrait=continuity&&params.get('cards021c')!=='0'?await import('./paths021/portraits.js'):null
+ if(continuity&&enhanced&&params.get('reactions021c')!=='0'&&params.get('patrol021c')!=='0')flags.patrol=params.get('patrol021c')==='1'?'force':true
  const sim=simulation020(flags,read(),castle021?await import('./castle021/roster.js'):null)
  const outer=flags.world019?mountWorld019(scene,{lair021:enhanced,castle021,roaming,nature021c,roads021c:continuity&&params.get('roads021c')!=='0'}):null
  const camera=outer?{floor:ground,raise:(x,z)=>{
