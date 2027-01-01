@@ -19,14 +19,19 @@ export function waterGeometry(g){
  const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(out,3));result.setAttribute('riverDepth',new T.Float32BufferAttribute(depth,1));result.computeVertexNormals();result.computeBoundingBox();result.computeBoundingSphere();return result;
 }
 export function terrain(scene,U,northMap){
- const resources=parchment();
+ const resources=parchment()
+ const air=scene.userData.atmosphere021c
+ const riverWeather=air?.breeze||{value:new T.Vector4(0,0,0,0)}
+ const reflections={value:Number(!!air?.weatherEnabled)}
+ resources.riverWeather=riverWeather
+ resources.reflections=reflections
  function ground(north){
   const mat=new T.MeshLambertMaterial();
   mat.customProgramCacheKey=()=>north?'north':'outer';
   mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,U,resources,{northMap:{value:northMap}});
    s.vertexShader='attribute vec3 soil; varying vec3 W,field;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nW=position;field=soil;');
-   s.fragmentShader='uniform sampler2D stroke,tracks,northMap;uniform vec4 season,bounds256;varying vec3 W,field;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   s.fragmentShader='uniform sampler2D stroke,tracks,northMap;uniform vec4 season,bounds256,riverWeather;uniform vec3 haze;varying vec3 W,field;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 p=W.xz;
     float wash=texture2D(stroke,p/31.3).r-.5;
@@ -63,6 +68,9 @@ export function terrain(scene,U,northMap){
     float town=smoothstep(15.,32.,p.y);
     meadow=mix(meadow,cover*(1.+stipple*.19)*(1.+season.z*vec3(.59,-.23,-.48)),field.x*(1.-town*.63));
     path=max(path,smoothstep(.05,.4,cover.r-cover.g)*field.x);`:''}
+    float wet=riverWeather.w*(1.-season.w);
+    float pool=wet*path*smoothstep(.115,.19,-wash-.33*grain);
+    meadow=mix(meadow*(1.-wet*(.13+.14*path)),haze*.58+vec3(.019,.032,.05),pool);
     float frost=max(season.w*.94,smoothstep(16.,22.,W.y+wash*6.)*.87);
     vec3 snow=vec3(.7,.82,.96)*(.81+.62*meadow.g-.35*path-.42*field.z-.48*cliff+.5*grain);
     diffuseColor.rgb=max(vec3(.014),mix(meadow,snow,frost));
@@ -75,7 +83,7 @@ export function terrain(scene,U,northMap){
  waterMat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,U,resources);
   s.vertexShader='attribute float riverDepth; varying vec3 P;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nP=vec3(position.xz,riverDepth);');
-  s.fragmentShader='varying vec3 P;uniform sampler2D stroke;uniform vec4 season;uniform float tick;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader='varying vec3 P;uniform sampler2D stroke;uniform vec4 season,riverWeather;uniform vec3 haze;uniform float tick,reflections;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    float w=texture2D(stroke,vec2(P.x*.077,P.y*.46+tick*.036)).r;
    float m=texture2D(stroke,vec2(P.x*.19+tick*.019,P.y*.52-tick*.048)).r;
@@ -83,6 +91,19 @@ export function terrain(scene,U,northMap){
    float crest=(1.-smoothstep(.0,.052,abs(d-.044+.018*sin(tick*1.8+P.x*1.7))));
    vec3 water=mix(vec3(.282,.734,.605),vec3(.034,.32,.399),smoothstep(.0,1.13,d));
    water+=vec3(.38,.48,.47)*crest+vec3(.27,.53,.47)*(m+w-.93)*.73+smoothstep(.64,.79,m)*.24;
+   if(reflections>.5){
+    float angle=1.-clamp(cameraPosition.y/max(1.,length(cameraPosition-vec3(P.x,0.,P.y))),0.,1.);
+    float wave=.5+.5*sin(P.y*8.+m*7.-tick*1.83+P.x*1.79);
+    water=mix(water,haze,(.12+.23*angle+.12*riverWeather.z)*(.8+.34*wave));
+    water+=vec3(.25,.32,.28)*smoothstep(.73,.92,.49*wave+.39*w+.17*m);
+    water+=vec3(.31,.38,.38)*smoothstep(.64,.8,w+.09*wave)*(1.-smoothstep(.071,.33,d));
+    if(riverWeather.z>.03){
+     vec2 grid=P.xy*1.8;
+     float f=fract(dot(floor(grid),vec2(.517,.389))+tick*1.63);
+     float ripple=abs(length(fract(grid)-.5)-.44*f);
+     water+=vec3(.18,.26,.29)*(1.-smoothstep(.0,.063,ripple))*(1.-f)*riverWeather.z;
+    }
+   }
    diffuseColor.rgb=mix(water,vec3(.5,.71,.83)+.39*(w-.5),season.w*.89);
   `);
  };

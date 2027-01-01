@@ -1,3 +1,4 @@
+import {ground} from './world019/lattice020.js'
 // C1 — one stylized celestial clock for the whole expanded world.
 // Fraction zero is 06:00, .5 is 18:00. No simulation writes.
 import * as T from '../foundation/vendor/three.module.min.js';
@@ -22,14 +23,14 @@ export function skyState(f,storm=0,mist=0){
 export function createSky(scene,light){
  const soft=scene.userData.atmosphere021c?.lightEnabled
  const top=new T.Color(),horizon=new T.Color(),twilightColor=new T.Color(),moonDir=new T.Vector3();
- const U={mist:light.haze,time:light.tick,top:{value:top},horizon:{value:horizon},twilightColor:{value:twilightColor},moonDir:{value:moonDir},stars:{value:0},phase:{value:-1},moonGlow:{value:0},twilight:{value:0},cloud:{value:0}};
+ const U={skyWeather:{value:Number(!!scene.userData.atmosphere021c?.weatherEnabled)},mist:light.haze,time:light.tick,top:{value:top},horizon:{value:horizon},twilightColor:{value:twilightColor},moonDir:{value:moonDir},stars:{value:0},phase:{value:-1},moonGlow:{value:0},twilight:{value:0},cloud:{value:0}};
  const mat=new T.ShaderMaterial({
   uniforms:U,side:T.BackSide,depthWrite:false,depthTest:false,toneMapped:false,
   vertexShader:`varying vec3 ray;
   void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 ray;
   uniform vec3 mist;uniform float time;uniform vec3 top,horizon,twilightColor,moonDir;
-  uniform float stars,moonGlow,twilight,cloud,phase;
+  uniform float skyWeather,stars,moonGlow,twilight,cloud,phase;
   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){
    vec3 d=normalize(ray);float up=clamp(d.y,0.,1.);
@@ -54,6 +55,13 @@ export function createSky(scene,light){
    col=mix(col,vec3(.96,.93,.79)*texture,disk*moonGlow);
    float clouds=smoothstep(.35,.7,sin(d.x*13.+d.z*9.+time*.015)*.30+sin(d.z*23.-d.x*7.)*.2+.5);
    col=mix(col,horizon,cloud*clouds*.42*smoothstep(.03,.24,d.y));
+   if(skyWeather>.5&&d.y>.025){
+    vec2 flow=d.xz/max(.08,d.y+.13)*vec2(2.4,4.1)+time*vec2(.033,.014);
+    float shape=sin(flow.x+.67*sin(flow.y))+sin(flow.y+sin(flow.x*1.6)*.52)+.28*cos(flow.x*3.1-flow.y*2.);
+    float edge=smoothstep(.83,1.66,shape+cloud*.3)*smoothstep(.025,.25,d.y)*(1.-halo);
+    vec3 tint=mix(vec3(1.,.98,.89),twilightColor,twilight*.63);
+    col=mix(col,mix(tint,horizon,.68*cloud),edge*(.47+.24*cloud)*(1.-stars*.88));
+   }
    col=mix(mist,col,smoothstep(.002,.19,d.y));
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
@@ -109,27 +117,30 @@ export function createNightLights(scene){
 // Wrapping the lattice around the observer avoids per-chunk transparent meshes.
 export function atmosphere(scene,U){
  const amount={value:0},gust={value:0};
- const uniforms={...U,amount,gust};
+ const air=scene.userData.atmosphere021c
+ const uniforms={...U,amount,gust,breeze:air?.breeze||{value:new T.Vector4(0,0,0,0)}};
  const points=new T.BufferGeometry(),seed=[];
  for(let i=0;i<248;i++)seed.push(Math.sin(i*31.21)*472.22,Math.cos(i*13.873)*729.1,i*.7931);
  points.setAttribute('position',new T.Float32BufferAttribute(seed,3));
  const dust=new T.Points(points,new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
   vertexShader:`
-  uniform vec3 focus;uniform vec4 season;uniform float night,tick,gust;varying vec4 col;
+  uniform vec3 focus;uniform vec4 season,breeze;uniform float night,tick,gust;varying vec4 col;varying float streak;
   void main(){
    vec3 r=fract(position);
    float cold=season.w;
    float rain=gust*(1.-cold);
    vec2 drift=vec2(.34*sin(tick*.72+r.z*75.)+tick*cold*.032,.48*sin(tick*.44+r.x*31.));
+   drift+=breeze.xy*(.5-sin(tick*.38+r.y*7.))*(cold+rain);
+   streak=breeze.z;
    vec2 offset=mod(position.xy+drift-focus.xz+12.,24.)-12.;
    float glow=(.52+.48*sin(6.28*r.x+tick*2.7))*night*(1.-cold)*(1.-rain);
    float fall=fract(r.z-tick*(.081+.039*r.x+rain*.34));
    float y=mix(-.43+sin(tick*.8+r.z*18.)*.56,fall*14.-3.,max(cold,rain));
    vec4 v=viewMatrix*vec4(focus+vec3(offset.x,y,offset.y),1.);
    col=vec4(mix(vec3(1.,.79,.21),vec3(.8,.92,1.),cold+rain),clamp(max(cold*.9+rain*.4,glow),0.,1.)*(1.-smoothstep(8.5,12.,length(offset))));
-   gl_Position=projectionMatrix*v;gl_PointSize=clamp(58./max(.1,-v.z),1.,6.);
+   gl_Position=projectionMatrix*v;gl_PointSize=clamp((58.+30.*r.y*cold+92.*streak)/max(.1,-v.z),1.,8.);
   }`,
-  fragmentShader:`varying vec4 col;void main(){float a=1.-smoothstep(.07,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(col.rgb,col.a*a);
+  fragmentShader:`varying vec4 col;varying float streak;void main(){vec2 delta=gl_PointCoord-.5;delta.x=(delta.x-streak*.2*delta.y)*(1.+2.4*streak);float a=1.-smoothstep(.07,.5,length(delta));gl_FragColor=vec4(col.rgb,col.a*a);
   #include <colorspace_fragment>
   }`
  }));
@@ -166,7 +177,8 @@ export function atmosphere(scene,U){
   key=100*x+z;let n=0;
   for(let i=x-2;i<=x+2;i++)for(let j=z-2;j<=z+2;j++){
    const X=i*8+2*sin(i*7+j),Z=j*8+2*Math.cos(i+3*j);
-   mist.setMatrixAt(n++,transform.makeTranslation(X,Math.max(.15,floor(X,Z))+.72,Z));
+   const base=air?.weatherEnabled?ground(X,Z):floor(X,Z)
+   mist.setMatrixAt(n++,transform.makeTranslation(X,Math.max(.15,base)+.72,Z));
   }
   mist.instanceMatrix.needsUpdate=true
  }

@@ -124,9 +124,10 @@ export function grow(scene,U){
  }
  const air=scene.userData.atmosphere021c
  if(air?.lightEnabled)U.groveFog=air.haze
+ if(air?.weatherEnabled)U.groveWind=air.breeze
  const map=atlas(),mat=new T.ShaderMaterial({uniforms:{...U,atlas:{value:map}},alphaToCoverage:true,side:T.DoubleSide,
  vertexShader:`
- uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
+ uniform vec4 groveWind; uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
  attribute vec3 base,ink;attribute vec4 kind;varying vec3 tint;varying vec2 tile;varying float fog;
  void main(){
   float i=kind.z;
@@ -147,7 +148,8 @@ export function grow(scene,U){
   float overhead=smoothstep(.62,1.,normalize(ray).y);
   p.xz-=normalize(ray.xz)*h*(uv.y*(i>4.5?.6:i<1.5?.04:.15)+overhead*(uv.y-.47)*.76);
   p.x+=sin(tick*1.54+base.x*.93+base.z*.6)*h*kind.w*uv.y;
-  vec3 hue=ink;
+  p.xz+=groveWind.xy*sin(tick*1.63+base.x*.16+base.z*.41)*kind.w*h*uv.y*uv.y*1.3;
+  vec3 hue=ink*(1.-.085*groveWind.w);
   float f=i<1.5?.22:i>4.5?.58:1.;
   float red=fract(sin(dot(floor(base.xz),vec2(12.,37.)))*425.7);
   hue=mix(hue,vec3(.98,.44-.31*red,.065),season.z*f);

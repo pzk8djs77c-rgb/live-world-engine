@@ -40,10 +40,26 @@ export function penumbra(){
 export function atmosphere(scene,flags=new URLSearchParams()){
  const lightEnabled=flags.get('light021c')!=='0'
  const projection=new T.Vector2(.12,-.17),haze={value:new T.Vector2(16,54)}
- const wind={value:new T.Vector4()}
+ const wind={value:new T.Vector4(0,0,0,0)},breeze={value:new T.Vector4(0,0,0,0)}
+ const weatherEnabled=flags.get('weather021c')!=='0'
+ const smoke=weatherEnabled?chimney(scene,wind):null
+ let last
  function light(fog,pose,hemi,sun,night,twilight,storm,time,season){
   const snow=season.snow||0
   wind.value.set(time,storm*(1-snow),night,snow)
+  if(weatherEnabled){
+   const b=breeze.value,alpha=.27+.41*Math.sin(time*.057)
+   const strength=.28+.73*storm+.13*Math.cos(time*.41)
+   const dt=last===undefined||last>time?1:time-last
+   const rain=wind.value.y*(.77+.22*Math.sin(time*.76))
+   b.set(Math.cos(alpha)*strength,Math.sin(alpha)*strength,rain,
+    b.w+(rain-b.w)*(1-Math.exp(-dt/(rain>b.w?1.5:9))))
+   last=time
+   smoke.update()
+   // Isolated, soft sheet lightning under storm cover.
+   const pulse=Math.max(0,1-Math.abs(time%43-21.7)*3.2)
+   hemi.intensity+=pulse*rain*.35
+  }
   if(!lightEnabled)return
   const r=pose.r
   fog.near=r*(.91-.075*twilight)+2.5
@@ -56,5 +72,38 @@ export function atmosphere(scene,flags=new URLSearchParams()){
   const scale=(.39+.34*twilight)/Math.max(4,sun.position.y-sun.target.position.y)
   projection.set((sun.target.position.x-sun.position.x)*scale,(sun.target.position.z-sun.position.z)*scale).clampLength(0,1.28)
  }
- return {wind,light,haze,projection,lightEnabled,dispose(){}}
+ return {wind,breeze,light,haze,projection,lightEnabled,weatherEnabled,dispose(){smoke?.dispose()}}
+}
+
+// A small, single emitter at the mouth of the mill's actual stack. Seed
+// coordinates remain static. All displacement uses the colony time.
+function chimney(scene,wind){
+ const origin=new T.Vector3(.92,2.78+.21+4.34+.25,-.84)
+ const p=[]
+ for(let i=0;i<14;i++)p.push(i/14,Math.sin(i*3),Math.cos(i*13))
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ const m=new T.ShaderMaterial({uniforms:{wind},transparent:true,depthWrite:false,
+  vertexShader:`uniform vec4 wind;
+   varying float opacity;
+   void main(){
+    float u=fract(position.x+wind.x*.18);
+    vec3 drift=vec3(u*(.4+wind.y)*u+sin(u*6.+wind.x*.49)*.16+u*.16*position.y,u*3.4,.15*u*position.z);
+    vec4 v=modelViewMatrix*vec4(drift,1.);
+    gl_Position=projectionMatrix*v;
+    gl_PointSize=clamp((131.+u*640.)/max(.2,-v.z),1.,56.);
+    opacity=.27*(1.-u)*(1.-u)*smoothstep(0.,.04,u)*(.14+.86*wind.w)*(1.-smoothstep(24.,53.,-v.z));
+   }`,
+  fragmentShader:`uniform vec4 wind; varying float opacity;
+   void main(){
+    float a=1.-smoothstep(.0,.5,length(gl_PointCoord-.5));
+    gl_FragColor=vec4(mix(vec3(.74,.77,.81),vec3(.39,.42,.53),wind.z),a*opacity);
+    #include <colorspace_fragment>
+   }`})
+ const o=new T.Points(g,m);o.name='Brod mill chimney';o.visible=false;scene.add(o)
+ let mill
+ return {update(){
+  if(!mill){mill=scene.getObjectByName('Brod-0');if(mill)mill.localToWorld(o.position.copy(origin))}
+  o.visible=!!mill?.visible&&wind.value.w>.08
+ },dispose(){o.removeFromParent();g.dispose();m.dispose()}}
 }

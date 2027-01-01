@@ -1092,3 +1092,6 @@ Parent ac2f314123629ce03fbcdca2232b40bb9ac9475d. neighbours021c=0 disables. neig
 
 ### MASTER-021C · P7.1 · Golden light and canopy shade
 Parent 9aa2aab5fb3717f8d8922243df6ec1f725fb209f. light021c=0 disables. light.mjs checked 1920 lighting states, 12 low mist cases, 16 KiB shadow mask. Next P7.2 water and weather.
+
+### MASTER-021C · P7.2 · Moving weather, damp ground and river light
+Parent f7d5e2291fe539ff82a8b9f592735f801046a983. weather021c=0 disables. showers.mjs and light.mjs passed, moisture rose to 0.884 and dried to 0.000045, zero remaining smoke nodes. Next P7.3a seasonal materials.
