@@ -1,3 +1,4 @@
+import {cadence} from './continuity/cadence.js'
 import {keyOf} from './continuity/encounters.js'
 import {outfit} from './attire270.js';
 import {familiar} from './familiar.js';
@@ -155,10 +156,11 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
  model.traverse(o=>{if(o.isBone&&/^head$/i.test(o.name))neck=o})
  const ride=magic?.equip(scene,root,model);
  const correctAxe=axeContact(model,held.axe);
+ const schedule=cadence(seed)
  let last=null,running=null,heading=0,clock=0,retiring=null,fadeLeft=0;
  return (a,dt,cone)=>{
   if(ride){ride.reset();root.rotation.x=root.rotation.z=0}
-  if(!a){root.visible=shape.visible=false;return}
+  if(!a){schedule(0,0,true);root.visible=shape.visible=false;return}
   clock+=dt;
   delete a.workContact;
   let [x,z]=a.projected??project(a.x-16,a.z+87);
@@ -172,7 +174,7 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
   const key=clipFor(a,speed),was=root.visible;
   bound.center.set(x,y+.74,z);
   root.visible=shape.visible=!a.inside&&cone.intersectsSphere(bound);a.visible=root.visible;
-  if(!root.visible){last=a;return}
+  if(!root.visible){schedule(0,0,true);last=a;return}
   if(dress)dress(a.region??1);
   if(!last||a.id!==last.id||!was||travel>1.3)heading=a.yaw;
   else {const [X,Z]=a.projected?[x+.1*sin(a.yaw),z+.1*cos(a.yaw)]:project(a.x-16+.1*sin(a.yaw),a.z+87+.1*cos(a.yaw)),yaw=atan2(X-x,Z-z);heading+=atan2(sin(yaw-heading),cos(yaw-heading))*(1-Math.exp(-dt*13));}
@@ -191,8 +193,11 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
    next.play();running=next
   }
   next.timeScale=/Walk|Running/.test(key)?clamp(speed/(key==='Walk'?.48:key==='Walking_A'?1.36:2.86),.5,1.9):.87+seed*.24;
+  const camera=scene.userData.cameraEye
+  const step=schedule(dt,camera?camera.distanceToSquared(bound.center):0,!was||!last||last.id!==a.id||notice||chop||ride||retiring||last.clip!==key)
+  if(step!==null){
   if(neck&&neck.userData.unposed)neck.quaternion.copy(neck.userData.unposed);
-  mixer.update(dt*(1-(notice?.strength||0)*.62));
+  mixer.update(step*(1-(notice?.strength||0)*.62));
   if(!notice&&neck)neck.userData.unposed=null;
   if(notice&&neck){
    neck.userData.unposed=neck.quaternion.clone()
@@ -200,9 +205,11 @@ function actor(scene,glb,scale,ink,shadow,seed,props,count=false,magic=null,surf
    neck.rotation.x-=f*notice.look
    neck.rotation.y+=f*clamp(atan2(sin(notice.yaw-heading),cos(notice.yaw-heading)),-.73,.73)
   }
+  }
   if(retiring&&(fadeLeft-=dt)<=0){retiring.stop();retiring=null}
-  root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading+(notice?notice.strength*.64*atan2(sin(notice.yaw-heading),cos(notice.yaw-heading)):0);root.updateMatrixWorld(true);
-  const offset=a.altitude>0?0:ground();root.position.y+=offset;
+  root.userData.person=a;root.position.set(x,y,z);root.rotation.y=heading+(notice?notice.strength*.64*atan2(sin(notice.yaw-heading),cos(notice.yaw-heading)):0);
+  if(step!==null)root.updateMatrixWorld(true);
+  const offset=a.altitude>0?0:step===null?last.lift:ground();root.position.y+=offset;
   if(ride){ride.pose(a,a.flightTime);shape.visible=a.altitude<.4||!a.altitude}
   if(chop&&held.axe.visible){root.updateMatrixWorld(true);a.workContact=correctAxe(chop)}
   shape.position.set(x,y+.016,z);

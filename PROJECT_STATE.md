@@ -1116,3 +1116,6 @@ Parent 9ae89b4cd7622355cce94ca5fd0b774da148f83c. graphics021c=0 disables. graphi
 
 ### MASTER-021C · P8.2b · Predict and recycle terrain along camera routes
 Parent f63420ef65447ff12db5ad79f1de540c6bb40586. stream021c=0 disables. streaming.mjs covered 184 frames with 6 cancellations, 4 restorations, 36 interim covers, peak cache 4 of 10, drained queue. 21 tile samples checked against source heights and normals. Next P8.2c animation and neighbourhood queries.
+
+### MASTER-021C · P8.2c · Separate pose cadence and index nearby residents
+Parent 850237e5adfa086c2b3b44019d1299f53574e149. actors021c=0 keeps per-frame posing. 10 s simulation.mjs: 600/240/120 skeletal samples by distance, 20528 candidates versus 500000, identical neighbourhoods. Cart peak centre drift 0.76 to 0.025; driver 2.61 to 1.03. neighbours, response, cart and wayside passed (20 deliveries). P8.1b first WebGL test completed 120s including local report, JSON, copy fallback, 4 layouts; 4 late transitions retained in initial report. Next P8.2d lifetime checks.

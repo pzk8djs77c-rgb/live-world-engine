@@ -3,7 +3,8 @@ import {neighbours} from './neighbours.js'
 // area, pausing and restoring a save never reset the journeys.
 import {encounters} from './encounters.js'
 import * as T from '../../foundation/vendor/three.module.min.js'
-import {roads,line} from '../world255.js'
+import {roads,line,world} from '../world255.js'
+import {roundBends} from '../placement270.js'
 import {ground} from '../world019/lattice020.js'
 import {CARAVAN_ROUTES_019 as routes} from '../world019/biomes.js'
 import {caravan,journey} from '../trader268.js'
@@ -26,7 +27,27 @@ function road(points){
 }
 // The fourth road connects the eastern opening of the market to the
 // north entrance of Stone. Leave both busy town centres free.
-const stone={...road(line(roads[3]).slice(12,-10)),ends:['Северный лес','Каменный край']}
+const followRoad=new URLSearchParams(globalThis.location?.search).get('cart021c')!=='0'
+function tradeRoad(){
+ const legacy=line(roads[3]).slice(12,-10)
+ if(!followRoad)return road(legacy)
+ // The paint mask rounds the bends *after* projecting each control point.
+ // Preserve the village clearances by projecting both old stops onto that line.
+ const path=roundBends(roads[3].map(p=>world(...p)))
+ function nearest([x,z]){
+  let best=Infinity,stop
+  for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[u,v]=path[i],dx=u-a,dz=v-b
+   const t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1))
+   const p=[a+dx*t,b+dz*t],d=hypot(x-p[0],z-p[1])
+   if(d<best){best=d;stop={i,p}}
+  }
+  return stop
+ }
+ const start=nearest(legacy[0]),end=nearest(legacy.at(-1))
+ return road([start.p,...path.slice(start.i,end.i),end.p])
+}
+const stone={...tradeRoad(),ends:['Северный лес','Каменный край']}
 const tracks=routes.map(({points,width,id},i)=>{
  const path=road(points)
  return {...path,id,days:Math.ceil(path.length/59),verge:width*.26,phase:(i*17+2)%100/100}
@@ -58,12 +79,25 @@ export function commerce(s){
  horse.projected=[horse.x,horse.z]
  const travellers=tracks.map((road,i)=>walk(road,i,s))
  // A partner approaches the unloading point from the actual market road.
- const u=smooth((work-2)/3)*(1-smooth((work-9)/3))
- const near=work>4.8&&work<9.3
+ const dawn=followRoad&&delivery.t<5
+ const u=smooth((work-2)/3)*(1-smooth((work-9)/3))*(dawn?smooth(delivery.t/1.5):1)
+ const near=!dawn&&work>4.8&&work<9.3
  const dx=(.72*cos(yaw)-1.9*sin(yaw))*(1-u),dz=1.35*u-(.72*sin(yaw)+1.9*cos(yaw))*(1-u)
  const porter={id:'stonePorter',kind:'traveller',name:'Погонщик',job:'погонщик',region:1,
    x:person.x+dx,z:person.z+dz,yaw:near?PI:yaw,stage:near?'listen':load==='rest'?'sit':'walk',
    activity:near?'social':load==='rest'?'idle':'walk'}
+ if(followRoad&&work<2){
+  // Sample an independent point on the verge. Rigidly offsetting a cart's
+  // tangent pushes the porter through the bushes on a tight inside turn.
+  const behind=delivery.d-delivery.sign*1.9,p=stone.at(behind)
+  const onRoad=stone.length*clamp(behind/stone.length)
+  const a=stone.at(onRoad-.6),b=stone.at(onRoad+.6)
+  const angle=atan2(b.x-a.x,b.z-a.z),extra=behind-onRoad
+  const w=1-smooth(work/2)
+  porter.x+=(p.x+cos(angle)+extra*sin(angle)-porter.x)*w
+  porter.z+=(p.z-sin(angle)+extra*cos(angle)-porter.z)*w
+  porter.yaw+=w*atan2(sin(angle-yaw+(delivery.sign<0?PI:0)),cos(angle-yaw+(delivery.sign<0?PI:0)))
+ }
  porter.projected=[porter.x,porter.z]
  if(near){
   Object.assign(person,{activity:'social',stage:'speak',caption:'Обсуждает доставку',yaw:0,peer:porter.id})

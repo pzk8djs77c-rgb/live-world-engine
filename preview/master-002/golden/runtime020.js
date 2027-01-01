@@ -150,6 +150,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  const castle021=params.get('castle021')==='1'&&flags.world019&&flags.creatures019&&flags.creatureart019
  const roaming=(castle021||enhanced)&&params.get('paths021')!=='0'
  const continuity=roaming&&params.get('continuity021c')!=='0'
+ const throttle=continuity&&params.get('actors021c')!=='0'
  const nature021c=continuity&&params.get('nature021c')!=='0'
  const portrait=continuity&&params.get('cards021c')!=='0'?await import('./paths021/portraits.js'):null
  if(continuity&&enhanced&&params.get('reactions021c')!=='0'&&params.get('patrol021c')!=='0')flags.patrol=params.get('patrol021c')==='1'?'force':true
@@ -196,6 +197,7 @@ export async function mount020(params,scene,root,read,picker,presets){
  if(art)root.addEventListener('click',unlock)
  let stats={},lastTime=null,player=null,observed=[]
  function update(s,w,season,night,eye,focus,dt,profile){
+  if(throttle)scene.userData.cameraEye=eye.position
    let stamp=profile?performance.now():0
    const seconds=timeOf(s)
    if(player&&seconds>=player.until)player=null
