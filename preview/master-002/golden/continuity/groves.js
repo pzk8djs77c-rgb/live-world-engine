@@ -130,6 +130,37 @@ export function groves(scene,groundMaterial){
   `)
   s.fragmentShader='uniform vec4 climate; varying float snow;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.83,.94),climate.w*snow);')
  }
+ const compact=new URLSearchParams(globalThis.location?.search).get('graphics021c')!=='0'
+ const pools=shapes.map(g=>{
+  g.computeBoundingSphere()
+  return {g,mesh:null,count:0,lists:[]}
+ })
+ const plane=new T.Matrix4(),frustum=new T.Frustum()
+ // One instance stream per shared shape. Matrices stay on the CPU until the
+ // set of visible plots changes, and are reused while the camera is still.
+ function pack(pool){
+  const count=pool.count
+  let mesh=pool.mesh
+  if(!count){if(mesh)mesh.visible=false;pool.last=[];return}
+  if(!mesh||mesh.instanceMatrix.count<count){
+   if(mesh){mesh.removeFromParent();mesh.dispose()}
+   mesh=pool.mesh=new T.InstancedMesh(pool.g,bark,Math.max(32,2**Math.ceil(Math.log2(count))))
+   mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   mesh.receiveShadow=true;scene.add(mesh);pool.last=[]
+  }
+  mesh.visible=true;mesh.count=count
+  if(!pool.changed&&pool.last.length===pool.lists.length&&pool.last.every((l,j)=>l===pool.lists[j]))return
+  let i=0
+  for(const a of pool.lists){
+   for(let j=0;j<a.count;j++){
+    const start=a.indices[j]*16
+    for(let k=0;k<16;k++)mesh.instanceMatrix.array[i++]=a.matrices[start+k]
+   }
+  }
+  mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,i)
+  mesh.instanceMatrix.needsUpdate=true
+  pool.last=pool.lists.slice()
+ }
  const plots=new Map(),unit=new T.PlaneGeometry(),obj=new T.Object3D(),color=new T.Color(),pt=new T.Vector3()
  function batch(rows,group,level){
   if(!rows.length)return
@@ -151,10 +182,32 @@ export function groves(scene,groundMaterial){
    crown.push(leaves[0]);detail.push(...leaves.slice(1))
    forms.push([x,y,z,h,a,species<2?0:species===3?2:1])
   }
-  batch(crown,group,0);batch(detail,group,1);batch(herbs,group,2)
+  if(compact){
+   // Prefixes of a single atlas draw, ordered by detail tier.
+   for(const a of detail)a[7]=-a[7]
+   const lengths=[crown.length,crown.length+detail.length,crown.length+detail.length+herbs.length]
+   batch([...crown,...detail,...herbs],group,0)
+   if(group.children[0])group.children[0].userData.prefixes=lengths
+   group.forms=[]
+   group.boundingSphere=new T.Sphere(new T.Vector3((i+.5)*size,0,(j+.5)*size),27)
+   const box=new T.Box3()
+   for(const [x,y,z] of forms)box.expandByPoint(pt.set(x,y,z))
+   if(forms.length)box.expandByScalar(10).getBoundingSphere(group.boundingSphere)
+  }else {batch(crown,group,0);batch(detail,group,1);batch(herbs,group,2)}
   shapes.forEach((g,k)=>{
    const list=forms.filter(v=>v[5]===k)
    if(!list.length)return
+   if(compact){
+    const matrices=new Float32Array(list.length*16),bounds=[]
+    list.forEach(([x,y,z,h,a],n)=>{
+     obj.position.set(x,y,z);obj.rotation.y=a;obj.scale.setScalar(h);obj.updateMatrix();obj.matrix.toArray(matrices,n*16)
+     const sphere=g.boundingSphere.clone().applyMatrix4(obj.matrix)
+     sphere.radius+=1 // room for the shader lowering an occluding trunk
+     bounds.push(sphere)
+    })
+    group.forms.push({k,matrices,bounds,indices:new Uint16Array(list.length),count:0,level:k===3?1:k===6?3:2})
+    return
+   }
    const o=new T.InstancedMesh(g,bark,list.length)
    list.forEach(([x,y,z,h,a],n)=>{
     obj.position.set(x,y,z);obj.rotation.y=a;obj.scale.setScalar(h);obj.updateMatrix();o.setMatrixAt(n,obj.matrix)
@@ -183,25 +236,49 @@ export function groves(scene,groundMaterial){
    if(d>range)continue
    const k=i*100+j,g=plots.get(k)
    if(!g)pending.push({i,j,k,d})
-   else g.userData={turn,d}
+   else {g.userData.turn=turn;g.userData.d=d}
   }
   pending.sort((a,b)=>a.d-b.d)
   const cap=span>80?7:4
-  for(const {k,i,j,d} of pending.slice(0,cap)){
+  for(let m=0;m<min(cap,pending.length);m++){
+   const {k,i,j,d}=pending[m]
    const g=grow(i,j);g.userData={turn,d};plots.set(k,g)
   }
   const limits=[range,40+span*.32,span>90?12:32,span>42?0:14]
+  if(compact){
+   frustum.setFromProjectionMatrix(plane.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
+   for(const pool of pools){pool.lists.length=0;pool.count=0;pool.changed=false}
+   const falloff=scene.userData.canopy021c.uniforms?.crownFalloff
+   if(falloff)falloff.value=limits[1]
+  }
   for(const [k,g] of plots){
    const {turn:last,d}=g.userData
    g.visible=last===turn
-   if(g.visible)for(const o of g.children)o.visible=d<limits[o.userData.level]
+   if(g.visible&&compact){
+    const mesh=g.children[0]
+    if(mesh)mesh.geometry.instanceCount=mesh.userData.prefixes[d<limits[2]?2:d<limits[1]?1:0]
+    if(frustum.intersectsSphere(g.boundingSphere))for(const a of g.forms){
+     if(d>=limits[a.level])continue
+     const pool=pools[a.k]
+     let count=0
+     for(let q=0;q<a.bounds.length;q++)if(frustum.intersectsSphere(a.bounds[q])){
+      if(a.indices[count]!==q)pool.changed=true
+      a.indices[count++]=q
+     }
+     if(a.count!==count)pool.changed=true
+     a.count=count
+     if(count){pool.lists.push(a);pool.count+=count}
+    }
+   }else if(g.visible)for(const o of g.children)o.visible=d<limits[o.userData.level]
    else if(turn-last>28||plots.size>160){drop(g);plots.delete(k)}
   }
+  if(compact)for(const pool of pools)pack(pool)
   shade?.update(plots,target,pending.length>0,air.projection)
   return {groveCells:plots.size,waitingGroves:max(0,pending.length-cap)}
  }
  return {season,update,dispose(){
   for(const g of plots.values())drop(g)
+  for(const pool of pools)if(pool.mesh){pool.mesh.removeFromParent();pool.mesh.dispose();pool.last=[];pool.lists.length=0}
   shade?.dispose();plots.clear();shapes.forEach(g=>g.dispose());unit.dispose();bark.dispose();release()
  }}
 }

@@ -3,7 +3,39 @@ import {X,Z,cells,geometry,deckSegments,northWeight,waterLevel} from './terrain2
 import {local} from './world255.js';
 import {shore} from './expanse255.js';
 import {parchment,occlusion} from './parchment256.js';
+const graphics=new URLSearchParams(globalThis.location?.search).get('graphics021c')!=='0'
+// Clip the original triangles. Adjacent water triangles share the same exact
+// wet vertex or shoreline cut. Normals are upward on this horizontal plane.
+function indexedWater(g){
+ const p=g.attributes.position,index=g.index.array,vertices=[],depth=[],faces=[]
+ const remap=new Map(),wet=[],n=p.count
+ const add=(key,x,z,d)=>{
+  let i=remap.get(key)
+  if(i==null){i=depth.length;remap.set(key,i);vertices.push(x,waterLevel,z);depth.push(d)}
+  wet.push(i)
+ }
+ for(let k=0;k<index.length;k+=3){
+  wet.length=0
+  for(let j=0;j<3;j++){
+   const a=index[k+j],b=index[k+(j+1)%3],ya=p.getY(a),yb=p.getY(b),low=ya<waterLevel
+   if(low)add(a,p.getX(a),p.getZ(a),waterLevel-ya)
+   if(low!==(yb<waterLevel)){
+    const t=(waterLevel-ya)/(yb-ya)
+    add(n+Math.min(a,b)*n+Math.max(a,b),p.getX(a)+(p.getX(b)-p.getX(a))*t,p.getZ(a)+(p.getZ(b)-p.getZ(a))*t,0)
+   }
+  }
+  for(let j=1;j+1<wet.length;j++)faces.push(wet[0],wet[j],wet[j+1])
+ }
+ if(!faces.length)return null
+ const out=new T.BufferGeometry(),up=new Float32Array(vertices.length)
+ for(let i=1;i<up.length;i+=3)up[i]=1
+ out.setIndex(faces);out.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ out.setAttribute('normal',new T.BufferAttribute(up,3));out.setAttribute('riverDepth',new T.Float32BufferAttribute(depth,1))
+ out.computeBoundingBox();out.computeBoundingSphere()
+ return out
+}
 export function waterGeometry(g){
+ if(graphics)return indexedWater(g)
  const p=g.attributes.position,index=g.index.array,out=[],depth=[];
  for(let k=0;k<index.length;k+=3){
   const tri=[0,1,2].map(n=>{const i=index[k+n];return [p.getX(i),p.getY(i),p.getZ(i)]});

@@ -1110,3 +1110,6 @@ Parent 1b99a2c8bdd767a10bbb66d289c0edd45558f76d. Backup branch backup-021c-p74-1
 
 ### MASTER-021C · P8.1b · One-tap 120 second Safari tour and export
 Parent e3b8a6e200235dbb3870fb782fefc168f5e395e1. test021c=1 opens the start control. 11 active-time segments, 7 optional stress scenarios, explicit missed arrivals, local report, text copy with manual fallback and JSON. tour.mjs passed a 1200-sample timeline with exact phase durations and stall labels. Full WebGL run started separately. Next P8.2a graphics.
+
+### MASTER-021C · P8.2a · Share river vertices and cull distant groves
+Parent 9ae89b4cd7622355cce94ca5fd0b774da148f83c. graphics021c=0 disables. graphics.mjs verified identical positions, normals and depths within 1e-5, river vertex count 2988 to 669, visible grove objects 251 to 92 over four views, form instances 589 to 247, billboards 11131 to 11471. Original P7.4 measured 120045 ms 353 frames SwiftShader 2.94 FPS. Next P8.2b streaming.

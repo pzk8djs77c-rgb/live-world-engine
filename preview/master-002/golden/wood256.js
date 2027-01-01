@@ -123,12 +123,13 @@ export function grow(scene,U){
   trees.push([x,z,h]);for(let j=0;j<5;j++){const a=j*1.257,rad=j===4?0:h*.18;leaf(x+rad*cos(a),y+h*(j===4?.5:.31),z+rad*sin(a),h*.63,h*.61,2+j%2,tint,.018)}n++;
  }
  const air=scene.userData.atmosphere021c
+ U.crownFalloff={value:0}
  U.groveSeasons={value:Number(!!air?.seasonsEnabled)}
  if(air?.lightEnabled)U.groveFog=air.haze
  if(air?.weatherEnabled)U.groveWind=air.breeze
  const map=atlas(),mat=new T.ShaderMaterial({uniforms:{...U,atlas:{value:map}},alphaToCoverage:true,side:T.DoubleSide,
  vertexShader:`
- uniform float groveSeasons; uniform vec4 groveWind; uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
+ uniform float crownFalloff; uniform float groveSeasons; uniform vec4 groveWind; uniform vec2 groveFog; uniform float tick,night,range;uniform vec3 focus;uniform vec4 season;
  attribute vec3 base,ink;attribute vec4 kind;varying vec3 tint;varying vec2 tile;varying float fog;
  void main(){
   float i=kind.z;
@@ -139,6 +140,9 @@ export function grow(scene,U){
   vec3 at=focus+ray*t;
   float hiding=(1.-smoothstep(1.75,4.4,length(at.xz-p.xz)))*smoothstep(.0,.26,t)*(1.-smoothstep(p.y+kind.y*.68,p.y+kind.y+1.5,at.y));
   float h=kind.y*(1.-hiding*.997);
+  // A negative motion code marks an outer-ring subsidiary brush stroke.
+  // Keep the principal silhouette while its secondary leaves ease away.
+  if(kind.w<0.)h*=1.-smoothstep(crownFalloff-9.,crownFalloff,length(base.xz-focus.xz));
   float nearLod=1.-smoothstep(15.,43.,length(cameraPosition-p));
   if(i>4.5)h*=(1.-smoothstep(range+10.,range+20.,length(cameraPosition-p)))* (.61+.39*nearLod)*(1.-season.w*.42);
   vec3 right=normalize(vec3(ray.z,0.,-ray.x));
@@ -148,8 +152,8 @@ export function grow(scene,U){
   if(i<1.5)p.xz+=normalize(ray.xz)*h*.076;
   float overhead=smoothstep(.62,1.,normalize(ray).y);
   p.xz-=normalize(ray.xz)*h*(uv.y*(i>4.5?.6:i<1.5?.04:.15)+overhead*(uv.y-.47)*.76);
-  p.x+=sin(tick*1.54+base.x*.93+base.z*.6)*h*kind.w*uv.y;
-  p.xz+=groveWind.xy*sin(tick*1.63+base.x*.16+base.z*.41)*kind.w*h*uv.y*uv.y*1.3;
+  p.x+=sin(tick*1.54+base.x*.93+base.z*.6)*h*abs(kind.w)*uv.y;
+  p.xz+=groveWind.xy*sin(tick*1.63+base.x*.16+base.z*.41)*abs(kind.w)*h*uv.y*uv.y*1.3;
   vec3 hue=ink*(1.-.085*groveWind.w);
   float f=i<1.5?.22:i>4.5?.58:1.;
   float red=fract(sin(dot(floor(base.xz),vec2(12.,37.)))*425.7);
