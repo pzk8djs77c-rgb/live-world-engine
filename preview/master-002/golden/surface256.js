@@ -1,5 +1,6 @@
 import * as T from '../foundation/vendor/three.module.min.js';
-import {X,Z,cells,geometry,deckSegments,northWeight,waterLevel} from './terrain255.js';
+import {streaming,coverage,predictor} from './world019/lattice020.js'
+import {X,Z,cells,geometry,deckSegments,northWeight,waterLevel,floor,vertexHeight} from './terrain255.js';
 import {local} from './world255.js';
 import {shore} from './expanse255.js';
 import {parchment,occlusion} from './parchment256.js';
@@ -49,6 +50,25 @@ export function waterGeometry(g){
  }
  if(!out.length)return null;
  const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(out,3));result.setAttribute('riverDepth',new T.Float32BufferAttribute(depth,1));result.computeVertexNormals();result.computeBoundingBox();result.computeBoundingSphere();return result;
+}
+// The presentation shader consumes soil, normals and position. Avoid the
+// legacy per-vertex path, RGB and UV pass while retaining every triangle.
+export function surfaceGrid({i,j,i1,j1}){
+ const w=i1-i+1,h=j1-j+1,g=new T.BufferGeometry(),n=new T.Vector3()
+ const p=new Float32Array(w*h*3),normals=new Float32Array(p.length),idx=new Uint16Array((w-1)*(h-1)*6)
+ let k=0,t=0
+ for(let b=j;b<=j1;b++)for(let a=i;a<=i1;a++,k++){
+  const x=X[a],z=Z[b]
+  p[3*k]=x;p[3*k+1]=vertexHeight(a,b);p[3*k+2]=z
+  n.set(floor(x-.65,z)-floor(x+.65,z),1.3,floor(x,z-.65)-floor(x,z+.65)).normalize().toArray(normals,3*k)
+  if(a>i&&b>j){
+   idx[t++]=k-w-1;idx[t++]=k-1;idx[t++]=k-w
+   idx[t++]=k-w;idx[t++]=k-1;idx[t++]=k
+  }
+ }
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(normals,3))
+ g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingBox();g.computeBoundingSphere()
+ return g
 }
 export function terrain(scene,U,northMap){
  const resources=parchment()
@@ -146,17 +166,20 @@ export function terrain(scene,U,northMap){
   `);
  };
  const tiles=[...cells()].map(q=>({...q,x0:X[q.i],x1:X[q.i1],z0:Z[q.j],z1:Z[q.j1],land:null,water:null,seen:0}));
+ if(streaming)for(const q of tiles){q.xs=X.slice(q.i,q.i1+1);q.zs=Z.slice(q.j,q.j1+1)}
+ const cover=streaming?coverage(scene,landMat,tiles,floor,false):null
+ const predict=predictor(),near=[],stale=[]
  let generation=0,live=0;
  const dist=(q,x,z)=>Math.hypot(Math.max(q.x0-x,0,x-q.x1),Math.max(q.z0-z,0,z-q.z1));
  function load(q){
-  const g=geometry(q),p=g.attributes.position,w=new Float32Array(p.count*3);let north=false;
+  const g=streaming?surfaceGrid(q):geometry(q),p=g.attributes.position,w=new Float32Array(p.count*3);let north=false;
   for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);w[3*k]=northWeight(x,z,shore(...local(x,z)));north||=w[3*k]>0;w[3*k+1]=1-g.attributes.normal.getY(k);w[3*k+2]=occlusion(x,z)}
   g.setAttribute('soil',new T.BufferAttribute(w,3));
   q.land=new T.Mesh(g,north?northMat:landMat);q.land.receiveShadow=true;q.land.userData.place="Земля";scene.add(q.land);
   const wet=waterGeometry(g);if(wet){q.water=new T.Mesh(wet,waterMat);q.water.userData.place="Вода";scene.add(q.water)}
   live++;
  }
- function drop(q){if(!q.land)return;scene.remove(q.land);q.land.geometry.dispose();q.land=null;if(q.water){scene.remove(q.water);q.water.geometry.dispose();q.water=null}live--}
+ function drop(q){if(!q.land)return;scene.remove(q.land);cover?.cancel(q.land.geometry);q.land.geometry.dispose();q.land=null;if(q.water){scene.remove(q.water);q.water.geometry.dispose();q.water=null}live--}
  // Decks follow the explicit legacy height samples. Shared cross-sections
  // avoid individual plank gaps. Decorative rails/abutments are later work.
  const groups=[];
@@ -178,21 +201,46 @@ export function terrain(scene,U,northMap){
  }
  return (eye,focus,initial=false)=>{
   generation++;
-  const range=Math.max(50,U.range.value+32),near=[];
+  const range=Math.max(50,U.range.value+32),ahead=streaming?predict(focus):null
+  const goal=streaming&&scene.userData.previewTarget
+  near.length=stale.length=0;cover?.reset()
   for(const q of tiles){
-   const d=dist(q,eye.position.x,eye.position.z);
-   const wanted=d<range||dist(q,focus.x,focus.z)<30;
-   if(wanted){q.seen=generation;if(!q.land)near.push({q,d:Math.min(d,dist(q,focus.x,focus.z))})}
-   if(q.land){q.land.visible=wanted;if(q.water)q.water.visible=wanted}
+   const d=dist(q,eye.position.x,eye.position.z),centre=dist(q,focus.x,focus.z)
+   const visible=d<range||centre<30
+   const dest=goal?dist(q,goal.x,goal.z):Infinity
+   const lead=ahead?dist(q,ahead.x,ahead.z):Infinity
+   const wanted=visible||lead<40||dest<38
+   if(wanted){
+    q.seen=generation
+    if(!q.land){
+     q.d=Math.min(d,centre,lead+8,dest+24);q.visible=visible
+     near.push(q)
+    }
+   }else if(q.land)stale.push(q)
+   else q.waiting=false
+   if(q.land){q.land.visible=visible;if(q.water)q.water.visible=visible}
   }
-  near.sort((a,b)=>a.d-b.d);
-  // Prepare all visible cells at startup; later spread uploads across frames.
-  let built=0;
-  for(const {q,d} of near){
-   if(!initial&&built>=3&&d>21)break;
+  near.sort((a,b)=>a.d-b.d)
+  let built=0,covered=0
+  for(const q of near){
+   if(streaming?built>=(initial?6:3):!initial&&built>=3&&q.d>21){
+    if(cover&&q.visible){cover.include(q);covered++;q.waiting=true}
+    continue
+   }
    load(q);built++
+   q.land.visible=q.visible;if(q.water)q.water.visible=q.visible
+   if(q.waiting&&q.d>32)cover?.refine(q,q.land.geometry)
+   q.waiting=false
   }
-  if(live>90){const stale=tiles.filter(q=>q.land&&q.seen!==generation).sort((a,b)=>a.seen-b.seen);for(const q of stale){if(live<=75)break;drop(q)}}
-  return {loaded:live,pending:Math.max(0,near.length-built),bridges:groups.length}
+  cover?.finish()
+  if(streaming||live>90){
+   stale.sort((a,b)=>a.seen-b.seen)
+   let released=0
+   for(const q of stale){
+    if(streaming?stale.length-released<=12&&(generation-q.seen<=32||released>=3):live<=75)break
+    drop(q);released++
+   }
+  }
+  return {loaded:live,pending:Math.max(0,near.length-built),bridges:groups.length,covered,built}
  }
 }

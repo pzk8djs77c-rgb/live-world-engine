@@ -1113,3 +1113,6 @@ Parent e3b8a6e200235dbb3870fb782fefc168f5e395e1. test021c=1 opens the start cont
 
 ### MASTER-021C · P8.2a · Share river vertices and cull distant groves
 Parent 9ae89b4cd7622355cce94ca5fd0b774da148f83c. graphics021c=0 disables. graphics.mjs verified identical positions, normals and depths within 1e-5, river vertex count 2988 to 669, visible grove objects 251 to 92 over four views, form instances 589 to 247, billboards 11131 to 11471. Original P7.4 measured 120045 ms 353 frames SwiftShader 2.94 FPS. Next P8.2b streaming.
+
+### MASTER-021C · P8.2b · Predict and recycle terrain along camera routes
+Parent f63420ef65447ff12db5ad79f1de540c6bb40586. stream021c=0 disables. streaming.mjs covered 184 frames with 6 cancellations, 4 restorations, 36 interim covers, peak cache 4 of 10, drained queue. 21 tile samples checked against source heights and normals. Next P8.2c animation and neighbourhood queries.
