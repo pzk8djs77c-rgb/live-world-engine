@@ -5,6 +5,7 @@ export function atmosphere(parent,kit){
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec2 v;void main(){float a=pow(max(0.,sin(3.14159*v.x)),2.)*smoothstep(.0,.42,v.y)*(.19+.81*v.y);
  gl_FragColor=vec4(.54,.79,1.,.139*a);}`})
+ if(kit.mat.userData.vault)shaft.forceSinglePass=true // flat, additive, double-sided
  for(const [x,z,r] of [[-2.9,-12,1.8],[-1.2,-11.6,.59],[2.25,-15,2.94],[.93,6,.83]]){
   const o=new T.Mesh(new T.PlaneGeometry(1,1),shaft)
   o.scale.set(r,z<0?14:7,1);o.rotation.z=.39;o.position.set(x,z<0?6.75:3.64,z);g.add(o)

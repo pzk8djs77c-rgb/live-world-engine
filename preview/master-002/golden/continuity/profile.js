@@ -82,5 +82,5 @@ export function install(options){
    if(el.open)pre.textContent=readout(s,latest)
   }
  },{signal})
- return {attach(s){session=s},el,signal}
+ return {suspend,attach(s){session=s},el,signal}
 }

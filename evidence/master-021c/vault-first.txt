@@ -1,0 +1,22 @@
+{
+  enabled: 0,
+  frame: 100,
+  eye: [ 486.2249532612418, 23.957711184379626, -404.34110138957584 ],
+  mask: 1,
+  calls: 57,
+  triangles: 371110,
+  geometries: 72,
+  textures: 7,
+  cave: 1
+}
+{
+  enabled: 1,
+  frame: 100,
+  eye: [ 486.2249532612418, 23.957711184379626, -404.34110138957584 ],
+  mask: 8388608,
+  calls: 32,
+  triangles: 326730,
+  geometries: 52,
+  textures: 7,
+  cave: 1
+}

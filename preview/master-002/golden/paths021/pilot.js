@@ -7,11 +7,25 @@ const smooth=t=>t*t*(3-2*t)
 const cave=k=>k==='hoard'||k==='dragon_peaks'
 const roofs=[...Object.values(districts270).flatMap(d=>d.houses.map(h=>[...h.p,4.6,8.6])),
  [460,55,11,15],[455,680,9,34],[111,51,10,19],[485,-412,22,25]]
-for(const r of roofs)r[3]+=ground(r[0],r[1])
+// 48 sightline samples per frame. Conservative buckets retain every roof
+// whose padded footprint can contribute, including across negative grid cells.
+const tile=x=>Math.floor(x/32),key=(i,j)=>i*1024+j,buckets=new Map(),empty=[]
+for(const roof of roofs){
+ const [x,z,r]=roof,w=r+2
+ roof[3]+=ground(x,z)
+ for(let i=tile(x-w);i<=tile(x+w);i++)for(let j=tile(z-w);j<=tile(z+w);j++){
+  const id=key(i,j)
+  if(!buckets.has(id))buckets.set(id,[])
+  buckets.get(id).push(roof)
+ }
+}
 export function arc(a,b,limit){
  const length=Math.hypot(a.x-b.x,a.z-b.z)
  const rise=Math.min(.28*length,Math.max(0,limit-Math.max(a.r,b.r)))
- const duration=Math.min(12,.88+length/89+Math.abs(a.r-b.r)*.008)
+ // At high altitude a larger world distance subtends the same view angle.
+ // Keep local pans slow. Longer journeys can cover more ground at the apex.
+ const speed=89+Math.min(112,length*.094)
+ const duration=Math.min(12,.88+length/speed+Math.abs(a.r-b.r)*.008)
  return {duration,at(out,t){
   const u=smooth(t)
   for(const k of ['x','z','r','p','a'])out[k]=a[k]+(b[k]-a[k])*u
@@ -20,7 +34,10 @@ export function arc(a,b,limit){
 }
 export function pilot({root,picker,presets,eye,focus,cam,runtime},signal){
  const {assist,pose,to}=cam,original=picker.onchange,sites=landmarks(presets,picker)
- let trip,arrive,replay=false,transition,previous,lastId=picker.value,fromRoad=false
+ let trip,arrive,replay=false,transition,lastId=picker.value,fromRoad=false
+ let previous
+ // Take a durable snapshot only at a change of destination.
+ const remember=()=>previous&&{eye:previous.eye.clone(),focus:previous.focus.clone(),fov:previous.fov}
  assist.enabled=true
  assist.territory=(x,z)=>{
   let min=94,found
@@ -32,7 +49,7 @@ export function pilot({root,picker,presets,eye,focus,cam,runtime},signal){
  }
  assist.roof=(x,z)=>{
   let h=0
-  for(const [a,b,r,y] of roofs){
+  for(const [a,b,r,y] of buckets.get(key(tile(x),tile(z)))||empty){
    if(Math.abs(x-a)>r+2||Math.abs(z-b)>r+2)continue
    h=Math.max(h,y*smooth(Math.min(1,Math.max(0,(r+2-Math.hypot(x-a,z-b))/2))))
   }
@@ -59,7 +76,7 @@ export function pilot({root,picker,presets,eye,focus,cam,runtime},signal){
   if(views[lastId]||cave(lastId)){
    const exit=views[lastId]?'foothills021':'pass021'
    cam.aim(...presets[exit],true)
-   transition={...previous,time:0,castle:!!views[lastId]}
+   transition={...remember(),time:0,castle:!!views[lastId]}
   }
   const aim=views[id]?'foothills021':cave(id)?'pass021':id
   const [x,z,r,a,p]=presets[aim]
@@ -91,11 +108,12 @@ export function pilot({root,picker,presets,eye,focus,cam,runtime},signal){
    }
    if(u===1)transition=null
   }
-  previous={eye:eye.position.clone(),focus:focus.clone(),fov:eye.fov}
+  previous??={eye:eye.position.clone(),focus:focus.clone()}
+  previous.eye.copy(eye.position);previous.focus.copy(focus);previous.fov=eye.fov
   if(!arrive)return
   const id=arrive;arrive=null;assist.flying=false;preload?.(null)
-  if(views[id])transition={...previous,time:0,castle:true}
-  if(cave(id)){root.dispatchEvent(new CustomEvent('lair-arrive',{detail:previous}));fromRoad=false}
+  if(views[id])transition={...remember(),time:0,castle:true}
+  if(cave(id)){root.dispatchEvent(new CustomEvent('lair-arrive',{detail:remember()}));fromRoad=false}
   picker.value=lastId=id;replay=true
   try{picker.dispatchEvent(new Event('change'))}finally{replay=false}
  }

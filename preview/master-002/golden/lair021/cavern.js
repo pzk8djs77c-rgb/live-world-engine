@@ -1,3 +1,4 @@
+import {partition} from './interior.js'
 import {ground} from '../world019/lattice020.js'
 import {T,V,Clay,pi,tau,clamp,smooth,mix,rng,root,ROCK,JEWEL,METAL,LIT} from './atelier.js'
 const {cos,sin,abs,pow}=Math
@@ -8,6 +9,8 @@ export function cave(parent,mat){
  const flags=new URLSearchParams(globalThis.location?.search)
  const ridge=flags.get('continuity021c')!=='0'&&flags.get('roads021c')!=='0'&&flags.get('paths021')!=='0'
  const cave=root(parent,'Basalt · vaulted passage'),b=new Clay(),outside=new Clay(),rand=rng(774),choose=a=>a[Math.floor(rand()*a.length)]
+ // Depth-test the distant vault behind Vesper and the gold, not vice versa.
+ if(mat.userData.vault)cave.renderOrder=2
  const palette=[0x564f5e,0x646276,0x656378,0x44485c,0x55516a,0x6a6270]
  const basalt=new T.DodecahedronGeometry(1,0),crag=new T.IcosahedronGeometry(1,0)
  const rock=(g,x,y,z,w,h,d,c,a=0)=>g.add(rand()<.69?basalt:crag,c,ROCK,[x,y,z],[w,h,d],[(rand()-.5)*.24,rand()*tau,a])
@@ -152,5 +155,6 @@ export function cave(parent,mat){
   }
  }
  outside.bake(cave,mat,'Mountain · gateway · path')
+ if(mat.userData.vault)for(const mesh of cave.children)partition(mesh.geometry)
  return cave
 }

@@ -17,21 +17,27 @@ export function castle(scene,host,picker,presets){
  }
  function release(){
   if(!group)return
+  scene.userData.warm?.cancel(group)
   sound.dispose();lens.set(null);people=inner=terrain=fx=sound=null;dispose(group);kit.dispose()
   group=kit=gate=hammer=watch=null
  }
  function update(s,poses,night,season,eye,dt,audio){
   const distance=eye.position.distanceTo(xyz(0,6,0))
-  if(!group&&distance<125)load()
-  if(group&&distance>158)release()
+  const {previewTarget:to,warm}=scene.userData
+  const approaching=warm&&to&&Math.hypot(to.x+422,to.z-129)<15
+  const fresh=!group
+  if(!group&&(distance<125||approaching)){load();warm?.scan(group)}
+  if(group&&distance>158&&!approaching)release()
   if(!group)return
+  group.visible=distance<=158
   if(views[picker.value]&&scene.fog){
    scene.fog.near=Math.max(26,distance*.79)
    scene.fog.far=Math.max(97,distance+49)
   }
   kit.U.t.value=(s.day+s.dayFraction)*60
-  if(!hammer&&distance<111){hammer=courtyard(inner,kit.mat);fx=weather(group,kit)}
+  if(!hammer&&(distance<111||(!fresh&&approaching))){hammer=courtyard(inner,kit.mat);fx=weather(group,kit);warm?.scan(group)}
   else if(hammer&&!watch){watch=retinue(people,kit.mat);lens.set(watch.rigs)}
+  if(!group.visible)return
   terrain(local(eye.position))
   inner.visible=distance<104
   people.visible=distance<45

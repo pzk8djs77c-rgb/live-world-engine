@@ -78,8 +78,11 @@ export function clearTools(){cache.clear()}
 
 // Tiled strata at five frequencies. RG encode the tangent slopes, B the
 // albedo, A roughness. CPU generation runs once per local resource lifetime.
-function strata(){
- const N=256,data=new Uint8Array(N*N*4),height=new Float32Array(N*N),rand=rng(219)
+let rockPixels
+function strata(reuse){
+ const N=256,data=reuse&&rockPixels||new Uint8Array(N*N*4)
+ if(!reuse||!rockPixels){
+ const height=new Float32Array(N*N),rand=rng(219)
  for(let f=4;f<=128;f*=2){
   const noise=Float32Array.from({length:f*f},()=>rand()-.5)
   const at=(a,b)=>noise[(b%f)*f+(a%f)]
@@ -92,13 +95,17 @@ function strata(){
   const h=height[i],x=i%N
   data.set([clamp(.5+(h-height[i+(x===255?-255:1)])*3)*255,clamp(.5+(h-height[(i+N)%(N*N)])*3)*255,clamp(.5+h*.78)*255,clamp(.72-h*.44)*255],i*4)
  }
+ if(reuse)rockPixels=data // One immutable 256 KiB tile, no GL handles.
+ }
  const m=new T.DataTexture(data,N,N);m.wrapS=m.wrapT=T.RepeatWrapping;m.magFilter=T.LinearFilter;m.minFilter=T.LinearMipmapLinearFilter;m.generateMipmaps=true;m.needsUpdate=true
  return m
 }
 export function materials(){
- const map=strata()
+ const params=new URLSearchParams(globalThis.location?.search)
+ const fast=['vault021c','paths021','continuity021c','cave021c'].every(k=>params.get(k)!=='0')
+ const map=strata(fast)
  const uniforms={wash:{value:0},stone:{value:map},clock:{value:0},night:{value:0},iris:{value:0},dragon:{value:V(0,2.38,-9.5)},sleeping:{value:1},origin:{value:V(485,19.5,-405)}}
- const mat=new T.ShaderMaterial({uniforms,side:T.DoubleSide,vertexShader:`
+ const mat=new T.ShaderMaterial({defines:fast?{VAULT:1}:{},uniforms,side:T.DoubleSide,vertexShader:`
  attribute vec3 tint;attribute float kind;
  uniform vec3 origin;uniform float wash;
  varying vec3 P,N,C;varying float K;varying vec2 U;
@@ -118,9 +125,19 @@ export function materials(){
    w.x+=.38*sign(P.x)*wind;w.y-=.22*wind;
   }
   N=normalize((vec4(normalMatrix*n,0.)*viewMatrix).xyz);
-  K=kind; U=uv; gl_Position=projectionMatrix*viewMatrix*w;
+  #if !defined(VAULT) || !defined(USE_INSTANCING)
+   K=kind; U=uv;
+  #endif
+   gl_Position=projectionMatrix*viewMatrix*w;
  }`,fragmentShader:`
- varying vec3 P,N,C;varying float K;varying vec2 U;
+ varying vec3 P,N,C;
+ // Both instanced meshes use solid metal throughout. The compiler strips
+ // stone samples, skin grooves, per-pixel torchlight and cloth shading.
+ #if defined(VAULT) && defined(USE_INSTANCING)
+  const float K=3.;const vec2 U=vec2(0.);
+ #else
+  varying float K;varying vec2 U;
+ #endif
  uniform vec3 origin,dragon;
  uniform float clock,night,iris,sleeping;
  uniform sampler2D stone;
@@ -165,11 +182,19 @@ export function materials(){
   float torch=exp(-.55*length(vec3(abs(P.x)-4.5,P.y-2.,P.z-15.)))+
    exp(-.52*length(vec3(abs(P.x)-3.5,P.y-1.6,P.z-5.)));
   float ao=mix(.59,1.,smoothstep(.0,1.9,P.y));
-  float shadow=exp(-sq((P.x-dragon.x)/2.54)-sq((P.z-dragon.z)/1.69))*smoothstep(-.28,.2,dragon.y-P.y);
+  float shadow=0.;
+  #ifdef VAULT
+  if(K<1.5||K>2.5){
+  #endif
+  shadow=exp(-sq((P.x-dragon.x)/2.54)-sq((P.z-dragon.z)/1.69))*smoothstep(-.28,.2,dragon.y-P.y);
   vec2 rel=P.xz-dragon.xz;
   shadow=max(shadow,.98*exp(-sq((rel.x+1.31)/1.44)-sq((rel.y-1.94)/.95))*sleeping);
   shadow=max(shadow,.86*exp(-sq((length((rel-vec2(.32,.44))*vec2(.86,1.))-2.57)/.51))*smoothstep(-.64,.52,rel.x)*sleeping);
+  #ifdef VAULT
+  }
+  #else
   if(K>1.5&&K<2.5)shadow=0.;
+  #endif
   vec3 outLight=(vec3(.44,.49,.59)+vec3(.78,.66,.48)*key+cool*back*.18)*mix(1.,.54,night);
   vec3 inLight=vec3(.195,.242,.345)+vec3(.66,.79,.98)*key*(.45+.56*hall)+cool*back*.63+
     warm*gold*(.27+.63*spot(n,normalize(vec3(-.35,-.65,.76))))+warm*torch*1.65;
@@ -194,6 +219,6 @@ export function materials(){
   col*=1.+.055*iris*inner;
   gl_FragColor=vec4(col,1.);
  }`})
- mat.userData.shared=true
+ mat.userData.shared=true;mat.userData.vault=fast
  return {mat,uniforms,dispose(){mat.dispose();map.dispose();clearTools()}}
 }

@@ -7,9 +7,14 @@ const horn=0xebad5c,ivory=0xffe6aa
 function skin(parent,mat,name,make,third=false){
  // Morph homologous sections only. All controls share the same ring indices.
  const shape=key=>{const b=new Clay();make(b,key);return b.geometry()}
- const g=shape(0),start=shape(0),end=shape(1)
+ const g=shape(0),end=shape(1)
+ // Keep only the two mutable arrays as rest data. All wing, tail and neck
+ // UVs, hues, scales and indices are invariant across the authored poses.
+ const start=mat.userData.vault?{attributes:{position:g.attributes.position.clone(),normal:g.attributes.normal.clone()}}:shape(0)
+ if(mat.userData.vault)for(const a of [g.attributes.position,g.attributes.normal])a.setUsage(T.DynamicDrawUsage)
  const mesh=new T.Mesh(g,mat);mesh.name=name;parent.add(mesh)
- const rest=start.attributes,raised=end.attributes,travel=third?shape(2).attributes:null
+ const morph=g=>({position:g.attributes.position,normal:g.attributes.normal})
+ const rest=start.attributes,raised=morph(end),travel=third?morph(shape(2)):null
  g.boundingSphere.radius+=8
  let last=-1,lastRun=-1
  return {mesh,bend(v,run=0){

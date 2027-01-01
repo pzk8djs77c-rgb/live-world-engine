@@ -10,9 +10,16 @@ const gold=0xffc043,pale=0xffdf83,brass=0xc37a29,silver=0xd4e1f3,wood=0x61332c,i
 export function treasury(parent,mat){
  const g=root(parent,'Treasure · the Sunken Crown',0,0,-9.5),b=new Clay(),rand=rng(141),pick=a=>a[Math.floor(rand()*a.length)]
  const gems=[0x19dcc6,0xc453f8,0xff2750,0x24adff,0x4cea9c,0x9924de],alloy=[gold,pale,0xe29d33,0xffce52,0xe7a232,silver,0xe69527]
+ const fast=mat.userData.vault
  const count=4360,die=new Clay().bone([0,-.153,0],[0,.153,0],1,1,0xffffff,METAL,8).geometry()
  // The underside is buried. Cull it at assembly instead of shading it.
- die.setDrawRange(0,8*9)
+ if(fast){
+  // The flat octagonal face has a constant normal and colour. Fan from an
+  // existing rim vertex, preserving every rim and all 4,360 transforms.
+  const indices=Array.from(die.index.array.subarray(0,48))
+  for(let i=1;i<7;i++)indices.push(26,26+i,27+i)
+  die.setIndex(indices)
+ }else die.setDrawRange(0,8*9)
  const coins=new T.InstancedMesh(die,mat,count)
  const temp=new T.Object3D(),col=new T.Color()
  let n=0
@@ -25,13 +32,28 @@ export function treasury(parent,mat){
  // Discrete staggered piles and distinct rims. Sparse tessellated pieces
  // between the coins use varied alloys and heights rather than one sheet.
  const facets=new T.IcosahedronGeometry(1,0)
- const base=new Clay()
+ const base=new Clay(),deep=[]
+ const matrix=new T.Matrix4(),rotation=new T.Quaternion(),position=V(),scale=V(.39,.19,.36)
+ const angle=new T.Euler()
  for(let i=0;i<1400;i++){
   const a=rand()*tau,r=Math.sqrt(rand()),x=5.47*r*cos(a),z=4.4*r*sin(a)
   if(bed(x,z)<.28)continue
-  base.add(facets,pick([0xa66023,0xc88029,0xbc6c1a,0xcd8b2f]),METAL,[x,bed(x,z)-.233,z],[.39,.19,.36],[0,a,0])
+  const c=pick([0xa66023,0xc88029,0xbc6c1a,0xcd8b2f]),y=bed(x,z)-.233
+  if(fast)deep.push([x,y,z,a,c])
+  else base.add(facets,c,METAL,[x,y,z],[.39,.19,.36],[0,a,0])
  }
- base.bake(g,mat,'Deep layers · hammered metal')
+ if(fast){
+  // One shared facet mesh instead of over sixty thousand expanded vertices.
+  const die=base.add(facets,0xffffff,METAL).geometry()
+  const layer=new T.InstancedMesh(die,mat,deep.length)
+  deep.forEach(([x,y,z,a,c],i)=>{
+   rotation.setFromEuler(angle.set(0,a,0))
+   layer.setMatrixAt(i,matrix.compose(position.set(x,y,z),rotation,scale))
+   layer.setColorAt(i,col.setRGB((c>>16)/255,(c>>8&255)/255,(c&255)/255))
+  })
+  layer.name='Deep layers · hammered metal'
+  layer.renderOrder=1;layer.computeBoundingSphere();g.add(layer)
+ }else base.bake(g,mat,'Deep layers · hammered metal')
  for(let j=0;j<68;j++){
   const x=rand()*9.92-4.96,z=rand()*7.8-3.9
   if(hypot(x,z)<2.65)continue
@@ -73,6 +95,26 @@ export function treasury(parent,mat){
   }
   for(const s of [-1,1])lid.grid(12,1,(u,v)=>[s*.743,.38*sin(pi*u)*v,.46*cos(pi*u)-.46],brass,METAL)
   if(open)for(let i=0;i<68;i++)c.add(facets,i%6?pick(alloy):pick(gems),i%6?METAL:JEWEL,[rand()*1.25-.62,.76+rand()*.136,rand()*.69-.33],[.137,.083,.122],[0,i,0])
+  if(fast){
+   // Static chests, hinges and ornaments share the crown draw. Apply the
+   // lid pivot before the chest orientation, as in the unbatched assembly.
+   const v=V(),hinge=new T.Quaternion().setFromEuler(angle.set(open?1.31:0,0,0))
+   rotation.setFromEuler(angle.set(0,a,0))
+   for(const part of [c,lid]){
+    const first=b.p.length/3
+    for(let i=0;i<part.p.length;i+=3){
+     v.fromArray(part.p,i)
+     if(part===lid){v.applyQuaternion(hinge);v.y+=.777;v.z-=.46}
+     v.applyQuaternion(rotation);b.p.push(v.x+x,v.y+y,v.z+z)
+     v.fromArray(part.n,i)
+     if(part===lid)v.applyQuaternion(hinge)
+     v.applyQuaternion(rotation);b.n.push(v.x,v.y,v.z)
+    }
+    for(const i of part.i)b.i.push(i+first)
+    b.u.push(...part.u);b.c.push(...part.c);b.k.push(...part.k)
+   }
+   return
+  }
   const o=root(g,'Oak and brass',x,y,z);o.rotation.y=a
   c.bake(o,mat)
   const l=lid.bake(o,mat);l.position.set(0,.777,-.46);l.rotation.x=open?1.31:0

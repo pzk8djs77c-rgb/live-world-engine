@@ -1,3 +1,4 @@
+import {interior} from './interior.js'
 import {downwash} from './downwash.js'
 import {pursuit} from './chase.js'
 import {motion} from './flight.js'
@@ -13,6 +14,7 @@ const site=k=>k==='hoard'||k==='dragon_peaks'
 export function visit(scene,host,picker,sound,manager){
  const options=new URLSearchParams(location.search)
  const stable=['continuity021c','paths021','cave021c'].every(k=>options.get(k)!=='0')
+ const vault=stable&&options.get('vault021c')!=='0'?interior():null
  const chase=pursuit()
  let mode=null,state,lastState
  const panel=document.createElement('div')
@@ -47,9 +49,10 @@ export function visit(scene,host,picker,sound,manager){
  }
  function release(){
   if(!group)return
+  scene.userData.warm?.cancel(group)
   voice.dispose();wash=null;actor=null;focusFrame=null
   dispose(group);kit.dispose()
-  model=rig=loot=fx=voice=kit=group=null;ready=false;unload=0
+  model=rig=loot=fx=voice=kit=shell=moonDust=group=null;ready=false;unload=0
  }
  const set=(e,v)=>{if(e.textContent!==v)e.textContent=v}
  let approach=null
@@ -118,14 +121,17 @@ export function visit(scene,host,picker,sound,manager){
  })
  let lastEye=null
  function camera(eye,focus,dt,pose){
+  vault?.reset()
   lastEye=eye
   const dragon=manager.getCreature?.('mountain')
   const over=dragon?.longFlight&&dragon.state==='flying'
   const close=Math.min(Math.hypot(pose.x-485,pose.z+405),over?Math.hypot(pose.x-dragon.position.x,pose.z-dragon.position.z):Infinity)
   selected=site(picker.value)
   if(stable&&selected&&!local){retired=false}
-  if((selected||close<97)&&!group)load()
-  else if(group&&!ready&&((!retired&&(close<54||over||stable&&selected))||armed||actor?.travel>.02))prepare()
+  const {previewTarget:goal,warm}=scene.userData
+  const approachLair=warm&&goal&&Math.hypot(goal.x-480,goal.z+384)<13
+  if((selected||close<97||approachLair)&&!group){load();warm?.scan(group)}
+  else if(group&&!ready&&((!retired&&(approachLair||close<54||over||stable&&selected))||armed||actor?.travel>.02)){prepare();warm?.scan(group)}
   if(mode!=null&&selected&&ready&&!approach&&!pending){
    armed=false
    if(state!==lastState){
@@ -137,7 +143,7 @@ export function visit(scene,host,picker,sound,manager){
   if(armed&&ready&&!approach)begin()
   if(group){
    group.visible=close<103||selected
-   if(close>115&&!selected){unload+=dt;if(unload>2)release()}else unload=0
+   if(close>115&&!selected&&!approachLair){unload+=dt;if(unload>2)release()}else unload=0
   }
   enabled=selected&&!!group
   panel.hidden=!enabled
@@ -173,6 +179,7 @@ export function visit(scene,host,picker,sound,manager){
    if(a.u===1)approach=null
   }
   eye.updateProjectionMatrix();eye.lookAt(focus);eye.updateMatrixWorld(true)
+  if(!approach&&ready)vault?.mask(eye,group,t,origin,shell)
   kit.uniforms.iris.value=entry
   set(go,approach?(approach.paused?'Продолжить':'Остановить'):!ready&&!retired?'Открываем…':t===0?'Войти в пещеру':t===1?'Другой ракурс':dir?'Остановить':'Продолжить')
   set(back,t?'Выйти':'К дороге')
@@ -203,5 +210,5 @@ export function visit(scene,host,picker,sound,manager){
   return {...focusFrame,ready,clock,state:d?.state,actor,coins:loot?.coins.count||0,detail:!!model}
  }
  return {camera,update,observe:v=>{mode=v;lastState=null;if(mode!=null)retired=false},position:()=>awake>0||t===1&&radius<5.64?{x:485,z:-412}:null,
- dispose(){events.abort();panel.remove();release()}}
+ dispose(){vault?.reset();events.abort();panel.remove();release()}}
 }

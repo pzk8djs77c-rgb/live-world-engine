@@ -71,7 +71,9 @@ export function createSheet({root,eye,focus,picker,presets}){
  const [reset,centre,minus,plus,close]=dialog.querySelectorAll('button')
  const map=dialog.querySelector('canvas'),ctx=map.getContext('2d')
  const preload=new Image()
+ preload.decoding='async'
  preload.onload=()=>{layer=preload;draw()}
+ preload.onerror=()=>{if(dialog.open)draw()}
  preload.src=new URL('paper.webp',import.meta.url).href
  const sites=landmarks(presets,picker),initial={x:(maxX+minX)/2,z:(maxZ+minZ)/2,zoom:1}
  const v={...initial}
@@ -90,7 +92,9 @@ export function createSheet({root,eye,focus,picker,presets}){
   projection=chart(w,h,v)
   const {project,scale}=projection
   const [a,b]=project(minX,minZ)
-  ctx.drawImage(layer,a,b,(maxX-minX)*scale,(maxZ-minZ)*scale)
+  // Loading a local atlas must not trigger the expensive procedural fallback.
+  if(!layer&&preload.complete&&!preload.naturalWidth)layer=paper()
+  if(layer)ctx.drawImage(layer,a,b,(maxX-minX)*scale,(maxZ-minZ)*scale)
   ctx.save()
   ctx.beginPath();ctx.rect(5,5,w-10,h-10);ctx.clip()
   pins=[];labels=[]
@@ -151,14 +155,22 @@ export function createSheet({root,eye,focus,picker,presets}){
   if(v.zoom===1)Object.assign(v,initial)
   draw()
  }
- function open(){layer??=paper();dialog.showModal();draw()}
+ let lastView=''
+ function refresh(){
+  // No moving markers at overview scale. Repaint only when a camera move
+  // would actually change its projected footprint.
+  const signature=[eye.position.x,eye.position.y,eye.position.z,eye.fov,focus.x,focus.y,focus.z].map(x=>Math.round(x*100)).join()
+  if(v.zoom<1.55&&signature===lastView)return
+  lastView=signature;draw()
+ }
+ function open(){dialog.showModal();draw()}
  toggle.onclick=open;close.onclick=()=>dialog.close()
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
  reset.onclick=()=>{Object.assign(v,initial);draw()}
  centre.onclick=()=>{Object.assign(v,{x:focus.x,z:focus.z,zoom:max(v.zoom,3.8)});draw()}
  plus.onclick=()=>zoom(1.7);minus.onclick=()=>zoom(1/1.7)
  const resize=new ResizeObserver(draw);resize.observe(map)
- return {open,draw,zoom,v,map,dialog,sites,
+ return {open,draw,refresh,zoom,v,map,dialog,sites,
   point:(x,y)=>projection.invert(x,y),
   pin:(x,y)=>pins.find(p=>hypot(p.x-x,p.y-y)<max(14,p.r))?.s||labels.find(({box:[a,b,c,d]})=>x>=a&&x<c&&y>=b&&y<d)?.s,
   select(s){selected=s;draw()},markers(fn){live=fn},

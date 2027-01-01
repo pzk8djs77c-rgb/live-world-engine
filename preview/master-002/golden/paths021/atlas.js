@@ -105,6 +105,6 @@ export function install(options){
  return {frame(dt){
   flight?.frame(dt);card?.();follow?.(dt)
   if(auto){auto=false;map?.open()}
-  if(map?.dialog.open&&(last+=dt)>.15){last=0;map.draw()}
+  if(map?.dialog.open&&(last+=dt)>.15){last=0;map.refresh()}
  }}
 }

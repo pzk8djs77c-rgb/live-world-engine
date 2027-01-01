@@ -19,7 +19,7 @@ function cause(row){
  return 'Причина не установлена · низкая уверенность'
 }
 export function report(rows,legs,meta){
- const stages=legs.map(({id,name,completed,reason},i)=>({id,name,completed,reason,stats:stats(rows.filter(r=>r.leg===i))}))
+ const stages=legs.map(({id,name,completed,reason,reachedMs},i)=>({id,name,completed,reason,reachedMs,stats:stats(rows.filter(r=>r.leg===i))}))
  const heavy=stages.filter(s=>s.stats).sort((a,b)=>b.stats.p95-a.stats.p95).slice(0,3).map(s=>s.name)
  const slow=rows.filter(r=>r.ms>50).sort((a,b)=>b.ms-a.ms).slice(0,12).map(r=>({time:r.t,ms:r.ms,stage:legs[r.leg].name,transfers:r.transfers,submitMs:r.render,cause:cause(r),cpu:Object.fromEntries(Object.keys(titles).map(k=>[k,r[k]]))}))
  const uploads=rows.filter(r=>r.transfers).map(r=>r.transfers)
@@ -89,7 +89,9 @@ export function installTour(panel,{root,picker,cam,params,seasonUI,read,presets}
    hoard:s.cave>=.995,exit:s.cave===0&&meta.entered,dragon:s.dragon==='flying',
    houses:picker.value==='point'}[id]??(picker.value===id)
   if(s.cave>=.995)meta.entered=true
-  if(ok&&arrived)stage.completed=true
+  if(ok&&arrived&&!stage.completed){
+   stage.completed=true;stage.reachedMs=elapsed
+  }
  }
  function finish(done){
   if(status!=='running')return
@@ -128,7 +130,10 @@ export function installTour(panel,{root,picker,cam,params,seasonUI,read,presets}
    meta.samples.push({t:elapsed,leg:index,...s})
    progress.value=elapsed;note.textContent=stage.name+' · '+Math.min(120,Math.floor(elapsed/1000))+' / 120 с'
   }
-  if(elapsed>=120000)return finish(true)
+  if(elapsed>=120000){
+   if(!stage.completed)stage.reason='Не достигнуто за отведённое время'
+   return finish(true)
+  }
   while(index+1<plan.length&&elapsed>=plan[index+1][0]*1000){
    if(!stage.completed)stage.reason='Не достигнуто за отведённое время'
    if(stage.id==='atlas')closeMap()

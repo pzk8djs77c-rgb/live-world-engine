@@ -186,18 +186,36 @@ export async function mountValley(read,actions){
  const sunsetTint=new T.Color(0xffbb87),mist=new T.Color('#96b5aa'),dusk=new T.Color('#283960'),ice=new T.Color('#b6cad2');
  const peach=new T.Color('#f8c098'),apricot=new T.Color('#e49a86'),cloudTint=new T.Color('#808999');
  const diagnostics=params.get('diagnostics021c')==='1'||params.get('test021c')==='1';
+ const preheat=runtime?.travel&&params.get('warm021c')!=='0'&&params.get('continuity021c')!=='0'?(await import('./continuity/warm.js')).warmQueue(renderer,scene,eye):null
+ if(preheat)scene.userData.warm=preheat
  const speaker={x:0,z:0},listener={position:{x:0,z:0}},meter=diagnostics||params.has('metrics'),times=new Float32Array(180);
  let lastTwilight=-2,last=0,n=0,frame=0,loaded=0,storm=0,shadowNight=-1;
  const gl=renderer.getContext();
- const timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+ let timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
  const samples=[];let gpuMs=null;
  hud.hidden=!meter||diagnostics;
  const panel=diagnostics?(await import('./continuity/profile.js')).install({root,canvas,scene,eye,renderer}):null;
  const transfers=panel&&params.get('trace021c')!=='0'?(await import('./continuity/uploads.js')).instrument(gl,panel.signal):null;
  if(panel) (await import('./continuity/tour.js')).installTour(panel,{root,picker,cam,params,seasonUI,read,presets})
  const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+ // Three restores GL state first. Keep the simulation and camera in place.
+ function suspend(){last=0;panel?.suspend()}
+ document.addEventListener('visibilitychange',suspend)
+ window.addEventListener('pagehide',suspend)
+ window.addEventListener('pageshow',()=>{suspend();resize()})
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();scene.userData.contextLost=true;suspend()
+  preheat?.clear();samples.length=0;timer=null;gpuMs=null
+  notice.textContent='Возвращаем изображение…';notice.hidden=false
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  timer=meter&&gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  renderer.shadowMap.needsUpdate=sun.shadow.needsUpdate=true
+  shadowNight=-1;suspend();resize()
+  scene.userData.contextLost=false;notice.hidden=true
+ })
  function render(now){
-  if(document.hidden){last=0;requestAnimationFrame(render);return}
+  if(document.hidden||scene.userData.contextLost){last=0;requestAnimationFrame(render);return}
   const elapsed=last?now-last:0,dt=Math.min(.12,elapsed*.001);last=now;
   const cpuTimes=diagnostics?{}:null;
   let mark=diagnostics?performance.now():0
@@ -296,7 +314,7 @@ export async function mountValley(read,actions){
     else while(samples.length)gl.deleteQuery(samples.pop());
     gl.deleteQuery(q)
    }
-   if(samples.length<4){query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
+   if(samples.length<4){query=gl.createQuery();if(query)gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
   }
   runtime?.update(s,world,season,night,eye,focus,dt,cpuTimes);
   if(cpuTimes)mark=performance.now();
@@ -306,7 +324,7 @@ export async function mountValley(read,actions){
    previous259=seconds;
   }
   inspect.world=world;inspect.dark=night>.5;
-  inspect();const cpu=performance.now();if(cpuTimes)cpuTimes.prepare+=cpu-mark;renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
+  inspect();preheat?.step();const cpu=performance.now();if(cpuTimes)cpuTimes.prepare+=cpu-mark;renderer.render(scene,eye);const done=performance.now(),submit=done-cpu;
   if(query){gl.endQuery(timer.TIME_ELAPSED_EXT);samples.push(query)}
   if(!frame){notice.hidden=true;root.dataset.status='ready';loaded=done-start}
   if(elapsed>0)times[n++%times.length]=elapsed;
@@ -318,7 +336,7 @@ export async function mountValley(read,actions){
   if(meter)canvas.dispatchEvent(new CustomEvent('lwe-frame',{bubbles:true,detail:{time:now,transfers:transfers?.(),cpu:cpuTimes,weather:s.weather,loadMs:loaded,frame,day:s.day,dayFraction:s.dayFraction,lighting:{night,...skyStats,...lampStats,dawn:celestial.dawn,dusk:celestial.dusk},season:season.index,progress:season.progress,camera:eye.position.toArray(),target:focus.toArray(),cameraRadius:pose.r,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderSubmitMs:submit,updateMs:cpu-begin,gpuMs,gpuTimer:!!timer,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,programs:renderer.info.programs.length,frontierCpuMs:null,frontier:{...terrainStats,herbs,regions:regionalStats,forest:forestStats,landmarks:landmarkStats,cemetery:graveStats,buffers:{uploadBytes:null}},clearance:eye.position.y-(runtime?.camera.floor??floor)(eye.position.x,eye.position.z),version:world.version,actors:world.actors,events:world.events,input:cam.input,complete:done}}));
   requestAnimationFrame(render)
  }
- cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);requestAnimationFrame(render)
+ cam.tick(0);U.range.value=cam.pose.r;stream(eye,focus,true);trees.garden(eye,focus,cam.pose.r,true);regions(read(),eye);landmarks(read(),eye);trees.updateOuter(eye,focus,cam.pose.r,true);await renderer.compileAsync(scene,eye);preheat?.scan(scene,false);requestAnimationFrame(render)
 }
 
 // MASTER-015 • transient local interaction state, no simulation writes.
