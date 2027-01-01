@@ -184,6 +184,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    (await import('./creatureart019/index.js')).createCreatureArt019(scene):null
  const life=continuity&&params.get('life021c')!=='0'?await (await import('./continuity/wayside.js')).countryside(scene):null
  const winter=continuity&&params.get('winter021c')!=='0'?(await import('./continuity/winter.js')).festival(scene):null
+ const spatial=continuity&&art&&params.get('sound021c')!=='0'?(await import('./continuity/spatial.js')).soundscape(art.audio):null
  const sound=root.querySelector('.mix button')
  const lair=enhanced?(await import('./lair021/visit.js')).visit(scene,root,picker,sound,sim.manager):null
  const fortress=castle021?(await import('./castle021/castle.js')).castle(scene,root,picker,presets):null
@@ -213,6 +214,7 @@ export async function mount020(params,scene,root,read,picker,presets){
     if(watch?.size)for(const p of observed)if(watch.has(p.id))p.activity=watch.get(p.id).caption
    }
    winter?.update(s,season,night,eye,focus,observed)
+   spatial?.update(s,season,night,eye,focus,observed)
    lastTime=seconds
    stats={reactions:watch?[...watch.keys()]:[],time:sim.now(),phase:moonPhase(sim.now()),residents:sim.ai?.listNpcs().length,
      creatures:poses.length,events:sim.manager?.getActiveEvents(),terrain,visual,...(fortress?{fort}:{}),...(lair?{lair:cavern}:{} )}
@@ -245,7 +247,7 @@ export async function mount020(params,scene,root,read,picker,presets){
    root.removeEventListener('click',unlock)
    delete window.liveWorld020
    delete scene.userData.creatureTap
-   winter?.dispose();life?.dispose();navigation?.dispose();fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
+   winter?.dispose();spatial?.dispose();life?.dispose();navigation?.dispose();fortress?.dispose();lair?.dispose();sim.dispose();art?.dispose();outer?.dispose()
  })
  return {camera,markers:()=>observed,travel:navigation?.frame,lair,fortress,moon:flags.creatures019,phase:()=>moonPhase(sim.now()),npc:sim.npc,update,outer:!!outer}
 }

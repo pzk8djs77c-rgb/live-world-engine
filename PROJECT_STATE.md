@@ -1101,3 +1101,6 @@ Parent 8206a5627c66df8b293edb0f10941cd984059dac. seasons021c=0 disables. seasona
 
 ### MASTER-021C · P7.3b · Winter markets, trim, drifts and tracks
 Parent 7a251dfb91046c0ae88fd8562946be5c1d1d34b7. winter021c=0 disables. winter.mjs tested 29 facade anchors, three markets, 960 samples with at most 232 tracks and no residual nodes. Next P7.4 spatial sound.
+
+### MASTER-021C · P7.4 · Directional soundscape
+Parent e440297b3ea6cf6cb1950e91c35b5b88db475a2e. sound021c=0 disables. OfflineAudioContext 44.1 kHz 3s measured stereo pan change +0.94 to -0.94, silence out of range and on mute, zero voices after disposal. Next P8.1 diagnostic tour.
