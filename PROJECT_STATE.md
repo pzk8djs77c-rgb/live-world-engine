@@ -1203,3 +1203,6 @@ Parent b7cbf715e5075fa968a373f6ae4748399a2fcde5. In observer mode the walking dr
 
 ### MASTER-021C · P9.3 · Add the corrected dragon exit and return to the player
 Parent 40b82148a3e18c134e752db8bb4245916bf7a501. 16 episodes now include 90 WebGL images. ?scene=15 and ?scene=16 open the retakes. All 9 dragon positions and day fractions matched the original simulation. Reviewed the snout, wing clearance, rear view and return to the treasure. Playback, decoding, scrubbing controls and layout checked on Chromium. Next P9.4b validate Cloudflare deployment and finalize handoff.
+
+### MASTER-021C · P9.4b · Pin the published candidate and record iPhone acceptance HOLD
+Parent fd1429e6489224fcfff6531e43a628765e3bec46. Published RC https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/world-021c at fd1429e6489224fcfff6531e43a628765e3bec46. 22/22 public response bodies matched the repository on each of the branch and immutable origins. See published.txt and MASTER_021C_HANDOFF.md for results, links, flags and rollback. This commit changes documentation and evidence only. Next P9.4b physical iPhone Safari repeat of the unchanged normal route, collect v2 JSON, compare long frames and 11 actual arrivals, check gesture, audio and resume on device. No MASTER-022, no main branch changes.

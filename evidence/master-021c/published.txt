@@ -1,0 +1,47 @@
+Published content comparison with fd1429e6489224fcfff6531e43a628765e3bec46. OK indicates a successful HTTP fetch and byte equality against the checkout.
+https://38ec1ef8.live-world-engine.pages.dev
+OK preview/master-002/world-021c
+OK evidence/master-021c/
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&test021c=1&start=trade
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&diagnostics021c=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&atlas=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&season=winter&start=dusk&play021c=1&resume021c=visit
+OK preview/master-002/golden/continuity/tour.js
+OK preview/master-002/golden/entry256.js
+OK preview/master-002/golden/lair021/chase.js
+OK preview/master-002/golden/lair021/visit.js
+OK preview/master-002/golden/continuity/hem.js
+OK preview/master-002/golden/paths021/roads.js
+OK preview/master-002/golden/continuity/litter.webp
+OK preview/master-002/golden/continuity/relief.webp
+OK preview/master-002/golden/paths021/craft.js
+OK evidence/master-021c/reels/frames.json
+OK evidence/master-021c/climate/holiday.jpg
+OK evidence/master-021c/polished/crypt.jpg
+OK evidence/master-021c/passfix/10-flight-0756.jpg
+OK evidence/master-021c/tracking/09-exit-0730.jpg
+OK evidence/master-021c/route/normal.json
+https://master-021c-world-continuity.live-world-engine.pages.dev
+OK preview/master-002/world-021c
+OK evidence/master-021c/
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&test021c=1&start=trade
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&diagnostics021c=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&atlas=1
+OK preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&season=winter&start=dusk&play021c=1&resume021c=visit
+OK preview/master-002/golden/continuity/tour.js
+OK preview/master-002/golden/entry256.js
+OK preview/master-002/golden/lair021/chase.js
+OK preview/master-002/golden/lair021/visit.js
+OK preview/master-002/golden/continuity/hem.js
+OK preview/master-002/golden/paths021/roads.js
+OK preview/master-002/golden/continuity/litter.webp
+OK preview/master-002/golden/continuity/relief.webp
+OK preview/master-002/golden/paths021/craft.js
+OK evidence/master-021c/reels/frames.json
+OK evidence/master-021c/climate/holiday.jpg
+OK evidence/master-021c/polished/crypt.jpg
+OK evidence/master-021c/passfix/10-flight-0756.jpg
+OK evidence/master-021c/tracking/09-exit-0730.jpg
+OK evidence/master-021c/route/normal.json

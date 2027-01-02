@@ -2,6 +2,10 @@
 
 Рабочая ветка `master-021c-world-continuity`. Основная ветка не менялась. Состояние **HOLD для выпуска на iPhone** до повторного замера. Текущую версию можно открыть и проверить.
 
+## Опубликованная версия
+
+[Фиксированная сборка 38ec1ef8](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/world-021c) соответствует [fd1429e6](https://github.com/pzk8djs77c-rgb/live-world-engine/commit/fd1429e6489224fcfff6531e43a628765e3bec46). Тот же [аппаратный тест](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1&test021c=1&start=trade) можно повторить после обновлений ветки. Параметр test021c открывает панель. Отсчёт начинается при нажатии кнопки запуска.
+
 ## Доступ
 
 - [Главное меню рабочей ветки](https://master-021c-world-continuity.live-world-engine.pages.dev/preview/master-002/world-021c)
@@ -11,11 +15,17 @@
 
 Для продолжения игры пользуйтесь одним доменом. Safari разделяет локальные сохранения разных адресов Cloudflare. В мире откройте «Мир» и выберите «В главное меню». Отдельно сохраняются камера, состояние игры, сезон и выбранная скорость. Диагностический маршрут не перезаписывает путешествие.
 
+## Прямой вход
+
+[Ивовый Брод](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-home&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Северный лес](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=market&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Речная долина](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-river&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Каменный край](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-stone&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Ведьма](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=witch&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Замок](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=castle_highlands&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Двор](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=castle-yard&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Перевал](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=pass021&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Пещера](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=hoard&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Башня](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=mage_spire&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Поместье](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=vampire_manor&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Кладбище](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=old_graveyard&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Магический лес](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=magic_forest&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1) · [Озеро](https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/hearth-256?view=world-lake&world019=1&society019=1&creatures019=1&creatureart019=1&lair021=1&castle021=1)
+
 ## Реализовано
 
 Один клиент Three.js объединяет 021A, 021B, 021C. Меню открывает ту же игру, включает 15 карточек мест и наблюдения, шесть вариантов сезона и времени, карту, настройки, тест и диагностику. Исправлена проверка календаря при восстановлении мира с другой датой. Общая детализация, население и координаты маршрутов сохранены.
 
 У башни появились каменные ярусы и окна, у часовни — портал, ступени и витраж. Граница грунта на западной дороге сглажена с обеих сторон. Горная дорога теперь сворачивает к плитам и сужается. Отключение отдельных изменений через параметры `craft021c=0`, `seam021c=0`, `apron021c=0`. Использованы существующие локальные материалы и процедурная геометрия.
+
+В режиме слежения камера двигалась медленнее дракона, и крыло заслоняло проход. Теперь камера проходит перед ним по оси тоннеля и плавно переходит к внешнему ракурсу. Отключение через `rail021c=0`. Ручная камера посетителя не изменена.
 
 ## Автоматические проверки
 
@@ -26,9 +36,13 @@
 - [Жесты](evidence/master-021c/gestures.txt), [интерфейс](evidence/master-021c/interface.txt) и [переходы](evidence/master-021c/mobile-travel.txt) проверены при 375×812, 390×844, 430×932 и 844×390. Ввод через CDP проверялся отдельно от отрисовки. Для четырёх размеров проверены слежение за магом, отмена, перелёт с карты, вход в пещеру и выход.
 - В тесте сокровищ совпадают матрицы и цвета 4360 монет, пиксели материала. Сравнение флага vault для геометрии сокровищ даёт 11 и 3 вызова, 6189136 и 2219656 байт буферов. Это сравнение двух режимов уже существующей оптимизации.
 
+Повторный [маршрут](evidence/master-021c/route/normal.json) подтвердил те же 11 временных отметок. В [журнале ресурсов](evidence/master-021c/route/assets.json) 236 уникальных путей, включая 193 JS, 37 GLB, три WebP, два CSS и HTML. На локальном запуске не зафиксировано ошибок HTTP, консоли и загрузки ресурсов. Звуки меню и пещеры генерируются Web Audio. Проверка громкости на этом iPhone остаётся открытой.
+
 ## Что видно на кадрах
 
 [39 летних ракурсов](evidence/master-021c/audit), [13 погодных и сезонных кадров](evidence/master-021c/climate), [повторные виды](evidence/master-021c/polished) и [81 кадр четырёх дублей](evidence/master-021c/reels/frames.json). В 14 эпизодах показаны перемещения, карта, жители, повозка, рыцари, пробуждение, полёт, реакции и возвращение, ночь и зима. Время симуляции идёт с шагом 100 мс, WebGL получает выбранные кадры. Скорость воспроизведения условная. Основные дубли сняты на 8114163. Сравнения показывают более поздние исправления. Для P1 освещение может отличаться.
+
+Дополнительный дубль содержит ещё девять кадров в эпизодах [15](https://38ec1ef8.live-world-engine.pages.dev/evidence/master-021c/?scene=15) и [16](https://38ec1ef8.live-world-engine.pages.dev/evidence/master-021c/?scene=16). При том же положении дракона и времени хорошо видно морду на выходе и спину на обратном пути. Итого 90 кадров, 16 эпизодов. [Проверены](evidence/master-021c/gallery.txt) декодирование и воспроизведение, проверена геометрия камеры для 16 положений.
 
 На крупных планах читаются чешуя, складки крыла, монеты и драгоценные камни. На зимних снимках видны белые крыши, снег на ветвях, тёплые окна, праздничные огни, луна и звёзды. В одном ракурсе верх луны обрезан. Снимки не доказывают отсутствие краткого мерцания, пересечений лап и всех скачков LOD между кадрами. Свободный обзор на реальном телефоне остаётся частью приёмки.
 
