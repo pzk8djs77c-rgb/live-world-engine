@@ -1,2 +1,6 @@
 PASS 14 episodes, 81 JPEG frames, static originals, next, previous, play, pause, five viewport widths
 Verified 81 WebGL frames, 14 sequences
+PASS 16 episodes, 90 JPEG frames, static originals, next, previous, play, pause, five viewport widths
+Retake with TAKES=dragon MATCH=67,69,71,73,75.2,258.5,261,264,267 OUT=evidence/master-021c/tracking
+9/9 position and dayFraction fields identical to the earlier capture. All 9 shots visually reviewed.
+16 passage poses passed both aspect settings

@@ -1200,3 +1200,6 @@ Parent 4b76db4d3c6596e7c561b2c047acc4592322d376. Second 390×844 controlled norm
 
 ### MASTER-021C · P9.2b · Keep the dragon in frame through the tunnel
 Parent b7cbf715e5075fa968a373f6ae4748399a2fcde5. In observer mode the walking dragon overtook the camera, blocking the lens with its wings at 69–73 s. Follow the centre line ahead of the head and blend with the exterior camera. Manual visits unchanged. rail021c=0 disables. passage.mjs passed 16 poses, viewed 5 retakes at the original times. Next check the return and final public entry points.
+
+### MASTER-021C · P9.3 · Add the corrected dragon exit and return to the player
+Parent 40b82148a3e18c134e752db8bb4245916bf7a501. 16 episodes now include 90 WebGL images. ?scene=15 and ?scene=16 open the retakes. All 9 dragon positions and day fractions matched the original simulation. Reviewed the snout, wing clearance, rear view and return to the treasure. Playback, decoding, scrubbing controls and layout checked on Chromium. Next P9.4b validate Cloudflare deployment and finalize handoff.

@@ -13,13 +13,13 @@
 <figure><a id="full"><img id="shot" alt=""></a><figcaption id="caption"></figcaption></figure>
 <div class="bar"><button id="prev" aria-label="Предыдущий кадр">◀</button><button id="play">Смотреть</button><button id="next" aria-label="Следующий кадр">▶</button></div>
 <input type="range" id="scrub" min="0" aria-label="Номер кадра">
-<small>Один шаг симуляции равен 0,1 с. Съёмка на версии 8114163 до исправления стыков. Показаны выбранные моменты непрерывных дублей. Паузы между снимками одинаковы, скорость показа условная. Время над кнопками дано от начала дубля.</small>
+<small>Один шаг симуляции равен 0,1 с. Эпизоды 1–14 сняты на версии 8114163. Эпизоды 15 и 16 показывают новую камеру в проходе. Показаны выбранные моменты непрерывных дублей. Паузы между снимками одинаковы, скорость показа условная. Время над кнопками дано от начала дубля.</small>
 </div>
 <section id="compare"><h2>До и после</h2></section><section id="lands"></section><section id="sky"></section>
 <footer><a href="../../preview/master-002/world-021c">Вернуться в главное меню</a></footer>
 <script>
 const $=id=>document.getElementById(id)
-const titles=['','Из Ивового Брода в замок','Жители у моста','Ведьма и лес','Карта мира','День жителя','Торговый путь','Рыцарский двор','Пробуждение','Выход из пещеры','Взлёт и полёт','Дракон над нами!','Посадка и возвращение','Ночная жизнь','Праздничная зима']
+const titles=['','Из Ивового Брода в замок','Жители у моста','Ведьма и лес','Карта мира','День жителя','Торговый путь','Рыцарский двор','Пробуждение','Выход из пещеры','Взлёт и полёт','Дракон над нами!','Посадка и возвращение','Ночная жизнь','Праздничная зима','Новая камера · выход','Новая камера · возвращение']
 const photo=(path,label)=>'<figure><a href="'+path+'.jpg"><img alt="'+label+'" src="'+path+'.jpg" loading="lazy"></a><figcaption>'+label+'</figcaption></figure>'
 function pair(label,a,b){
  $('compare').insertAdjacentHTML('beforeend','<div class="pair">'+photo(a,label+' · до')+photo(b,label+' · после')+'</div>')
@@ -28,6 +28,7 @@ pair('Часовня','audit/graves','polished/graves')
 pair('Башня магов','audit/tower','polished/tower')
 pair('Западная дорога','reels/01-road-0049','newroad/01-road-0049')
 pair('У входа в пещеру','reels/10-flight-0756','passfix/10-flight-0756')
+pair('В глубине горы','reels/09-exit-0690','tracking/09-exit-0690')
 pair('Выход дракона','reels/09-exit-0730','tracking/09-exit-0730')
 $('compare').insertAdjacentHTML('beforeend','<h2>Первые виды и нынешний мир</h2><p>Архив P1 и летнее обследование. Время суток и освещение могут отличаться.</p>')
 for(const [id,title] of [['west','Тракт'],['hill','Серпантин'],['manor','Поместье'],['pass','Перевал'],['witch','Лесной дом'],['magic','Магический лес']])pair(title,'before/'+id,'audit/'+id)
@@ -45,6 +46,11 @@ async function load(){
   try{const r=await fetch('reels/'+name+'.json');return r.ok?await r.json():[]}catch{return []}
  }))
  const frames=logs.flat(), select=$('episode'), scrub=$('scrub')
+ try{
+  const fresh=await (await fetch('tracking/dragon.json')).json()
+  for(const f of fresh)frames.push({...f,scene:f.scene===9?15:16})
+ }catch{}
+ const path=f=>(f.scene>=15?'tracking/':'reels/')+f.file
  for(let n=1;n<titles.length;n++)if(frames.some(f=>f.scene===n))select.add(new Option(n+' · '+titles[n],n))
  if(!select.length)return
  $('movie').hidden=false
@@ -53,12 +59,19 @@ async function load(){
  function show(i){
   index=(i+items.length)%items.length;scrub.value=index
   const f=items[index],label=titles[f.scene]+' · '+(index+1)+' / '+items.length
-  $('shot').alt=label;$('full').href=$('shot').src='reels/'+f.file
+  $('shot').alt=label;$('full').href=$('shot').src=path(f)
   $('caption').textContent='День '+f.day+' · '+f.clock+' · '+f.seconds.toFixed(1)+' с · '+(index+1)+' / '+items.length+(f.scene===11?' · '+(f.reactions.find(([id])=>id==='person:0:2')?.[1]||''):'')
-  if(items[index+1])new Image().src='reels/'+items[index+1].file
+  if(items[index+1])new Image().src=path(items[index+1])
  }
  function start(){stop();items=frames.filter(f=>f.scene===+select.value);scrub.max=items.length-1;show(0)}
- select.onchange=start
+ const url=new URL(location.href)
+ const requested=url.searchParams.get('scene')
+ if([...select.options].some(o=>o.value===requested))select.value=requested
+ select.onchange=()=>{
+  start()
+  url.searchParams.set('scene',select.value)
+  history.replaceState(null,'',url)
+ }
  $('prev').onclick=()=>{stop();show(index-1)}
  $('next').onclick=()=>{stop();show(index+1)}
  scrub.oninput=()=>{stop();show(+scrub.value)}
