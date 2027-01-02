@@ -256,6 +256,8 @@ export async function mount020(params,scene,root,read,picker,presets){
      sim.restore(sidecar.simulation,read())
      player=sidecar.player
    },
+   // The HUD refreshes every 600 ms. Score arrivals from the rendered frame.
+   travelSample:()=>({cave:stats.lair?.progress??null,dragon:stats.lair?.state??null,fortress:!!stats.fort?.ready}),
    inspect:()=>structuredClone(stats)
  }
  window.liveWorld020=api

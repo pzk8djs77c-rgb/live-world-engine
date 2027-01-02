@@ -1143,3 +1143,6 @@ Parent a8cd262e6827b148901c0b726eeba343fd12ef3d. 43 regression checks passed so 
 
 ### MASTER-021C · P9.1a · Finish remaining regression checks
 Parent 81141639a1b234a8ce54e60988c49c35a292ccd9. Continued from check 44 in check.sh. All remaining 25 passed, including map, repeated visits, audio, shadow disposal and quality. See checks-44-on.txt. Next P9.1b audit elapsed deadlines.
+
+### MASTER-021C · P9.1b · Version the arrival clock and add untimed travel
+Parent 4395f9a1a45822d33fd3ede1dcea5bf35d20564b. tour.mjs passed all five outcomes including deadlines and skips. The normal route still uses the original 120 active seconds. rc-tour.json under v2 has four timely first confirmations and two late, five incomplete. Historical iPhone summary is v1 only, raw arrival times unavailable. stress021c=untimed is independent. Next P9.2a visual audit and high priority P9.4a launch screen.
