@@ -1152,3 +1152,6 @@ Parent 308f243ddf71d1a89ca09b6569f15d78265a07bf. Early menu at preview/master-00
 
 ### MASTER-021C · P9.2a WIP · Preserve first WebGL field survey
 Parent df4356e83ff6be7258d5035e946b5e957c62f2b5. Real summer views at fixed trade time from 8114163. Contact sheet shows unadorned tower and crypt, sparse shoulder texture and distinct ground colours. Preserve fields and infrastructure. Next P9.2b crafted masonry and matched retakes, finish P9.2a remote survey.
+
+### MASTER-021C · P9.4a · Verify the published main menu and all launch destinations
+Parent f758007c064f89f04da5c1b616af0d020ae0ca95. Cloudflare 8254e754 and branch alias delivered world-021c. Playwright tested all buttons, 15 destinations and six seasonal modes, 25 distinct endpoints, no overflow at four phone sizes and desktop. Entry uses the existing full renderer. Game state restoration still being exercised. Next P9.2b finish visual fixes and P9.2c controls.
