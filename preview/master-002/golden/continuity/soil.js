@@ -1,3 +1,4 @@
+import {heathMargin} from './hem.js'
 // Both maps are local. Store normals in tangent coordinates (Y along -Z).
 import * as T from '../../foundation/vendor/three.module.min.js'
 export function groundPaint(material,climate,shade){
@@ -39,6 +40,7 @@ export function groundPaint(material,climate,shade){
    earth=mix(earth,vec3(.69,.793,.94)*(.83+.29*moor),climate.w*(.51+.46*relief));
    float shade=vColor.r;
    diffuseColor.rgb=earth*(.67+.78*scatter)*shade;
+   ${heathMargin(true)}
   `).replace('#include <normal_fragment_begin>',`
     #include <normal_fragment_begin>
     vec2 tilt=texture2D(slope,uv0).rg*2.-1.;

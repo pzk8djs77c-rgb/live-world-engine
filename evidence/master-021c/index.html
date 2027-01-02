@@ -26,6 +26,7 @@ function pair(label,a,b){
 }
 pair('Часовня','audit/graves','polished/graves')
 pair('Башня магов','audit/tower','polished/tower')
+pair('Западная дорога','reels/01-road-0049','newroad/01-road-0049')
 function group(name,items,dir='audit',id='lands'){
  $(id).insertAdjacentHTML('beforeend','<h2>'+name+'</h2><div class="list">'+items.split('|').map(s=>{const [key,label]=s.split('=');return photo(dir+'/'+key,label)}).join('')+'</div>')
 }

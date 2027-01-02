@@ -1,3 +1,4 @@
+import {heathMargin} from './continuity/hem.js'
 import * as T from '../foundation/vendor/three.module.min.js';
 import {streaming,coverage,predictor} from './world019/lattice020.js'
 import {X,Z,cells,geometry,deckSegments,northWeight,waterLevel,floor,vertexHeight} from './terrain255.js';
@@ -133,6 +134,7 @@ export function terrain(scene,U,northMap){
     float frost=max(season.w*.94,smoothstep(16.,22.,W.y+wash*6.)*.87);
     vec3 snow=vec3(.7,.82,.96)*(.81+.62*meadow.g-.35*path-.42*field.z-.48*cliff+.5*grain);
     diffuseColor.rgb=max(vec3(.014),mix(meadow,snow,frost));
+    ${heathMargin(false)}
    `);
   };
   return mat

@@ -1176,3 +1176,6 @@ Parent acd81e38347f4fdc627c3da7db6ac1af055a6068. Live player with episodes, time
 
 ### MASTER-021C · P9.4a · Restore the validated simulation clock across pages
 Parent 6c454e696e165a35d78e688897b0f0de77772a46. A saved day differed from the freshly opened page and triggered Calendar mismatch on Continue. Align the live clock after checking both payloads. Node journey.mjs reproduced the defect and now passes earlier and later saves plus rejection of a malformed sidecar. Next verify actual menu round trip and finish P9.3.
+
+### MASTER-021C · P9.2b · Blend the outer moor into the legacy terrain
+Parent 65a8c49b72f4f1ea327392dc7e0f065e241ca744. Flight to the castle at 4.9 s showed a diagonal straight edge. Both land shaders now derive a mottled margin from the same world coordinates. No additional pass, textures, or density changes. Disable with seam021c=0. Matched eye and focus confirmed in newroad/match.json. Next cave junction and gallery completion.
