@@ -1179,3 +1179,6 @@ Parent 6c454e696e165a35d78e688897b0f0de77772a46. A saved day differed from the f
 
 ### MASTER-021C · P9.2b · Blend the outer moor into the legacy terrain
 Parent 65a8c49b72f4f1ea327392dc7e0f065e241ca744. Flight to the castle at 4.9 s showed a diagonal straight edge. Both land shaders now derive a mottled margin from the same world coordinates. No additional pass, textures, or density changes. Disable with seam021c=0. Matched eye and focus confirmed in newroad/match.json. Next cave junction and gallery completion.
+
+### MASTER-021C · P9.3 WIP · Follow the emerald dragon from sleep through return
+Parent 25296fe93b745fbbc19e8d02e393531e55d06cb8. 29 sequential WebGL samples between 43 and 269 s including the first wing stroke, landing and return to gold. Vault audit repeated with the same 4360 placements. Visual defect spotted at the square edge of the pass surface. Next capture the corrected junction and festive take.
