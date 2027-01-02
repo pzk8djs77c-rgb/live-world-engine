@@ -1194,3 +1194,6 @@ Parent 80d58f067f31179146cf7781ff4ec9578d8856fb. End of the road now narrows, be
 
 ### MASTER-021C · P9.4b WIP · Preserve controlled arrival results and acceptance handoff
 Parent e8ffbfeefdc55d959ce0cfc54d6e5f16b390c80e. Earlier controlled run MODES=normal passed 11 of 11. Pass 68.6 s, entry 81.8 s, return 117.8 s. The session restarted before uploading that trace. Recreated the targeted verification and added response and console tracking to scenarios.cjs for a new trace. See MASTER_021C_HANDOFF.md. Next save the new route trace, check tunnel tracking and immutable release. Hardware status HOLD.
+
+### MASTER-021C · P9.4b · Archive the controlled mobile route and asset audit
+Parent 4b76db4d3c6596e7c561b2c047acc4592322d376. Second 390×844 controlled normal run matched all eleven arrival times. 236 successful resource paths, zero console, HTTP or request failures. First confirmation for pass 68600, cave 81800, return 117800 ms. See route/{normal,assets,shots}.json. The scripted 100 ms clocks do not measure speed. Next verify dragon passage and publish the candidate.
