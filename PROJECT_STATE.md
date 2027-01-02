@@ -1155,3 +1155,6 @@ Parent df4356e83ff6be7258d5035e946b5e957c62f2b5. Real summer views at fixed trad
 
 ### MASTER-021C · P9.4a · Verify the published main menu and all launch destinations
 Parent f758007c064f89f04da5c1b616af0d020ae0ca95. Cloudflare 8254e754 and branch alias delivered world-021c. Playwright tested all buttons, 15 destinations and six seasonal modes, 25 distinct endpoints, no overflow at four phone sizes and desktop. Entry uses the existing full renderer. Game state restoration still being exercised. Next P9.2b finish visual fixes and P9.2c controls.
+
+### MASTER-021C · P9.2a · Archive the full fixed-time field survey
+Parent 8b053b861ceb2040dc5b9c5b62e78afae379f7f4. 39 real WebGL views and camera coordinates under evidence/master-021c/audit, including the core settlements, bridges, roads, highlands, forests, distant sites and points between sites. The map flight shows a colour seam at the old ground boundary. Correction to P9.4a: 25 endpoint parameters and thumbnails were checked in the UI, separate remote HTTP verification still pending. Next P9.2b detail and matched retakes.
