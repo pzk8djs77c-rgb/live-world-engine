@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Атлас путешествий · Ивовый Брод</title>
+<style>
+*{box-sizing:border-box}html{background:#0e2725;color:#f6e8c2;font:17px/1.5 system-ui}body{max-width:1110px;margin:auto;padding:20px max(14px,env(safe-area-inset-left),env(safe-area-inset-right)) 60px}a{color:#f4cd83;text-underline-offset:4px}h1,h2{font:normal clamp(27px,5vw,47px) Georgia,serif;color:#ffdc91;margin:.55em 0 .25em}h2{font-size:clamp(23px,3vw,32px);border-top:1px solid #c2975459;padding-top:22px;margin-top:30px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}figure{margin:0;background:#183632;border-radius:12px;overflow:hidden}img{display:block;width:100%;height:auto}figcaption,small{display:block;font:16px/1.5 system-ui;padding:9px 13px}p,small{color:#c1d2c3;font-size:15px}button,select{background:#21453c;border:1px solid #bd995f;color:#ffe4ad;border-radius:10px;font:inherit;min-height:45px;padding:7px;cursor:pointer;touch-action:manipulation}button:active{background:#645231}button{min-width:49px}select{width:100%;margin-bottom:10px}.bar,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#movie{max-width:740px;margin:12px auto}#movie figure{margin-bottom:10px}#shot{aspect-ratio:640/414}#play{flex:1;background:#efca81;color:#1b2926}input{width:100%;min-height:35px;accent-color:#ffc862}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px auto}footer{margin-top:24px}@media(max-width:580px){.pair{grid-template-columns:1fr}nav{font-size:15px}}
+</style>
+<nav><a href="../../preview/master-002/world-021c">‹ Главное меню</a><a href="#compare">До и после</a><a href="#lands">Мир</a><a href="#sky">Сезоны</a></nav>
+<h1>Атлас путешествий</h1>
+<p>Ивовый Брод · MASTER-021C · Кадры из игры в WebGL. Коснитесь фотографии, чтобы открыть оригинал.</p>
+<div id="movie" hidden>
+<select aria-label="Эпизод" id="episode"></select>
+<figure><a id="full"><img id="shot" alt=""></a><figcaption id="caption"></figcaption></figure>
+<div class="bar"><button id="prev" aria-label="Предыдущий кадр">◀</button><button id="play">Смотреть</button><button id="next" aria-label="Следующий кадр">▶</button></div>
+<input type="range" id="scrub" min="0" aria-label="Номер кадра">
+<small>Один шаг симуляции равен 0,1 с. Показаны выбранные моменты непрерывных дублей. Паузы между снимками одинаковы, скорость показа условная. Время над кнопками дано от начала дубля.</small>
+</div>
+<section id="compare"><h2>До и после</h2></section><section id="lands"></section><section id="sky"></section>
+<footer><a href="../../preview/master-002/world-021c">Вернуться в главное меню</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const titles=['','Из Ивового Брода в замок','Жители у моста','Ведьма и лес','Карта мира','День жителя','Торговый путь','Рыцарский двор','Пробуждение','Выход из пещеры','Взлёт и полёт','Дракон над нами!','Посадка и возвращение','Ночная жизнь','Праздничная зима']
+const photo=(path,label)=>'<figure><a href="'+path+'.jpg"><img alt="'+label+'" src="'+path+'.jpg" loading="lazy"></a><figcaption>'+label+'</figcaption></figure>'
+function pair(label,a,b){
+ $('compare').insertAdjacentHTML('beforeend','<div class="pair">'+photo(a,label+' · до')+photo(b,label+' · после')+'</div>')
+}
+pair('Часовня','audit/graves','polished/graves')
+pair('Башня магов','audit/tower','polished/tower')
+function group(name,items,dir='audit',id='lands'){
+ $(id).insertAdjacentHTML('beforeend','<h2>'+name+'</h2><div class="list">'+items.split('|').map(s=>{const [key,label]=s.split('=');return photo(dir+'/'+key,label)}).join('')+'</div>')
+}
+group('Долина и поселения','home=Ивовый Брод|village=У моста|market=Северный лес|river=Речная долина|stone=Каменный край|farms=Урожай|fields=Южные поля|bridge=Мост|crossing=Переправа|lake=Лунное озеро|overview=Панорама')
+group('Лесные тропы','witch=Дом ведьмы|close=У порога|trail=Лесная тропа|forest=Лес|glade=Поляна|lodge=Лесной дом|magic=Магический лес|ruins=Руины')
+group('Рыцарские земли и горы','west=Западная дорога|near=У обочины|hill=Подъём|gate=Крепость|widepass=Горная гряда|high=К перевалу|pass=Логово дракона')
+group('По ту сторону реки','east=Восточная дорога|manor=Поместье вампира|spur=Развилка|cross=Перекрёсток|north=Север|ice=За лесом|moor=Пустошь|south=Юг|mageRoad=Дорога к башне|far=Окраина|pan=Дальний обзор')
+group('Камень и золото','crypt=У входа в часовню|observatory=Обсерватория','polished')
+group('Под одним небом','dawn=Рассвет|spring=Весна|summer=Лето|autumn=Осень|winter=Зима|rain=Дождь|wet=Мокрая тропа|sunset=Закат|night=Ночь|fireflies=Светлячки|holiday=Праздничная ночь|fir=Снег в лесу|moon=Лунный свет','climate','sky')
+async function load(){
+ const logs=await Promise.all(['road','life','dragon','winter'].map(async name=>{
+  try{const r=await fetch('reels/'+name+'.json');return r.ok?await r.json():[]}catch{return []}
+ }))
+ const frames=logs.flat(), select=$('episode'), scrub=$('scrub')
+ for(let n=1;n<titles.length;n++)if(frames.some(f=>f.scene===n))select.add(new Option(n+' · '+titles[n],n))
+ if(!select.length)return
+ $('movie').hidden=false
+ let index=0,items=[],timer=0
+ function stop(){clearTimeout(timer);timer=0;$('play').textContent='Смотреть'}
+ function show(i){
+  index=(i+items.length)%items.length;scrub.value=index
+  const f=items[index],label=titles[f.scene]+' · '+(index+1)+' / '+items.length
+  $('shot').alt=label;$('full').href=$('shot').src='reels/'+f.file
+  $('caption').textContent='День '+f.day+' · '+f.clock+' · '+f.seconds.toFixed(1)+' с · '+(index+1)+' / '+items.length
+  if(items[index+1])new Image().src='reels/'+items[index+1].file
+ }
+ function start(){stop();items=frames.filter(f=>f.scene===+select.value);scrub.max=items.length-1;show(0)}
+ select.onchange=start
+ $('prev').onclick=()=>{stop();show(index-1)}
+ $('next').onclick=()=>{stop();show(index+1)}
+ scrub.oninput=()=>{stop();show(+scrub.value)}
+ $('play').onclick=()=>{
+  if(timer)return stop()
+  if(index===items.length-1)show(0)
+  $('play').textContent='Пауза'
+  function tick(){
+   if($('shot').complete)show(index+1)
+   if(index===items.length-1)return stop()
+   timer=setTimeout(tick,820)
+  }
+  timer=setTimeout(tick,820)
+ }
+ document.addEventListener('visibilitychange',stop)
+ start()
+}
+load()
+</script></html>

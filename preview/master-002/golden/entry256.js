@@ -178,7 +178,8 @@ export async function mountValley(read,actions){
  const magic=witch267?await import("./witch267.js?v=2671"):null;
  if(magic&&picker.value==="witch")document.title="Ведьмина поляна · 267";
  const wagon=route?.caravan(scene);
- document.title=runtime?.fortress?'Живая долина · 021B':runtime?.lair?'Живая долина · 021A':runtime?'Живая долина · MASTER-020':'Живая долина · 270';
+ const full021c=runtime?.fortress&&runtime.lair&&runtime.travel&&params.get('continuity021c')!=='0'
+ document.title=full021c?'Live World Engine · MASTER-021C':runtime?.fortress?'Живая долина · 021B':runtime?.lair?'Живая долина · 021A':runtime?'Живая долина · MASTER-020':'Живая долина · 270';
  const trees=grow(scene,U);
  const envFlags=parseEnv259Flags(params.has('env259')?location.search:'?env259=1&env259_pines=0'),envPines=[];
  const [stamps,living,regions,landmarks]=await Promise.all([build(scene,U,trees),life(scene,eye,dracula,magic,trader268),regionalArt(scene,U,{trees,dracula}),createLandmarks(scene,U,trees,{envFlags,envPines,dracula,shrine266})]);
@@ -311,7 +312,7 @@ export async function mountValley(read,actions){
   const [sx,sz]=local(focus.x,focus.z),[ex,ez]=local(eye.position.x,eye.position.z);
   speaker.x=sx;speaker.z=sz;listener.position.x=ex;listener.position.z=ez;
   mix(s,{night},listener,speaker,world,season,conditions);
-  set(day,'День '+s.day+' · '+s.clock);set(status,runtime?'Долина · 020 · '+s.weather:'Ивовый Брод · 270 · '+s.weather);
+  set(day,'День '+s.day+' · '+s.clock);set(status,full021c?'Долина · 021C · '+s.weather:runtime?'Долина · 020 · '+s.weather:'Ивовый Брод · 270 · '+s.weather);
   // Only request nonblocking GPU timestamps in explicitly instrumented runs.
   let query;
   if(timer){

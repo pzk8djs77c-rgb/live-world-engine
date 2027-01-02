@@ -17,7 +17,7 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
    console.log(width,dims)
    assert(dims[2]<=width+1&&dims[3]<=height+1)
    await capture('home',width)
-   for(const [name,count] of [['sites',15],['seasons',6],['info',2]]){
+   for(const [name,count] of [['sites',15],['seasons',6],['info',3]]){
     await p.locator('#'+name).tap()
     await p.waitForFunction(()=>[...document.images].every(img=>img.complete))
     await p.waitForTimeout(280)
@@ -29,7 +29,11 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
     assert(result.images&&result.spill<2&&!result.small.length)
     for(const url of result.urls){
      const u=new URL(url)
-     assert(u.pathname.endsWith('/hearth-256.html'))
+     if(u.pathname.endsWith('/evidence/master-021c/')){
+      assert.equal(name,'info')
+      continue
+     }
+     assert(u.pathname.endsWith('/hearth-256.html')||u.pathname.endsWith('/hearth-256'))
      for(const k of ['world019','society019','creatures019','creatureart019','castle021','lair021'])assert.equal(u.searchParams.get(k),'1')
      links.add(url)
     }
@@ -38,7 +42,13 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
    }
   }
   assert.deepEqual(errors,[])
-  console.log(links.size,'unique endpoints checked')
+  for(const url of links){
+   const response=await p.request.get(url)
+   assert.equal(response.status(),200)
+   assert((await response.text()).includes('entry256.js'))
+   await response.dispose()
+  }
+  console.log(links.size,'unique launch URLs checked, HTTP 200 and entry256.js present')
   if(out)fs.writeFileSync(out+'/links.json',JSON.stringify([...links]))
  }finally{await b.close()}
 })()

@@ -76,28 +76,28 @@ const $=id=>document.getElementById(id)
 const base={view:'world-home',world019:1,society019:1,creatures019:1,creatureart019:1,lair021:1,castle021:1}
 function world(extra={}){return 'hearth-256'+(location.pathname.endsWith('.html')?'.html':'')+'?'+new URLSearchParams({...base,resume021c:'travel',...extra})}
 const sites=[
- ['Ивовый Брод','world-home','021c/before/village'],
- ['Северный лес','market','014-art/last-market'],
- ['Речная долина','world-river','014-art/last-world-river'],
- ['Каменный край','world-stone','014-art/all-world-stone'],
- ['Хижина ведьмы','witch','021c/before/witch'],
+ ['Ивовый Брод','world-home','021c/audit/village'],
+ ['Северный лес','market','021c/audit/market'],
+ ['Речная долина','world-river','021c/audit/river'],
+ ['Каменный край','world-stone','021c/audit/stone'],
+ ['Хижина ведьмы','witch','021c/audit/witch'],
  ['Замок рыцарей','castle_highlands','021b/autumn'],
  ['Рыцарский двор','castle-yard','021b/yard'],
  ['Пещера дракона','hoard','021b/sleep'],
  ['Наблюдение за драконом','hoard','021b/updates/flight-glide',{follow021c:'mountain',patrol021c:1}],
- ['Особняк вампира','vampire_manor','021c/before/manor'],
- ['Башня магов','mage_spire','021c/before/tower'],
- ['Кладбище','old_graveyard','021c/before/graves'],
- ['Магический лес','magic_forest','021c/before/magic'],
- ['Лунное озеро','world-lake','014-art/all-world-lake'],
- ['Драконий перевал','pass021','021c/before/pass']]
+ ['Особняк вампира','vampire_manor','021c/audit/manor'],
+ ['Башня магов','mage_spire','021c/polished/observatory'],
+ ['Кладбище','old_graveyard','021c/polished/crypt'],
+ ['Магический лес','magic_forest','021c/audit/magic'],
+ ['Лунное озеро','world-lake','021c/audit/lake'],
+ ['Драконий перевал','pass021','021c/audit/pass']]
 const seasons=[
- ['Весна','014-art/buds-witch',{season:'spring'}],
- ['Лето','021c/before/village',{season:'summer'}],
- ['Осень','014-art/ember-trail',{season:'autumn'}],
- ['Зима','014-art/snow-world-lodge',{season:'winter'}],
- ['Новогодняя сказка','021b/winteryard',{season:'winter',start:'dusk',play021c:1,resume021c:'visit'}],
- ['Ночная прогулка','014-art/moon-world-river',{start:'night',play021c:1,resume021c:'visit'}]]
+ ['Весна','021c/climate/spring',{season:'spring'}],
+ ['Лето','021c/audit/village',{season:'summer'}],
+ ['Осень','021c/climate/autumn',{season:'autumn'}],
+ ['Зима','021c/climate/winter',{season:'winter'}],
+ ['Новогодняя сказка','021c/climate/fir',{season:'winter',start:'dusk',play021c:1,resume021c:'visit'}],
+ ['Ночная прогулка','021c/climate/moon',{start:'night',play021c:1,resume021c:'visit'}]]
 function refresh(){
  const ready=!!loadJourney(),a=$('resume')
  if(ready){a.href=world({resume021c:1});a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}
@@ -125,6 +125,9 @@ $('info').onclick=()=>{
  show('Об игре',false)
  const text=document.createElement('p');text.textContent='MASTER-021C · Версия 021C объединяет Ивовый Брод, замок рыцарей и логово дракона. В меню «Мир» можно вернуться сюда и сохранить путешествие на этом устройстве.'
  choices.append(text)
+ const gallery=document.createElement('a')
+ gallery.className='wide';gallery.href='../../evidence/master-021c/';gallery.textContent='Галерея путешествий'
+ choices.append(gallery)
  option('Тест производительности',{test021c:1,start:'trade'})
  option('Диагностика',{diagnostics021c:1})
 }

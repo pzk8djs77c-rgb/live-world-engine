@@ -1170,3 +1170,6 @@ Parent 26824789430800632c9cac87150ad02eabf10663. Thirteen WebGL samples under cl
 
 ### MASTER-021C · P9.3 WIP · Archive the first two continuous WebGL takes
 Parent 3fc365b60092665d96d6b23507b13413b1b5c31b. Road and life runs from 8114163. Frames are sampled with fixed simulation clocks, not a real-time test. Capture includes the original seam on the western flight. Next gallery, comparison and dragon/winter takes.
+
+### MASTER-021C · P9.3 WIP · Publish the travel gallery and link the menu
+Parent acd81e38347f4fdc627c3da7db6ac1af055a6068. Live player with episodes, time stamps, next/previous, scrubbing, land and climate sections, and matched comparisons. Menu uses the new location and climate thumbnails. Chromium menu test checked 25 full world targets. Four touch test sizes passed travel to the pass, follow and cancel, enter 1 then exit 0. Next complete dragon and winter takes, seam comparison and resume validation.

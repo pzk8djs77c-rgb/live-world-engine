@@ -1,0 +1,4 @@
+{"width":375,"height":812,"watch":{"site":"point","scrollY":0},"target":"Маг  ×","follow":true,"arrival":{"site":"pass021","scrollY":0},"inside":{"site":"hoard","progress":1,"scrollY":0},"outside":{"site":"hoard","progress":0,"scrollY":0}}
+{"width":390,"height":844,"watch":{"site":"free021","scrollY":0},"target":"Маг  ×","follow":true,"arrival":{"site":"pass021","scrollY":0},"inside":{"site":"hoard","progress":1,"scrollY":0},"outside":{"site":"hoard","progress":0,"scrollY":0}}
+{"width":430,"height":932,"watch":{"site":"free021","scrollY":0},"target":"Маг  ×","follow":true,"arrival":{"site":"pass021","scrollY":0},"inside":{"site":"hoard","progress":1,"scrollY":0},"outside":{"site":"hoard","progress":0,"scrollY":0}}
+{"width":844,"height":390,"watch":{"site":"free021","scrollY":0},"target":"Маг  ×","follow":true,"arrival":{"site":"pass021","scrollY":0},"inside":{"site":"hoard","progress":1,"scrollY":0},"outside":{"site":"hoard","progress":0,"scrollY":0}}
