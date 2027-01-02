@@ -31,3 +31,14 @@ export function pursuit(){
   if(blend>.95&&delta.length()<9.4)pos.copy(look).add(delta.setLength(9.4))
  }
 }
+
+// During observation keep the camera ahead along the centreline. Otherwise
+// the walking dragon overtakes the ordinary visitor camera in the tunnel.
+export function passage(pos,look,d,portrait,center,t){
+ if(!d||d.z<=-9.5||d.z>=29||!d.travel)return
+ const w=smooth((d.z+9.5)/2.8)*smooth((t-.05)/.19)*(1-smooth((d.z-27)/2))
+ const z=d.z+(portrait?10.3:9.15)
+ const height=3.12+.64*smooth((z-12)/9)
+ pos.lerp(V(center(z)*.86,height,z),w)
+ look.lerp(V(d.x,d.y+3.06,d.z+.9),w)
+}

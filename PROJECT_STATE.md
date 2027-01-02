@@ -1197,3 +1197,6 @@ Parent e8ffbfeefdc55d959ce0cfc54d6e5f16b390c80e. Earlier controlled run MODES=no
 
 ### MASTER-021C · P9.4b · Archive the controlled mobile route and asset audit
 Parent 4b76db4d3c6596e7c561b2c047acc4592322d376. Second 390×844 controlled normal run matched all eleven arrival times. 236 successful resource paths, zero console, HTTP or request failures. First confirmation for pass 68600, cave 81800, return 117800 ms. See route/{normal,assets,shots}.json. The scripted 100 ms clocks do not measure speed. Next verify dragon passage and publish the candidate.
+
+### MASTER-021C · P9.2b · Keep the dragon in frame through the tunnel
+Parent b7cbf715e5075fa968a373f6ae4748399a2fcde5. In observer mode the walking dragon overtook the camera, blocking the lens with its wings at 69–73 s. Follow the centre line ahead of the head and blend with the exterior camera. Manual visits unchanged. rail021c=0 disables. passage.mjs passed 16 poses, viewed 5 retakes at the original times. Next check the return and final public entry points.

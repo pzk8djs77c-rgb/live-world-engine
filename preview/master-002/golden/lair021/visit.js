@@ -1,6 +1,6 @@
 import {interior} from './interior.js'
 import {downwash} from './downwash.js'
-import {pursuit} from './chase.js'
+import {pursuit,passage} from './chase.js'
 import {motion} from './flight.js'
 import {acoustics} from './echo.js'
 import {atmosphere} from './atmosphere.js'
@@ -8,7 +8,7 @@ import {dragon} from './dragon.js'
 import {treasury} from './treasury.js'
 import {T,V,clamp,mix,smooth,root,dispose,materials} from './atelier.js'
 import {framing} from './framing.js'
-import {cave} from './cavern.js'
+import {cave,center} from './cavern.js'
 const origin=V(485,19.5,-405)
 const site=k=>k==='hoard'||k==='dragon_peaks'
 export function visit(scene,host,picker,sound,manager){
@@ -16,6 +16,7 @@ export function visit(scene,host,picker,sound,manager){
  const stable=['continuity021c','paths021','cave021c'].every(k=>options.get(k)!=='0')
  const vault=stable&&options.get('vault021c')!=='0'?interior():null
  const chase=pursuit()
+ const rail=stable&&options.get('rail021c')!=='0'
  let mode=null,state,lastState
  const panel=document.createElement('div')
  panel.className='dragon-controls'
@@ -166,6 +167,7 @@ export function visit(scene,host,picker,sound,manager){
   angle=mix(angle,az,f);tilt=mix(tilt,el,f);r=mix(r,radius,f)
   const {entry,fov}=framing(t,angle,tilt,r,portrait,actor,pos,look)
   chase(pos,look,actor,mode,portrait,r,angle,tilt,clock,dt,t)
+  if(rail&&mode!=null&&t>0)passage(pos,look,actor,portrait,center,t)
   eye.position.copy(pos).add(origin);focus.copy(look).add(origin)
   eye.fov=fov
   if(approach){
