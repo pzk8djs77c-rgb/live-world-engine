@@ -1158,3 +1158,6 @@ Parent f758007c064f89f04da5c1b616af0d020ae0ca95. Cloudflare 8254e754 and branch 
 
 ### MASTER-021C · P9.2a · Archive the full fixed-time field survey
 Parent 8b053b861ceb2040dc5b9c5b62e78afae379f7f4. 39 real WebGL views and camera coordinates under evidence/master-021c/audit, including the core settlements, bridges, roads, highlands, forests, distant sites and points between sites. The map flight shows a colour seam at the old ground boundary. Correction to P9.4a: 25 endpoint parameters and thumbnails were checked in the UI, separate remote HTTP verification still pending. Next P9.2b detail and matched retakes.
+
+### MASTER-021C · P9.2b · Dress the crypt and observatory in local masonry
+Parent cd8952d2133d801d042d69814d1a11020d228c95. craft021c=0 disables. One shared additional batch per site. Existing paths and waypoint IDs unchanged. Survey matched at the same camera, summer and trade time. Tower 74 to 75 calls and 80610 to 84944 triangles. Cemetery 47 to 47 calls and 80026 to 84512 triangles. Closeups and matched views under polished/. Next P9.2c controls and further terrain seam review.

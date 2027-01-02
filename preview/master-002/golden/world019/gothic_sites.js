@@ -1,3 +1,4 @@
+import {craft,craftEnabled} from '../paths021/craft.js'
 import {manor} from '../paths021/manor.js'
 // world019/gothic_sites.js
 // LIVE WORLD ENGINE — MASTER-019B.2
@@ -136,6 +137,7 @@ export function createSiteBatch(mat) {
 
 export function createGothicSites019(scene, U, placement, legacyHeightFn = null) {
   const sites = [];
+  const detail=U?.roaming&&craftEnabled()?craft():null
   let estate
   const disposables = { geos: [], mats: [] };
   const solidMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
@@ -193,6 +195,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 2. Mage Tower with Flying Buttresses, Observatory Balcony & Floating Arcane Crystal
   {
     const g = makeSite('mage_spire');
+    if(detail)disposables.geos.push(detail.observatory(g).geometry)
     sb.prism(0, -1.2, 0, 4.4, 3.6, 3.2, 10, 0x675f78);
     sb.prism(0, 2.0, 0, 3.3, 2.6, 12.2, 10, 0x7b718c);
     for (let i = 0; i < 4; i++) {
@@ -245,9 +248,10 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 4. Old Graveyard (strictly outside core) with Pediment Crypt & Carved Headstones
   {
     const g = makeSite('old_graveyard');
+    if(detail)disposables.geos.push(detail.chapel(g).geometry)
     sb.taperedBox(0, -0.6, -4.5, 5.2, 3.8, 6.2, 0x6b6f78, 0.96);
     sb.taperedBox(0, 3.2, -4.5, 5.6, 1.6, 6.6, 0x575b63, 0.22);
-    gb.taperedBox(0, 1.4, -1.35, 0.9, 1.8, 0.12, 0x8af5c8);
+    if(!detail)gb.taperedBox(0, 1.4, -1.35, 0.9, 1.8, 0.12, 0x8af5c8);
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * PI * 2;
       const hx = cos(a) * 9.5, hz = sin(a) * 8.2;
@@ -300,6 +304,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   // 7. Witch Glade (protected reference 250–254) — untouched.
 
   function update(eye, time = 0, night=0, season) {
+    if(season)detail?.update(time,night,season)
     if(season)estate?.update(time,night,season)
     const ex = eye.position.x, ez = eye.position.z;
     let visible = 0;
@@ -317,7 +322,7 @@ export function createGothicSites019(scene, U, placement, legacyHeightFn = null)
   }
 
   function dispose() {
-    estate?.dispose()
+    estate?.dispose();detail?.dispose()
     for (const s of sites) scene.remove(s.g);
     disposables.geos.forEach(g => g.dispose());
     disposables.mats.forEach(m => m.dispose());
