@@ -18,4 +18,4 @@ info true 0 []
 sites true 0 []
 seasons true 0 []
 info true 0 []
-25 unique endpoints checked
+25 unique launch URLs checked, HTTP 200 and entry256.js present

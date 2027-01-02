@@ -1,0 +1,22 @@
+Calendar alignment, rollback and malformed sidecar checks passed
+arrival {
+  view: 'witch',
+  pose: { x: 0, z: 2.48, r: 23, a: 0.020000000000000018, p: 0.39 },
+  time: 0.5,
+  speed: 1,
+  season: 'auto'
+}
+stored {
+  camera: [ 2, 4.48, 13, 0.4, 0.7 ],
+  label: 'Дом ведьмы',
+  speed: 2,
+  time: 0.5,
+  season: 'winter'
+}
+resume {
+  view: 'witch',
+  pose: { x: 2, z: 4.48, r: 13, a: 0.4, p: 0.7 },
+  time: 1.5,
+  speed: 2,
+  season: 'winter'
+}

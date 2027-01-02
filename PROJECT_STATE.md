@@ -1182,3 +1182,6 @@ Parent 65a8c49b72f4f1ea327392dc7e0f065e241ca744. Flight to the castle at 4.9 s s
 
 ### MASTER-021C · P9.3 WIP · Follow the emerald dragon from sleep through return
 Parent 25296fe93b745fbbc19e8d02e393531e55d06cb8. 29 sequential WebGL samples between 43 and 269 s including the first wing stroke, landing and return to gold. Vault audit repeated with the same 4360 placements. Visual defect spotted at the square edge of the pass surface. Next capture the corrected junction and festive take.
+
+### MASTER-021C · P9.4a · Verify resume at the cottage across browser navigations
+Parent 9431d061d270454fc448a7cd737366c29e0e8769. Menu round trip passed twice, recovering witch, camera [2,4.48,13,.4,.7], 2x and winter. Two simulations and controlled RAF, no WebGL submission in this regression. Menu thumbnails and all 25 launch URLs verified at five viewport sizes. Next complete P9.3 then P9.4b.
