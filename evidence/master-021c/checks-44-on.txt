@@ -1,0 +1,212 @@
+-- 44 tools/016/bridge.test.mjs
+✔ actual catalog (8.846806ms)
+✔ 100 days, jump matches daily steps (355.183241ms)
+✔ repeated time, explicit choice and JSON roundtrip (12.103154ms)
+✔ deadline before stale click (3.015381ms)
+✔ clock rewind and first day of build 258 (7.946061ms)
+✔ menu opens and renders a clickable choice with synthetic DOM (4.622714ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 426.960289
+PASS tools/016/bridge.test.mjs
+-- 45 tools/016/checkNPC.mjs
+✔ greet after cooldown (4.092517ms)
+✔ real door shape, 650ms and two independent interactions while paused (1.96341ms)
+✔ only present resident in matching region (1.414287ms)
+✔ nested planner needs (0.365352ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.313187
+PASS tools/016/checkNPC.mjs
+-- 46 tools/016/events259.test.mjs
+✔ catalog holds 20 events and 5 chains (3.864119ms)
+✔ generation is deterministic and does not mutate inputs (105.904726ms)
+✔ player help is voluntary and remembered; the world does not borrow that mark (17.97516ms)
+✔ ignoring a plea lets the world choose, and a second step at the same hour is quiet (5.615716ms)
+✔ festivals, caravan and vampire follow the clock (10.123329ms)
+✔ dragon cave is absent until the world says so (222.655528ms)
+✔ empty settlement, witch refusal, rewind and restored state (20.411894ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 415.637069
+PASS tools/016/events259.test.mjs
+-- 47 tools/016/intelligence259.test.mjs
+✔ real timer, cancellation and paused clock (654.65588ms)
+✔ resident left during timer (0.382748ms)
+✔ night threshold (0.625282ms)
+✔ missing north id (0.167738ms)
+✔ greeting and knock spam (4.982207ms)
+✔ friendship possible through spaced greetings (1.58489ms)
+✔ restore and continue with both key types (0.895237ms)
+✔ corrupt save stays isolated (3.77021ms)
+✔ planner owns synced needs (0.445311ms)
+✔ 100 days, 1000 distinct residents (127.721322ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 809.204548
+PASS tools/016/intelligence259.test.mjs
+-- 48 tools/016/layout269.mjs
+✔ 269 doors to work stations 0 / 2 (25.794114ms)
+✔ 269 doors to work stations 0 / 16 (164.57506ms)
+✔ 269 doors to work stations 2 / 4 (17.868234ms)
+✔ 269 doors to work stations 3 / 4 (5.365466ms)
+✔ workshop is blocked before settlement growth (0.569545ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.468084
+PASS tools/016/layout269.mjs
+-- 49 tools/016/trader268.mjs
+{ max: 0.049811612372411426, min: 0.1773672757604797 }
+✔ Two consecutive trips stay on land, unload and reverse without a position jump (431.03783ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 442.676807
+PASS tools/016/trader268.mjs
+-- 50 tools/018/measure.mjs
+Mage 0.628 { height: 1.648328587685112, width: 1.2404331409337783, count: 72 }
+Rogue_Hooded 0.661 { height: 1.6675820987006784, width: 1.153868277818082, count: 72 }
+Rogue_Hooded 0.68 { height: 1.7155156234742228, width: 1.1870354446540023, count: 72 }
+Barbarian 0.652 { height: 1.6448490078381168, width: 1.1381574686726967, count: 72 }
+Witch panel { width: 1.399999976158142, height: 2.3299999684095383 }
+0 16 panels checked, roof heights [ '8.33', '6.90', '6.25' ]
+1 4 panels checked, roof heights [ '6.22', '7.01', '4.91', '5.52' ]
+2 4 panels checked, roof heights [ '8.72', '7.14', '4.27' ]
+3 4 panels checked, roof heights [ '5.26', '7.56', '4.55', '6.83' ]
+PASS tools/018/measure.mjs
+-- 51 tools/018/mill.mjs
+{
+  low: -0.24208416389891285,
+  high: -0.1944458682827277,
+  bank: 0.5216020522719659,
+  waterLevel: 0.14
+}
+PASS tools/018/mill.mjs
+-- 52 tools/018/paths.mjs
+{
+  doors: 28,
+  ends: 6,
+  mismatch: 0.026000000000000023,
+  count: 2549,
+  grade: 0.5384102161114044,
+  climb: 0.4341151095344987,
+  journeys: 2
+}
+PASS tools/018/paths.mjs
+-- 53 tools/test-celestial.mjs
+10201 celestial and glow samples passed
+PASS tools/test-celestial.mjs
+-- 54 tools/test-daily-light.mjs
+14401 daily light samples passed
+PASS tools/test-daily-light.mjs
+-- 55 tools/test-family-visit.mjs
+218880 household event samples passed
+PASS tools/test-family-visit.mjs
+-- 56 tools/test-farm-work.mjs
+28028 farm state samples passed
+PASS tools/test-farm-work.mjs
+-- 57 tools/test-local-camera.mjs
+2160 local orbit cases passed
+PASS tools/test-local-camera.mjs
+-- 58 tools/test-resident-observer.mjs
+4848 observer coordinate samples passed
+PASS tools/test-resident-observer.mjs
+-- 59 tools/test-seasonal-courtyard.mjs
+8181 visibility samples and nine prop plans passed
+PASS tools/test-seasonal-courtyard.mjs
+-- 60 tools/test-smart-canopy.mjs
+3232 reference samples passed
+PASS tools/test-smart-canopy.mjs
+-- 61 tools/test-village-pets.mjs
+8646 pet samples and six model plans passed
+PASS tools/test-village-pets.mjs
+-- 62 tools/test-water-light.mjs
+10201 water lighting samples passed
+PASS tools/test-water-light.mjs
+-- 63 tools/test-winter-festival.mjs
+8181 festival visibility samples passed
+PASS tools/test-winter-festival.mjs
+-- 64 tools/test-wood-cycle.mjs
+32032 wood cycle pose samples passed
+PASS tools/test-wood-cycle.mjs
+-- 65 tools/021c/chart.cjs
+390 {
+  w: 349,
+  h: 465,
+  overflow: 0,
+  error: 1.1368683772161603e-13,
+  sites: 25
+}
+320 {
+  w: 282,
+  h: 390,
+  overflow: 0,
+  error: 2.3437142008433856e-13,
+  sites: 25
+}
+844 {
+  w: 445,
+  h: 329,
+  overflow: 0,
+  error: 1.1368683772161603e-13,
+  sites: 25
+}
+PASS tools/021c/chart.cjs
+-- 66 tools/021c/visits.cjs
+{ frames: 8037, completed: 10, exited: 10, freed: 390, remaining: 0 }
+PASS tools/021c/visits.cjs
+-- 67 tools/021c/spatial.cjs
+{
+  off: { voices: 0, remaining: 0, power: [ 0, 0 ] },
+  on: {
+    voices: 2,
+    remaining: 0,
+    power: [ 0.32703261102108194, 11.942431796898477 ]
+  },
+  left: { level: 0.3402777777777777, pan: 0.94 },
+  right: { level: 0.3402777777777777, pan: -0.94 },
+  far: { level: 0, pan: 0.94 }
+}
+PASS tools/021c/spatial.cjs
+-- 68 tools/021c/quality.cjs
+{
+  created: 11,
+  disposed: 11,
+  textures: [
+    1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1,
+    1, 1
+  ],
+  remaining: 0
+}
+four layouts, 12 changes, 13 preferences, benchmark lock and reset {"distance":1,"shadows":1024,"water":1,"density":1,"detail":1,"mist":1,"particles":1,"reflections":1,"dpr":1.7,"fps":0,"ambient":0.62,"creatures":1,"ui":0.3}
+PASS tools/021c/quality.cjs

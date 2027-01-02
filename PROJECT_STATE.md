@@ -1140,3 +1140,6 @@ Parent 955254182816bb83987eca1f277622f16f3ec7ce. Reserved branch backup-021c-p83
 
 ### MASTER-021C · P9.1a WIP · Preserve verification routes and raw renderer result
 Parent a8cd262e6827b148901c0b726eeba343fd12ef3d. 43 regression checks passed so far. Automated capture routes added for field audit, stress scenarios and 14 sequences. Initial unmodified 390×844 SwiftShader 120 s RAF run overran to 124.895 s with 74 frames. Tour marked 6/11 completed, two first confirmations came after their deadlines. Raw data preserved without changing the physical baseline. Next P9.1a finish regression then P9.1b check the deadlines and actual frames.
+
+### MASTER-021C · P9.1a · Finish remaining regression checks
+Parent 81141639a1b234a8ce54e60988c49c35a292ccd9. Continued from check 44 in check.sh. All remaining 25 passed, including map, repeated visits, audio, shadow disposal and quality. See checks-44-on.txt. Next P9.1b audit elapsed deadlines.
