@@ -1,0 +1,28 @@
+== roads
+{
+  routes: 28,
+  segments: 3235,
+  maxGrade: 0.46334946026135737,
+  lowest: 0.614366365948803,
+  records: 101,
+  minClearance: 0.1220595043359829,
+  waystations: 7,
+  signs: 7,
+  rendered: 158,
+  leaks: 0,
+  gap: 0.0005339838913496209,
+  pineMargin: 0.6657382742845455
+}
+== vault
+{ flag: 0, bytes: 6189136, triangles: 157692, draws: 11 }
+{ flag: 1, bytes: 2219656, triangles: 148972, draws: 3 }
+triangles behind eye excluded at Z=1 66798
+triangles behind eye excluded at Z=6 53971
+== chase
+{ n: 2430, min: 12.003879842913257 }
+== tour
+120 s, 11 stages, 7 stresses, slow frame classification
+021C-v2 first confirmations only: 4 on time, 2 late, 5 incomplete. Five statuses, inclusive deadline and untimed mode passed.
+== journey
+Calendar alignment, rollback and malformed sidecar checks passed
+PASS

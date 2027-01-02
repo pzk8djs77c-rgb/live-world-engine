@@ -7,7 +7,14 @@ const {BASE,CHROME,STEP='100',AUDIT}=process.env
  const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']})
  try{
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1})
-  const errors=[]
+  const errors=[],assets=new Set()
+  p.on('response',r=>{
+   const name=new URL(r.url()).pathname
+   if(r.status()>=400)errors.push([r.status(),name])
+   if(r.ok()&&r.url().startsWith(BASE+'/'))assets.add(name.slice(new URL(BASE).pathname.length))
+  })
+  p.on('requestfailed',r=>errors.push([r.url(),r.failure()?.errorText]))
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(-600))})
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   await p.route('**/hearth-256.html*',async req=>{
    const r=await req.fetch()
@@ -49,12 +56,14 @@ const {BASE,CHROME,STEP='100',AUDIT}=process.env
    }
    const stages=await p.evaluate(()=>liveBenchmark021c.report().stages.map(s=>[s.id,s.completed,s.reachedMs]))
    console.log(name,JSON.stringify(stages))
+   fs.writeFileSync(out+'/'+name+'.json',JSON.stringify({controlledStepMs:100,stages},null,2))
    if(name==='normal'){
     assert(stages.length===11&&stages.every(s=>s[1]))
     assert(shots['normal-0410'].map&&shots['normal-0950'].cave===1)
     assert(shots['normal-1098'].cave===0&&shots['normal-1198'].location==='world-home')
    }
   }
+  fs.writeFileSync(out+'/assets.json',JSON.stringify({resources:[...assets].sort(),errors},null,2))
   assert.deepEqual(errors,[])
  }finally{await b.close()}
 })()

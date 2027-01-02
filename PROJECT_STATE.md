@@ -1191,3 +1191,6 @@ Parent 81bce779605638c94366e7d5a9bb6eca382dc521. 81 frames checked for timeline 
 
 ### MASTER-021C · P9.2b · Round the mountain road onto the stone apron
 Parent 80d58f067f31179146cf7781ff4ec9578d8856fb. End of the road now narrows, bends into stonework and scattered shale, without changing simulation waypoints. Two matched WebGL frames at 75.6 and 76.4 s, same camera, +4516 triangles, no extra calls. Roads test passed with 7 stations, 7 signs and no leaks. apron021c=0 restores the prior edge. Next review follow camera in the tunnel.
+
+### MASTER-021C · P9.4b WIP · Preserve controlled arrival results and acceptance handoff
+Parent e8ffbfeefdc55d959ce0cfc54d6e5f16b390c80e. Earlier controlled run MODES=normal passed 11 of 11. Pass 68.6 s, entry 81.8 s, return 117.8 s. The session restarted before uploading that trace. Recreated the targeted verification and added response and console tracking to scenarios.cjs for a new trace. See MASTER_021C_HANDOFF.md. Next save the new route trace, check tunnel tracking and immutable release. Hardware status HOLD.
