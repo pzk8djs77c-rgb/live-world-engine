@@ -1173,3 +1173,6 @@ Parent 3fc365b60092665d96d6b23507b13413b1b5c31b. Road and life runs from 8114163
 
 ### MASTER-021C · P9.3 WIP · Publish the travel gallery and link the menu
 Parent acd81e38347f4fdc627c3da7db6ac1af055a6068. Live player with episodes, time stamps, next/previous, scrubbing, land and climate sections, and matched comparisons. Menu uses the new location and climate thumbnails. Chromium menu test checked 25 full world targets. Four touch test sizes passed travel to the pass, follow and cancel, enter 1 then exit 0. Next complete dragon and winter takes, seam comparison and resume validation.
+
+### MASTER-021C · P9.4a · Restore the validated simulation clock across pages
+Parent 6c454e696e165a35d78e688897b0f0de77772a46. A saved day differed from the freshly opened page and triggered Calendar mismatch on Continue. Align the live clock after checking both payloads. Node journey.mjs reproduced the defect and now passes earlier and later saves plus rejection of a malformed sidecar. Next verify actual menu round trip and finish P9.3.

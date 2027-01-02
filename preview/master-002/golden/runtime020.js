@@ -137,9 +137,12 @@ export function simulation020(flags,s,garrison=null){
      test.deserialize(payload)
      if(test.getGameTime()!==v.cursor)throw Error('020 invalid clock')
    }
+   // Both live modules read calendar.now() during deserialize. After independent
+   // validation align their shared clock even on a fresh page at a different day.
+   cursor=v.cursor
    if(ai)ai.deserialize(v.ai)
    if(manager){manager.deserialize(v.creatures);snapshots=adapter.getVisualSnapshot()}
-   cursor=v.cursor;day=v.day
+   day=v.day
  }
  return {ai,npc,manager,frame,save,restore,now:()=>cursor,dispose:()=>adapter?.dispose()}
 }
