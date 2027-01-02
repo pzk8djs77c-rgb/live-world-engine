@@ -1,0 +1,4 @@
+{"width":375,"height":812,"obscured":[],"quality":true,"spill":0,"atlas":true,"card":true,"stop":true,"area":0.0968144499178982,"stopped":true}
+{"width":390,"height":844,"obscured":[],"quality":true,"spill":0,"atlas":true,"card":true,"stop":true,"area":0.08956130757078624,"stopped":true}
+{"width":430,"height":932,"obscured":[],"quality":true,"spill":0,"atlas":true,"card":true,"stop":true,"area":0.07356023555245035,"stopped":true}
+{"width":844,"height":390,"obscured":[],"quality":true,"spill":0,"atlas":true,"card":true,"stop":true,"area":0.08956130757078624,"stopped":true}

@@ -54,6 +54,19 @@ export function install(options){
  #valley .gauge button.primary{background:#ffda91;color:#19352b}
  #valley .gauge progress,#valley .gauge textarea{width:100%;box-sizing:border-box;accent-color:#e4b46a}
  #valley .gauge td,#valley .gauge th{font:12px system-ui;padding:4px;text-align:left;border-bottom:1px solid #ffffff24}
+ #valley .gauge{overscroll-behavior:contain}
+ #valley .gauge summary{min-height:44px;box-sizing:border-box}
+ #valley .gauge:has(progress:not([hidden]))>pre,
+ #valley .gauge:has(progress:not([hidden])) .tour>select{display:none}
+ #valley .gauge[open]:has(progress:not([hidden])){width:min(222px,75vw);padding:0 10px 8px}
+ #valley .gauge:has(progress:not([hidden])) .tour>div{line-height:1.28}
+ #valley .gauge:has(progress:not([hidden])) progress{height:8px;display:block;margin:2px 0 5px}
+ #valley .gauge .primary{min-height:44px}
+ #valley:has(.gauge) .observer{top:calc(118px + env(safe-area-inset-top))!important}
+ #valley:has(.gauge[open] progress:not([hidden])) .observer{top:calc(228px + env(safe-area-inset-top))!important}
+ @media (orientation:landscape) and (min-width:720px){
+ #valley:has(.gauge) .observer,#valley:has(.gauge[open] progress:not([hidden])) .observer{top:calc(68px + env(safe-area-inset-top))!important;left:34%!important}
+ }
  </style><summary>Замеры</summary><div class="tour"></div><pre></pre>`
  root.append(el)
  const pre=el.querySelector('pre'),summary=el.querySelector('summary')
