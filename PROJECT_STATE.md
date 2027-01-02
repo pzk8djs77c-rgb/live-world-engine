@@ -1149,3 +1149,6 @@ Parent 4395f9a1a45822d33fd3ede1dcea5bf35d20564b. tour.mjs passed all five outcom
 
 ### MASTER-021C · P9.4a WIP · Publish illustrated launch screen early
 Parent 308f243ddf71d1a89ca09b6569f15d78265a07bf. Early menu at preview/master-002/world-021c uses one hearth-256 simulation and local images, supports return and separate journey storage. Menu validation in progress. P9.1b additional deadlines.cjs passed late frame, stop, background suspension and synthetic untimed cases. Next P9.2a field audit, P9.2b detail, menu button checks.
+
+### MASTER-021C · P9.2a WIP · Preserve first WebGL field survey
+Parent df4356e83ff6be7258d5035e946b5e957c62f2b5. Real summer views at fixed trade time from 8114163. Contact sheet shows unadorned tower and crypt, sparse shoulder texture and distinct ground colours. Preserve fields and infrastructure. Next P9.2b crafted masonry and matched retakes, finish P9.2a remote survey.

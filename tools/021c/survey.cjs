@@ -6,7 +6,7 @@ const shots={
  east:[396,40,34,-1.96,.6],manor:[460,62,32,.23,.43],spur:[369,-125,21,-.1,.42],graves:[420,-275,32,.32,.55],
  cross:[305,-231,32,2.52,.62],high:[395,-337,38,-.94,.53],pass:[485,-390,44,-.17,.39],widepass:[380,-320,133,-1,.78],
  north:[59,-302,27,.13,.52],ice:[-185,-346,18,1,.41],magic:[-366,-294,28,.79,.43],ruins:[-460,-355,37,.32,.94],far:[-512,713,64,.1,.76],
- near:[-341,110,10,1.7,.26],pan:[320,537,184,.1,1.04],close:[.02,3.04,6.1,.08,.39],home:'world-home',stone:'world-stone',river:'world-river',market:'market',bridge:'world-bridge',lake:'world-lake',farms:'world-farms',fields:'world-south',forest:'world-forest',glade:'world-glade',lodge:'world-lodge',crossing:'world-crossing'}
+ near:[-341,110,10,1.7,.26],pan:[320,537,184,.1,1.04],close:[.02,3.04,6.1,.08,.39],home:'world-home',stone:'world-stone',river:'world-river',market:'market',bridge:'world-bridge',lake:'world-lake',farms:'world-farms',fields:'world-south',forest:'world-forest',glade:'world-glade',lodge:'world-lodge',crossing:'world-crossing',observatory:[455,680,54,-1.23,.51],crypt:[420,-278,19,.49,.43]}
 const env=process.env,output=env.OUT||'survey',log={}
 fs.mkdirSync(output,{recursive:true})
 async function run(){
