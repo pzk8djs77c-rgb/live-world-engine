@@ -1188,3 +1188,6 @@ Parent 9431d061d270454fc448a7cd737366c29e0e8769. Menu round trip passed twice, r
 
 ### MASTER-021C · P9.3 · Publish all fourteen episodes and the P1 comparisons
 Parent 81bce779605638c94366e7d5a9bb6eca382dc521. 81 frames checked for timeline continuity inside episodes, map, follow, flight phases and reactions. Gallery controls and every image decoded in Chromium. Five viewport layouts. Footage from 8114163 is explicitly labelled. See gallery.txt. Next P9.2b detail follow-up at the pass, then P9.4b.
+
+### MASTER-021C · P9.2b · Round the mountain road onto the stone apron
+Parent 80d58f067f31179146cf7781ff4ec9578d8856fb. End of the road now narrows, bends into stonework and scattered shale, without changing simulation waypoints. Two matched WebGL frames at 75.6 and 76.4 s, same camera, +4516 triangles, no extra calls. Roads test passed with 7 stations, 7 signs and no leaks. apron021c=0 restores the prior edge. Next review follow camera in the tunnel.

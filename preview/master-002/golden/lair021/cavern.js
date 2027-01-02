@@ -121,6 +121,17 @@ export function cave(parent,mat){
   const z=14+i*1.11,x=.82*sin((z-14)*pi/16)
   outside.add(basalt,[0x967964,0xa68668,0xb99772,0xc3a17b][Math.max(0,i-11)],ROCK,[x,.115-Math.max(0,i-10)*.037,z],[1.84+rand()*.28,.205,1.26+rand()*.43],[0,0,0])
  }
+ if(ridge&&flags.get('apron021c')!=='0'){
+  // Small weathered fragments set into the joints. Use an isolated seed so
+  // the existing mountain, crystals and cave silhouette remain identical.
+  const dice=rng(78463),shale=[0xa8856b,0x897064,0xc0a482,0x8e8072,0xb09272]
+  for(let i=0;i<122;i++){
+   const t=dice()*Math.PI*2,r=1.2+dice()*2.2
+   const x=-.56+r*cos(t),z=29.54+r*.69*sin(t),w=.041+dice()**2*.185
+   const y=ground(485+x,-405+z)-19.5
+   outside.add(basalt,shale[i%5],ROCK,[x,y+.025,z],[w,w*.39,w*.79],[0,dice()*Math.PI,.08])
+  }
+ }
  // Variations in the rock face with narrow seams, mineral inclusions and scree.
  for(let i=0;i<140;i++){
   const t=rand()*pi,z=15.16+.31*rand(),x=7.76*cos(t),y=9.79*pow(sin(t),.73)

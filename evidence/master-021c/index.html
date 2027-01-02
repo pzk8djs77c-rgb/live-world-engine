@@ -27,6 +27,7 @@ function pair(label,a,b){
 pair('Часовня','audit/graves','polished/graves')
 pair('Башня магов','audit/tower','polished/tower')
 pair('Западная дорога','reels/01-road-0049','newroad/01-road-0049')
+pair('У входа в пещеру','reels/10-flight-0756','passfix/10-flight-0756')
 $('compare').insertAdjacentHTML('beforeend','<h2>Первые виды и нынешний мир</h2><p>Архив P1 и летнее обследование. Время суток и освещение могут отличаться.</p>')
 for(const [id,title] of [['west','Тракт'],['hill','Серпантин'],['manor','Поместье'],['pass','Перевал'],['witch','Лесной дом'],['magic','Магический лес']])pair(title,'before/'+id,'audit/'+id)
 function group(name,items,dir='audit',id='lands'){

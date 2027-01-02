@@ -90,6 +90,7 @@ async function shoot(browser,take){
   if(direct.s.paused)document.querySelector('#valley .pause').click()
  })
  for(const [scene,name,times] of scenes)for(const seconds of times){
+  if(process.env.MATCH&&!process.env.MATCH.split(',').includes(String(seconds)))continue
   const step=Math.round(seconds*10)
   const {data,...info}=await page.evaluate(({take,step,scene})=>{
    const $=s=>document.querySelector('#valley '+s)

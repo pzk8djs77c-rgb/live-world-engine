@@ -117,7 +117,14 @@ export function samples({points,width}){
  return path
 }
 
+// Tuck a curved, narrowing end underneath the first basalt slabs.
+// Only the visual strip moves. Preserve the caravan stop and collision data.
+function approach(route,enabled){
+ if(!enabled||route.id!=='ne_dragon_pass')return route
+ return {...route,apron:true,points:[...route.points.slice(0,-1),[485,-375],[485.48,-378.5]]}
+}
 function stoneMask(route,p){
+ if(route.apron)return .84*max(0,1-p.left/10)
  const [x]=route.points[0]
  if(route.id==='crypt_walk'||route.id==='spire_walk'||x===435||x===433)return .94
  if(route.id?.startsWith('turn_'))return .45*max(0,1-p.left/4)
@@ -158,7 +165,12 @@ export function createRoads(scene,U,placement,legacyHeightFn){
  const uniforms={gravel:{value:atlas()},wet:{value:0},moon:{value:0},clock:{value:0},
   climate:U.pathSeason??{value:new T.Vector4(0,1,0,0)}}
  const material=roadMaterial(uniforms)
- const lanes=network(U).map(route=>({route,path:samples(route)}))
+ const curve=U.lair021&&new URLSearchParams(globalThis.location?.search).get('apron021c')!=='0'
+ const lanes=network(U).map(original=>{
+  const route=approach(original,curve),path=samples(route)
+  if(route.apron)for(const p of path)p.hw*=1-.36*max(0,1-p.left/6)
+  return {route,path}
+ })
  const props=roadside(group,uniforms,lanes,placement,height)
  const sectors=[]
  let count=0,last
