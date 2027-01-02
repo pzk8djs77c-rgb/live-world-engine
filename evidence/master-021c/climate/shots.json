@@ -1,0 +1,353 @@
+{
+ "dawn": {
+  "frame": 42,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 127,
+  "triangles": 110207,
+  "geometries": 130,
+  "textures": 28,
+  "day": 1,
+  "time": 0.015,
+  "season": "summer",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "spring": {
+  "frame": 84,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 150,
+  "triangles": 131486,
+  "geometries": 159,
+  "textures": 34,
+  "day": 1,
+  "time": 0.282,
+  "season": "spring",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "summer": {
+  "frame": 126,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 148,
+  "triangles": 128714,
+  "geometries": 159,
+  "textures": 34,
+  "day": 1,
+  "time": 0.282,
+  "season": "summer",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "autumn": {
+  "frame": 168,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 149,
+  "triangles": 128714,
+  "geometries": 159,
+  "textures": 34,
+  "day": 1,
+  "time": 0.282,
+  "season": "autumn",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "winter": {
+  "frame": 210,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 155,
+  "triangles": 144798,
+  "geometries": 167,
+  "textures": 34,
+  "day": 1,
+  "time": 0.282,
+  "season": "winter",
+  "weather": "Ясно",
+  "snow": 1,
+  "holly": 3,
+  "spruce": 2,
+  "night": 0,
+  "moon": false
+ },
+ "rain": {
+  "frame": 252,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 110,
+  "triangles": 99608,
+  "geometries": 167,
+  "textures": 34,
+  "day": 1,
+  "time": 0.282,
+  "season": "summer",
+  "weather": "Буря",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "wet": {
+  "frame": 294,
+  "eye": [
+   19.266232725333673,
+   17.01985562633942,
+   24.337355280065562
+  ],
+  "focus": [
+   11,
+   4.208385305404663,
+   13
+  ],
+  "fov": 37,
+  "calls": 109,
+  "triangles": 93492,
+  "geometries": 255,
+  "textures": 49,
+  "day": 1,
+  "time": 0.31,
+  "season": "summer",
+  "weather": "Буря",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0,
+  "moon": false
+ },
+ "sunset": {
+  "frame": 336,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 127,
+  "triangles": 113725,
+  "geometries": 254,
+  "textures": 49,
+  "day": 1,
+  "time": 0.51,
+  "season": "summer",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 0.20907708711729242,
+  "moon": false
+ },
+ "night": {
+  "frame": 378,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 112,
+  "triangles": 100248,
+  "geometries": 254,
+  "textures": 49,
+  "day": 1,
+  "time": 0.75,
+  "season": "summer",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 1,
+  "moon": false
+ },
+ "fireflies": {
+  "frame": 420,
+  "eye": [
+   0.42542980422380094,
+   12.754333614589916,
+   23.748653936860357
+  ],
+  "focus": [
+   0,
+   4.010000066757202,
+   2.48
+  ],
+  "fov": 37,
+  "calls": 110,
+  "triangles": 89842,
+  "geometries": 277,
+  "textures": 49,
+  "day": 1,
+  "time": 0.75,
+  "season": "summer",
+  "weather": "Ясно",
+  "snow": 0,
+  "holly": 0,
+  "spruce": 1,
+  "night": 1,
+  "moon": false
+ },
+ "holiday": {
+  "frame": 462,
+  "eye": [
+   -7.1730895121287155,
+   20.635053341214178,
+   162.3686370687635
+  ],
+  "focus": [
+   -23.2,
+   2.5747226119041438,
+   138.43200000000002
+  ],
+  "fov": 37,
+  "calls": 117,
+  "triangles": 116332,
+  "geometries": 275,
+  "textures": 49,
+  "day": 1,
+  "time": 0.75,
+  "season": "winter",
+  "weather": "Ясно",
+  "snow": 1,
+  "holly": 3,
+  "spruce": 2,
+  "night": 1,
+  "moon": false
+ },
+ "fir": {
+  "frame": 504,
+  "eye": [
+   0.42542980422380094,
+   12.754333614589916,
+   23.748653936860357
+  ],
+  "focus": [
+   0,
+   4.010000066757202,
+   2.48
+  ],
+  "fov": 37,
+  "calls": 112,
+  "triangles": 100002,
+  "geometries": 279,
+  "textures": 49,
+  "day": 1,
+  "time": 0.75,
+  "season": "winter",
+  "weather": "Ясно",
+  "snow": 1,
+  "holly": 5,
+  "spruce": 2,
+  "night": 1,
+  "moon": false
+ },
+ "moon": {
+  "frame": 546,
+  "eye": [
+   -30.05872051844014,
+   8.080215114580461,
+   -13.839253571016355
+  ],
+  "focus": [
+   0,
+   4.010000066757202,
+   1.52
+  ],
+  "fov": 37,
+  "calls": 168,
+  "triangles": 191600,
+  "geometries": 285,
+  "textures": 49,
+  "day": 1,
+  "time": 0.75,
+  "season": "winter",
+  "weather": "Ясно",
+  "snow": 1,
+  "holly": 5,
+  "spruce": 2,
+  "night": 1,
+  "moon": true
+ }
+}

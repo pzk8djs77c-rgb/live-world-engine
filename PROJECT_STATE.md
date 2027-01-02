@@ -1164,3 +1164,6 @@ Parent cd8952d2133d801d042d69814d1a11020d228c95. craft021c=0 disables. One share
 
 ### MASTER-021C · P9.2c · Compact phone controls and verify touch gestures
 Parent 8866f176734e8750c0180a37e38381069d3eed76. Chromium emulation 375×812, 390×844, 430×932 and 844×390. Real controller touch gestures tested separately from 20 WebGL UI frames. Max range 184, twist .552 radians, pinch anchor error below 6e-8, no page scroll, diagnostic stop reachable. See gestures.txt and interface.txt. Next P9.2d.
+
+### MASTER-021C · P9.2d · Capture the same bridge across seasons, weather and light
+Parent 26824789430800632c9cac87150ad02eabf10663. Thirteen WebGL samples under climate/ including wet road, festive hut, sky, snow and late light. The moon clips at the top in the low camera view. No new performance claims. Next P9.3 sequences and gallery.
