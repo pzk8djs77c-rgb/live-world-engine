@@ -1167,3 +1167,6 @@ Parent 8866f176734e8750c0180a37e38381069d3eed76. Chromium emulation 375×812, 39
 
 ### MASTER-021C · P9.2d · Capture the same bridge across seasons, weather and light
 Parent 26824789430800632c9cac87150ad02eabf10663. Thirteen WebGL samples under climate/ including wet road, festive hut, sky, snow and late light. The moon clips at the top in the low camera view. No new performance claims. Next P9.3 sequences and gallery.
+
+### MASTER-021C · P9.3 WIP · Archive the first two continuous WebGL takes
+Parent 3fc365b60092665d96d6b23507b13413b1b5c31b. Road and life runs from 8114163. Frames are sampled with fixed simulation clocks, not a real-time test. Capture includes the original seam on the western flight. Next gallery, comparison and dragon/winter takes.
