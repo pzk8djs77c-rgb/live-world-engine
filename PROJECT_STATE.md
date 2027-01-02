@@ -1206,3 +1206,6 @@ Parent 40b82148a3e18c134e752db8bb4245916bf7a501. 16 episodes now include 90 WebG
 
 ### MASTER-021C · P9.4b · Pin the published candidate and record iPhone acceptance HOLD
 Parent fd1429e6489224fcfff6531e43a628765e3bec46. Published RC https://38ec1ef8.live-world-engine.pages.dev/preview/master-002/world-021c at fd1429e6489224fcfff6531e43a628765e3bec46. 22/22 public response bodies matched the repository on each of the branch and immutable origins. See published.txt and MASTER_021C_HANDOFF.md for results, links, flags and rollback. This commit changes documentation and evidence only. Next P9.4b physical iPhone Safari repeat of the unchanged normal route, collect v2 JSON, compare long frames and 11 actual arrivals, check gesture, audio and resume on device. No MASTER-022, no main branch changes.
+
+### MASTER-021C.1 · P0 · Preserve the second physical Safari trace
+Parent 44f3c513fc8e44aa973265f4833906e9f8f4813c. Backup backup-021c1-44f3c51. Verified 6872 intervals, 120008 ms, 57.26 FPS, 11/11 by both definitions, 59.54 FPS at the hoard. Removed user agent and absolute timestamps. Five stalls over 100 ms analysed in stalls-38ec1ef8.md. Prior baseline untouched. Next P1 warm the woodland transition.
