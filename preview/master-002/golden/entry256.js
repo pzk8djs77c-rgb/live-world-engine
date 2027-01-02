@@ -132,6 +132,11 @@ export async function mountValley(read,actions){
  let caravanMarker=null
  const atlas=runtime?.travel&&params.get('continuity021c')!=='0'?await (await import('./paths021/atlas.js')).install({root,canvas,picker,presets,eye,focus,cam,params,runtime:{...runtime,markers:()=>caravanMarker?[...runtime.markers(),caravanMarker]:runtime.markers()}}):null;
  const pause=$('.pause'),speed=$('.speed');pause.textContent=read().paused?'▶':'Ⅱ';
+ if(runtime?.travel&&params.get('continuity021c')!=='0'&&params.get('menu021c')!=='0'){
+  const {mountReturn}=await import('./continuity/resume.js')
+  mountReturn({root,params,picker,presets,cam,seasonUI,read,actions})
+  pause.textContent=read().paused?'▶':'Ⅱ'
+ }
  pause.onclick=()=>{actions.pause();pause.textContent=read().paused?'▶':'Ⅱ'};
  speed.onclick=()=>{actions.speed();speed.textContent='×'+read().speed};$('.step').onclick=actions.step;
  const U={tick:{value:0},night:{value:0},range:{value:18},season:{value:new T.Vector4(0,1,0,0)},focus:{value:focus},haze:{value:new T.Color()}};

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12271f"><title>Live World Engine · Ивовый Брод</title>
+<link rel="preload" as="image" href="../../evidence/master-021b/autumn.jpg">
+<style>
+:root{color-scheme:dark;font:16px/1.35 system-ui,sans-serif;--brass:#e1b870;--cream:#fff0c8;--edge:rgba(227,195,126,.66)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);background:#10241d;isolation:isolate;min-height:100svh;min-height:100dvh}
+.backdrop,.shade,.frame{position:fixed;inset:0;pointer-events:none}
+.backdrop{z-index:-3;background:#253e34 url(../../evidence/master-021b/autumn.jpg) no-repeat center 20% / cover}
+.shade{z-index:-2;background:linear-gradient(90deg,#0d241dfc 0%,#142e24f2 19%,#1a3426c9 33%,#1e2b190d 71%),linear-gradient(0deg,#0a1f19bf,transparent 37%)}
+.frame{inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border:1px solid #e6bb6977;outline:1px solid #e6bb6940;outline-offset:4px}
+.frame i{position:absolute;width:14px;height:14px;transform:rotate(45deg);border:1px solid var(--brass);background:#624d30;box-shadow:inset 0 0 0 3px #253627,inset 0 0 0 4px var(--brass)}
+i:nth-child(odd){left:-7px}i:nth-child(even){right:-7px}i:nth-child(-n+2){top:-7px}i:nth-child(n+3){bottom:-7px}
+main{width:min(100%,480px);margin-left:5vw;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:clamp(25px,6vh,80px);padding:max(32px,calc(env(safe-area-inset-top) + 18px)) max(29px,calc(env(safe-area-inset-right) + 16px)) max(20px,calc(env(safe-area-inset-bottom) + 15px)) max(29px,calc(env(safe-area-inset-left) + 16px));text-align:center;animation:open .6s ease-out}
+@keyframes open{from{opacity:0;transform:translateY(8px)}}
+h1,h2{font-family:Georgia,serif;text-shadow:0 2px #684125,0 4px #402815,0 6px 11px #101a14}
+h1{font-size:clamp(29px,10.5vw,51px);line-height:1;margin:0;letter-spacing:-.045em;white-space:nowrap}
+h1 svg{color:#ffdc89;width:54%;max-width:180px;display:block;margin:auto;filter:drop-shadow(0 2px 3px #232216)}
+h1 span{display:block;font-size:.38em;letter-spacing:.55em;margin:10px 0 0 .55em}
+h2{font-size:1.55rem;font-weight:600;margin:0;padding:4px 48px 19px 0}
+nav,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+button,a{font:650 16px/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer;min-height:49px;display:flex;align-items:center;justify-content:center;padding:8px 5px;color:inherit;text-shadow:0 1px 3px #0006;touch-action:manipulation;border:1px solid #e5cd9152;border-radius:7px;background:linear-gradient(#2b4436,#152e28);box-shadow:inset 0 1px #ffefc81f,inset 0 -3px #081c1688,0 3px 4px #0003;transition:filter .18s,transform .18s}
+button:hover,a:hover{filter:brightness(1.13)}
+button:active,a:active{transform:translateY(2px)}
+a:focus-visible,button:focus-visible{outline:2px solid #fff2a1;outline-offset:2px}
+.wide,nav button:first-of-type,footer,.choices p{grid-column:1/-1}
+.main{min-height:57px;background:repeating-linear-gradient(3deg,#fff1,transparent 2px 5px),linear-gradient(#f9d48c,#c78f40);border:1px solid #ffe6aa;color:#37200d;font-size:17px;text-shadow:0 1px #feedc244;box-shadow:inset 0 0 0 2px #ffeaab55,0 3px #66472b,0 6px 8px #0003}
+.main:before,.main:after{content:'◆';margin:auto;color:#966327;font-size:.76em;text-shadow:1px 1px #ffecad}
+[aria-disabled=true]{opacity:.52;pointer-events:none;font-weight:400}
+footer{display:flex;gap:20px;justify-content:center}
+footer a,footer button{border:0;background:none;box-shadow:none;font-size:14px;font-weight:400;min-height:44px}
+dialog{background:linear-gradient(115deg,#314a3e,#0f251f);color:inherit;border:1px solid var(--brass);border-radius:16px;width:min(620px,93vw);max-height:calc(95svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px;overscroll-behavior:contain;box-shadow:0 9px 60px #03171190,inset 0 0 0 4px #08191599,inset 0 0 0 5px #ddbb794a}
+dialog[open]{animation:open .26s ease-out}
+dialog::backdrop{background:#07180fd4}
+#back{position:absolute;right:13px;top:11px;width:44px;min-height:44px;border-radius:100%;font-size:23px}
+.card{position:relative;min-height:102px;isolation:isolate;overflow:hidden;align-items:flex-end;text-align:center;padding:12px 6px;color:#fff4d8;border-color:var(--edge);text-shadow:0 1px 4px #000;font-size:15px}
+.card img,.card:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.card:after{content:'';background:linear-gradient(transparent 13%,#0b1c1844 35%,#0b1c18f0 100%);z-index:-1}
+.choices p{font-size:15px;line-height:1.5;margin:6px 0 12px}
+@media(min-width:550px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-aspect-ratio:1/1){
+ .shade{background:linear-gradient(#0b281dc7,transparent 33%,#0a1c1611 40%,#102d23 62%,#091911 100%)}
+ main{margin:auto;justify-content:space-between}
+}
+@media(max-width:550px){main{margin:auto}dialog{padding:16px}h2{font-size:1.24rem}}
+@media(orientation:landscape) and (max-height:540px){
+ main{margin:0;width:100%;display:grid;grid-template-columns:39% 1fr;gap:5%;align-items:center;padding-top:23px;padding-bottom:max(15px,env(safe-area-inset-bottom))}
+ h1{font-size:4.65vw}nav{gap:6px}nav a,nav button{min-height:44px;font-size:15px}.main{min-height:46px}
+ .shade{background:linear-gradient(90deg,#14251f66,#14251f55 30%,#10251ee6 68%,#10251e)}
+ dialog{max-width:calc(100vw - 120px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="backdrop"></div><div class="shade"></div>
+<div class="frame"><i></i><i></i><i></i><i></i></div>
+<main><h1>
+<svg viewBox="0 0 174 60" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+<defs><g id="branch"><path d="M56 33Q33 49 6 36M39 41Q26 23 19 29Q27 39 39 41M27 41Q12 48 9 44Q14 39 27 41M50 36Q48 25 38 21Q39 31 50 36M46 39Q37 53 24 52Q34 43 46 39M18 40Q12 28 3 33Q8 38 18 40"/></g></defs>
+<use href="#branch"/><use href="#branch" transform="translate(174) scale(-1 1)"/>
+<path d="M87 7L114 31 105 45 87 54 69 45 60 31Z M66 36L79 22 88 31 97 23 109 36Q86 26 66 36M79 49Q77 45 91 42T87 34 M87 1V4M75 5L77 10M99 5L97 10M63 13L68 18M111 13L106 18"/>
+<circle cx="87" cy="18" r="3" fill="currentColor"/></svg>
+LIVE WORLD<span>ENGINE</span></h1>
+<nav><a id="resume" class="wide" aria-disabled="true">Продолжить путешествие</a>
+<a id="play" class="main wide">Открыть мир</a>
+<button id="sites">Достопримечательности</button>
+<a id="map">Карта мира</a><button id="seasons">Времена года</button>
+<a id="settings" class="wide">Настройки</a>
+<footer><button id="info">Об игре</button></footer></nav></main>
+<dialog aria-labelledby="heading"><button id="back" aria-label="Закрыть">×</button><h2 id="heading"></h2><section class="choices"></section></dialog>
+<script type="module">
+import {loadJourney} from './golden/continuity/resume.js'
+const $=id=>document.getElementById(id)
+const base={view:'world-home',world019:1,society019:1,creatures019:1,creatureart019:1,lair021:1,castle021:1}
+function world(extra={}){return 'hearth-256'+(location.pathname.endsWith('.html')?'.html':'')+'?'+new URLSearchParams({...base,resume021c:'travel',...extra})}
+const sites=[
+ ['Ивовый Брод','world-home','021c/before/village'],
+ ['Северный лес','market','014-art/last-market'],
+ ['Речная долина','world-river','014-art/last-world-river'],
+ ['Каменный край','world-stone','014-art/all-world-stone'],
+ ['Хижина ведьмы','witch','021c/before/witch'],
+ ['Замок рыцарей','castle_highlands','021b/autumn'],
+ ['Рыцарский двор','castle-yard','021b/yard'],
+ ['Пещера дракона','hoard','021b/sleep'],
+ ['Наблюдение за драконом','hoard','021b/updates/flight-glide',{follow021c:'mountain',patrol021c:1}],
+ ['Особняк вампира','vampire_manor','021c/before/manor'],
+ ['Башня магов','mage_spire','021c/before/tower'],
+ ['Кладбище','old_graveyard','021c/before/graves'],
+ ['Магический лес','magic_forest','021c/before/magic'],
+ ['Лунное озеро','world-lake','014-art/all-world-lake'],
+ ['Драконий перевал','pass021','021c/before/pass']]
+const seasons=[
+ ['Весна','014-art/buds-witch',{season:'spring'}],
+ ['Лето','021c/before/village',{season:'summer'}],
+ ['Осень','014-art/ember-trail',{season:'autumn'}],
+ ['Зима','014-art/snow-world-lodge',{season:'winter'}],
+ ['Новогодняя сказка','021b/winteryard',{season:'winter',start:'dusk',play021c:1,resume021c:'visit'}],
+ ['Ночная прогулка','014-art/moon-world-river',{start:'night',play021c:1,resume021c:'visit'}]]
+function refresh(){
+ const ready=!!loadJourney(),a=$('resume')
+ if(ready){a.href=world({resume021c:1});a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}
+ a.classList.toggle('main',ready);$('play').classList.toggle('main',!ready)
+}
+refresh();addEventListener('pageshow',refresh)
+$('play').href=world()
+$('map').href=world({atlas:1})
+$('settings').href=world({settings021c:1})
+const dialog=document.querySelector('dialog'),choices=document.querySelector('.choices')
+function show(title,cards){
+ $('heading').textContent=title;choices.classList.toggle('cards',cards)
+ choices.replaceChildren();dialog.showModal();dialog.scrollTop=0
+}
+function option(label,extra,photo){
+ const a=document.createElement('a');a.textContent=label;a.href=world(extra)
+ if(photo){
+  const img=new Image();img.alt='';img.src='../../evidence/master-'+photo+'.jpg';a.append(img);a.className='card'
+ }else a.className='wide'
+ choices.append(a)
+}
+$('sites').onclick=()=>{show('Достопримечательности',true);for(const [label,view,photo,args] of sites)option(label,{view,...args},photo)}
+$('seasons').onclick=()=>{show('Времена года',true);for(const [label,photo,args] of seasons)option(label,args,photo)}
+$('info').onclick=()=>{
+ show('Об игре',false)
+ const text=document.createElement('p');text.textContent='MASTER-021C · Версия 021C объединяет Ивовый Брод, замок рыцарей и логово дракона. В меню «Мир» можно вернуться сюда и сохранить путешествие на этом устройстве.'
+ choices.append(text)
+ option('Тест производительности',{test021c:1,start:'trade'})
+ option('Диагностика',{diagnostics021c:1})
+}
+$('back').onclick=()=>dialog.close()
+let audio
+document.addEventListener('click',e=>{
+ if(!e.target.closest('button,a'))return
+ try{
+  audio??=new AudioContext()
+  const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+  const level=Number(JSON.parse(localStorage.getItem('lwe.021c.graphics.v1'))?.ui??30)/100
+  tone.type='sine';tone.frequency.value=dialog.open?659:494
+  gain.gain.setValueAtTime(.065*level,now);gain.gain.exponentialRampToValueAtTime(.00001,now+.22)
+  tone.connect(gain);gain.connect(audio.destination);tone.start();tone.stop(now+.23)
+ }catch{}
+})
+</script></body></html>

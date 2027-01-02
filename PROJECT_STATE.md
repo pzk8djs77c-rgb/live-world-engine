@@ -1146,3 +1146,6 @@ Parent 81141639a1b234a8ce54e60988c49c35a292ccd9. Continued from check 44 in chec
 
 ### MASTER-021C · P9.1b · Version the arrival clock and add untimed travel
 Parent 4395f9a1a45822d33fd3ede1dcea5bf35d20564b. tour.mjs passed all five outcomes including deadlines and skips. The normal route still uses the original 120 active seconds. rc-tour.json under v2 has four timely first confirmations and two late, five incomplete. Historical iPhone summary is v1 only, raw arrival times unavailable. stress021c=untimed is independent. Next P9.2a visual audit and high priority P9.4a launch screen.
+
+### MASTER-021C · P9.4a WIP · Publish illustrated launch screen early
+Parent 308f243ddf71d1a89ca09b6569f15d78265a07bf. Early menu at preview/master-002/world-021c uses one hearth-256 simulation and local images, supports return and separate journey storage. Menu validation in progress. P9.1b additional deadlines.cjs passed late frame, stop, background suspension and synthetic untimed cases. Next P9.2a field audit, P9.2b detail, menu button checks.
