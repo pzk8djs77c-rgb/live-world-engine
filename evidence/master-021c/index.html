@@ -13,7 +13,7 @@
 <figure><a id="full"><img id="shot" alt=""></a><figcaption id="caption"></figcaption></figure>
 <div class="bar"><button id="prev" aria-label="Предыдущий кадр">◀</button><button id="play">Смотреть</button><button id="next" aria-label="Следующий кадр">▶</button></div>
 <input type="range" id="scrub" min="0" aria-label="Номер кадра">
-<small>Один шаг симуляции равен 0,1 с. Показаны выбранные моменты непрерывных дублей. Паузы между снимками одинаковы, скорость показа условная. Время над кнопками дано от начала дубля.</small>
+<small>Один шаг симуляции равен 0,1 с. Съёмка на версии 8114163 до исправления стыков. Показаны выбранные моменты непрерывных дублей. Паузы между снимками одинаковы, скорость показа условная. Время над кнопками дано от начала дубля.</small>
 </div>
 <section id="compare"><h2>До и после</h2></section><section id="lands"></section><section id="sky"></section>
 <footer><a href="../../preview/master-002/world-021c">Вернуться в главное меню</a></footer>
@@ -27,6 +27,8 @@ function pair(label,a,b){
 pair('Часовня','audit/graves','polished/graves')
 pair('Башня магов','audit/tower','polished/tower')
 pair('Западная дорога','reels/01-road-0049','newroad/01-road-0049')
+$('compare').insertAdjacentHTML('beforeend','<h2>Первые виды и нынешний мир</h2><p>Архив P1 и летнее обследование. Время суток и освещение могут отличаться.</p>')
+for(const [id,title] of [['west','Тракт'],['hill','Серпантин'],['manor','Поместье'],['pass','Перевал'],['witch','Лесной дом'],['magic','Магический лес']])pair(title,'before/'+id,'audit/'+id)
 function group(name,items,dir='audit',id='lands'){
  $(id).insertAdjacentHTML('beforeend','<h2>'+name+'</h2><div class="list">'+items.split('|').map(s=>{const [key,label]=s.split('=');return photo(dir+'/'+key,label)}).join('')+'</div>')
 }
@@ -50,7 +52,7 @@ async function load(){
   index=(i+items.length)%items.length;scrub.value=index
   const f=items[index],label=titles[f.scene]+' · '+(index+1)+' / '+items.length
   $('shot').alt=label;$('full').href=$('shot').src='reels/'+f.file
-  $('caption').textContent='День '+f.day+' · '+f.clock+' · '+f.seconds.toFixed(1)+' с · '+(index+1)+' / '+items.length
+  $('caption').textContent='День '+f.day+' · '+f.clock+' · '+f.seconds.toFixed(1)+' с · '+(index+1)+' / '+items.length+(f.scene===11?' · '+(f.reactions.find(([id])=>id==='person:0:2')?.[1]||''):'')
   if(items[index+1])new Image().src='reels/'+items[index+1].file
  }
  function start(){stop();items=frames.filter(f=>f.scene===+select.value);scrub.max=items.length-1;show(0)}

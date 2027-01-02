@@ -1185,3 +1185,6 @@ Parent 25296fe93b745fbbc19e8d02e393531e55d06cb8. 29 sequential WebGL samples bet
 
 ### MASTER-021C · P9.4a · Verify resume at the cottage across browser navigations
 Parent 9431d061d270454fc448a7cd737366c29e0e8769. Menu round trip passed twice, recovering witch, camera [2,4.48,13,.4,.7], 2x and winter. Two simulations and controlled RAF, no WebGL submission in this regression. Menu thumbnails and all 25 launch URLs verified at five viewport sizes. Next complete P9.3 then P9.4b.
+
+### MASTER-021C · P9.3 · Publish all fourteen episodes and the P1 comparisons
+Parent 81bce779605638c94366e7d5a9bb6eca382dc521. 81 frames checked for timeline continuity inside episodes, map, follow, flight phases and reactions. Gallery controls and every image decoded in Chromium. Five viewport layouts. Footage from 8114163 is explicitly labelled. See gallery.txt. Next P9.2b detail follow-up at the pass, then P9.4b.

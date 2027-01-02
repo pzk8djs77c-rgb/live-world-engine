@@ -1,0 +1,2 @@
+PASS 14 episodes, 81 JPEG frames, static originals, next, previous, play, pause, five viewport widths
+Verified 81 WebGL frames, 14 sequences
